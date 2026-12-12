@@ -70,7 +70,7 @@ export default function PhaseTransitionIsing1D({}: SimulationComponentProps) {
   }, []);
 
   return (
-    <SimulationPanel title="1D Ising Phase Transition">
+    <SimulationPanel title="Domains in the 1D Ising chain">
       <SimulationSettings>
         <SimulationButton variant="primary" onClick={() => setRerun(v => v + 1)}>
           Re-run

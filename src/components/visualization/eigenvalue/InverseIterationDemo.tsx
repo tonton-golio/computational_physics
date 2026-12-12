@@ -11,7 +11,7 @@ import type { SimulationComponentProps } from '@/shared/types/simulation';
 export default function InverseIterationDemo({}: SimulationComponentProps) {
   const [sigma, setSigma] = useState(2.2);
 
-  const { data, layout } = useMemo(() => {
+  const chart = useMemo(() => {
     const A: number[][] = [
       [4, 1, 0],
       [1, 3, 1],
@@ -21,7 +21,7 @@ export default function InverseIterationDemo({}: SimulationComponentProps) {
     const dot = (u: number[], v: number[]) => u.reduce((s, ui, i) => s + ui * v[i], 0);
     const norm = (v: number[]) => Math.sqrt(dot(v, v));
 
-    const solve3 = (M: number[][], b: number[]): number[] => {
+    const solve3 = (M: number[][], b: number[]): number[] | null => {
       const a = M.map((row) => row.slice());
       const rhs = b.slice();
       const n = 3;
@@ -32,7 +32,8 @@ export default function InverseIterationDemo({}: SimulationComponentProps) {
         }
         [a[p], a[pivot]] = [a[pivot], a[p]];
         [rhs[p], rhs[pivot]] = [rhs[pivot], rhs[p]];
-        const denom = a[p][p] || 1e-12;
+        const denom = a[p][p];
+        if (Math.abs(denom) < 1e-12) return null;
         for (let i = p + 1; i < n; i++) {
           const m = a[i][p] / denom;
           for (let j = p; j < n; j++) a[i][j] -= m * a[p][j];
@@ -43,7 +44,7 @@ export default function InverseIterationDemo({}: SimulationComponentProps) {
       for (let i = n - 1; i >= 0; i--) {
         let s = rhs[i];
         for (let j = i + 1; j < n; j++) s -= a[i][j] * x[j];
-        x[i] = s / (a[i][i] || 1e-12);
+        x[i] = s / a[i][i];
       }
       return x;
     };
@@ -59,6 +60,7 @@ export default function InverseIterationDemo({}: SimulationComponentProps) {
         [A[2][0], A[2][1], A[2][2] - sigma],
       ];
       const y = solve3(M, x);
+      if (!y) return null;
       const yn = norm(y) || 1;
       x = y.map((v) => v / yn);
       const Ax = [
@@ -101,7 +103,7 @@ export default function InverseIterationDemo({}: SimulationComponentProps) {
   }, [sigma]);
 
   return (
-    <SimulationPanel title="Inverse Iteration (Shift-and-Invert)" caption="The iteration converges to the eigenvalue nearest the chosen shift, making interior eigenvalues tractable.">
+    <SimulationPanel title="Inverse Iteration (Shift-and-Invert)" caption="With a suitable starting vector and a unique closest eigenvalue, inverse iteration targets that eigenvalue. An exact eigenvalue shift makes the system singular.">
       <SimulationConfig>
         <div className="space-y-2">
           <SimulationLabel>Shift σ: {sigma.toFixed(2)}</SimulationLabel>
@@ -116,7 +118,11 @@ export default function InverseIterationDemo({}: SimulationComponentProps) {
         </div>
       </SimulationConfig>
       <SimulationMain>
-        <CanvasChart data={data} layout={layout} style={{ width: '100%', height: 320 }} />
+        {chart ? (
+          <CanvasChart {...chart} style={{ width: '100%', height: 320 }} />
+        ) : (
+          <p role="status">σ = 3 is an eigenvalue. The matrix A − σI is singular. Change the shift to resume iteration.</p>
+        )}
       </SimulationMain>
     </SimulationPanel>
   );

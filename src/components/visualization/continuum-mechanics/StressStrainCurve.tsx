@@ -184,9 +184,9 @@ export default function StressStrainCurve({}: SimulationComponentProps) {
       </SimulationMain>
 
       <div className="mt-4 text-sm text-[var(--text-muted)] space-y-1">
-        <p><strong className="text-[var(--text-muted)]">Blue line:</strong> Linear elastic response &sigma; = E&epsilon; (Hooke&apos;s law).</p>
-        <p><strong className="text-[var(--text-muted)]">Red curve:</strong> Ramberg-Osgood model &epsilon; = &sigma;/E + 0.002(&sigma;/&sigma;<sub>Y</sub>)<sup>n</sup>. At low stress the two curves coincide; beyond yield the material hardens nonlinearly.</p>
-        <p><strong className="text-[var(--text-muted)]">Diamond:</strong> Conventional yield point defined by the 0.2% offset method.</p>
+        <p><strong className="text-[var(--text-muted)]">Straight line:</strong> Linear elastic response &sigma; = E&epsilon; (Hooke&apos;s law).</p>
+        <p><strong className="text-[var(--text-muted)]">Nonlinear curve:</strong> Ramberg-Osgood model &epsilon; = &sigma;/E + 0.002(&sigma;/&sigma;<sub>Y</sub>)<sup>n</sup>. At low stress the curves nearly coincide. Beyond yield the material hardens nonlinearly.</p>
+        <p><strong className="text-[var(--text-muted)]">Marker:</strong> Conventional yield point defined by the 0.2% offset method.</p>
       </div>
     </SimulationPanel>
   );

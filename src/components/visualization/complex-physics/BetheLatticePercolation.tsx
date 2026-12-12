@@ -23,7 +23,7 @@ function mulberry32(seed: number) {
 }
 
 // ---------------------------------------------------------------------------
-// Cayley tree (true Bethe lattice) generation
+// Cayley tree generation
 // ---------------------------------------------------------------------------
 
 interface TreeNode {
@@ -334,9 +334,10 @@ export default function BetheLatticePercolation({}: SimulationComponentProps) {
 
     const ps: number[] = [];
     const Ns: number[] = [];
-    for (let pp = 0.05; pp <= 0.95; pp += 0.05) {
-      ps.push(Number(pp.toFixed(2)));
-      const g = applyPercolation(adj, pp, seed + 97);
+    for (let i = 0; i <= 20; i++) {
+      const pp = i / 20;
+      ps.push(pp);
+      const g = applyPercolation(adj, pp, seed + 17);
       const { count: c } = getComponents(g);
       Ns.push(c);
     }
@@ -346,7 +347,7 @@ export default function BetheLatticePercolation({}: SimulationComponentProps) {
   }, [degree, effectiveGens, p, seed]);
 
   return (
-    <SimulationPanel title="Bethe Lattice Percolation">
+    <SimulationPanel title="Bond percolation on a Cayley tree" caption="Each bond is independently open with probability p. Isolated sites count as separate components.">
       <SimulationConfig>
         <div>
           <SimulationLabel>Generations: {effectiveGens}</SimulationLabel>
@@ -357,8 +358,8 @@ export default function BetheLatticePercolation({}: SimulationComponentProps) {
           <Slider aria-label="Neighbors per site" value={[degree]} onValueChange={([v]) => setDegree(v)} min={2} max={6} step={1} />
         </div>
         <div>
-          <SimulationLabel>p: {p.toFixed(2)}</SimulationLabel>
-          <Slider aria-label="Occupation probability" value={[p]} onValueChange={([v]) => setP(v)} min={0.01} max={1} step={0.01} />
+          <SimulationLabel>Open bond probability p: {p.toFixed(2)}</SimulationLabel>
+          <Slider aria-label="Open bond probability" value={[p]} onValueChange={([v]) => setP(v)} min={0} max={1} step={0.01} />
         </div>
         <div>
           <SimulationLabel>Seed: {seed}</SimulationLabel>
@@ -367,7 +368,7 @@ export default function BetheLatticePercolation({}: SimulationComponentProps) {
       </SimulationConfig>
       <SimulationResults>
         <div className="text-sm text-[var(--text-muted)]">
-          {nodes.length} nodes | Theoretical Bethe threshold: p_c = 1/(z-1) = {theoreticalPc.toFixed(3)} | Connected components N(p) = {numComponents}
+          {nodes.length} nodes · Infinite tree threshold p<sub>c</sub> = 1/(z − 1) ≈ {theoreticalPc.toFixed(3)} · Connected components N(p) = {numComponents}
         </div>
       </SimulationResults>
 
@@ -403,7 +404,7 @@ export default function BetheLatticePercolation({}: SimulationComponentProps) {
               },
             ]}
             layout={{
-              title: { text: 'N(p) for Bethe Lattice Percolation', font: { size: 13 } },
+              title: { text: 'Components on the finite tree', font: { size: 13 } },
               xaxis: { title: { text: 'p' } },
               yaxis: { title: { text: 'Connected Components N' } },
               showlegend: false,

@@ -13,11 +13,11 @@ export default function DQNStability({}: SimulationComponentProps) {
   const x = useMemo(() => Array.from({ length: steps }, (_, i) => i + 1), [steps]);
   const withReplay = useMemo(() => x.map((k) => 15 + 185 * (1 - Math.exp(-k / 90)) + 7 * Math.sin(k / 25)), [x]);
   const noReplay = useMemo(() => x.map((k) => 10 + 120 * (1 - Math.exp(-k / 120)) + 25 * Math.sin(k / 12)), [x]);
-  const lossReplay = useMemo(() => x.map((k) => 0.8 * Math.exp(-k / 60) + 0.02 * Math.sin(k / 8)), [x]);
+  const lossReplay = useMemo(() => x.map((k) => 0.8 * Math.exp(-k / 60) + 0.02 * Math.abs(Math.sin(k / 8))), [x]);
   const lossNoReplay = useMemo(() => x.map((k) => 0.95 * Math.exp(-k / 35) + 0.2 * Math.abs(Math.sin(k / 7))), [x]);
 
   return (
-    <SimulationPanel title="DQN Stability: Replay and Target Networks">
+    <SimulationPanel title="DQN Stability: Replay and Target Networks" caption="These illustrative curves compare two training setups with different degrees of instability.">
       <SimulationConfig>
         <div>
           <SimulationLabel>Training points: {steps}</SimulationLabel>

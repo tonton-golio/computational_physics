@@ -57,7 +57,7 @@ export default function RnnMemoryHighway({}: SimulationComponentProps): React.Re
   const rnnCanvasRef = useRef<HTMLCanvasElement>(null);
   const lstmCanvasRef = useRef<HTMLCanvasElement>(null);
   const [sentence, setSentence] = useState(DEFAULT_SENTENCE);
-  const [highlightIdx, setHighlightIdx] = useState(0);
+  const [selectedWord, setHighlightIdx] = useState(0);
   const [nSteps, setNSteps] = useState(30);
   const [rnnDecay, setRnnDecay] = useState(0.7);
 
@@ -68,6 +68,7 @@ export default function RnnMemoryHighway({}: SimulationComponentProps): React.Re
 
   const effectiveSteps = Math.min(words.length, nSteps);
 
+  const highlightIdx = Math.min(selectedWord, effectiveSteps - 1);
   const rnnStates = useMemo(
     () => simulateRNN(effectiveSteps, highlightIdx, rnnDecay),
     [effectiveSteps, highlightIdx, rnnDecay],
@@ -198,7 +199,7 @@ export default function RnnMemoryHighway({}: SimulationComponentProps): React.Re
             />
           </div>
           <div>
-            <SimulationLabel>Timesteps: {nSteps}</SimulationLabel>
+            <SimulationLabel>Word limit: {nSteps}</SimulationLabel>
             <Slider
               min={10}
               max={60}
@@ -229,10 +230,8 @@ export default function RnnMemoryHighway({}: SimulationComponentProps): React.Re
         </div>
 
         <div className="mt-3 rounded bg-[var(--surface-2,#27272a)] p-3 text-sm text-[var(--text-muted)]">
-          Move the highlight slider to pick a word. Watch how the Simple RNN&apos;s
-          memory (red) fades rapidly with distance, while the LSTM&apos;s cell-state
-          highway (green) preserves information across long sequences. The LSTM&apos;s
-          forget gate stays near 1.0, allowing gradients to flow without vanishing.
+          The two curves model decay with distance from the highlighted word.
+          Here the LSTM forget gate is fixed at 0.97. A trained gate can vary at each step.
         </div>
       </SimulationMain>
     </SimulationPanel>

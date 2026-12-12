@@ -102,9 +102,8 @@ export default function SkipConnectionAblation({}: SimulationComponentProps) {
         </div>
       </SimulationMain>
       <div className="mt-4 p-3 bg-[var(--surface-2)] rounded text-sm text-[var(--text-muted)]">
-        {depth > 20
-          ? `At ${depth} layers, the network without skip connections shows severe gradient vanishing — the gradient norm is orders of magnitude smaller, causing training to stall. With residual connections, gradients flow freely through the identity shortcut.`
-          : `At ${depth} layers, both networks train reasonably. Increase depth beyond 20 to see the dramatic effect: without skip connections, the gradient signal decays exponentially through each layer.`}
+        These illustrative curves model how residual connections can preserve
+        gradients in deep networks. Compare the first-layer gradient norms at different depths.
       </div>
     </SimulationPanel>
   );

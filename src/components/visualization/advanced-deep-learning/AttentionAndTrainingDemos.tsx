@@ -29,20 +29,21 @@ export function AttentionHeatmapDemo() {
       // Each head has a different attention pattern
       const headOffset = h * 2.5;
       const spreadFactor = 4 + h * 3;
-      const z = Array.from({ length: tokens }, (_, i) =>
-        Array.from({ length: tokens }, (_, j) => {
-          const dist = Math.abs(j - c + headOffset) / Math.max(tokens - 1, 1);
-          const local = Math.exp(-spreadFactor * dist * dist);
-          const causal = j <= i ? 1 : 0.08;
-          return local * causal;
-        })
-      );
+      const z = Array.from({ length: tokens }, (_, i) => {
+        const weights = Array.from({ length: tokens }, (_, j) => {
+          if (j > i) return 0;
+          const dist = (j - c + headOffset) / (tokens - 1);
+          return Math.exp(-spreadFactor * dist * dist);
+        });
+        const sum = weights.reduce((total, w) => total + w, 0);
+        return weights.map(w => w / sum);
+      });
       result.push(z);
     }
     return result;
   }, [tokens, focus, numHeads]);
 
-  const headLabels = ['Head 1 (local)', 'Head 2 (broad)', 'Head 3 (distant)'];
+  const headLabels = ['Head 1', 'Head 2', 'Head 3'];
 
   return (
     <SimulationPanel title="Transformer Attention Heatmap">
@@ -93,8 +94,8 @@ export function AttentionHeatmapDemo() {
         </div>
       </SimulationMain>
       <div className="p-3 bg-[var(--surface-2)] rounded text-sm text-[var(--text-muted)]">
-        The causal mask ensures each token can only attend to itself and previous tokens (lower-left triangle).
-        {numHeads > 1 && ' Different heads learn different attention patterns: Head 1 focuses locally, Head 2 has broader context, and Head 3 attends to more distant tokens.'}
+        The causal mask ensures each token can only attend to itself and previous tokens.
+        Each row sums to one. The example heads use different centers and widths.
       </div>
     </SimulationPanel>
   );
@@ -389,8 +390,8 @@ export function LatentInterpolationDemo() {
         </div>
       </SimulationMain>
       <div className="p-3 bg-[var(--surface-2)] rounded text-sm text-[var(--text-muted)]">
-        The 2D grid shows decoded values across the latent space. A well-trained VAE produces smooth transitions: nearby latent points decode to similar outputs.
-        The interpolation path demonstrates that moving linearly through latent space produces semantically meaningful intermediate samples.
+        This example uses a fixed decoder. Nearby points yield similar values,
+        but a straight path between two codes need not stay in a region learned from data.
       </div>
     </SimulationPanel>
   );

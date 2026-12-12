@@ -56,14 +56,14 @@ export default function AppliedStatsSim8({}: SimulationComponentProps) {
     const areaMean = areas.reduce((a, b) => a + b, 0) / nSim;
     const areaStd = Math.sqrt(areas.reduce((a, b) => a + (b - areaMean) ** 2, 0) / (nSim - 1));
 
-    // Analytical error propagation: sigma_A = sqrt((L*sigW)^2 + (W*sigL)^2)
-    const sigAAnalytical = Math.sqrt((L * sigW) ** 2 + (W * sigL) ** 2);
+    // Exact variance of a product of independent measurements.
+    const sigAAnalytical = Math.sqrt((L * sigW) ** 2 + (W * sigL) ** 2 + (sigW * sigL) ** 2);
 
     return { edgeWx, edgeWy, edgeLx, edgeLy, areas, areaMean, areaStd, sigAAnalytical };
   }, [W, L, sigW, sigL]);
 
   return (
-    <SimulationPanel title="Uncertainty in a rectangle’s area">
+    <SimulationPanel title="Uncertainty in a rectangle’s area" caption="The measured lengths have independent Gaussian errors. Large uncertainties can produce negative readings in this model.">
       <SimulationConfig>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
           <div>
@@ -72,7 +72,7 @@ export default function AppliedStatsSim8({}: SimulationComponentProps) {
               onValueChange={([v]) => setW(v)} />
           </div>
           <div>
-            <SimulationLabel>sigma_W: {sigW.toFixed(2)}</SimulationLabel>
+            <SimulationLabel>σ_W: {sigW.toFixed(2)}</SimulationLabel>
             <Slider min={0.01} max={1.5} step={0.01} value={[sigW]}
               onValueChange={([v]) => setSigW(v)} />
           </div>
@@ -82,7 +82,7 @@ export default function AppliedStatsSim8({}: SimulationComponentProps) {
               onValueChange={([v]) => setL(v)} />
           </div>
           <div>
-            <SimulationLabel>sigma_L: {sigL.toFixed(2)}</SimulationLabel>
+            <SimulationLabel>σ_L: {sigL.toFixed(2)}</SimulationLabel>
             <Slider min={0.01} max={1.5} step={0.01} value={[sigL]}
               onValueChange={([v]) => setSigL(v)} />
           </div>
@@ -149,7 +149,7 @@ export default function AppliedStatsSim8({}: SimulationComponentProps) {
       <SimulationResults>
         <div className="text-sm text-[var(--text-muted)]">
           Simulated: A = {result.areaMean.toFixed(2)} +/- {result.areaStd.toFixed(3)} |
-          Analytical sigma_A = {result.sigAAnalytical.toFixed(3)}
+          Exact σ_A = {result.sigAAnalytical.toFixed(3)}
         </div>
       </SimulationResults>
     </SimulationPanel>

@@ -114,11 +114,11 @@ export default function PosteriorWalkerArena({}: SimulationComponentProps) {
           </div>
           <div>
             <SimulationLabel className="mb-1 block text-sm text-[var(--text-muted)]">Steps: {nSteps}</SimulationLabel>
-            <Slider value={[nSteps]} onValueChange={([v]) => setNSteps(v)} min={50} max={500} step={10} />
+            <Slider value={[nSteps]} onValueChange={([v]) => { setNSteps(v); setBurnIn(b => Math.min(b, v - 10)); }} min={50} max={500} step={10} />
           </div>
           <div>
             <SimulationLabel className="mb-1 block text-sm text-[var(--text-muted)]">Burn-in: {burnIn}</SimulationLabel>
-            <Slider value={[burnIn]} onValueChange={([v]) => setBurnIn(v)} min={0} max={200} step={10} />
+            <Slider value={[burnIn]} onValueChange={([v]) => setBurnIn(v)} min={0} max={Math.min(200, nSteps - 10)} step={10} />
           </div>
         </div>
       </SimulationConfig>
@@ -184,9 +184,8 @@ export default function PosteriorWalkerArena({}: SimulationComponentProps) {
         <p className="font-medium text-[var(--text-strong)] mb-1">What to notice</p>
         <p>
           The posterior is bimodal (two peaks). Walkers must find both modes to characterize the
-          full distribution. Small step sizes keep walkers stuck in one mode; large steps cause
-          high rejection rates. The burn-in phase (red) shows initial exploration before walkers
-          settle into the high-probability regions (blue).
+          full distribution. Small steps can trap a walker in one mode. Large steps
+          can lead to frequent rejections. Compare the paths before and after burn-in.
         </p>
       </div>
       </SimulationMain>

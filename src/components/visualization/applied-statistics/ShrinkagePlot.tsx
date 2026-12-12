@@ -41,7 +41,7 @@ export default function ShrinkagePlot({}: SimulationComponentProps) {
     <SimulationPanel title="Bayesian Shrinkage">
       <SimulationConfig>
         <div>
-          <SimulationLabel>Prior strength (tau): {priorStrength.toFixed(1)}</SimulationLabel>
+          <SimulationLabel>Prior standard deviation τ: {priorStrength.toFixed(1)}</SimulationLabel>
           <Slider value={[priorStrength]} onValueChange={([v]) => setPriorStrength(v)} min={0.1} max={10} step={0.1} />
         </div>
       </SimulationConfig>

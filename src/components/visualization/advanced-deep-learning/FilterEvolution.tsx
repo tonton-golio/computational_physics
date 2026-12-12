@@ -34,7 +34,7 @@ function interp(a: number[][], b: number[][], t: number) {
 
 function mse(a: number[][], b: number[][]) {
   let s = 0; for (let r = 0; r < FS; r++) for (let c = 0; c < FS; c++) s += (a[r][c] - b[r][c]) ** 2;
-  return s / (FS * FS * 4);
+  return s / (FS * FS);
 }
 
 export default function FilterEvolution({}: SimulationComponentProps) {
@@ -52,7 +52,7 @@ export default function FilterEvolution({}: SimulationComponentProps) {
 
   const progress = useMemo(() => 1 - Math.pow(1 - Math.min(1, epoch / maxEp), 2.5), [epoch]);
   const filters = useMemo(() => initFilters.map((init, f) => interp(init, TARGETS[f], progress)), [initFilters, progress]);
-  const conv = useMemo(() => filters.map((f, i) => 1 - mse(f, TARGETS[i])), [filters]);
+  const conv = useMemo(() => filters.map((f, i) => mse(f, TARGETS[i])), [filters]);
 
   useEffect(() => {
     const canvas = canvasRef.current, container = containerRef.current;
@@ -97,7 +97,7 @@ export default function FilterEvolution({}: SimulationComponentProps) {
     for (let e = 0; e <= maxEp; e += 2) {
       eps.push(e);
       const p = 1 - Math.pow(1 - Math.min(1, e / maxEp), 2.5);
-      for (let f = 0; f < NF; f++) data[f].push(1 - mse(interp(initFilters[f], TARGETS[f], p), TARGETS[f]));
+      for (let f = 0; f < NF; f++) data[f].push(mse(interp(initFilters[f], TARGETS[f], p), TARGETS[f]));
     }
     return data.map((ys, f) => ({ x: eps, y: ys, type: 'scatter' as const, mode: 'lines' as const,
       line: { color: COLORS[f], width: f === selFilter ? 3 : 1.5, dash: f === selFilter ? 'solid' as const : 'dash' as const },
@@ -105,11 +105,11 @@ export default function FilterEvolution({}: SimulationComponentProps) {
   }, [initFilters, selFilter]);
 
   return (
-    <SimulationPanel title="Filter Evolution During Training">
+    <SimulationPanel title="Filter interpolation">
       <SimulationConfig>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 w-full">
           <div>
-            <SimulationLabel className="block text-sm text-[var(--text-muted)] mb-1">Training epoch: {epoch}</SimulationLabel>
+            <SimulationLabel className="block text-sm text-[var(--text-muted)] mb-1">Illustrative epoch: {epoch}</SimulationLabel>
             <Slider min={0} max={maxEp} step={1} value={[epoch]} onValueChange={([v]) => setEpoch(v)} />
           </div>
           <div>
@@ -121,7 +121,7 @@ export default function FilterEvolution({}: SimulationComponentProps) {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
         <SimulationMain scaleMode="contain" className="flex flex-col items-center">
           <p className="text-sm text-[var(--text-muted)] mb-2 font-semibold">
-            {FS}x{FS} learned filters ({(conv[selFilter] * 100).toFixed(0)}% converged)
+            {FS}×{FS} filters · selected MSE {conv[selFilter].toFixed(3)}
           </p>
           <div ref={containerRef}><canvas ref={canvasRef} style={{ display: 'block', borderRadius: '4px' }} /></div>
           <div className="flex gap-4 mt-3 text-xs text-[var(--text-muted)]">
@@ -131,17 +131,16 @@ export default function FilterEvolution({}: SimulationComponentProps) {
         </SimulationMain>
         <SimulationAux>
           <CanvasChart data={chartTraces} layout={{ title: { text: 'Filter convergence' },
-            xaxis: { title: { text: 'Epoch' } }, yaxis: { title: { text: 'Convergence' }, range: [0, 1.05] },
+            xaxis: { title: { text: 'Epoch' } }, yaxis: { title: { text: 'Mean squared error' } },
             margin: { t: 40, b: 50, l: 60, r: 20 },
-            shapes: [{ type: 'line', x0: epoch, x1: epoch, y0: 0, y1: 1.05,
+            shapes: [{ type: 'line', x0: epoch, x1: epoch, y0: 0, y1: 1, yref: 'paper',
               line: { color: '#f59e0b', width: 1.5, dash: 'dash' } }] }}
             style={{ width: '100%', height: 370 }} />
         </SimulationAux>
       </div>
       <div className="mt-4 p-3 bg-[var(--surface-2)] rounded text-sm text-[var(--text-muted)]">
-        Filters start as random noise and gradually organize into structured patterns during training.
-        Early layers typically learn edge detectors, blob detectors, and Gabor-like texture filters.
-        Drag the epoch slider to watch the evolution from noise to organized feature detectors.
+        Each example interpolates from random weights to a fixed target filter.
+        The curves measure the mean squared difference from the target.
       </div>
     </SimulationPanel>
   );

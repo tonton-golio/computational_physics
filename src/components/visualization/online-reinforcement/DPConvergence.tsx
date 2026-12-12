@@ -15,7 +15,7 @@ export default function DPConvergence({}: SimulationComponentProps) {
   const policyChanges = useMemo(() => t.map((k) => Math.max(0, 30 - k + (k % 6 === 0 ? 2 : 0))), [t]);
 
   return (
-    <SimulationPanel title="Value Iteration / Policy Iteration Convergence">
+    <SimulationPanel title="Value Iteration / Policy Iteration Convergence" caption="These example sequences illustrate two stopping criteria for dynamic programming.">
       <SimulationConfig>
         <div>
           <SimulationLabel>Iterations: {iters}</SimulationLabel>

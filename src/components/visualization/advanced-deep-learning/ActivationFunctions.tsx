@@ -18,8 +18,8 @@ const ACTIVATION_INFO: Record<ActivationName, {
   relu: {
     label: 'ReLU',
     color: '#ff6b6b',
-    description: 'f(x) = max(0, x). Most widely used. Fast to compute. Can suffer from dying neurons.',
-    gradientNote: 'Gradient is exactly 1 for x > 0 and 0 for x < 0. No vanishing gradient in the positive region, but "dead neurons" produce zero gradient forever.',
+    description: 'f(x) = max(0, x).',
+    gradientNote: 'Gradient is exactly 1 for x > 0 and 0 for x < 0. At zero the derivative is undefined.',
   },
   sigmoid: {
     label: 'Sigmoid',
@@ -36,8 +36,8 @@ const ACTIVATION_INFO: Record<ActivationName, {
   'leaky-relu': {
     label: 'Leaky ReLU',
     color: '#f9ca24',
-    description: 'f(x) = x if x > 0, else 0.01x. Fixes the dying ReLU problem with a small negative slope.',
-    gradientNote: 'Gradient is 1 for x > 0 and 0.01 for x < 0. Never fully zero, preventing dead neurons.',
+    description: 'f(x) = x if x > 0, else 0.01x. Negative inputs retain a small positive slope.',
+    gradientNote: 'Gradient is 1 for x > 0 and 0.01 for x < 0.',
   },
   softmax: {
     label: 'Softmax (vs 0)',
@@ -49,7 +49,7 @@ const ACTIVATION_INFO: Record<ActivationName, {
     label: 'Swish',
     color: '#e17055',
     description: 'f(x) = x * sigmoid(x). Smooth, non-monotonic. Used in EfficientNet and other modern architectures.',
-    gradientNote: 'Smooth gradient everywhere. Slight negative region allows "forgetting" of some signals. Non-monotonic near x = -1.',
+    gradientNote: 'The derivative changes sign near x = −1.28 and approaches zero for large negative inputs.',
   },
 };
 

@@ -50,12 +50,9 @@ const Newton1D: React.FC<SimulationComponentProps> = () => {
       const fx = f(x);
       if (Math.abs(fx) < 1e-8) break;
       const dfx = df(x);
-      if (Math.abs(dfx) < 1e-12) {
-        path.push(x);
-        break;
-      }
-      const dx = -fx / dfx;
-      x += dx;
+      if (!Number.isFinite(fx) || !Number.isFinite(dfx) || Math.abs(dfx) < 1e-12) break;
+      x -= fx / dfx;
+      if (!Number.isFinite(x) || !Number.isFinite(f(x))) break;
       path.push(x);
     }
     return path;
@@ -64,13 +61,8 @@ const Newton1D: React.FC<SimulationComponentProps> = () => {
   const data = useMemo(() => {
     const xRange = [-5, 5];
     const xGrid = Array.from({length: 1000}, (_, i) => xRange[0] + i * (xRange[1] - xRange[0]) / 999);
-    const yGrid = xGrid.map(f);
-
-    const minX = Math.min(...path, xRange[0]);
-    const maxX = Math.max(...path, xRange[1]);
-    const margin = 0.5;
-    const plotX = [minX - margin, maxX + margin];
-
+    // Leave a gap at the pole instead of connecting its two branches.
+    const yGrid = xGrid.map(x => selectedFunc === 3 && Math.abs(x - 3) < 0.05 ? NaN : f(x));
     const traces: any[] = [
       {
         x: xGrid,
@@ -78,38 +70,25 @@ const Newton1D: React.FC<SimulationComponentProps> = () => {
         type: 'scatter' as const,
         mode: 'lines' as const,
         name: 'f(x)',
-        line: {color: 'blue'},
+        line: {color: '#3b82f6'},
       },
       {
-        x: [plotX[0], plotX[1]],
-        y: [plotX[0], plotX[1]],
-        type: 'scatter' as const,
-        mode: 'lines' as const,
-        name: 'y = x',
-        line: {color: 'black', dash: 'dash'},
+        x: xRange,
+        y: [0, 0],
+        mode: 'lines',
+        line: {color: 'var(--text-muted)', dash: 'dash'},
+        showlegend: false,
       },
     ];
 
-    // Cobweb lines up to currentStep
+    // Rise to the graph, then follow its tangent to the next intercept.
     for (let i = 0; i < Math.min(currentStep, path.length - 1); i++) {
       const xi = path[i];
-      const xi1 = path[i + 1];
-      // Horizontal from (xi, xi) to (xi, xi1)
       traces.push({
-        x: [xi, xi],
-        y: [xi, xi1],
-        type: 'scatter' as const,
-        mode: 'lines' as const,
-        line: {color: 'red', width: 3},
-        showlegend: false,
-      });
-      // Vertical from (xi, xi1) to (xi1, xi1)
-      traces.push({
-        x: [xi, xi1],
-        y: [xi1, xi1],
-        type: 'scatter' as const,
-        mode: 'lines' as const,
-        line: {color: 'red', width: 3},
+        x: [xi, xi, path[i + 1]],
+        y: [0, f(xi), 0],
+        mode: 'lines',
+        line: {color: 'var(--accent)', width: 2},
         showlegend: false,
       });
     }
@@ -118,7 +97,7 @@ const Newton1D: React.FC<SimulationComponentProps> = () => {
     if (path.length > 0) {
       traces.push({
         x: [path[0]],
-        y: [path[0]],
+        y: [0],
         type: 'scatter' as const,
         mode: 'markers' as const,
         marker: {color: 'green', size: 12},
@@ -128,7 +107,7 @@ const Newton1D: React.FC<SimulationComponentProps> = () => {
     if (currentStep < path.length) {
       traces.push({
         x: [path[currentStep]],
-        y: [path[currentStep]],
+        y: [0],
         type: 'scatter' as const,
         mode: 'markers' as const,
         marker: {color: 'orange', size: 10},
@@ -137,10 +116,10 @@ const Newton1D: React.FC<SimulationComponentProps> = () => {
     }
 
     return traces;
-  }, [f, path, currentStep]);
+  }, [f, path, currentStep, selectedFunc]);
 
   const layout = {
-    title: { text: `${functions[selectedFunc].name} - Newton's Method Cobweb` },
+    title: { text: `${functions[selectedFunc].name} - Newton tangents` },
     xaxis: {title: { text: 'x' }},
     yaxis: {title: { text: 'y' }},
   };
@@ -200,7 +179,9 @@ const Newton1D: React.FC<SimulationComponentProps> = () => {
         <CanvasChart data={data} layout={layout} style={{ width: '100%', height: 600 }} />
       </SimulationMain>
       <SimulationResults>
-        <div>Path length: {path.length}, Current step: {currentStep}, Final x: {path[path.length-1]?.toFixed(6)}</div>
+        <div>Path length: {path.length}, Current step: {currentStep}, Last estimate: {path[path.length-1]?.toPrecision(6)}
+          {Math.abs(f(path[path.length - 1])) >= 1e-8 && ' · No convergence'}
+          {!Number.isFinite(f(x0)) && ' · Function undefined at the starting point'}</div>
       </SimulationResults>
     </SimulationPanel>
   );

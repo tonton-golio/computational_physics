@@ -13,7 +13,7 @@ export default function PcaCorrelatedDataDemo({}: SimulationComponentProps): Rea
   const [n, setN] = useState(250);
   const data = useMemo(() => {
     const x = Array.from({ length: n }, (_, i) => gaussianNoise(i * 2.7 + 19, 1));
-    const y = x.map((xi, i) => corr * xi + gaussianNoise(i * 2.9 + 23, Math.sqrt(Math.max(1 - corr * corr, 0.05))));
+    const y = x.map((xi, i) => corr * xi + gaussianNoise(i * 2.9 + 23, Math.sqrt(1 - corr * corr)));
     const meanX = x.reduce((a, b) => a + b, 0) / n;
     const meanY = y.reduce((a, b) => a + b, 0) / n;
     const xc = x.map((v) => v - meanX);
@@ -38,12 +38,12 @@ export default function PcaCorrelatedDataDemo({}: SimulationComponentProps): Rea
       <SimulationConfig>
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           <div>
-            <SimulationLabel>Correlation: {corr.toFixed(2)}</SimulationLabel>
+            <SimulationLabel>Population correlation: {corr.toFixed(2)}</SimulationLabel>
             <Slider min={0.1} max={0.98} step={0.01} value={[corr]} onValueChange={([v]) => setCorr(v)} />
           </div>
           <div>
             <SimulationLabel>Samples: {n}</SimulationLabel>
-            <Slider min={100} max={600} step={20} value={[n]} onValueChange={([v]) => setN(v)} />
+            <Slider min={100} max={600} step={10} value={[n]} onValueChange={([v]) => setN(v)} />
           </div>
         </div>
       </SimulationConfig>

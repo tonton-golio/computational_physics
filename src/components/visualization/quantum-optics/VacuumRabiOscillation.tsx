@@ -131,7 +131,7 @@ export default function VacuumRabiOscillation({}: SimulationComponentProps) {
             </div>
           </div>
           <div className="rounded-md border border-[var(--border)] bg-[var(--surface-2)]/50 p-2.5 text-center">
-            <div className="text-xs text-[var(--text-muted)]">Vacuum Rabi splitting 2g</div>
+            <div className="text-xs text-[var(--text-muted)]">Resonant splitting 2g (rad/s)</div>
             <div className="text-base font-mono font-semibold text-[var(--text-strong)]">
               {(2 * coupling).toFixed(4)}
             </div>

@@ -20,14 +20,14 @@ type Episode = { playerSum: number; dealerCard: number; hit: boolean; reward: nu
 
 function playEpisode(rng: () => number): Episode[] {
   const dealerCard = Math.floor(rng() * 10) + 2;
-  let playerSum = Math.floor(rng() * 11) + 12;
+  let playerSum = Math.floor(rng() * 10) + 12;
   const steps: Episode[] = [];
   while (playerSum < 20) {
     const hit = playerSum < 17 || rng() < 0.3;
     if (!hit) break;
-    const card = Math.min(Math.floor(rng() * 10) + 2, 11);
-    playerSum += card;
-    steps.push({ playerSum: Math.min(playerSum, 21), dealerCard, hit, reward: 0 });
+    // Credit the state before drawing. A bust must never be scored as a visit to 21.
+    steps.push({ playerSum, dealerCard, hit, reward: 0 });
+    playerSum += Math.floor(rng() * 10) + 2;
     if (playerSum > 21) { steps[steps.length - 1].reward = -1; return steps; }
   }
   let dealerSum = dealerCard + Math.floor(rng() * 10) + 2;
@@ -94,7 +94,7 @@ export default function BlackjackTrajectory({}: SimulationComponentProps) {
   const handleResample = useCallback(() => setSeed((s) => s + 1), []);
 
   return (
-    <SimulationPanel title="Blackjack Monte Carlo: Episode-Based Value Estimation" caption="First-visit MC averages returns for each state over complete episodes. As episodes accumulate, value estimates converge from noise to structure.">
+    <SimulationPanel title="Blackjack Monte Carlo: Episode-Based Value Estimation" caption="In this simplified game, draws are uniform from 2 to 11. First-visit Monte Carlo averages the final payoff for each player total and dealer card.">
       <SimulationSettings>
         <SimulationButton variant="primary" onClick={handleResample}>
           Re-sample

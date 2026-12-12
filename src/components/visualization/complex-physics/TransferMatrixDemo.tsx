@@ -7,25 +7,10 @@ import { SimulationPanel, SimulationConfig, SimulationLabel } from '@/components
 import { SimulationMain } from '@/components/ui/simulation-main';
 import type { SimulationComponentProps } from '@/shared/types/simulation';
 
-function computeTransferMatrix(J: number, tRange: number[]) {
-  const xi: number[] = [];
-  const ratio: number[] = [];
-
-  for (const T of tRange) {
-    const beta = 1 / T;
-    const K = beta * J;
-    const lambdaPlus = 2 * Math.cosh(K);
-    const lambdaMinus = 2 * Math.sinh(K);
-    const r = Math.abs(lambdaMinus / lambdaPlus);
-    ratio.push(r);
-    if (r > 0 && r < 1) {
-      xi.push(-1 / Math.log(r));
-    } else {
-      xi.push(0);
-    }
-  }
-
-  return { xi, ratio };
+// log(tanh(J/T)) loses precision when tanh rounds to one at low T.
+function correlationLength(J: number, T: number) {
+  const q = Math.exp(-2 * J / T);
+  return 1 / (Math.log1p(q) - Math.log1p(-q));
 }
 
 export default function TransferMatrixDemo({}: SimulationComponentProps) {
@@ -34,20 +19,14 @@ export default function TransferMatrixDemo({}: SimulationComponentProps) {
 
   const tRange = useMemo(() => {
     const pts: number[] = [];
-    for (let i = 1; i <= 200; i++) {
+    for (let i = 2; i <= 200; i++) {
       pts.push(0.05 * i);
     }
     return pts;
   }, []);
 
-  const data = useMemo(() => computeTransferMatrix(J, tRange), [J, tRange]);
-
-  const currentXi = useMemo(() => {
-    const beta = 1 / currentT;
-    const K = beta * J;
-    const r = Math.abs(2 * Math.sinh(K) / (2 * Math.cosh(K)));
-    return r > 0 && r < 1 ? -1 / Math.log(r) : 0;
-  }, [J, currentT]);
+  const lengths = useMemo(() => tRange.map(T => correlationLength(J, T)), [J, tRange]);
+  const currentXi = correlationLength(J, currentT);
 
   return (
     <SimulationPanel title="Transfer Matrix Demo">
@@ -68,7 +47,7 @@ export default function TransferMatrixDemo({}: SimulationComponentProps) {
           </div>
           <div>
             <SimulationLabel>
-              Temperature T: {currentT.toFixed(2)} ({'\u03BE'} = {currentXi.toFixed(2)})
+              Temperature T: {currentT.toFixed(2)} ({'\u03BE'} = {currentXi.toPrecision(3)})
             </SimulationLabel>
             <Slider
               min={0.1}
@@ -87,7 +66,7 @@ export default function TransferMatrixDemo({}: SimulationComponentProps) {
         data={[
           {
             x: tRange,
-            y: data.xi,
+            y: lengths,
             type: 'scatter' as const,
             mode: 'lines' as const,
             line: { color: '#8b5cf6', width: 2 },
@@ -95,7 +74,7 @@ export default function TransferMatrixDemo({}: SimulationComponentProps) {
           },
           {
             x: [currentT, currentT],
-            y: [0, Math.max(...data.xi)],
+            y: [Math.min(...lengths), Math.max(...lengths)],
             type: 'scatter' as const,
             mode: 'lines' as const,
             line: { color: '#ef4444', width: 1.5 },
@@ -105,7 +84,7 @@ export default function TransferMatrixDemo({}: SimulationComponentProps) {
         layout={{
           title: { text: 'Correlation Length \u03BE(T) from Transfer Matrix', font: { size: 14 } },
           xaxis: { title: { text: 'Temperature T' } },
-          yaxis: { title: { text: '\u03BE' } },
+          yaxis: { title: { text: 'ξ (sites)' }, type: 'log' },
           showlegend: true,
           margin: { t: 40, r: 20, b: 50, l: 60 },
         }}
@@ -113,7 +92,7 @@ export default function TransferMatrixDemo({}: SimulationComponentProps) {
       />
 
         <p className="text-sm text-[var(--text-soft)]">
-          The correlation length {'\u03BE'} = -1/ln({'\u03BB'}{'\u208B'}/{'\u03BB'}{'\u208A'}) grows as T {'\u2192'} 0 but never diverges at finite T — confirming no phase transition in 1D.
+          The correlation length {'\u03BE'} = -1/ln({'\u03BB'}{'\u208B'}/{'\u03BB'}{'\u208A'}) grows as T {'\u2192'} 0 but never diverges at finite T — there is no finite-temperature transition in this chain.
         </p>
       </SimulationMain>
     </SimulationPanel>

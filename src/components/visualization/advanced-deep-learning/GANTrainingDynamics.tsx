@@ -102,7 +102,7 @@ export default function GANTrainingDynamics({}: SimulationComponentProps) {
   ];
 
   return (
-    <SimulationPanel title="GAN Training Dynamics">
+    <SimulationPanel title="GAN Training Dynamics" caption="These illustrative curves model the effect of changing the two learning rates.">
       <SimulationConfig>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 w-full">
           <div>

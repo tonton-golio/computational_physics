@@ -91,7 +91,7 @@ export default function PoissonDistribution({}: SimulationComponentProps) {
       <div className="mt-3 text-sm text-[var(--text-muted)]">
         <p>
           The <strong className="text-[var(--text-muted)]">Poisson distribution</strong> models the number of events occurring in a fixed interval
-          when events happen at a constant average rate. It is the limit of the binomial distribution
+          for a homogeneous Poisson process with independent increments. It is the limit of the binomial distribution
           when N is large and p is small, with mean m = Np held constant.
           For a Poisson distribution, Mean = Variance = m.
         </p>

@@ -67,7 +67,6 @@ export default function LossLandscape({}: SimulationComponentProps) {
   const isDark = theme === 'dark';
   const [sharpness, setSharpness] = useState(1.5);
   const [numMinima, setNumMinima] = useState(2);
-  const [viewAngle, setViewAngle] = useState(30);
 
   const resolution = 60;
   const data = useMemo(() => computeLandscape(sharpness, numMinima, resolution), [sharpness, numMinima]);
@@ -123,22 +122,14 @@ export default function LossLandscape({}: SimulationComponentProps) {
           </div>
           <div>
             <SimulationLabel className="block text-sm text-[var(--text-muted)] mb-1">
-              Number of minima: {numMinima}
+              Gaussian wells: {numMinima}
             </SimulationLabel>
             <Slider min={2} max={3} step={1} value={[numMinima]} onValueChange={([v]) => setNumMinima(v)} className="w-full" />
           </div>
-          <div>
-            <SimulationLabel className="block text-sm text-[var(--text-muted)] mb-1">
-              Camera elevation: {viewAngle}
-            </SimulationLabel>
-            <Slider min={10} max={80} step={5} value={[viewAngle]} onValueChange={([v]) => setViewAngle(v)} className="w-full" />
-          </div>
-
-          <div className="p-3 bg-[var(--surface-2)] rounded text-xs text-[var(--text-muted)] space-y-2">
-            <p><strong className="text-[var(--text-strong)]">Sharp minima</strong> (high curvature) tend to generalize poorly: small perturbations in parameters cause large loss changes.</p>
-            <p><strong className="text-[var(--text-strong)]">Flat minima</strong> (low curvature) tend to generalize better: the solution is robust to perturbations.</p>
-            <p>Saddle points (where curvature is positive in some directions and negative in others) are more common than local minima in high dimensions.</p>
-          </div>
+          <p className="text-sm text-[var(--text-muted)]">
+            At a sharp minimum the loss rises rapidly with small parameter changes.
+            At a saddle point it rises in some directions and falls in others.
+          </p>
         </div>
       </SimulationConfig>
       <SimulationMain>

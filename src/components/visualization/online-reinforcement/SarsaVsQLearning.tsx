@@ -15,7 +15,7 @@ export default function SarsaVsQLearning({}: SimulationComponentProps) {
   const qLearning = useMemo(() => x.map((ep) => -150 + 130 * (1 - Math.exp(-ep / 70)) + 4 * Math.sin(ep / 15)), [x]);
 
   return (
-    <SimulationPanel title="SARSA vs Q-Learning (Cliff-like Task)">
+    <SimulationPanel title="SARSA vs Q-Learning (Cliff-like Task)" caption="These illustrative reward curves show possible learning trends. The cliff-walking experiment trains both policies.">
       <SimulationConfig>
         <div>
           <SimulationLabel>Episodes: {episodes}</SimulationLabel>

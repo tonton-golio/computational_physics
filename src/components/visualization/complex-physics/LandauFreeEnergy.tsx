@@ -40,6 +40,9 @@ export default function LandauFreeEnergy({}: SimulationComponentProps) {
 
   const data = useMemo(() => computeLandau(t, a4), [t, a4]);
 
+  // For F = t m² + a₄ m⁴ + m⁶, coexistence requires F(m) = F(0) and F′(m) = 0.
+  const transition = a4 < 0 ? a4 ** 2 / 4 : 0;
+  const atTransition = Math.abs(t - transition) < 1e-10;
   const traces: Array<{
     x: number[];
     y: number[];
@@ -71,7 +74,7 @@ export default function LandauFreeEnergy({}: SimulationComponentProps) {
   }
 
   return (
-    <SimulationPanel title="Landau Free Energy F(m)">
+    <SimulationPanel title="Landau free energy" caption="F(m) = t m² + a₄ m⁴ + m⁶. The markers show local minima.">
       <SimulationConfig>
         <div className="grid grid-cols-2 gap-4">
           <div>
@@ -117,13 +120,14 @@ export default function LandauFreeEnergy({}: SimulationComponentProps) {
       />
 
         <p className="text-sm text-[var(--text-soft)]">
-          {t > 0
-            ? 'T > Tc: single minimum at m = 0 (disordered phase).'
-            : t < 0 && a4 > 0
-              ? 'T < Tc with a\u2084 > 0: double-well (second-order transition, spontaneous symmetry breaking).'
-              : t < 0 && a4 < 0
-                ? 'T < Tc with a\u2084 < 0: first-order transition — the minima jump discontinuously.'
-                : 'At the critical point T = Tc.'}
+          {a4 < 0
+            ? <>First-order transition at t = a₄²/4 = {Number(transition.toFixed(4))}. </>
+            : a4 === 0 ? 'Tricritical point at t = 0. ' : 'Continuous transition at t = 0. '}
+          {atTransition && a4 < 0
+            ? 'Three minima have equal free energy.'
+            : t < transition && !atTransition
+              ? 'Two symmetric minima have the lowest free energy.'
+              : 'The global minimum is at m = 0.'}
         </p>
       </SimulationMain>
     </SimulationPanel>

@@ -170,10 +170,8 @@ export default function RaySmearingExplorer({}: SimulationComponentProps) {
       <div className="mt-4 border-l-4 border-blue-500 pl-4 text-sm text-[var(--text-muted)]">
         <p className="font-medium text-[var(--text-strong)] mb-1">What to notice</p>
         <p>
-          Hot (red) cells are well-sampled by many rays and will be well-resolved in tomographic
-          inversion. Cold (dark) cells have poor coverage and cannot be reliably reconstructed.
-          Switch between geometries to see how source-receiver layout controls resolution.
-          Combined geometry fills in blind spots that individual geometries miss.
+          The cell colors show ray coverage. Even a cell crossed by many rays can be hard
+          to resolve if the rays all run in nearly the same direction. Compare the three geometries.
         </p>
       </div>
       </SimulationMain>

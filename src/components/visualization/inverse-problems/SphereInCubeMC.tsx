@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from 'react';
+import { unitBallFraction } from '@/lib/math';
 import { Slider } from '@/components/ui/slider';
 import { CanvasChart } from '@/components/ui/canvas-chart';
 import { SimulationPanel, SimulationConfig, SimulationResults, SimulationLabel } from '@/components/ui/simulation-panel';
@@ -14,27 +15,6 @@ function seededRandom(seed: number): () => number {
     s = (s * 16807) % 2147483647;
     return s / 2147483647;
   };
-}
-
-function gammaHalfInteger(n: number): number {
-  if (n <= 0) return 1;
-  if (n % 2 === 0) {
-    let fac = 1;
-    for (let i = 1; i < n / 2; i++) fac *= i;
-    return fac;
-  }
-  const k = Math.floor((n - 1) / 2);
-  let fac2k = 1;
-  for (let i = 1; i <= 2 * k; i++) fac2k *= i;
-  let fack = 1;
-  for (let i = 1; i <= k; i++) fack *= i;
-  return (fac2k * Math.sqrt(Math.PI)) / (Math.pow(4, k) * fack);
-}
-
-function theoreticalVolumeFraction(dim: number): number {
-  const volBall = Math.pow(Math.PI, dim / 2) / gammaHalfInteger(dim + 2);
-  const volCube = Math.pow(2, dim);
-  return volBall / volCube;
 }
 
 export default function SphereInCubeMC({}: SimulationComponentProps) {
@@ -90,7 +70,7 @@ export default function SphereInCubeMC({}: SimulationComponentProps) {
     const theoryAxis: number[] = [];
     for (let d = 2; d <= 12; d++) {
       dimAxis.push(d);
-      theoryAxis.push(theoreticalVolumeFraction(d));
+      theoryAxis.push(unitBallFraction(d));
     }
 
     const piEstimate = nDims === 2 ? frac * 4 : null;

@@ -175,9 +175,8 @@ export default function FEMConvergence({}: SimulationComponentProps) {
         />
       </SimulationMain>
       <p className="mt-3 text-xs text-[var(--text-muted)]">
-        Blue: measured L&sup2; error. Red dashed: theoretical O(h&sup2;) convergence for
-        linear (p=1) elements. On a log-log plot the slope should approach &minus;2.
-        Quadratic elements (p=2) would give O(h&sup3;).
+        The dashed line shows the predicted slope of −2. For this quadratic
+        solution, quadratic elements would reproduce the exact profile up to roundoff.
       </p>
     </SimulationPanel>
   );

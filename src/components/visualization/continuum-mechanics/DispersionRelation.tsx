@@ -122,9 +122,9 @@ export default function DispersionRelation({}: SimulationComponentProps) {
       <SimulationConfig>
         <div>
           <SimulationLabel>
-            Water depth D: {depth.toFixed(0)} m
+            Water depth D: {depth.toFixed(1)} m
           </SimulationLabel>
-          <Slider min={0.1} max={500} step={0.5} value={[depth]}
+          <Slider min={0.1} max={500} step={0.1} value={[depth]}
             onValueChange={([v]) => setDepth(v)} className="w-full" />
         </div>
       </SimulationConfig>

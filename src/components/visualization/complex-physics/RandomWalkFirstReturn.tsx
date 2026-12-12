@@ -249,7 +249,7 @@ export default function RandomWalkFirstReturn({}: SimulationComponentProps) {
         </div>
         <div>
           <SimulationLabel>Path Steps: {pathSteps}</SimulationLabel>
-          <Slider value={[pathSteps]} onValueChange={([v]) => setPathSteps(v)} min={50} max={1200} step={50} />
+          <Slider value={[pathSteps]} onValueChange={([v]) => setPathSteps(v)} min={50} max={1200} step={10} />
         </div>
       </SimulationConfig>
       <SimulationResults>

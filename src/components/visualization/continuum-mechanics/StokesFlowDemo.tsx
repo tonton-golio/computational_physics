@@ -154,7 +154,7 @@ export default function StokesFlowDemo({}: SimulationComponentProps) {
         mode: 'lines' as const,
         x: vArr,
         y: dQuad,
-        name: 'Turbulent drag (D \u221d v\u00b2)',
+        name: 'Quadratic drag (D \u221d v\u00b2)',
         line: { color: '#ef4444', width: 2, dash: 'dash' as const },
       },
     ];
@@ -194,9 +194,9 @@ export default function StokesFlowDemo({}: SimulationComponentProps) {
         />
       </SimulationAux>
       <p className="mt-3 text-xs text-[var(--text-muted)]">
-        Blue: Stokes drag (linear in v). Red dashed: turbulent drag (quadratic in v).
-        At low velocities Stokes drag dominates; at higher speeds the turbulent
-        regime takes over.
+        The solid line extrapolates Stokes drag from low Reynolds numbers.
+        The dashed curve assumes constant drag coefficient 0.47 and fluid density 1000 kg/m³.
+        Their intersection does not locate a regime transition.
       </p>
     </SimulationPanel>
   );

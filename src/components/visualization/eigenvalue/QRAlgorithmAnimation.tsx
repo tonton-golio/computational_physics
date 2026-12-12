@@ -119,7 +119,7 @@ export default function QRAlgorithmAnimation({}: SimulationComponentProps) {
   }, [isRunning, step]);
 
   return (
-    <SimulationPanel title="QR Algorithm" caption="QR iteration: A = QR, then A&apos; = RQ. The matrix converges to upper triangular with eigenvalues on the diagonal.">
+    <SimulationPanel title="QR Algorithm" caption="QR iteration: A = QR, then A&apos; = RQ. Each step preserves the eigenvalues. In real arithmetic a complex conjugate pair can persist in a 2 × 2 block.">
       <SimulationSettings>
         <div className="flex gap-4 items-center">
           <SimulationPlayButton isRunning={isRunning} onToggle={() => setIsRunning(!isRunning)} />

@@ -47,7 +47,7 @@ export default function RegularizationEffects({}: SimulationComponentProps) {
   const [showNoReg, setShowNoReg] = useState(true);
 
   const noRegCurves = useMemo(() => generateCurves(0, 0, 42), []);
-  const regCurves = useMemo(() => generateCurves(dropout, weightDecay, 43), [dropout, weightDecay]);
+  const regCurves = useMemo(() => generateCurves(dropout, weightDecay, 42), [dropout, weightDecay]);
 
   const epochs = Array.from({ length: 100 }, (_, i) => i);
 
@@ -93,7 +93,7 @@ export default function RegularizationEffects({}: SimulationComponentProps) {
   const noRegGap = noRegCurves.valLoss[99] - noRegCurves.trainLoss[99];
 
   return (
-    <SimulationPanel title="Regularization Effects on Training">
+    <SimulationPanel title="Regularization Effects on Training" caption="These illustrative curves use the same noise sequence to isolate the effect of the chosen penalties.">
       <SimulationSettings>
         <SimulationCheckbox checked={showNoReg} onChange={setShowNoReg} label="Show no-regularization baseline" />
       </SimulationSettings>
@@ -127,7 +127,7 @@ export default function RegularizationEffects({}: SimulationComponentProps) {
       </SimulationMain>
       <SimulationResults>
         <div className="p-3 bg-[var(--surface-2)] rounded text-sm text-[var(--text-muted)] space-y-2">
-          <p><strong className="text-[var(--text-strong)]">Generalization gap</strong> (train-val difference at epoch 100):</p>
+          <p><strong className="text-[var(--text-strong)]">Generalization gap</strong> (validation loss minus training loss at epoch 100):</p>
           {showNoReg && (
             <p>No regularization: <span className="text-orange-400">{noRegGap.toFixed(3)}</span></p>
           )}

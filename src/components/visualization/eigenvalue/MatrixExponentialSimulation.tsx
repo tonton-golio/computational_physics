@@ -13,7 +13,7 @@ export default function MatrixExponentialSimulation({}: SimulationComponentProps
 
   const expA = useMemo(() => matrixExp(matrix), [matrix]);
 
-  const { data, layout } = useMemo(() => {
+  const chart = useMemo(() => {
     // Compute unit circle transformations
     const { circleX, circleY, ellipseX: linearX, ellipseY: linearY } = computeUnitEllipse(matrix);
     const { ellipseX: expX, ellipseY: expY } = computeUnitEllipse(expA);
@@ -27,9 +27,11 @@ export default function MatrixExponentialSimulation({}: SimulationComponentProps
       { x: expX, y: expY, type: 'scatter' as const, mode: 'lines' as const, line: { color: COLORS.secondary, width: 2 }, name: 'e^A \u2022 circle' },
     ];
 
+    const extent = 1.1 * Math.max(1, ...[...linearX, ...linearY, ...expX, ...expY].map(Math.abs));
+    if (!Number.isFinite(extent)) return null;
     const layout = {
-      xaxis: { title: { text: 'x' }, range: [-5, 5] },
-      yaxis: { title: { text: 'y' }, range: [-5, 5] },
+      xaxis: { title: { text: 'x' }, range: [-extent, extent] },
+      yaxis: { title: { text: 'y' }, scaleanchor: 'x', range: [-extent, extent] },
       title: { text: 'Matrix Exponential: Linear vs Exponential Transformation' },
     };
 
@@ -37,12 +39,13 @@ export default function MatrixExponentialSimulation({}: SimulationComponentProps
   }, [matrix, expA]);
 
   return (
-    <SimulationPanel title="Matrix Exponential: Linear vs Exponential Transformation" caption="The exponential smooths linear transformations, preserving positivity and orientation.">
+    <SimulationPanel title="Matrix Exponential: Linear vs Exponential Transformation" caption="For a real matrix A, det(exp A) = exp(tr A) is positive. The exponential is invertible and preserves orientation.">
       <SimulationSettings>
         <div className="flex gap-4 items-center flex-wrap">
           <span className="text-sm text-[var(--text-soft)]">Matrix A:</span>
           <input
             type="number"
+            step="any"
             aria-label="Matrix A, row 1, column 1"
             value={matrix[0][0]}
             onChange={(e) => setMatrix([[parseFloat(e.target.value) || 0, matrix[0][1]], matrix[1]])}
@@ -50,6 +53,7 @@ export default function MatrixExponentialSimulation({}: SimulationComponentProps
           />
           <input
             type="number"
+            step="any"
             aria-label="Matrix A, row 1, column 2"
             value={matrix[0][1]}
             onChange={(e) => setMatrix([[matrix[0][0], parseFloat(e.target.value) || 0], matrix[1]])}
@@ -57,6 +61,7 @@ export default function MatrixExponentialSimulation({}: SimulationComponentProps
           />
           <input
             type="number"
+            step="any"
             aria-label="Matrix A, row 2, column 1"
             value={matrix[1][0]}
             onChange={(e) => setMatrix([matrix[0], [parseFloat(e.target.value) || 0, matrix[1][1]]])}
@@ -64,6 +69,7 @@ export default function MatrixExponentialSimulation({}: SimulationComponentProps
           />
           <input
             type="number"
+            step="any"
             aria-label="Matrix A, row 2, column 2"
             value={matrix[1][1]}
             onChange={(e) => setMatrix([matrix[0], [matrix[1][0], parseFloat(e.target.value) || 0]])}
@@ -73,16 +79,20 @@ export default function MatrixExponentialSimulation({}: SimulationComponentProps
         </div>
       </SimulationSettings>
       <SimulationMain>
-        <CanvasChart data={data} layout={layout} style={{ width: '100%', height: 320 }} />
+        {chart ? (
+          <CanvasChart {...chart} style={{ width: '100%', height: 320 }} />
+        ) : (
+          <p role="status">The transformation exceeds the numerical range. Try smaller entries.</p>
+        )}
       </SimulationMain>
-      <SimulationResults>
+      {chart && <SimulationResults>
         <div className="text-sm text-[var(--text-soft)] space-y-1">
           <div>e^A ≈ [
             {expA[0][0].toFixed(3)}, {expA[0][1].toFixed(3)};
             {expA[1][0].toFixed(3)}, {expA[1][1].toFixed(3)}
           ]</div>
         </div>
-      </SimulationResults>
+      </SimulationResults>}
     </SimulationPanel>
   );
 }

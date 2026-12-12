@@ -63,7 +63,7 @@ export default function DataCollapse({}: SimulationComponentProps) {
   }, [rawData, gammaOverNu, invNu]);
 
   return (
-    <SimulationPanel title="Data Collapse" caption="Adjust the exponents until all four curves collapse onto a single master curve. The collapse is perfect at the exact 2D Ising values.">
+    <SimulationPanel title="Data Collapse" caption="These synthetic susceptibility curves use the 2D Ising exponents. Change the exponents to see how the curves separate.">
       <SimulationConfig>
         <div className="grid grid-cols-2 gap-4">
           <div>

@@ -103,7 +103,7 @@ export default function DoubleDescent({}: SimulationComponentProps) {
   ];
 
   return (
-    <SimulationPanel title="Double Descent Phenomenon">
+    <SimulationPanel title="Double Descent Phenomenon" caption="These synthetic curves place the interpolation threshold at one parameter per sample.">
       <SimulationSettings>
         <SimulationCheckbox checked={showClassical} onChange={setShowClassical} label="Show classical bias-variance" />
 

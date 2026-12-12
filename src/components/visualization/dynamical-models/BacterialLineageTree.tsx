@@ -220,9 +220,9 @@ export default function BacterialLineageTree({}: SimulationComponentProps) {
           <div className="text-lg font-mono">{stats.min} / {stats.max}</div>
         </div>
         <div className="bg-[var(--surface-2)] rounded-md p-3">
-          <div className="font-medium text-[var(--text-strong)]">Expected CV</div>
-          <div className="text-lg font-mono">{(1 / Math.sqrt(initialMolecules)).toFixed(3)}</div>
-          <div className="text-xs text-[var(--text-muted)]">1/&radic;N theory</div>
+          <div className="font-medium text-[var(--text-strong)]">Theoretical leaf CV</div>
+          <div className="text-lg font-mono">{(Math.sqrt((2 ** generations - 1) / initialMolecules)).toFixed(3)}</div>
+          <div className="text-xs text-[var(--text-muted)]">√((2ᵍ − 1)/N)</div>
         </div>
       </div>
       </SimulationResults>
@@ -231,11 +231,9 @@ export default function BacterialLineageTree({}: SimulationComponentProps) {
         <p className="font-medium text-[var(--text-strong)] mb-1">What to notice</p>
         <p>
           Each division partitions molecules binomially between the two daughters.
-          With few molecules, the noise is dramatic &mdash; some lineages end up nearly
-          empty while others are rich. The coefficient of variation (CV) at the leaves
-          scales as 1/&radic;N for a single division, showing why low-copy-number
-          molecules (like mRNA) create large cell-to-cell variability.
-          Try reducing initial molecules to 4&ndash;10 to see the effect.
+          After g divisions, each of the N original molecules has probability 2⁻ᵍ
+          of reaching a particular leaf. The leaf count is binomial. Compare the variation
+          across the leaves of this tree with the theoretical coefficient of variation.
         </p>
       </div>
     </SimulationPanel>

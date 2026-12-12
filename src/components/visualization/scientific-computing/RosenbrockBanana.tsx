@@ -240,7 +240,7 @@ export default function RosenbrockBanana({}: SimulationComponentProps) {
                       type: 'scatter' as const,
                       mode: 'lines' as const,
                       line: { color: '#3b82f6', width: 2 },
-                      name: `GD (${gdPath.length} steps)`,
+                      name: `GD (${gdPath.length - 1} steps)`,
                     },
                   ]
                 : []),
@@ -252,7 +252,7 @@ export default function RosenbrockBanana({}: SimulationComponentProps) {
                       type: 'scatter' as const,
                       mode: 'lines' as const,
                       line: { color: '#ef4444', width: 2 },
-                      name: `Newton (${newtonPath.length} steps)`,
+                      name: `Newton (${newtonPath.length - 1} steps)`,
                     },
                   ]
                 : []),

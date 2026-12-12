@@ -35,7 +35,7 @@ const MOTIFS: MotifInfo[] = [
     title: 'Negative Autoregulation',
     shortName: 'NAR',
     personality: 'The Thermostat',
-    description: 'Gene X represses itself. Reaches steady state fast, reduces noise, and is robust to parameter changes.',
+    description: 'Gene X represses its own production.',
     color: '#3b82f6',
   },
   {
@@ -366,9 +366,8 @@ export default function MotifGallery({}: SimulationComponentProps) {
         <p className="font-medium text-[var(--text-strong)] mb-1">What to notice</p>
         {selectedMotif === 'negative-autoregulation' && (
           <p>
-            The blue NAR curve overshoots briefly then settles quickly to its steady state.
-            The dashed grey curve (simple production with no feedback, matched to the same steady state)
-            approaches more slowly. This is the speed advantage of negative autoregulation.
+            With negative feedback, the concentration approaches the same steady
+            state more quickly than it does with constant production.
           </p>
         )}
         {selectedMotif === 'positive-feedback' && (

@@ -97,7 +97,7 @@ export default function HeatEquation2D({}: SimulationComponentProps) {
   const animRef = useRef<number | null>(null);
 
   const dx = 1 / GRID_SIZE;
-  const dt = 0.2 * dx * dx / Math.max(diffusivity, 0.01); // Keep r < 0.25
+  const dt = 0.2 * dx * dx / 2; // Fixed across runs, r ≤ 0.2 even at maximum diffusivity.
 
   const reset = useCallback(() => {
     setPlaying(false);
@@ -145,11 +145,11 @@ export default function HeatEquation2D({}: SimulationComponentProps) {
       for (let j = 0; j < GRID_SIZE; j++) {
         const v = displayGrid[i][j];
         if (v > maxTemp) maxTemp = v;
-        totalEnergy += v;
+        totalEnergy += v * dx * dx;
       }
     }
     return { maxTemp, totalEnergy, time: timeStep * dt };
-  }, [displayGrid, timeStep, dt]);
+  }, [displayGrid, timeStep, dt, dx]);
 
   // Prepare heatmap data
   const heatmapZ = displayGrid;
@@ -243,9 +243,9 @@ export default function HeatEquation2D({}: SimulationComponentProps) {
             </div>
           </div>
           <div className="rounded-md border border-[var(--border)] bg-[var(--surface-2)]/50 p-2.5 text-center">
-            <div className="text-xs text-[var(--text-muted)]">Total energy</div>
+            <div className="text-xs text-[var(--text-muted)]">Integrated temperature</div>
             <div className="text-sm font-mono font-semibold text-[var(--text-strong)]">
-              {stats.totalEnergy.toFixed(2)}
+              {stats.totalEnergy.toFixed(4)}
             </div>
           </div>
           <div className="rounded-md border border-[var(--border)] bg-[var(--surface-2)]/50 p-2.5 text-center">

@@ -174,9 +174,8 @@ export default function BernoulliTrials({}: SimulationComponentProps) {
 
       <div className="mt-3 text-xs text-[var(--text-soft)]">
         <p>
-          All bounds are respected: the empirical curve lies below each bound. Chebyshev
-          is generally tighter than Markov in the middle range, while Hoeffding becomes
-          the tightest for larger thresholds.
+          The bounds apply to the true probability. With finitely many experiments
+          the empirical fraction can fluctuate above a bound.
         </p>
       </div>
     </SimulationPanel>

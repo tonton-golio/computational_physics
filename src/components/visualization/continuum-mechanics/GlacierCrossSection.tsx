@@ -20,7 +20,9 @@ import type { SimulationComponentProps } from '@/shared/types/simulation';
 
 const rhoIce = 917; // kg/m^3
 const g0 = 9.81;
-const A = 2.4e-24; // Pa^-3 s^-1 (Glen's law rate factor at -10C)
+// Match du/dy at 100 kPa so changing n does not change the units of the rate.
+const referenceStress = 1e5; // Pa
+const referenceRate = 2 * 2.4e-24 * referenceStress ** 3; // s⁻¹
 
 export default function GlacierCrossSection({}: SimulationComponentProps) {
   const [slopeDeg, setSlopeDeg] = useState(5);
@@ -49,13 +51,13 @@ export default function GlacierCrossSection({}: SimulationComponentProps) {
 
       // Velocity (Glen's law)
       const uGlen =
-        (A * Math.pow(tau0, n) / (n + 1)) *
+        (referenceRate * Math.pow(tau0 / referenceStress, n) / (n + 1)) *
         (Math.pow(H, n + 1) - Math.pow(H - y, n + 1));
       velArr.push(uGlen * 3.156e7); // m/yr
 
       // Newtonian (n=1) for comparison
       const uNewt =
-        (A * tau0 / 2) * (2 * H * y - y * y);
+        (referenceRate * tau0 / (2 * referenceStress)) * (2 * H * y - y * y);
       velNewt.push(uNewt * 3.156e7);
     }
 
@@ -93,7 +95,7 @@ export default function GlacierCrossSection({}: SimulationComponentProps) {
   }, [slopeDeg, thickness, nGlen]);
 
   return (
-    <SimulationPanel title="Glacier Cross-Section: Velocity and Shear Stress" caption="For a uniform slab on a slope, Glen’s flow law concentrates the shear near the bed. The upper ice moves almost as a rigid block.">
+    <SimulationPanel title="Glacier Cross-Section: Velocity and Shear Stress" caption="For a uniform slab on a slope, Glen’s flow law concentrates the shear near the bed. Compare the profiles at different exponents.">
       <SimulationConfig>
         <div>
           <SimulationLabel>
@@ -138,8 +140,8 @@ export default function GlacierCrossSection({}: SimulationComponentProps) {
         </div>
       </SimulationMain>
       <p className="mt-3 text-xs text-[var(--text-muted)]">
-        Velocity profile (solid for Glen, dashed for Newtonian). The non-linear
-        rheology concentrates shear near the bed. Right: shear stress increases
+        The two flow laws have equal shear rates at 100 kPa. For n &gt; 1, shear
+        concentrates near the bed. The shear stress increases
         linearly from zero at the surface to &tau;<sub>b</sub> = &rho;gH sin&theta; at the bed.
       </p>
     </SimulationPanel>

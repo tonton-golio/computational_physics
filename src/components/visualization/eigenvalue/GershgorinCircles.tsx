@@ -82,7 +82,7 @@ export default function GershgorinCircles({}: SimulationComponentProps) {
   }, [matrix]);
 
   return (
-    <SimulationPanel title="Gershgorin Circles" caption="Each Gershgorin disc contains at least one eigenvalue. The center is the diagonal element, radius is the sum of off-diagonal absolute values in that row.">
+    <SimulationPanel title="Gershgorin Circles" caption="Every eigenvalue lies in at least one disc. Each disc is centered on a diagonal entry. Its radius is the sum of the absolute values of the other entries in that row.">
       <SimulationMain>
         <CanvasChart data={data} layout={layout} style={{ width: '100%', height: 320 }} />
       </SimulationMain>

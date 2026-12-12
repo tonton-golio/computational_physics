@@ -33,7 +33,7 @@ export default function CartPoleLearningCurves({}: SimulationComponentProps) {
   }, [episodes, noise]);
 
   return (
-    <SimulationPanel title="CartPole Learning Progress" caption="Episode duration improves as the policy learns to keep the pole balanced for longer horizons.">
+    <SimulationPanel title="CartPole Learning Progress" caption="A simulated trend and random fluctuations illustrate how the moving average smooths episode durations.">
       <SimulationConfig>
         <div>
           <SimulationLabel>Episodes: {episodes}</SimulationLabel>

@@ -39,7 +39,7 @@ export default function ValidationSplitDemo({}: SimulationComponentProps): React
   }, [epochs, trainPct, valPct, overfitStart, noiseFactor]);
 
   return (
-    <SimulationPanel title="Train / Validation / Test Split">
+    <SimulationPanel title="Train / Validation / Test Split" caption="The loss curves are illustrative. The validation set guides early stopping.">
       <SimulationConfig>
         <div className="grid grid-cols-1 gap-4 md:grid-cols-4">
           <div>

@@ -340,7 +340,7 @@ export default function ForwardBackwardPass({}: SimulationComponentProps): React
       <SimulationResults>
         <div className="text-sm text-[var(--text-muted)]">
           <div>Output: {net.output.toFixed(4)}</div>
-          <div>MSE Loss: {net.loss.toFixed(4)}</div>
+          <div>Half squared error: {net.loss.toFixed(4)}</div>
         </div>
       </SimulationResults>
     </SimulationPanel>

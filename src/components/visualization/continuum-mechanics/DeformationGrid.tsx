@@ -39,11 +39,11 @@ export default function DeformationGrid({}: SimulationComponentProps) {
     }
   };
 
-  // Deformation mapping: x' = (I + E) * x
+  // Upper triangular F with engineering shear γ = ∂uₓ/∂y.
   const deform = useCallback((x: number, y: number): [number, number] => {
     return [
       x * (1 + exx) + y * exy,
-      x * exy + y * (1 + eyy),
+      y * (1 + eyy),
     ];
   }, [exx, eyy, exy]);
 
@@ -169,7 +169,7 @@ export default function DeformationGrid({}: SimulationComponentProps) {
         </div>
         <div>
           <SimulationLabel>
-            &epsilon;<sub>xy</sub> (shear): {exy.toFixed(2)}
+            &gamma;<sub>xy</sub> (shear): {exy.toFixed(2)}
           </SimulationLabel>
           <Slider min={-0.5} max={0.5} step={0.01} value={[exy]}
             onValueChange={([v]) => { setExy(v); setPreset('custom'); }} className="w-full" />
@@ -181,8 +181,8 @@ export default function DeformationGrid({}: SimulationComponentProps) {
         </div>
       </SimulationMain>
       <p className="mt-3 text-xs text-[var(--text-muted)]">
-        The deformation gradient is F = I + &epsilon;. For small strains the
-        symmetric part gives stretch and the antisymmetric part gives rotation.
+        Simple shear shifts x by γ<sub>xy</sub> y and leaves y unchanged.
+        The pure shear preset stretches one axis and compresses the other.
       </p>
     </SimulationPanel>
   );

@@ -134,7 +134,7 @@ export default function VicsekFlocking({}: SimulationComponentProps) {
             <Slider
               min={0}
               max={6.28}
-              step={0.1}
+              step={0.01}
               value={[eta]}
               onValueChange={([v]) => setEta(v)}
               className="w-full"
@@ -209,7 +209,7 @@ export default function VicsekFlocking({}: SimulationComponentProps) {
               type: 'scatter' as const,
               mode: 'lines' as const,
               line: { color: '#ef4444', width: 1.5 },
-              name: `\u03B7 = ${eta.toFixed(1)}`,
+              name: `\u03B7 = ${eta.toFixed(2)}`,
             },
           ]}
           layout={{

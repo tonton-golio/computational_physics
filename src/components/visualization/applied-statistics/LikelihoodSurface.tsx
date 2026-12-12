@@ -70,7 +70,7 @@ export default function LikelihoodSurface({}: SimulationComponentProps) {
     traces.push({
       x: [bestMu], y: [bestSig], type: 'scatter', mode: 'markers',
       marker: { color: '#ffffff', size: 8, line: { width: 2, color: '#ef4444' } },
-      name: `MLE (mu=${bestMu.toFixed(2)}, sig=${bestSig.toFixed(2)})`,
+      name: `Grid maximum (mu=${bestMu.toFixed(2)}, sig=${bestSig.toFixed(2)})`,
     });
 
     return { contourTraces: traces, peakMu: bestMu, peakSig: bestSig };
@@ -105,7 +105,7 @@ export default function LikelihoodSurface({}: SimulationComponentProps) {
       </SimulationMain>
       <SimulationResults>
         <div className="text-sm text-[var(--text-muted)]">
-          MLE: mu = {peakMu.toFixed(2)}, sigma = {peakSig.toFixed(2)} | n = {dataPoints.length}
+          Grid maximum: mu = {peakMu.toFixed(2)}, sigma = {peakSig.toFixed(2)} | n = {dataPoints.length}
         </div>
       </SimulationResults>
     </SimulationPanel>

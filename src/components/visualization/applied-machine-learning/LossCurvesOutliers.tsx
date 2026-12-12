@@ -93,7 +93,7 @@ export default function LossCurvesOutliers({}: SimulationComponentProps): React.
   );
 
   return (
-    <SimulationPanel title="Loss Curves Under Outliers" caption="MSE (green) is dragged toward red outlier points. MAE (amber) and Huber (pink) stay anchored to the majority.">
+    <SimulationPanel title="Loss Curves Under Outliers" caption="Squared error gives large residuals more weight than absolute error. Huber loss changes from quadratic to linear at δ.">
       <SimulationConfig>
         <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
           <div>
@@ -181,7 +181,7 @@ export default function LossCurvesOutliers({}: SimulationComponentProps): React.
       />
 
         <div className="mt-3 text-xs text-[var(--text-muted)]">
-          Blue dots are clean data; red dots are outliers. Increase outlier strength to see MSE deviate.
+          Change δ to see how closely the Huber fit follows the other two fits.
         </div>
       </SimulationMain>
     </SimulationPanel>

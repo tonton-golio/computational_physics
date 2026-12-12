@@ -159,7 +159,7 @@ export default function ElasticWave({}: SimulationComponentProps) {
   }, [amplitude, frequency, damping, time, cNorm]);
 
   return (
-    <SimulationPanel title="1D Elastic Wave Propagation" caption="Visualize longitudinal elastic wave propagation in a 1D bar with fixed boundaries. The incident wave reflects at the far end with phase inversion (fixed boundary condition), creating standing-wave patterns.">
+    <SimulationPanel title="1D Elastic Wave Propagation" caption="A longitudinal wave enters at x = 0 and reflects with inverted displacement at the fixed end x = L.">
       <SimulationSettings>
         <SimulationPlayButton isRunning={isPlaying} onToggle={() => setIsPlaying(!isPlaying)} />
         <SimulationButton
@@ -172,7 +172,7 @@ export default function ElasticWave({}: SimulationComponentProps) {
         </SimulationButton>
         {!isPlaying && (
           <div className="flex items-center gap-2">
-            <SimulationLabel>Time:</SimulationLabel>
+            <SimulationLabel>Time (scaled):</SimulationLabel>
             <Slider
               min={0}
               max={10}
@@ -277,18 +277,17 @@ export default function ElasticWave({}: SimulationComponentProps) {
 
       <div className="mt-4 text-sm text-[var(--text-muted)] space-y-1">
         <p>
-          <strong className="text-[var(--text-muted)]">Blue solid:</strong> Superposition of
+          <strong className="text-[var(--text-muted)]">Solid:</strong> Superposition of
           incident and reflected waves (what you would physically observe).
         </p>
         <p>
-          <strong className="text-[var(--text-muted)]">Green dashed:</strong> Incident wave
-          traveling to the right. <strong className="text-[var(--text-muted)]">Red dotted:</strong>{' '}
+          <strong className="text-[var(--text-muted)]">Dashed:</strong> Incident wave
+          traveling to the right. <strong className="text-[var(--text-muted)]">Dotted:</strong>{' '}
           Reflected wave traveling to the left with inverted phase.
         </p>
         <p>
-          <strong className="text-[var(--text-muted)]">Orange bars:</strong> Fixed boundary
-          conditions at x = 0 and x = L. Increasing damping attenuates the wave
-          exponentially with distance.
+          At x = L the incident and reflected displacements cancel.
+          Damping attenuates the wave exponentially with distance.
         </p>
       </div>
     </SimulationPanel>

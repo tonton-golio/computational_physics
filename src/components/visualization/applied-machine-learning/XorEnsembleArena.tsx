@@ -315,7 +315,7 @@ export default function XorEnsembleArena({}: SimulationComponentProps): React.Re
       </SimulationMain>
       <SimulationResults>
         <div className="rounded bg-[var(--surface-2,#27272a)] px-3 py-1.5 text-sm font-medium text-[var(--text-strong)]">
-          Accuracy: {(accuracy * 100).toFixed(1)}%
+          Training accuracy: {(accuracy * 100).toFixed(1)}%
         </div>
       </SimulationResults>
     </SimulationPanel>

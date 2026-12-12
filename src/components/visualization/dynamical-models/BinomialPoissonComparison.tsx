@@ -22,7 +22,7 @@ export default function BinomialPoissonComparison({}: SimulationComponentProps) 
     const maxK = Math.max(20, Math.ceil(mean * 2.8));
     const ks = Array.from({ length: maxK + 1 }, (_, i) => i);
     const binom = ks.map((k) =>
-      k > n
+      p === 1 ? Number(k === n) : k > n
         ? 0
         : Math.exp(logFactorial(n) - logFactorial(k) - logFactorial(n - k) + k * Math.log(p) + (n - k) * Math.log(1 - p))
     );
@@ -35,11 +35,11 @@ export default function BinomialPoissonComparison({}: SimulationComponentProps) 
       <SimulationConfig>
         <div>
           <SimulationLabel>n (trials): {n}</SimulationLabel>
-          <Slider value={[n]} onValueChange={([v]) => setN(v)} min={10} max={200} step={5} />
+          <Slider value={[n]} onValueChange={([v]) => { setN(v); setMean(m => Math.min(m, v)); }} min={10} max={200} step={5} />
         </div>
         <div>
-          <SimulationLabel>lambda = n p: {mean.toFixed(1)}</SimulationLabel>
-          <Slider value={[mean]} onValueChange={([v]) => setMean(v)} min={1} max={20} step={0.5} />
+          <SimulationLabel>λ = np: {mean.toFixed(1)}</SimulationLabel>
+          <Slider value={[mean]} onValueChange={([v]) => setMean(v)} min={1} max={Math.min(20, n)} step={0.5} />
         </div>
       </SimulationConfig>
       <SimulationMain>

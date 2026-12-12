@@ -57,12 +57,8 @@ export default function EntropyDemo({}: SimulationComponentProps) {
       fxCont.push(gaussPdf(x, loc, scale));
     }
 
-    let H_continuous = 0;
-    for (let i = 0; i < nPts; i++) {
-      if (fxCont[i] > 1e-15) {
-        H_continuous -= fxCont[i] * Math.log2(fxCont[i]) * dx;
-      }
-    }
+    // The full Gaussian entropy is independent of the displayed x range.
+    const H_continuous = 0.5 * Math.log2(2 * Math.PI * Math.E * scale ** 2);
 
     // Build histogram bins for discrete
     const minVal = Math.min(...xDiscrete);

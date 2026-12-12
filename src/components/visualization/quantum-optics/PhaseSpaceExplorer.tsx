@@ -92,7 +92,7 @@ function computeWigner(
           const a = alpha_re; // Use only real alpha for cat
           const x0 = Math.sqrt(2) * a;
           // W = (1/pi) * [exp(-(x-x0)^2 - p^2) + exp(-(x+x0)^2 - p^2)
-          //   + 2*cos(2*p*x0*sqrt(2)) * exp(-x^2 - p^2)]  / normalization
+          //   + 2*cos(2*p*x0) * exp(-x^2 - p^2)]  / normalization
           const norm = 2 * (1 + Math.exp(-2 * a * a)); // <cat|cat>
           const g1 = Math.exp(-((x - x0) ** 2) - p * p);
           const g2 = Math.exp(-((x + x0) ** 2) - p * p);
@@ -261,17 +261,19 @@ export default function PhaseSpaceExplorer({}: SimulationComponentProps) {
   const [nState, setNState] = useState(1);
 
   const N = 100;
-  const range = 5;
-  const maxPhoton = 20;
+  const amplitude = stateType === 'coherent' ? Math.hypot(alphaRe, alphaIm)
+    : stateType === 'cat' ? Math.abs(alphaRe) : 0;
+  const range = Math.max(5, Math.SQRT2 * amplitude + 2.5);
+  const maxPhoton = stateType === 'squeezed' ? 100 : Math.max(20, Math.ceil(amplitude ** 2 + 5 * amplitude));
 
   const { W, xvec, pvec } = useMemo(() => {
     const compute = displayMode === 'wigner' ? computeWigner : computeQ;
     return compute(stateType, alphaRe, alphaIm, squeezeR, squeezeTheta, nState, N, range);
-  }, [stateType, displayMode, alphaRe, alphaIm, squeezeR, squeezeTheta, nState]);
+  }, [stateType, displayMode, alphaRe, alphaIm, squeezeR, squeezeTheta, nState, range]);
 
   const { ns, probs } = useMemo(() => {
     return computePhotonDist(stateType, alphaRe, alphaIm, squeezeR, nState, maxPhoton);
-  }, [stateType, alphaRe, alphaIm, squeezeR, nState]);
+  }, [stateType, alphaRe, alphaIm, squeezeR, nState, maxPhoton]);
 
   const showAlpha = stateType === 'coherent' || stateType === 'cat';
   const showSqueeze = stateType === 'squeezed';
@@ -324,10 +326,10 @@ export default function PhaseSpaceExplorer({}: SimulationComponentProps) {
                 <SimulationLabel>Re(alpha): {alphaRe.toFixed(2)}</SimulationLabel>
                 <Slider value={[alphaRe]} onValueChange={(v) => setAlphaRe(v[0])} min={-4} max={4} step={0.1} className="w-full" />
               </div>
-              <div>
+              {stateType === 'coherent' && <div>
                 <SimulationLabel>Im(alpha): {alphaIm.toFixed(2)}</SimulationLabel>
                 <Slider value={[alphaIm]} onValueChange={(v) => setAlphaIm(v[0])} min={-4} max={4} step={0.1} className="w-full" />
-              </div>
+              </div>}
             </>
           )}
           {showSqueeze && (

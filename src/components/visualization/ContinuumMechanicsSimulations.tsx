@@ -34,6 +34,7 @@ function StressStrainSim({ }: SimulationComponentProps) {
     maxStrain: 0.05, // 5%
     numPoints: 100
   });
+  const referenceStress = 0.25; // GPa
   // Bisection method to solve for sigma given epsilon
   const solveSigma = useCallback((epsilon: number, E: number, alpha: number, n: number): number => {
     if (epsilon === 0) return 0;
@@ -43,7 +44,7 @@ function StressStrainSim({ }: SimulationComponentProps) {
     for (let i = 0; i < 100; i++) {
       mid = (low + high) / 2;
       const elastic = mid / E;
-      const plastic = alpha * Math.pow(mid / E, n);
+      const plastic = alpha * Math.pow(mid / referenceStress, n);
       const calcEpsilon = elastic + plastic;
       if (calcEpsilon < epsilon) {
         low = mid;
@@ -153,7 +154,7 @@ function StressStrainSim({ }: SimulationComponentProps) {
       </SimulationMain>
       <div className="mt-4 text-sm text-[var(--text-muted)]">
         <p>The linear curve follows Hooke&apos;s law: &sigma; = E&epsilon;</p>
-        <p>The nonlinear curve uses the Ramberg-Osgood model: &epsilon; = &sigma;/E + &alpha;(&sigma;/E)^n</p>
+        <p>The nonlinear curve uses the Ramberg-Osgood model: &epsilon; = &sigma;/E + &alpha;(&sigma;/&sigma;₀)ⁿ with &sigma;₀ = {referenceStress} GPa.</p>
       </div>
     </div>
   );

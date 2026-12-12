@@ -100,7 +100,7 @@ export default function ErrorVsH({}: SimulationComponentProps) {
   }, [chosen, machineEps]);
 
   return (
-    <SimulationPanel title="Numerical Error vs Step Size h" caption="Truncation error shrinks with h, but roundoff error grows. Watch the two forces fight on a log-log plot. The sweet spot is the V-shaped minimum.">
+    <SimulationPanel title="Numerical Error vs Step Size h" caption="Compare the error minima for three finite differences. At very small h, cancellation can magnify roundoff.">
       <SimulationSettings>
         <div>
           <SimulationLabel>Function</SimulationLabel>

@@ -265,11 +265,9 @@ export default function PhasePlanePortrait({}: SimulationComponentProps) {
       <div className="mt-4 border-l-4 border-blue-500 pl-4 text-sm text-[var(--text-muted)]">
         <p className="font-medium text-[var(--text-strong)] mb-1">What to notice</p>
         <p>
-          The <span style={{ color: '#ef4444' }}>red dashed line</span> is the prey nullcline (where dx/dt = 0)
-          and the <span style={{ color: '#3b82f6' }}>blue dashed line</span> is the predator nullcline (where dy/dt = 0).
-          They intersect at the fixed point. All trajectories orbit this point in closed loops &mdash;
-          the Lotka-Volterra system conserves a quantity and never spirals inward or outward.
-          The grey arrows show the direction of flow at each point in the phase plane.
+          The horizontal dashed line marks zero prey growth and the vertical one
+          marks zero predator growth. In the positive quadrant, nonstationary
+          trajectories form closed orbits around their intersection.
         </p>
       </div>
     </SimulationPanel>

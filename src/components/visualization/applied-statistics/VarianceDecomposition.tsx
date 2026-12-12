@@ -17,7 +17,6 @@ export default function VarianceDecomposition({}: SimulationComponentProps) {
     const baseMeans = [5, 5, 5];
     const offsets = [-1, 0, 1];
     const means = baseMeans.map((m, i) => m + offsets[i] * groupSpread);
-    const grandMean = means.reduce((a, b) => a + b, 0) / nGroups;
 
     const allData: number[][] = [];
     // Deterministic "noise" via sine pattern for reproducibility
@@ -31,6 +30,7 @@ export default function VarianceDecomposition({}: SimulationComponentProps) {
     }
 
     const gMeans = allData.map((g) => g.reduce((a, b) => a + b, 0) / g.length);
+    const grandMean = gMeans.reduce((a, b) => a + b, 0) / nGroups;
     let between = 0;
     let within = 0;
     for (let g = 0; g < nGroups; g++) {

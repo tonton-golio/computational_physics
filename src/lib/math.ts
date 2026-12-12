@@ -2,6 +2,14 @@
  * Shared math utilities used across simulation components.
  */
 
+/** Fraction of [-1,1]^d occupied by the Euclidean unit ball, for integer d ≥ 1.
+ * V_d = (2π/d) V_{d-2}, while the cube volume quadruples every two dimensions. */
+export function unitBallFraction(d: number): number {
+  let fraction = 1;
+  for (let k = d; k >= 2; k -= 2) fraction *= Math.PI / (2 * k);
+  return fraction;
+}
+
 /** Generate `n` evenly spaced values from `start` to `stop` (inclusive). */
 export function linspace(start: number, stop: number, n: number): number[] {
   if (n <= 1) return [start];

@@ -53,7 +53,7 @@ function simulate(bufferSize: number, batchSize: number, steps: number, seed: nu
   const bufferIdx: number[] = [];
   for (let i = 0; i < Math.min(bufferSize, steps); i++) {
     bufferIdx.push(i);
-    bufferAge.push(bufferStart + i);
+    bufferAge.push(bufferStart + i + 1);
   }
 
   // Sampled batch: random indices from the buffer
@@ -73,7 +73,7 @@ export default function ReplayBufferExplorer({}: SimulationComponentProps) {
   const [steps, setSteps] = useState(300);
   const [seed, setSeed] = useState(17);
 
-  const { lossTraces, bufferTraces } = useMemo(() => {
+  const { lossTraces, bufferTraces, actualBatch } = useMemo(() => {
     const sim = simulate(bufferSize, batchSize, steps, seed);
     const x = Array.from({ length: steps }, (_, i) => i + 1);
 
@@ -99,16 +99,16 @@ export default function ReplayBufferExplorer({}: SimulationComponentProps) {
 
     const bufferTraces: ChartTrace[] = [
       { x: barX, y: barY, type: 'bar',
-        marker: { color: barColors }, name: 'Transition age (yellow = sampled)' },
+        marker: { color: barColors }, name: 'Transition step (highlighted = sampled)' },
     ];
 
-    return { lossTraces, bufferTraces };
+    return { lossTraces, bufferTraces, actualBatch: sim.actualBatch };
   }, [bufferSize, batchSize, steps, seed]);
 
   const handleResample = useCallback(() => setSeed((s) => s + 1), []);
 
   return (
-    <SimulationPanel title="Experience Replay Buffer Explorer" caption="A circular buffer stores transitions (s, a, r, s'). Training samples random mini-batches, breaking temporal correlation and stabilizing learning.">
+    <SimulationPanel title="Experience Replay Buffer Explorer" caption="A circular buffer stores transitions (s, a, r, s'). Random batches can reduce temporal correlation. The loss curves are illustrative.">
       <SimulationSettings>
         <SimulationButton variant="primary" onClick={handleResample}>
           Re-sample
@@ -120,7 +120,7 @@ export default function ReplayBufferExplorer({}: SimulationComponentProps) {
           <Slider value={[bufferSize]} onValueChange={([v]) => setBufferSize(v)} min={50} max={1000} step={50} />
         </div>
         <div>
-          <SimulationLabel>Batch size: {batchSize}</SimulationLabel>
+          <SimulationLabel>Requested batch: {batchSize} · drawn: {actualBatch}</SimulationLabel>
           <Slider value={[batchSize]} onValueChange={([v]) => setBatchSize(v)} min={8} max={128} step={8} />
         </div>
         <div>
@@ -137,7 +137,7 @@ export default function ReplayBufferExplorer({}: SimulationComponentProps) {
       }} style={{ width: '100%' }} />
       <div className="mt-4" />
       <CanvasChart data={bufferTraces} layout={{
-        title: { text: 'Buffer contents (yellow bars = sampled for current batch)' },
+        title: { text: 'Buffer contents (subset of slots)' },
         xaxis: { title: { text: 'buffer slot' } },
         yaxis: { title: { text: 'transition timestep' } },
         height: 260,

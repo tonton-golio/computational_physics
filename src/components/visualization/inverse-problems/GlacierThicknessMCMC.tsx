@@ -65,7 +65,7 @@ function percentile(values: number[], p: number): number {
 
 export default function GlacierThicknessMCMC({}: SimulationComponentProps) {
   const [nWalkers, setNWalkers] = useState(6);
-  const [nSteps, setNSteps] = useState(450);
+  const [nSteps, setNSteps] = useState(460);
   const [burnIn, setBurnIn] = useState(140);
   const [proposalStd, setProposalStd] = useState(14);
   const [smoothnessWeight, setSmoothnessWeight] = useState(0.15);
@@ -170,14 +170,14 @@ export default function GlacierThicknessMCMC({}: SimulationComponentProps) {
           </div>
           <div>
             <SimulationLabel className="text-[var(--text-muted)] text-xs">Steps: {nSteps}</SimulationLabel>
-            <Slider min={160} max={1500} step={20} value={[nSteps]} onValueChange={([v]) => setNSteps(v)} />
+            <Slider min={160} max={1500} step={20} value={[nSteps]} onValueChange={([v]) => { setNSteps(v); setBurnIn(b => Math.min(b, v - 10)); }} />
           </div>
           <div>
             <SimulationLabel className="text-[var(--text-muted)] text-xs">Burn-in: {burnIn}</SimulationLabel>
-            <Slider min={20} max={700} step={10} value={[burnIn]} onValueChange={([v]) => setBurnIn(v)} />
+            <Slider min={20} max={Math.min(700, nSteps - 10)} step={10} value={[burnIn]} onValueChange={([v]) => setBurnIn(v)} />
           </div>
           <div>
-            <SimulationLabel className="text-[var(--text-muted)] text-xs">Proposal: {proposalStd}</SimulationLabel>
+            <SimulationLabel className="text-[var(--text-muted)] text-xs">Proposal (m): {proposalStd}</SimulationLabel>
             <Slider min={2} max={80} step={1} value={[proposalStd]} onValueChange={([v]) => setProposalStd(v)} />
           </div>
           <div>
@@ -185,7 +185,7 @@ export default function GlacierThicknessMCMC({}: SimulationComponentProps) {
             <Slider min={0} max={1} step={0.01} value={[smoothnessWeight]} onValueChange={([v]) => setSmoothnessWeight(v)} />
           </div>
           <div>
-            <SimulationLabel className="text-[var(--text-muted)] text-xs">Kernel width: {kernelWidth}</SimulationLabel>
+            <SimulationLabel className="text-[var(--text-muted)] text-xs">Kernel width (m): {kernelWidth}</SimulationLabel>
             <Slider min={120} max={700} step={10} value={[kernelWidth]} onValueChange={([v]) => setKernelWidth(v)} />
           </div>
           <div>

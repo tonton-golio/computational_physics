@@ -2,26 +2,31 @@ import { expect, test } from '@playwright/test';
 
 test.use({ viewport: { width: 375, height: 812 } });
 
-test('the mobile cover animates, pauses and resets without losing its tracer', async ({ page }) => {
-  const errors: Error[] = [];
-  page.on('pageerror', (error) => errors.push(error));
+test('the mobile cover links to four illustrated experiments by keyboard', async ({ page }) => {
   await page.goto('/');
-  const pause = page.getByRole('button', { name: 'Pause trajectory' });
-  await expect(pause).toBeVisible();
-  const canvas = page.locator('.orbit canvas');
-  const frame = () => canvas.evaluate((el: HTMLCanvasElement) => el.toDataURL());
-  await expect
-    .poll(() => canvas.evaluate((el: HTMLCanvasElement) => el.width))
-    .toBeGreaterThan(300);
-  const initial = await frame();
-  await expect.poll(async () => (await frame()) !== initial).toBe(true);
-  await pause.click();
-  await expect(page.getByRole('button', { name: 'Play trajectory' })).toBeVisible();
-  await page.locator('#rho').press('ArrowRight');
-  await expect(page.locator('#rho')).toHaveValue('29');
-  await page.locator('.orbit button').filter({ hasText: 'Reset' }).click();
-  await expect(page.locator('#rho')).toHaveValue('28');
-  expect(errors).toEqual([]);
+  const featured = page.getByRole('region', { name: 'Featured experiments' });
+  const links = featured.getByRole('link');
+  await expect(links).toHaveCount(4);
+  await expect(featured.locator('svg')).toHaveCount(4);
+  await expect(page.locator('canvas')).toHaveCount(0);
+  const destinations = await links.evaluateAll((items) =>
+    items.map((item) => item.getAttribute('href'))
+  );
+  expect(new Set(destinations).size).toBe(4);
+  for (const href of destinations) expect(href).toMatch(/^\/simulations\?id=[a-z0-9-]+#player$/);
+
+  await page.getByRole('link', { name: 'All simulations' }).focus();
+  await page.keyboard.press('Tab');
+  await expect(links.first()).toBeFocused();
+  await page.keyboard.press('Enter');
+  const sim = page.locator('[data-simulation="percolation"]');
+  await expect(sim).toBeVisible();
+  const probability = sim.getByRole('slider', { name: 'Occupation probability' });
+  await probability.press('Home');
+  await expect(sim.getByRole('status')).toContainText('Spanning clusters · 0');
+  await sim.getByRole('button', { name: 'Honeycomb' }).click();
+  await probability.press('End');
+  await expect(sim.getByRole('status')).toContainText('Spanning clusters · 1');
 });
 
 test('mobile navigation, gallery and reader fit both themes', async ({ page }) => {

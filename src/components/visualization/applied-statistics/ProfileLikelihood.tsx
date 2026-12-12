@@ -101,7 +101,7 @@ export default function ProfileLikelihood({}: SimulationComponentProps) {
       </SimulationMain>
       <SimulationResults>
         <div className="text-sm text-[var(--text-muted)]">
-          MLE: mu = {mle.toFixed(3)} | 68% CI: [{ci68[0].toFixed(2)}, {ci68[1].toFixed(2)}] | 95% CI: [{ci95[0].toFixed(2)}, {ci95[1].toFixed(2)}]
+          MLE: mu = {mle.toFixed(3)} | Approx. 68% CI: [{ci68[0].toFixed(2)}, {ci68[1].toFixed(2)}] | Approx. 95% CI: [{ci95[0].toFixed(2)}, {ci95[1].toFixed(2)}]
         </div>
       </SimulationResults>
     </SimulationPanel>

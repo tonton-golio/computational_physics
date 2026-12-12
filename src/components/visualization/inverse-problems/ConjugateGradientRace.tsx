@@ -217,8 +217,7 @@ export default function ConjugateGradientRace({}: SimulationComponentProps) {
         />
       </div>
       <p className="text-[var(--text-soft)] text-xs mt-2">
-        For a 2D quadratic, CG converges in exactly 2 steps regardless of condition number.
-        SD zigzags more as the condition number increases.
+        Start on a coordinate axis. Both methods can reach the minimum in one step.
       </p>
       </SimulationMain>
       <SimulationResults>

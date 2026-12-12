@@ -145,7 +145,7 @@ export default function VerticalFaultMCMC({}: SimulationComponentProps) {
   }, [nWalkers, nSteps, burnIn, proposalH, proposalRho, beta, seed]);
 
   return (
-    <SimulationPanel title="Vertical Fault (MCMC Inversion)" caption="Infer slab heights and density contrasts from observed gravity-gradient data using Metropolis-Hastings sampling. This modernized version preserves the old assignment intent while exposing core MCMC controls.">
+    <SimulationPanel title="Vertical Fault (MCMC Inversion)" caption="Infer slab heights and density contrasts from observed gravity-gradient data using Metropolis-Hastings sampling.">
       <SimulationConfig>
         <div className="grid grid-cols-2 lg:grid-cols-7 gap-3">
           <div>
@@ -154,18 +154,18 @@ export default function VerticalFaultMCMC({}: SimulationComponentProps) {
           </div>
           <div>
             <SimulationLabel className="text-[var(--text-muted)] text-xs">Steps: {nSteps}</SimulationLabel>
-            <Slider min={120} max={1200} step={20} value={[nSteps]} onValueChange={([v]) => setNSteps(v)} />
+            <Slider min={120} max={1200} step={20} value={[nSteps]} onValueChange={([v]) => { setNSteps(v); setBurnIn(b => Math.min(b, v - 10)); }} />
           </div>
           <div>
             <SimulationLabel className="text-[var(--text-muted)] text-xs">Burn-in: {burnIn}</SimulationLabel>
-            <Slider min={20} max={500} step={10} value={[burnIn]} onValueChange={([v]) => setBurnIn(v)} />
+            <Slider min={20} max={Math.min(500, nSteps - 10)} step={10} value={[burnIn]} onValueChange={([v]) => setBurnIn(v)} />
           </div>
           <div>
-            <SimulationLabel className="text-[var(--text-muted)] text-xs">Height step: {proposalH}</SimulationLabel>
+            <SimulationLabel className="text-[var(--text-muted)] text-xs">Height step (m): {proposalH}</SimulationLabel>
             <Slider min={30} max={1200} step={10} value={[proposalH]} onValueChange={([v]) => setProposalH(v)} />
           </div>
           <div>
-            <SimulationLabel className="text-[var(--text-muted)] text-xs">Density step: {proposalRho}</SimulationLabel>
+            <SimulationLabel className="text-[var(--text-muted)] text-xs">Density step (kg/m³): {proposalRho}</SimulationLabel>
             <Slider min={5} max={300} step={5} value={[proposalRho]} onValueChange={([v]) => setProposalRho(v)} />
           </div>
           <div>

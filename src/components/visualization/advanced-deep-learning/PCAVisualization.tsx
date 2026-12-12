@@ -38,7 +38,7 @@ export default function PCAVisualization({}: SimulationComponentProps) {
     const pts: { x: number; y: number; cluster: number }[] = [];
     const pointsPerCluster = Math.floor(nPoints / nClusters);
     for (let c = 0; c < nClusters; c++) {
-      for (let i = 0; i < pointsPerCluster; i++) {
+      for (let i = 0; i < pointsPerCluster + Number(c < nPoints % nClusters); i++) {
         pts.push({
           x: clusterCenters[c][0] + gaussianPair(rng)[0] * spread,
           y: clusterCenters[c][1] + gaussianPair(rng)[0] * spread,
@@ -212,7 +212,7 @@ export default function PCAVisualization({}: SimulationComponentProps) {
           </div>
           <div>
             <SimulationLabel className="block text-sm text-[var(--text-muted)] mb-1">
-              Points per Cluster: {Math.floor(nPoints / nClusters)}
+              Total points: {nPoints}
             </SimulationLabel>
             <Slider min={30} max={200} step={10} value={[nPoints]} onValueChange={([v]) => setNPoints(v)} className="w-full" />
           </div>

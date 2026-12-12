@@ -107,8 +107,8 @@ export default function CliffWalking({}: SimulationComponentProps) {
     const qSmooth = smooth(ql.rewards, 20);
 
     const rewardTraces: ChartTrace[] = [
-      { x, y: sSmooth, type: 'scatter', mode: 'lines', name: 'SARSA (safe path)', line: { color: '#facc15', width: 2 } },
-      { x, y: qSmooth, type: 'scatter', mode: 'lines', name: 'Q-learning (optimal path)', line: { color: '#4ade80', width: 2 } },
+      { x, y: sSmooth, type: 'scatter', mode: 'lines', name: 'SARSA', line: { color: '#facc15', width: 2 } },
+      { x, y: qSmooth, type: 'scatter', mode: 'lines', name: 'Q-learning', line: { color: '#4ade80', width: 2 } },
     ];
 
     const pathTraces: ChartTrace[] = [
@@ -131,7 +131,7 @@ export default function CliffWalking({}: SimulationComponentProps) {
   const handleResample = useCallback(() => setSeed((s) => s + 1), []);
 
   return (
-    <SimulationPanel title="Cliff Walking: SARSA vs Q-Learning" caption="SARSA learns a safe path away from the cliff (accounting for its own exploration), while Q-learning finds the optimal path along the cliff edge.">
+    <SimulationPanel title="Cliff Walking: SARSA vs Q-Learning" caption="SARSA accounts for exploratory actions and can favor a safer path. Q-learning targets the greedy policy, which can run along the cliff edge.">
       <SimulationSettings>
         <SimulationButton variant="primary" onClick={handleResample}>
           Re-sample

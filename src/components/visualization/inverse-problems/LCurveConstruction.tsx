@@ -141,9 +141,8 @@ export default function LCurveConstruction({}: SimulationComponentProps) {
       <div className="mt-4 border-l-4 border-blue-500 pl-4 text-sm text-[var(--text-muted)]">
         <p className="font-medium text-[var(--text-strong)] mb-1">What to notice</p>
         <p>
-          The L-curve bends sharply at the corner (gold diamond). Under-regularized solutions (red)
-          oscillate wildly from noise amplification. Over-regularized solutions (purple) are featureless.
-          The corner picks the optimal compromise. Increase noise to see the corner shift rightward.
+          The corner estimates a compromise between a small residual and a small model norm.
+          Compare its reconstruction with the true model as you vary the noise.
         </p>
       </div>
       </SimulationMain>

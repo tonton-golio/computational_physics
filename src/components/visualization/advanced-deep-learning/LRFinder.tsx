@@ -62,7 +62,7 @@ export default function LRFinder({}: SimulationComponentProps) {
   };
 
   return (
-    <SimulationPanel title="Learning Rate Range Test">
+    <SimulationPanel title="Learning Rate Range Test" caption="This simulated range test illustrates how to select a candidate learning rate.">
       <SimulationConfig>
         <div className="space-y-4">
           <div>

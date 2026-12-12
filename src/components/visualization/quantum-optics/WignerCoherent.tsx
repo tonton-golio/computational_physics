@@ -21,7 +21,7 @@ export default function WignerCoherent({}: SimulationComponentProps) {
   const [show3D, setShow3D] = useState(false);
 
   const { xvec, pvec, W } = useMemo(() => {
-    const plotRange = 6;
+    const plotRange = Math.max(6, Math.SQRT2 * Math.max(Math.abs(realAlpha), Math.abs(imagAlpha)) + 2.5);
     const N = 120;
     const xvec = Array.from({ length: N }, (_, i) => -plotRange + (2 * plotRange * i) / (N - 1));
     const pvec = Array.from({ length: N }, (_, i) => -plotRange + (2 * plotRange * i) / (N - 1));

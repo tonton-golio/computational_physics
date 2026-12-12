@@ -10,29 +10,18 @@ import type { SimulationComponentProps } from '@/shared/types/simulation';
 export default function ConvergenceComparison({}: SimulationComponentProps) {
   const { data, layout } = useMemo(() => {
     const iterations = 20;
-    const trueEigenvalue = 5;
-
-    // Power method: linear convergence
-    const powerMethod = Array.from({ length: iterations }, (_, i) =>
-      trueEigenvalue - 2 * Math.exp(-0.3 * i)
-    );
-
-    // Inverse iteration: linear but faster
-    const inverseIter = Array.from({ length: iterations }, (_, i) =>
-      trueEigenvalue - 1.5 * Math.exp(-0.5 * i)
-    );
-
-    // Rayleigh quotient: cubic convergence
-    const rayleigh = Array.from({ length: iterations }, (_, i) =>
-      i < 5 ? trueEigenvalue - Math.exp(-0.8 * i * i) : trueEigenvalue
-    );
+    // Illustrate eₖ₊₁ = c eₖ and eₖ₊₁ = eₖ³ with a common starting error.
+    const powerMethod = Array.from({ length: iterations }, (_, i) => 0.8 * Math.exp(-0.3 * i));
+    const inverseIter = Array.from({ length: iterations }, (_, i) => 0.8 * Math.exp(-0.5 * i));
+    const rayleigh = Array.from({ length: iterations }, (_, i) => 0.8 ** (3 ** i))
+      .filter(error => error >= 1e-15);
 
     const x = Array.from({ length: iterations }, (_, i) => i);
 
     const data = [
       {
         x,
-        y: powerMethod.map(v => Math.abs(v - trueEigenvalue)),
+        y: powerMethod,
         type: 'scatter' as const,
         mode: 'lines+markers' as const,
         line: { color: COLORS.primary, width: 2 },
@@ -41,7 +30,7 @@ export default function ConvergenceComparison({}: SimulationComponentProps) {
       },
       {
         x,
-        y: inverseIter.map(v => Math.abs(v - trueEigenvalue)),
+        y: inverseIter,
         type: 'scatter' as const,
         mode: 'lines+markers' as const,
         line: { color: COLORS.secondary, width: 2 },
@@ -49,8 +38,8 @@ export default function ConvergenceComparison({}: SimulationComponentProps) {
         name: 'Inverse Iteration (linear)',
       },
       {
-        x,
-        y: rayleigh.map(v => Math.abs(v - trueEigenvalue) + 1e-15),
+        x: x.slice(0, rayleigh.length),
+        y: rayleigh,
         type: 'scatter' as const,
         mode: 'lines+markers' as const,
         line: { color: COLORS.tertiary, width: 2 },
@@ -69,7 +58,7 @@ export default function ConvergenceComparison({}: SimulationComponentProps) {
   }, []);
 
   return (
-    <SimulationPanel title="Eigenvalue Algorithm Convergence" caption="Rayleigh quotient iteration achieves cubic convergence, dramatically faster than the linear convergence of power method.">
+    <SimulationPanel title="Eigenvalue Algorithm Convergence" caption="These model error sequences illustrate linear and cubic convergence. For a real symmetric matrix, Rayleigh quotient iteration can converge cubically near a simple eigenpair.">
       <SimulationMain>
         <CanvasChart data={data} layout={layout} style={{ width: '100%', height: 320 }} />
       </SimulationMain>

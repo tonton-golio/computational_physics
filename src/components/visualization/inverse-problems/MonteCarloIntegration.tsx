@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useMemo } from 'react';
+import { unitBallFraction } from '@/lib/math';
 import { Slider } from '@/components/ui/slider';
 import { CanvasChart } from '@/components/ui/canvas-chart';
 import { SimulationPanel, SimulationConfig, SimulationResults, SimulationLabel } from '@/components/ui/simulation-panel';
@@ -76,31 +77,8 @@ export default function MonteCarloIntegration({}: SimulationComponentProps) {
     }
 
     // Theoretical volume fraction for different dimensions (p=2 norm)
-    const dimRange: number[] = [];
-    const theoreticalFrac: number[] = [];
-    for (let d = 2; d <= 10; d++) {
-      dimRange.push(d);
-      // Volume of unit ball in d dimensions: pi^(d/2) / Gamma(d/2 + 1)
-      // Fraction = V_ball / V_cube = pi^(d/2) / (2^d * Gamma(d/2 + 1))
-      const halfD = d / 2;
-      let gamma: number;
-      if (d % 2 === 0) {
-        // Gamma(n+1) = n!
-        let fac = 1;
-        for (let k = 1; k < halfD; k++) fac *= k;
-        gamma = fac;
-      } else {
-        // Gamma(n+0.5) = (2n)! * sqrt(pi) / (4^n * n!)
-        const n = Math.floor(halfD);
-        let fac2n = 1;
-        for (let k = 1; k <= 2 * n; k++) fac2n *= k;
-        let facn = 1;
-        for (let k = 1; k <= n; k++) facn *= k;
-        gamma = fac2n * Math.sqrt(Math.PI) / (Math.pow(4, n) * facn);
-      }
-      const vol = Math.pow(Math.PI, halfD) / gamma;
-      theoreticalFrac.push(vol / Math.pow(2, d));
-    }
+    const dimRange = Array.from({ length: 9 }, (_, i) => i + 2);
+    const theoreticalFrac = dimRange.map(unitBallFraction);
 
     return {
       xInside, yInside, xOutside, yOutside,
@@ -111,7 +89,7 @@ export default function MonteCarloIntegration({}: SimulationComponentProps) {
   }, [nPoints, nDim, pNorm]);
 
   return (
-    <SimulationPanel title="Monte Carlo Integration: Hypersphere in Hypercube" caption="Estimate the volume of a unit hypersphere by random sampling. Points inside the unit ball (under the chosen p-norm) are shown in green; points outside are shown in gold. In 2D with p=2, this is a classic way to estimate pi.">
+    <SimulationPanel title="Monte Carlo volume of a unit ball" caption="Count points with Σ |xᵢ|ᵖ ≤ 1. The reference curve uses p = 2. In two dimensions the corresponding area is π.">
       <SimulationConfig>
         <div className="grid grid-cols-3 gap-4">
           <div>
@@ -131,7 +109,7 @@ export default function MonteCarloIntegration({}: SimulationComponentProps) {
             />
           </div>
           <div>
-            <SimulationLabel className="text-[var(--text-muted)] text-sm">p-norm: {pNorm.toFixed(1)}</SimulationLabel>
+            <SimulationLabel className="text-[var(--text-muted)] text-sm">Exponent p: {pNorm.toFixed(1)}</SimulationLabel>
             <Slider
               min={0.5} max={8} step={0.1} value={[pNorm]}
               onValueChange={([v]) => setPNorm(v)}
@@ -189,13 +167,13 @@ export default function MonteCarloIntegration({}: SimulationComponentProps) {
               type: 'scatter' as const,
               mode: 'markers' as const,
               marker: { color: '#22d3ee', size: 12, symbol: 'star' },
-              name: `MC estimate (d=${nDim})`,
+              name: `MC estimate (p=${pNorm.toFixed(1)})`,
             },
           ]}
           layout={{
             title: { text: 'Fraction Inside vs Dimension' },
             xaxis: { title: { text: 'Number of dimensions' } },
-            yaxis: { title: { text: 'Fraction inside unit sphere' }, type: 'log' },
+            yaxis: { title: { text: 'Fraction inside' }, type: 'log' },
             height: 450,
             legend: { x: 0.5, y: 0.98 },
             margin: { t: 40, b: 50, l: 60, r: 20 },
@@ -205,8 +183,8 @@ export default function MonteCarloIntegration({}: SimulationComponentProps) {
       </div>
 
       <p className="text-[var(--text-soft)] text-xs mt-3">
-        As the number of dimensions grows, the volume of the hypersphere shrinks dramatically relative to the cube.
-        This is the curse of dimensionality: high-dimensional spaces are mostly empty corners.
+        At fixed p the fraction falls with dimension. If no point lands inside, the estimate
+        is zero and cannot appear on the logarithmic axis.
       </p>
       </SimulationMain>
       <SimulationResults>
@@ -220,7 +198,7 @@ export default function MonteCarloIntegration({}: SimulationComponentProps) {
           <div className="text-[var(--text-strong)] font-mono">{result.fraction.toFixed(6)}</div>
         </div>
         <div className="bg-[var(--surface-2)] rounded p-3">
-          <div className="text-[var(--text-soft)]">Est. sphere volume</div>
+          <div className="text-[var(--text-soft)]">Est. ball volume</div>
           <div className="text-[var(--text-strong)] font-mono">{result.sphereVolume.toFixed(6)}</div>
         </div>
         {result.piEstimate !== null && (

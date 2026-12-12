@@ -147,9 +147,8 @@ export default function ActivationGallery({}: SimulationComponentProps): React.R
         </div>
 
         <div className="mt-3 text-xs text-[var(--text-muted)]">
-          ReLU has constant gradient of 1 for positive inputs but kills negative ones (dead neurons).
-          Sigmoid/Tanh have vanishing gradients for large |x|.
-          Leaky ReLU and Swish maintain gradient flow throughout.
+          ReLU has slope 1 for positive inputs and 0 for negative inputs.
+          Leaky ReLU retains a small slope for negative inputs. Swish can have a negative slope.
         </div>
       </SimulationMain>
     </SimulationPanel>

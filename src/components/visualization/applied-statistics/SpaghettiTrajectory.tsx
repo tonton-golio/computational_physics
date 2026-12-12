@@ -68,7 +68,7 @@ export default function SpaghettiTrajectory({}: SimulationComponentProps) {
       <CanvasChart
         data={[
           { x: tVals, y: upperBand, type: 'scatter', mode: 'lines', line: { color: '#ef4444', width: 0 }, showlegend: false },
-          { x: tVals, y: lowerBand, type: 'scatter', mode: 'lines', line: { color: '#ef4444', width: 0 }, fill: 'tonexty', fillcolor: 'rgba(239,68,68,0.12)', name: '95% band' },
+          { x: tVals, y: lowerBand, type: 'scatter', mode: 'lines', line: { color: '#ef4444', width: 0 }, fill: 'tonexty', fillcolor: 'rgba(239,68,68,0.12)', name: 'Mean ± 2 SD' },
           ...pathTraces,
           { x: tVals, y: meanTraj, type: 'scatter', mode: 'lines', line: { color: '#ef4444', width: 3 }, name: 'Mean trajectory' },
         ]}

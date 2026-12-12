@@ -7,6 +7,7 @@ import { TopicSidebar } from "@/components/layout/TopicSidebar";
 import { SimulationHost } from "@/features/simulation/SimulationHost";
 import { TOPICS, type TopicId } from "@/lib/topic-config";
 import { getTopicLesson } from "@/features/content/content-gateway";
+import { FURTHER_VIEWING } from "@/features/content/further-viewing";
 import { chapterNumber, resolveTopicRoute, topicHref, TOPIC_ROUTES } from "@/lib/topic-navigation";
 import {
   isLandingPage,
@@ -108,6 +109,18 @@ export default async function TopicPage({ params }: TopicPageProps) {
               Open in the simulation gallery →
             </Link>
           </div>
+          <section className="lesson-prose further-viewing" aria-labelledby="further-viewing">
+            <h2 id="further-viewing">Further Viewing</h2>
+            <ol>
+              {FURTHER_VIEWING[route.topicId].map(({ url, title, channel, note }) => (
+                <li key={url}>
+                  <a href={url} target="_blank" rel="noopener noreferrer">{title}</a>
+                  <span aria-hidden="true"> ↗</span>
+                  <div><bdi>{channel}</bdi> · {note}</div>
+                </li>
+              ))}
+            </ol>
+          </section>
         </article>
       </CollapsibleTopicLayout>
     </div>

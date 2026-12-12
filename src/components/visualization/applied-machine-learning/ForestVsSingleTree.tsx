@@ -211,7 +211,7 @@ export default function ForestVsSingleTree({}: SimulationComponentProps): React.
         />
 
         <div className="mt-3 text-xs text-[var(--text-muted)]">
-          The red single tree overfits with jagged predictions. The green forest averages many shallow trees, producing a smoother curve closer to the true function (dashed).
+          Compare both predictions with the dashed sine curve. Averaging trees can smooth out fluctuations caused by noise.
         </div>
       </SimulationMain>
     </SimulationPanel>

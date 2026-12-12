@@ -87,7 +87,7 @@ export default function BoundaryLayer({}: SimulationComponentProps) {
         mode: 'lines' as const,
         x: uArr,
         y: yArr,
-        name: `x/${L} = ${xFrac}`,
+        name: `x/L = ${xFrac}`,
         line: { color: COLORS[idx % COLORS.length], width: 2 },
       };
     });

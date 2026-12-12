@@ -106,7 +106,7 @@ export default function GillespieTrajectory({}: SimulationComponentProps) {
       odeN.push(nSS * (1 - Math.exp(-gamma * t)));
     }
 
-    const colors = ['#3b82f6', '#22c55e', '#f97316', '#a855f7', '#ec4899', '#06b6d4', '#84cc16', '#f43f5e'];
+    const colors = ['#e48baf', '#22c55e', '#f97316', '#a855f7', '#ec4899', '#06b6d4', '#84cc16', '#f43f5e'];
     const stochasticTraces: any[] = [];
 
     for (let j = 0; j < numTrajectories; j++) {
@@ -128,7 +128,7 @@ export default function GillespieTrajectory({}: SimulationComponentProps) {
       y: odeN,
       type: 'scatter',
       mode: 'lines',
-      line: { color: '#ffffff', width: 3 },
+      line: { color: '#3b82f6', width: 3 },
       name: 'ODE mean',
     };
 
@@ -217,7 +217,7 @@ export default function GillespieTrajectory({}: SimulationComponentProps) {
       <div className="mt-4 border-l-4 border-blue-500 pl-4 text-sm text-[var(--text-muted)]">
         <p className="font-medium text-[var(--text-strong)] mb-1">What to notice</p>
         <p>
-          The white curve is the deterministic ODE solution. The colored traces are
+          The thick curve is the deterministic ODE solution. The colored traces are
           individual stochastic realizations &mdash; each one is a single cell&apos;s molecule
           count over time. With large N (high k, low &Gamma;), the traces cluster tightly
           around the ODE mean. With small N (low k), the noise is dramatic &mdash; individual

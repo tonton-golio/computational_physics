@@ -170,7 +170,7 @@ export default function PSWaveAnimation({}: SimulationComponentProps) {
           <SimulationLabel>
             Amplitude: {amplitude.toFixed(2)}
           </SimulationLabel>
-          <Slider min={0.1} max={0.6} step={0.02} value={[amplitude]}
+          <Slider min={0.1} max={0.6} step={0.01} value={[amplitude]}
             onValueChange={([v]) => setAmplitude(v)} className="w-full" />
         </div>
       </SimulationConfig>

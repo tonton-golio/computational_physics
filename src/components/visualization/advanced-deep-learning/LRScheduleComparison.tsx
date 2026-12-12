@@ -28,7 +28,7 @@ const SCHEDULE_INFO: Record<ScheduleType, { label: string; color: string; descri
   'one-cycle': {
     label: 'One-Cycle',
     color: '#10b981',
-    description: 'Warmup to max, then cosine to min. Often fastest convergence.',
+    description: 'Warmup to max, then cosine to min.',
   },
 };
 

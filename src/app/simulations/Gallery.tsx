@@ -3,89 +3,12 @@
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { SimulationHost } from '@/features/simulation/SimulationHost';
-import { galleryGroups, plateNumber, plates } from '@/features/simulation/simulation-manifest';
+import { galleryGroups, plates } from '@/features/simulation/simulation-manifest';
 import { SIMULATION_DESCRIPTIONS, simulationTitle } from '@/lib/simulation-descriptions';
 import { TOPICS } from '@/lib/topic-config';
 import { topicHref } from '@/lib/topic-navigation';
 import { useState } from 'react';
-
-// A few small line drawings introduce the index without loading any simulations.
-const samples = ['percolation', 'applied-stats-sim-1', 'wigner-number-state', 'deformation-grid'];
-
-function Illustration({ id }: { id: string }) {
-  return (
-    <svg viewBox="0 0 200 104" aria-hidden="true" fill="none" stroke="currentColor">
-      {id === 'percolation' &&
-        Array.from({ length: 216 }, (_, i) => {
-          const col = i % 18;
-          const row = Math.floor(i / 18);
-          const path = [8, 8, 7, 7, 7, 8, 8, 9, 9, 9, 8, 8];
-          const connected = col === path[row] || col === path[row - 1];
-          if (!connected && (i * 13 + i * i * 7) % 31 > 16) return null;
-          return (
-            <rect
-              key={i}
-              x={29 + col * 8}
-              y={5 + row * 8}
-              width="6"
-              height="6"
-              stroke="none"
-              fill={connected ? 'var(--flare)' : 'currentColor'}
-            />
-          );
-        })}
-      {id === 'applied-stats-sim-1' && (
-        <>
-          <path d="M12 92L188 12" stroke="var(--flare)" strokeWidth="2" />
-          {Array.from({ length: 32 }, (_, i) => (
-            <circle key={i} cx={22 + i * 5} cy={85 - 2.2 * i + ((i * i * 17) % 39) - 17} r="2.3" />
-          ))}
-        </>
-      )}
-      {id === 'wigner-number-state' &&
-        Array.from({ length: 10 }, (_, i) => (
-          <circle
-            key={i}
-            cx="100"
-            cy="52"
-            r={5 + 5 * i}
-            stroke={i % 3 === 0 ? 'var(--flare)' : 'currentColor'}
-            strokeWidth={i % 3 === 0 ? 3 : 1}
-          />
-        ))}
-      {id === 'deformation-grid' && (
-        <>
-          <path d="M38 7H128V97H38Z" stroke="var(--flare)" strokeDasharray="3 3" />
-          {Array.from({ length: 10 }, (_, i) => (
-            <path key={i} d={`M${38 + i * 10} 97l34 -90 M${38 + (i * 34) / 9} ${97 - i * 10}h90`} />
-          ))}
-        </>
-      )}
-    </svg>
-  );
-}
-
-function PlateLink({ id, illustrated = false }: { id: string; illustrated?: boolean }) {
-  return (
-    <Link
-      href={`/simulations?id=${id}#player`}
-      aria-label={`Plate ${plateNumber(id)} · ${simulationTitle(id)}`}
-      prefetch={false}
-      className="index-plate"
-    >
-      <figure>
-        <div className="machine">
-          Plate {plateNumber(id)} <span aria-hidden="true">↗</span>
-        </div>
-        {illustrated && <Illustration id={id} />}
-        <figcaption>
-          <strong>{simulationTitle(id)}</strong>
-          {SIMULATION_DESCRIPTIONS[id]}
-        </figcaption>
-      </figure>
-    </Link>
-  );
-}
+import { FeaturedSimulations, PlateLink } from '@/components/landing/FeaturedSimulations';
 
 export function Gallery() {
   const params = useSearchParams();
@@ -169,13 +92,7 @@ export function Gallery() {
         </>
       )}
       <div className="gallery-index">
-        {position < 0 && !search && (
-          <section aria-label="Selected plates" className="plate-grid">
-            {samples.map((id) => (
-              <PlateLink key={id} id={id} illustrated />
-            ))}
-          </section>
-        )}
+        {position < 0 && !search && <FeaturedSimulations gallery />}
         <div className="section-bar">
           <h2>Index of plates</h2>
           <input

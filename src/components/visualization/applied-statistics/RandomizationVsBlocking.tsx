@@ -11,7 +11,7 @@ export default function RandomizationVsBlocking({}: SimulationComponentProps) {
   const [blockEffect, setBlockEffect] = useState(3.0);
   const [treatmentEffect, setTreatmentEffect] = useState(2.0);
 
-  const { crdResiduals, rbdResiduals, crdSE, rbdSE } = useMemo(() => {
+  const { crdResiduals, rbdResiduals, crdSE, rbdSE, contrast } = useMemo(() => {
     const nBlocks = 4;
     const nTreat = 3;
     const nTotal = nBlocks * nTreat;
@@ -24,19 +24,22 @@ export default function RandomizationVsBlocking({}: SimulationComponentProps) {
     const crdX: number[] = [];
     const rbdX: number[] = [];
 
-    // CRD: block effect is NOT removed from error
+    // Fit treatment means in both models and block effects in the second.
+    const observations = blockMeans.map((block, b) => treatMeans.map((treat, t) =>
+      treat + block + 1.5 * Math.sin((b * nTreat + t) * 2.17 + 0.7)
+    ));
+    const rowMeans = observations.map(row => row.reduce((a, y) => a + y, 0) / nTreat);
+    const columnMeans = treatMeans.map((_, t) =>
+      observations.reduce((a, row) => a + row[t], 0) / nBlocks
+    );
+    const grandMean = rowMeans.reduce((a, y) => a + y, 0) / nBlocks;
     let crdSS = 0;
     let rbdSS = 0;
     for (let b = 0; b < nBlocks; b++) {
       for (let t = 0; t < nTreat; t++) {
         const idx = b * nTreat + t;
-        const noise = Math.sin(idx * 3.14 + 0.7) * 1.5;
-        const y = treatMeans[t] + blockMeans[b] + noise;
-        const groupMean = treatMeans[t] + (blockMeans.reduce((a, v) => a + v, 0) / nBlocks);
-        // In CRD, the block effect is part of the residual
-        const crdResidual = y - groupMean;
-        // In RBD, the block effect is removed
-        const rbdResidual = y - treatMeans[t] - blockMeans[b];
+        const crdResidual = observations[b][t] - columnMeans[t];
+        const rbdResidual = crdResidual - rowMeans[b] + grandMean;
         crdRes.push(crdResidual);
         rbdRes.push(rbdResidual);
         crdX.push(idx);
@@ -54,6 +57,7 @@ export default function RandomizationVsBlocking({}: SimulationComponentProps) {
     return {
       crdResiduals: { x: crdX, y: crdRes },
       rbdResiduals: { x: rbdX, y: rbdRes },
+      contrast: columnMeans[1] - columnMeans[0],
       crdSE: crdSEval,
       rbdSE: rbdSEval,
     };
@@ -115,6 +119,7 @@ export default function RandomizationVsBlocking({}: SimulationComponentProps) {
       </SimulationMain>
       <SimulationResults>
         <div className="text-sm text-[var(--text-muted)]">
+          Treatment 2 − 1 = {contrast.toFixed(3)} · SE of a treatment mean ·
           SE(CRD) = {crdSE.toFixed(3)} | SE(RBD) = {rbdSE.toFixed(3)} |
           Relative efficiency: {crdSE > 0 ? ((crdSE / rbdSE) ** 2).toFixed(2) : 'N/A'}x
         </div>

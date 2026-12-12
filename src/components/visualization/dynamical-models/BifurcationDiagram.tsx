@@ -24,7 +24,7 @@ const BETA0 = 0.1;
 const X_MAX = 6;
 const X_STEP = 0.005;
 const GAMMA_MIN = 0.01;
-const GAMMA_MAX = 3.0;
+const GAMMA_MAX = 4;
 const GAMMA_STEP = 0.02;
 const BISECTION_ITER = 40;
 
@@ -74,7 +74,7 @@ function findSteadyStates(n: number, gamma: number): SteadyState[] {
     const curX = i * X_STEP;
     const curF = f(curX, n, gamma);
 
-    if (prevF * curF < 0) {
+    if (prevF * curF < 0 || curF === 0) {
       const root = bisect(prevX, curX, n, gamma);
       const deriv = dfdx(root, n, gamma);
       roots.push({ x: root, stable: deriv < 0 });
@@ -98,9 +98,17 @@ export default function BifurcationDiagram({}: SimulationComponentProps) {
       const unstableBranchX: number[] = [];
       const unstableBranchY: number[] = [];
 
-      // Track transitions for saddle-node detection
-      let prevCount = 0;
-      const saddleNodes: { gamma: number; x: number }[] = [];
+      // A fold satisfies f = ∂f/∂X = 0. Eliminating γ gives
+      // (β+β₀)u² − [β(n−1)−2β₀]u + β₀ = 0 for u = (X/K)ⁿ.
+      // Counting visible roots would also flag branches crossing the plot edge.
+      const a = BETA + BETA0;
+      const b = BETA * (n - 1) - 2 * BETA0;
+      const discriminant = b * b - 4 * a * BETA0;
+      const saddleNodes = discriminant <= 0 ? [] : [-1, 1].map(sign => {
+        const u = (b + sign * Math.sqrt(discriminant)) / (2 * a);
+        const x = K * u ** (1 / n);
+        return { gamma: f(x, n, 0) / x, x };
+      });
 
       const gammaSteps = Math.round((GAMMA_MAX - GAMMA_MIN) / GAMMA_STEP);
 
@@ -118,29 +126,6 @@ export default function BifurcationDiagram({}: SimulationComponentProps) {
           }
         }
 
-        // Detect saddle-node bifurcations (number of roots changes)
-        const curCount = roots.length;
-        if (prevCount !== curCount && gi > 0) {
-          // Bifurcation near this gamma value
-          const bifGamma = gamma - GAMMA_STEP / 2;
-          // Find the approximate X at the bifurcation
-          const bifRoots = findSteadyStates(n, bifGamma);
-          if (bifRoots.length > 0) {
-            // Pick the root closest to where unstable and stable branches meet
-            // For saddle-node, choose the root with smallest |df/dX|
-            let bestRoot = bifRoots[0];
-            let bestAbsDeriv = Math.abs(dfdx(bifRoots[0].x, n, bifGamma));
-            for (const r of bifRoots) {
-              const ad = Math.abs(dfdx(r.x, n, bifGamma));
-              if (ad < bestAbsDeriv) {
-                bestAbsDeriv = ad;
-                bestRoot = r;
-              }
-            }
-            saddleNodes.push({ gamma: bifGamma, x: bestRoot.x });
-          }
-        }
-        prevCount = curCount;
       }
 
       // Current steady states at the slider value
@@ -247,7 +232,7 @@ export default function BifurcationDiagram({}: SimulationComponentProps) {
             value={[gammaSlider]}
             onValueChange={([v]) => setGammaSlider(v)}
             min={0.1}
-            max={3.0}
+            max={GAMMA_MAX}
             step={0.05}
           />
         </div>
@@ -274,10 +259,9 @@ export default function BifurcationDiagram({}: SimulationComponentProps) {
 
       <div className="mt-4 text-sm text-[var(--text-muted)]">
         <p>
-          Sweep {'\u03B3'} from low to high: the system stays on the upper branch until the
-          saddle-node, then jumps down. Sweep back: it stays on the lower branch until the other
-          saddle-node, then jumps up. The system remembers which branch it was on — this is{' '}
-          <strong className="text-[var(--text-muted)]">hysteresis</strong>.
+          {saddleNodes.length
+            ? 'Between the folds, two stable steady states coexist. Under a slow sweep of γ, the jump from one branch to the other depends on the sweep direction.'
+            : 'There is a single steady state for each positive γ. At low degradation rates it lies above the plot.'}
         </p>
       </div>
     </SimulationPanel>

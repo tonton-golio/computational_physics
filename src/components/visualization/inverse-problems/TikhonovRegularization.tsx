@@ -184,7 +184,7 @@ export default function TikhonovRegularization({}: SimulationComponentProps) {
   }, [nDepthCells, epsExpMin, epsExpMax, nEps]);
 
   return (
-    <SimulationPanel title="Tikhonov Regularization: Epsilon Sweep" caption="Visualize how the regularization parameter epsilon affects the recovered density profile. Small epsilon yields noisy solutions (overfitting); large epsilon yields overly smooth solutions (underfitting).">
+    <SimulationPanel title="Tikhonov Regularization: Epsilon Sweep" caption="Small ε can amplify measurement noise. Large ε shrinks the recovered density contrasts toward zero.">
       <SimulationConfig>
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
           <div>
@@ -193,11 +193,11 @@ export default function TikhonovRegularization({}: SimulationComponentProps) {
           </div>
           <div>
             <SimulationLabel className="text-[var(--text-muted)] text-xs">log10(eps_min): {epsExpMin}</SimulationLabel>
-            <Slider min={-15} max={-5} step={1} value={[epsExpMin]} onValueChange={([v]) => setEpsExpMin(v)} />
+            <Slider min={-15} max={Math.min(-5, epsExpMax - 1)} step={1} value={[epsExpMin]} onValueChange={([v]) => setEpsExpMin(v)} />
           </div>
           <div>
             <SimulationLabel className="text-[var(--text-muted)] text-xs">log10(eps_max): {epsExpMax}</SimulationLabel>
-            <Slider min={-10} max={0} step={1} value={[epsExpMax]} onValueChange={([v]) => setEpsExpMax(v)} />
+            <Slider min={Math.max(-10, epsExpMin + 1)} max={0} step={1} value={[epsExpMax]} onValueChange={([v]) => setEpsExpMax(v)} />
           </div>
           <div>
             <SimulationLabel className="text-[var(--text-muted)] text-xs">Epsilon steps: {nEps}</SimulationLabel>
@@ -283,8 +283,8 @@ export default function TikhonovRegularization({}: SimulationComponentProps) {
         style={{ width: '100%' }}
       />
       <p className="text-[var(--text-soft)] text-xs mt-3">
-        The L-curve shows the trade-off between data misfit and model complexity. The corner of the L-curve indicates the optimal regularization parameter.
-        Precision increases as resolution is refined, but too little regularization amplifies noise.
+        The bend in the L-curve suggests a trade-off between data misfit and model norm.
+        Compare the recovered profiles with the true density.
       </p>
       </SimulationMain>
     </SimulationPanel>

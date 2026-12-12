@@ -40,7 +40,7 @@ export default function WignerNumberState({}: SimulationComponentProps) {
   const [show3D, setShow3D] = useState(false);
 
   const { xvec, pvec, W } = useMemo(() => {
-    const plotRange = 5;
+    const plotRange = Math.max(5, Math.sqrt(2 * photonNumber + 1) + 1.5);
     const N = 140;
     const xvec = Array.from({ length: N }, (_, i) => -plotRange + (2 * plotRange * i) / (N - 1));
     const pvec = Array.from({ length: N }, (_, i) => -plotRange + (2 * plotRange * i) / (N - 1));

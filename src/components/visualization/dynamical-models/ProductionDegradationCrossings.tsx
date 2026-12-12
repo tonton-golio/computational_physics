@@ -21,7 +21,6 @@ import type { SimulationComponentProps } from '@/shared/types/simulation';
  */
 
 const K = 1;
-const X_MAX = 6;
 
 function production(X: number, beta: number, n: number, beta0: number): number {
   if (X <= 0) return beta0;
@@ -30,10 +29,10 @@ function production(X: number, beta: number, n: number, beta0: number): number {
 }
 
 function findCrossings(
-  beta: number, n: number, beta0: number, gamma: number, numPoints: number,
+  beta: number, n: number, beta0: number, gamma: number, numPoints: number, xMax: number,
 ): Array<{ x: number; stable: boolean }> {
   const crossings: Array<{ x: number; stable: boolean }> = [];
-  const dx = X_MAX / numPoints;
+  const dx = xMax / numPoints;
 
   for (let i = 1; i <= numPoints; i++) {
     const xPrev = (i - 1) * dx;
@@ -42,7 +41,7 @@ function findCrossings(
     const diffPrev = production(xPrev, beta, n, beta0) - gamma * xPrev;
     const diffCurr = production(xCurr, beta, n, beta0) - gamma * xCurr;
 
-    if (diffPrev * diffCurr < 0) {
+    if (diffPrev * diffCurr < 0 || diffCurr === 0 || (i === 1 && diffPrev === 0)) {
       // Bisection to find precise crossing
       let lo = xPrev;
       let hi = xCurr;
@@ -76,6 +75,8 @@ export default function ProductionDegradationCrossings({}: SimulationComponentPr
   const [beta0, setBeta0] = useState(0.1);
   const [gamma, setGamma] = useState(1.0);
 
+  // Production is bounded above by β + β₀. Include the high steady state even at low γ.
+  const xMax = Math.max(6, 1.05 * (beta + beta0) / gamma);
   const { prodX, prodY, degY, crossings } = useMemo(() => {
     const numPoints = 500;
     const prodX: number[] = [];
@@ -83,18 +84,18 @@ export default function ProductionDegradationCrossings({}: SimulationComponentPr
     const degY: number[] = [];
 
     for (let i = 0; i <= numPoints; i++) {
-      const x = (i / numPoints) * X_MAX;
+      const x = (i / numPoints) * xMax;
       prodX.push(x);
       prodY.push(production(x, beta, n, beta0));
       degY.push(gamma * x);
     }
 
-    const crossings = findCrossings(beta, n, beta0, gamma, 2000);
+    const crossings = findCrossings(beta, n, beta0, gamma, Math.ceil(xMax / 0.003), xMax);
 
     return { prodX, prodY, degY, crossings };
-  }, [beta, n, beta0, gamma]);
+  }, [beta, n, beta0, gamma, xMax]);
 
-  const yMax = Math.max(beta + beta0, gamma * X_MAX) * 1.1;
+  const yMax = Math.max(beta + beta0, gamma * xMax) * 1.1;
 
   const stableCrossings = crossings.filter(c => c.stable);
   const unstableCrossings = crossings.filter(c => !c.stable);
@@ -184,7 +185,7 @@ export default function ProductionDegradationCrossings({}: SimulationComponentPr
           margin: { t: 20, b: 55, l: 55, r: 20 },
           xaxis: {
             title: { text: 'Protein concentration X' },
-            range: [0, X_MAX],
+            range: [0, xMax],
           },
           yaxis: {
             title: { text: 'Rate' },
@@ -210,15 +211,9 @@ export default function ProductionDegradationCrossings({}: SimulationComponentPr
       <div className="mt-4 border-l-4 border-blue-500 pl-4 text-sm text-[var(--text-muted)]">
         <p className="font-medium text-[var(--text-strong)] mb-1">What to notice</p>
         <p>
-          The <span style={{ color: '#3b82f6' }}>blue curve</span> is the production rate
-          f(X) &mdash; an S-shaped Hill function for positive feedback.
-          The <span style={{ color: '#ef4444' }}>red line</span> is the degradation rate &gamma;X.
-          Where they cross, production equals degradation &mdash; that is a steady state.
-          With n = 1 (no cooperativity), there is always exactly one crossing.
-          Increase n to 4 or higher and adjust &gamma; to find the parameter range where
-          three crossings appear: two <span style={{ color: '#22c55e' }}>stable</span> (green)
-          and one <span style={{ color: '#9ca3af' }}>unstable</span> (grey).
-          That is bistability.
+          At a crossing the production rate equals the loss rate γX.
+          With n = 4 and a small positive basal rate, vary γ to find two stable
+          steady states separated by an unstable one.
         </p>
       </div>
     </SimulationPanel>

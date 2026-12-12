@@ -64,31 +64,9 @@ export default function KLDivergence({}: SimulationComponentProps) {
       if (idx >= 0) counts2[idx]++;
     }
 
-    // Normalize to probabilities
-    const sum1 = counts1.reduce((a: number, b: number) => a + b, 0);
-    const sum2 = counts2.reduce((a: number, b: number) => a + b, 0);
-    const p1 = counts1.map((c: number) => c / sum1);
-    const p2 = counts2.map((c: number) => c / sum2);
-
-    // KL divergence D_KL(P || Q)
-    const threshold = 0.01;
-    let klDiv = 0;
-    let method2 = false;
-    for (let i = 0; i < nBins; i++) {
-      if (p1[i] > threshold && p2[i] > threshold) {
-        klDiv -= p1[i] * Math.log2(p2[i] / p1[i]);
-      }
-    }
-    if (!isFinite(klDiv) || klDiv < 0) {
-      // fallback: compute in reverse direction
-      method2 = true;
-      klDiv = 0;
-      for (let i = 0; i < nBins; i++) {
-        if (p2[i] > threshold && p1[i] > threshold) {
-          klDiv += p1[i] * Math.log2(p1[i] / p2[i]);
-        }
-      }
-    }
+    // Exact divergence of the two Gaussians, independent of histogram binning.
+    const klDiv = (Math.log(scale2 / scale1) +
+      (scale1 ** 2 + (loc1 - loc2) ** 2) / (2 * scale2 ** 2) - 0.5) / Math.LN2;
 
     return {
       binEdges,
@@ -96,12 +74,11 @@ export default function KLDivergence({}: SimulationComponentProps) {
       counts1,
       counts2,
       klDiv,
-      method2,
     };
   }, [loc1, scale1, loc2, scale2]);
 
   return (
-    <SimulationPanel title="KL-Divergence Visualization" caption="Adjust the parameters of two distributions (P and Q) to see how the KL-divergence changes. The KL-divergence measures how much distribution P diverges from distribution Q.">
+    <SimulationPanel title="Gaussian KL divergence" caption="The histograms show samples. The divergence in bits uses the two Gaussian means and standard deviations.">
       <SimulationConfig>
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
           <div>
@@ -172,9 +149,6 @@ export default function KLDivergence({}: SimulationComponentProps) {
         }}
         style={{ width: '100%' }}
       />
-      {result.method2 && (
-        <p className="text-yellow-500 text-xs mt-2">Used alternate computation method due to zero-probability bins.</p>
-      )}
       <p className="text-[var(--text-soft)] text-xs mt-2">
         KL-divergence is non-negative and equals zero if and only if P and Q are identical.
         It is asymmetric: D_KL(P||Q) is generally not equal to D_KL(Q||P).
