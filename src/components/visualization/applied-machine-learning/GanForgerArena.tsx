@@ -73,6 +73,7 @@ export default function GanForgerArena({}: SimulationComponentProps) {
       x: epochs,
       y: history.map((m) => m.diversity),
       mode,
+      marker: { size: 9 },
       line: { color: swatch.blue },
       name: 'Diversity',
     },
@@ -82,6 +83,7 @@ export default function GanForgerArena({}: SimulationComponentProps) {
       x: epochs,
       y: history.map((m) => m.wasserstein),
       mode,
+      marker: { size: 9 },
       line: { color: swatch.red, dash: 'dash' },
       name: 'Wasserstein distance',
     });
@@ -160,7 +162,7 @@ export default function GanForgerArena({}: SimulationComponentProps) {
           <CanvasChart
             data={traces}
             layout={{
-              xaxis: { title: 'Epoch', range: [0, Math.max(5, epoch)] },
+              xaxis: { title: 'Epoch', range: [-0.25, Math.max(5, epoch)] },
               yaxis: { title: 'Mean distance' },
             }}
             style={{ width: '100%', height: 320 }}

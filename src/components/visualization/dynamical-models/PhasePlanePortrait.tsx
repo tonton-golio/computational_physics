@@ -1,6 +1,7 @@
-"use client";
+'use client';
 
 import { useState, useMemo } from 'react';
+import { populationChange, solveLotkaVolterra } from '@/domain/simulation/lotka-volterra';
 import {
   SimulationPanel,
   SimulationConfig,
@@ -10,58 +11,10 @@ import {
   SimulationLabel,
   Slider,
   CanvasChart,
+  type ChartTrace,
   swatch,
 } from '@/components/ui/simulation-standard';
 import type { SimulationComponentProps } from '@/shared/types/simulation';
-
-/**
- * Interactive 2D phase portrait for a predator-prey (Lotka-Volterra) system.
- *
- * dx/dt = alpha * x - beta * x * y
- * dy/dt = delta * x * y - gamma * y
- *
- * Shows nullclines, vector field arrows, and multiple trajectories.
- */
-
-function rk4Step(
-  x: number, y: number, dt: number,
-  alpha: number, beta: number, gamma: number, delta: number,
-): [number, number] {
-  const fx = (xx: number, yy: number) => alpha * xx - beta * xx * yy;
-  const fy = (xx: number, yy: number) => delta * xx * yy - gamma * yy;
-
-  const k1x = fx(x, y);
-  const k1y = fy(x, y);
-  const k2x = fx(x + 0.5 * dt * k1x, y + 0.5 * dt * k1y);
-  const k2y = fy(x + 0.5 * dt * k1x, y + 0.5 * dt * k1y);
-  const k3x = fx(x + 0.5 * dt * k2x, y + 0.5 * dt * k2y);
-  const k3y = fy(x + 0.5 * dt * k2x, y + 0.5 * dt * k2y);
-  const k4x = fx(x + dt * k3x, y + dt * k3y);
-  const k4y = fy(x + dt * k3x, y + dt * k3y);
-
-  return [
-    x + (dt / 6) * (k1x + 2 * k2x + 2 * k3x + k4x),
-    y + (dt / 6) * (k1y + 2 * k2y + 2 * k3y + k4y),
-  ];
-}
-
-function integrateTrajectory(
-  x0: number, y0: number,
-  alpha: number, beta: number, gamma: number, delta: number,
-  dt: number, steps: number,
-): { xs: number[]; ys: number[] } {
-  const xs: number[] = [x0];
-  const ys: number[] = [y0];
-  let x = x0;
-  let y = y0;
-  for (let i = 0; i < steps; i++) {
-    [x, y] = rk4Step(x, y, dt, alpha, beta, gamma, delta);
-    if (!isFinite(x) || !isFinite(y) || x < 0 || y < 0 || x > 100 || y > 100) break;
-    xs.push(x);
-    ys.push(y);
-  }
-  return { xs, ys };
-}
 
 export default function PhasePlanePortrait({}: SimulationComponentProps) {
   const [alpha, setAlpha] = useState(1.0);
@@ -75,8 +28,6 @@ export default function PhasePlanePortrait({}: SimulationComponentProps) {
 
   // Trajectories from several initial conditions
   const trajectories = useMemo(() => {
-    const xMax = Math.max(fpX * 3, 10);
-    const yMax = Math.max(fpY * 3, 10);
     const ics = [
       [fpX * 0.5, fpY * 0.5],
       [fpX * 1.5, fpY * 1.5],
@@ -85,49 +36,32 @@ export default function PhasePlanePortrait({}: SimulationComponentProps) {
     ];
     const colors = [swatch.blue, swatch.green, swatch.orange, swatch.purple];
     return ics.map(([x0, y0], idx) => {
-      const ic = integrateTrajectory(
-        Math.min(x0, xMax * 0.9),
-        Math.min(y0, yMax * 0.9),
-        alpha, beta, gamma, delta,
-        0.02, 3000,
-      );
-      return {
-        xs: ic.xs,
-        ys: ic.ys,
-        color: colors[idx],
-      };
+      const { x, y } = solveLotkaVolterra({
+        alpha,
+        beta,
+        gamma,
+        delta,
+        x0,
+        y0,
+        dt: 0.02,
+        steps: 3001,
+      });
+      return { xs: x, ys: y, color: colors[idx] };
     });
   }, [alpha, beta, gamma, delta, fpX, fpY]);
 
   // Nullclines
-  const nullclineData = useMemo(() => {
+  const bounds = useMemo(() => {
     // Leave room for complete orbits beyond the nominal field of view.
-    const xMax = Math.max(fpX * 3, 10, ...trajectories.map(t => 1.05 * Math.max(...t.xs)));
-    const yMax = Math.max(fpY * 3, 10, ...trajectories.map(t => 1.05 * Math.max(...t.ys)));
-    const n = 200;
-
-    // x-nullcline: dx/dt = 0 => y = alpha/beta (horizontal line) and x = 0 (y-axis)
-    const xNullX: number[] = [];
-    const xNullY: number[] = [];
-    for (let i = 0; i <= n; i++) {
-      xNullX.push((i / n) * xMax);
-      xNullY.push(fpY);
-    }
-
-    // y-nullcline: dy/dt = 0 => x = gamma/delta (vertical line) and y = 0 (x-axis)
-    const yNullX: number[] = [];
-    const yNullY: number[] = [];
-    for (let i = 0; i <= n; i++) {
-      yNullX.push(fpX);
-      yNullY.push((i / n) * yMax);
-    }
-
-    return { xNullX, xNullY, yNullX, yNullY, xMax, yMax };
+    const xMax = Math.max(fpX * 3, 10, ...trajectories.map((t) => 1.05 * Math.max(...t.xs)));
+    const yMax = Math.max(fpY * 3, 10, ...trajectories.map((t) => 1.05 * Math.max(...t.ys)));
+    return { xMax, yMax };
   }, [fpX, fpY, trajectories]);
 
   // Vector field as arrows (using short line segments)
   const vectorField = useMemo(() => {
-    const { xMax, yMax } = nullclineData;
+    const { xMax, yMax } = bounds;
+    const rates = { alpha, beta, gamma, delta };
     const nx = 16;
     const ny = 16;
     const arrowX: number[] = [];
@@ -138,13 +72,11 @@ export default function PhasePlanePortrait({}: SimulationComponentProps) {
         const x = (i / (nx + 1)) * xMax;
         const y = (j / (ny + 1)) * yMax;
 
-        const dx = alpha * x - beta * x * y;
-        const dy = delta * x * y - gamma * y;
-        const mag = Math.sqrt(dx * dx + dy * dy);
+        const [dx, dy] = populationChange(x, y, rates);
+        const mag = Math.hypot(dx / xMax, dy / yMax);
         if (mag < 1e-10) continue;
 
-        const scale = Math.min(xMax / (nx * 3), yMax / (ny * 3));
-        const normScale = scale / Math.pow(mag, 0.5);
+        const normScale = 1 / (2 * nx * mag);
 
         const ex = x + dx * normScale;
         const ey = y + dy * normScale;
@@ -155,10 +87,10 @@ export default function PhasePlanePortrait({}: SimulationComponentProps) {
     }
 
     return { arrowX, arrowY };
-  }, [alpha, beta, gamma, delta, nullclineData]);
+  }, [alpha, beta, gamma, delta, bounds]);
 
   const chartData = useMemo(() => {
-    const traces: any[] = [];
+    const traces: ChartTrace[] = [];
 
     // Vector field
     traces.push({
@@ -172,8 +104,8 @@ export default function PhasePlanePortrait({}: SimulationComponentProps) {
 
     // x-nullcline
     traces.push({
-      x: nullclineData.xNullX,
-      y: nullclineData.xNullY,
+      x: [0, bounds.xMax],
+      y: [fpY, fpY],
       type: 'scatter',
       mode: 'lines',
       line: { color: swatch.red, width: 2, dash: 'dash' },
@@ -182,8 +114,8 @@ export default function PhasePlanePortrait({}: SimulationComponentProps) {
 
     // y-nullcline
     traces.push({
-      x: nullclineData.yNullX,
-      y: nullclineData.yNullY,
+      x: [fpX, fpX],
+      y: [0, bounds.yMax],
       type: 'scatter',
       mode: 'lines',
       line: { color: swatch.blue, width: 2, dash: 'dash' },
@@ -222,47 +154,71 @@ export default function PhasePlanePortrait({}: SimulationComponentProps) {
     });
 
     return traces;
-  }, [vectorField, nullclineData, trajectories, fpX, fpY]);
+  }, [vectorField, bounds, trajectories, fpX, fpY]);
 
   return (
     <SimulationPanel title="Phase Plane Portrait: Predator-Prey">
       <SimulationConfig>
         <div>
           <SimulationLabel>Prey growth &alpha;: {alpha.toFixed(2)}</SimulationLabel>
-          <Slider value={[alpha]} onValueChange={([v]) => setAlpha(v)} min={0.1} max={3} step={0.05} />
+          <Slider
+            value={[alpha]}
+            onValueChange={([v]) => setAlpha(v)}
+            min={0.1}
+            max={3}
+            step={0.05}
+          />
         </div>
         <div>
           <SimulationLabel>Predation &beta;: {beta.toFixed(3)}</SimulationLabel>
-          <Slider value={[beta]} onValueChange={([v]) => setBeta(v)} min={0.01} max={0.5} step={0.005} />
+          <Slider
+            value={[beta]}
+            onValueChange={([v]) => setBeta(v)}
+            min={0.01}
+            max={0.5}
+            step={0.005}
+          />
         </div>
         <div>
           <SimulationLabel>Predator death &gamma;: {gamma.toFixed(2)}</SimulationLabel>
-          <Slider value={[gamma]} onValueChange={([v]) => setGamma(v)} min={0.1} max={3} step={0.05} />
+          <Slider
+            value={[gamma]}
+            onValueChange={([v]) => setGamma(v)}
+            min={0.1}
+            max={3}
+            step={0.05}
+          />
         </div>
         <div>
           <SimulationLabel>Pred. efficiency &delta;: {delta.toFixed(3)}</SimulationLabel>
-          <Slider value={[delta]} onValueChange={([v]) => setDelta(v)} min={0.01} max={0.3} step={0.005} />
+          <Slider
+            value={[delta]}
+            onValueChange={([v]) => setDelta(v)}
+            min={0.01}
+            max={0.3}
+            step={0.005}
+          />
         </div>
       </SimulationConfig>
 
       <SimulationMain>
-      <CanvasChart
-        data={chartData}
-        layout={{
-          height: 480,
-          margin: { t: 20, b: 55, l: 55, r: 20 },
-          xaxis: {
-            title: { text: 'Prey (x)' },
-            range: [0, nullclineData.xMax],
-          },
-          yaxis: {
-            title: { text: 'Predator (y)' },
-            range: [0, nullclineData.yMax],
-          },
-          showlegend: true,
-        }}
-        style={{ width: '100%' }}
-      />
+        <CanvasChart
+          data={chartData}
+          layout={{
+            height: 480,
+            margin: { t: 20, b: 55, l: 55, r: 20 },
+            xaxis: {
+              title: { text: 'Prey (x)' },
+              range: [0, bounds.xMax],
+            },
+            yaxis: {
+              title: { text: 'Predator (y)' },
+              range: [0, bounds.yMax],
+            },
+            showlegend: true,
+          }}
+          style={{ width: '100%' }}
+        />
       </SimulationMain>
 
       <SimulationResults>
@@ -274,9 +230,9 @@ export default function PhasePlanePortrait({}: SimulationComponentProps) {
       <SimulationNote>
         <p className="font-medium text-[var(--text-strong)] mb-1">What to notice</p>
         <p>
-          The horizontal dashed line marks zero prey growth and the vertical one
-          marks zero predator growth. In the positive quadrant, nonstationary
-          trajectories form closed orbits around their intersection.
+          The horizontal dashed line marks zero prey growth and the vertical one marks zero predator
+          growth. In the positive quadrant, nonstationary trajectories form closed orbits around
+          their intersection.
         </p>
       </SimulationNote>
     </SimulationPanel>

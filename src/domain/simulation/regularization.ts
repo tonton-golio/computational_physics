@@ -1,10 +1,4 @@
-function dot(row: number[], vector: number[]) {
-  return row.reduce((sum, value, i) => sum + value * vector[i], 0);
-}
-
-export function matVecMul(matrix: number[][], vector: number[]): number[] {
-  return matrix.map((row) => dot(row, vector));
-}
+import { dot, matVecMul } from './linear-algebra';
 
 /** Prepare a sweep of ||Gm − d||² + ε² ||m||² for a fixed data set. */
 export function prepareTikhonov(g: number[][], data: number[]) {

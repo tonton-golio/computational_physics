@@ -1,6 +1,7 @@
-"use client";
+'use client';
 
 import { useState, useMemo, useCallback } from 'react';
+import { traceLU, solveLU, matVecMul } from '@/domain/simulation/linear-algebra';
 import {
   SimulationPanel,
   SimulationSettings,
@@ -13,148 +14,60 @@ import type { SimulationComponentProps } from '@/shared/types/simulation';
 
 type Matrix = number[][];
 
-function formatNum(n: number): string {
-  if (Number.isInteger(n)) return n.toString();
-  return n.toFixed(3);
+const initialMatrix = [
+  [1, 4, 12],
+  [5, 4, 2],
+  [9, 5, 67],
+];
+const initialRhs = [1, 2, 3];
+
+function formatNum(n: number) {
+  if (n !== 0 && (Math.abs(n) < 0.001 || Math.abs(n) >= 1e5)) return n.toExponential(2);
+  return Number(n.toFixed(3)).toString();
+}
+
+function explain({ action, U }: ReturnType<typeof traceLU>[number]) {
+  switch (action.kind) {
+    case 'start':
+      return 'Start with U = A and L = I.';
+    case 'done':
+      return 'Factorization complete. Multiply L by U to recover A.';
+    case 'blocked':
+      return 'Elimination stops at pivot ' + (action.column + 1) + '.';
+    case 'multiplier': {
+      const { row, column, factor } = action;
+      return `L[${row + 1}, ${column + 1}] = ${formatNum(U[row][column])} / ${formatNum(U[column][column])} = ${formatNum(factor)}`;
+    }
+    case 'eliminate':
+      return `Row ${action.row + 1} ← Row ${action.row + 1} − (${formatNum(action.factor)}) × Row ${action.column + 1}`;
+  }
 }
 
 export default function LUDecomposition({}: SimulationComponentProps) {
-  const [matrixInput, setMatrixInput] = useState<Matrix>([
-    [1, 4, 12],
-    [5, 4, 2],
-    [9, 5, 67],
-  ]);
-  const [rhsInput, setRhsInput] = useState<number[]>([1, 2, 3]);
+  const [matrixInput, setMatrixInput] = useState(initialMatrix);
+  const [rhsInput, setRhsInput] = useState(initialRhs);
   const [currentStep, setCurrentStep] = useState(0);
   const [showSolve, setShowSolve] = useState(false);
 
-  // LU factorization with step tracking
-  const luSteps = useMemo(() => {
-    const n = matrixInput.length;
-    const U: Matrix = matrixInput.map(row => [...row]);
-    const L: Matrix = Array.from({ length: n }, (_, i) =>
-      Array.from({ length: n }, (_, j) => (i === j ? 1 : 0))
-    );
-
-    const steps: Array<{
-      description: string;
-      L: Matrix;
-      U: Matrix;
-      highlightRow?: number;
-      highlightCol?: number;
-      scalar?: number;
-    }> = [];
-
-    // Initial state
-    steps.push({
-      description: 'Start: U = A, L = I',
-      L: L.map(r => [...r]),
-      U: U.map(r => [...r]),
-    });
-
-    for (let j = 0; j < n - 1; j++) {
-      for (let i = j + 1; i < n; i++) {
-        if (Math.abs(U[j][j]) < 1e-12) {
-          steps.push({
-            description: `Pivot U[${j}][${j}] is zero -- cannot proceed without pivoting.`,
-            L: L.map(r => [...r]),
-            U: U.map(r => [...r]),
-            highlightRow: i,
-            highlightCol: j,
-          });
-          continue;
-        }
-        const scalar = U[i][j] / U[j][j];
-        L[i][j] = scalar;
-
-        steps.push({
-          description: `Compute scalar: L[${i}][${j}] = U[${i}][${j}] / U[${j}][${j}] = ${formatNum(U[i][j])} / ${formatNum(U[j][j])} = ${formatNum(scalar)}`,
-          L: L.map(r => [...r]),
-          U: U.map(r => [...r]),
-          highlightRow: i,
-          highlightCol: j,
-          scalar,
-        });
-
-        for (let k = 0; k < n; k++) {
-          U[i][k] -= scalar * U[j][k];
-        }
-
-        steps.push({
-          description: `Eliminate: Row ${i} = Row ${i} - ${formatNum(scalar)} * Row ${j}`,
-          L: L.map(r => [...r]),
-          U: U.map(r => [...r]),
-          highlightRow: i,
-          highlightCol: j,
-        });
-      }
-    }
-
-    steps.push({
-      description: 'LU Factorization complete!',
-      L: L.map(r => [...r]),
-      U: U.map(r => [...r]),
-    });
-
-    return steps;
-  }, [matrixInput]);
-
-  // Forward / backward substitution
-  const solveResult = useMemo(() => {
-    if (!showSolve) return null;
-    const finalStep = luSteps[luSteps.length - 1];
-    const L = finalStep.L;
-    const U = finalStep.U;
-    const b = [...rhsInput];
-    const n = L.length;
-
-    // Forward substitution: Ly = b
-    const y = new Array(n).fill(0);
-    const forwardSteps: string[] = [];
-    for (let i = 0; i < n; i++) {
-      let sum = 0;
-      for (let j = 0; j < i; j++) {
-        sum += L[i][j] * y[j];
-      }
-      y[i] = (b[i] - sum) / L[i][i];
-      forwardSteps.push(`y[${i}] = (b[${i}] - sum) / L[${i}][${i}] = (${formatNum(b[i])} - ${formatNum(sum)}) / ${formatNum(L[i][i])} = ${formatNum(y[i])}`);
-    }
-
-    // Backward substitution: Ux = y
-    const x = new Array(n).fill(0);
-    const backwardSteps: string[] = [];
-    for (let i = n - 1; i >= 0; i--) {
-      let sum = 0;
-      for (let j = i + 1; j < n; j++) {
-        sum += U[i][j] * x[j];
-      }
-      x[i] = (y[i] - sum) / U[i][i];
-      backwardSteps.push(`x[${i}] = (y[${i}] - sum) / U[${i}][${i}] = (${formatNum(y[i])} - ${formatNum(sum)}) / ${formatNum(U[i][i])} = ${formatNum(x[i])}`);
-    }
-
-    // Verification: A * x
-    const Ax = matrixInput.map(row => row.reduce((s, v, j) => s + v * x[j], 0));
-
-    return { y, x, forwardSteps, backwardSteps, Ax };
-  }, [showSolve, luSteps, rhsInput, matrixInput]);
+  const luSteps = useMemo(() => traceLU(matrixInput), [matrixInput]);
+  const finalStep = luSteps[luSteps.length - 1];
+  const blocked = finalStep.action.kind === 'blocked';
+  const solveResult = showSolve ? solveLU(finalStep, rhsInput) : null;
 
   const step = luSteps[Math.min(currentStep, luSteps.length - 1)];
 
   const handleNextStep = useCallback(() => {
-    setCurrentStep(prev => Math.min(prev + 1, luSteps.length - 1));
+    setCurrentStep((prev) => Math.min(prev + 1, luSteps.length - 1));
   }, [luSteps.length]);
 
   const handlePrevStep = useCallback(() => {
-    setCurrentStep(prev => Math.max(prev - 1, 0));
+    setShowSolve(false);
+    setCurrentStep((prev) => Math.max(prev - 1, 0));
   }, []);
 
   const handleResetMatrix = useCallback(() => {
-    setMatrixInput([
-      [1, 4, 12],
-      [5, 4, 2],
-      [9, 5, 67],
-    ]);
-    setRhsInput([1, 2, 3]);
+    setMatrixInput(initialMatrix);
+    setRhsInput(initialRhs);
     setCurrentStep(0);
     setShowSolve(false);
   }, []);
@@ -187,10 +100,15 @@ export default function LUDecomposition({}: SimulationComponentProps) {
         margin: { t: 35, r: 10, b: 10, l: 10 },
         title: { text: title, font: { size: 14 } },
         xaxis: { showticklabels: false, ticks: '' as const, showgrid: false },
-        yaxis: { showticklabels: false, ticks: '' as const, showgrid: false, autorange: 'reversed' as const },
+        yaxis: {
+          showticklabels: false,
+          ticks: '' as const,
+          showgrid: false,
+          autorange: 'reversed' as const,
+          scaleanchor: 'x',
+        },
         annotations,
-        width: 220,
-        height: 220,
+        height: 300,
       },
     };
   }, []);
@@ -199,7 +117,10 @@ export default function LUDecomposition({}: SimulationComponentProps) {
   const uHeatmap = useMemo(() => makeHeatmap(step.U, 'U (Upper)', 'Reds'), [step.U, makeHeatmap]);
 
   return (
-    <SimulationPanel title="LU Decomposition" caption="Step through the LU factorization to see how each elimination creates an entry in L while zeroing the corresponding entry in U. Then solve Ax = b via forward and backward substitution.">
+    <SimulationPanel
+      title="LU Decomposition"
+      caption="Step through the LU factorization to see how each elimination creates an entry in L while zeroing the corresponding entry in U. Then solve Ax = b via forward and backward substitution."
+    >
       <SimulationSettings>
         {/* Matrix input */}
         <div className="flex flex-wrap gap-6 items-start">
@@ -215,7 +136,7 @@ export default function LUDecomposition({}: SimulationComponentProps) {
                     step="1"
                     value={val}
                     onChange={(e) => {
-                      const newM = matrixInput.map(r => [...r]);
+                      const newM = matrixInput.map((r) => [...r]);
                       newM[i][j] = parseFloat(e.target.value) || 0;
                       setMatrixInput(newM);
                       setCurrentStep(0);
@@ -266,38 +187,36 @@ export default function LUDecomposition({}: SimulationComponentProps) {
           >
             Next Step
           </SimulationButton>
-          <SimulationButton
-            variant="primary"
-            onClick={() => setCurrentStep(luSteps.length - 1)}
-          >
+          <SimulationButton variant="primary" onClick={() => setCurrentStep(luSteps.length - 1)}>
             Skip to End
           </SimulationButton>
           <SimulationButton
             variant="primary"
-            onClick={() => { setShowSolve(true); setCurrentStep(luSteps.length - 1); }}
+            disabled={blocked}
+            onClick={() => {
+              setShowSolve(true);
+              setCurrentStep(luSteps.length - 1);
+            }}
           >
             Solve Ax = b
           </SimulationButton>
-          <SimulationButton
-            variant="secondary"
-            onClick={handleResetMatrix}
-          >
+          <SimulationButton variant="secondary" onClick={handleResetMatrix}>
             Reset
           </SimulationButton>
         </div>
+        {blocked && (
+          <p role="status">
+            A zero or numerically small pivot prevents this unpivoted solve. Try exchanging rows of
+            A and b together, or check for dependent rows.
+          </p>
+        )}
       </SimulationSettings>
 
       <SimulationMain>
         {/* LU Heatmaps */}
-        <div className="flex flex-wrap gap-4 justify-center">
-          <CanvasHeatmap
-            data={lHeatmap.data}
-            layout={lHeatmap.layout}
-          />
-          <CanvasHeatmap
-            data={uHeatmap.data}
-            layout={uHeatmap.layout}
-          />
+        <div className="grid grid-cols-2 gap-4">
+          <CanvasHeatmap data={lHeatmap.data} layout={lHeatmap.layout} />
+          <CanvasHeatmap data={uHeatmap.data} layout={uHeatmap.layout} />
         </div>
       </SimulationMain>
 
@@ -307,39 +226,53 @@ export default function LUDecomposition({}: SimulationComponentProps) {
           <div className="text-sm text-[var(--text-muted)] mb-1">
             Step {currentStep + 1} / {luSteps.length}
           </div>
-          <div className="text-[var(--text-strong)] font-mono text-sm">{step.description}</div>
+          <div className="text-[var(--text-strong)] font-mono text-sm">{explain(step)}</div>
         </div>
 
         {/* Solve result */}
         {solveResult && (
           <div className="space-y-3">
             <div className="bg-[var(--surface-2)] rounded-lg p-4 space-y-2">
-              <div className="text-sm text-[var(--text-muted)] font-semibold">Forward Substitution (Ly = b):</div>
-              {solveResult.forwardSteps.map((s, i) => (
-                <div key={i} className="text-xs font-mono text-[var(--sim-blue)]">{s}</div>
+              <div className="text-sm text-[var(--text-muted)] font-semibold">
+                Forward Substitution (Ly = b):
+              </div>
+              {solveResult.forward.map((sum, i) => (
+                <div key={i} className="text-xs font-mono text-[var(--sim-blue)]">
+                  y[{i + 1}] = {formatNum(rhsInput[i])} − ({formatNum(sum)}) ={' '}
+                  {formatNum(solveResult.y[i])}
+                </div>
               ))}
               <div className="text-sm text-[var(--text-strong)] mt-2">
-                y = [{solveResult.y.map(v => formatNum(v)).join(', ')}]
+                y = [{solveResult.y.map((v) => formatNum(v)).join(', ')}]
               </div>
             </div>
 
             <div className="bg-[var(--surface-2)] rounded-lg p-4 space-y-2">
-              <div className="text-sm text-[var(--text-muted)] font-semibold">Backward Substitution (Ux = y):</div>
-              {solveResult.backwardSteps.map((s, i) => (
-                <div key={i} className="text-xs font-mono text-[var(--sim-green)]">{s}</div>
-              ))}
+              <div className="text-sm text-[var(--text-muted)] font-semibold">
+                Backward Substitution (Ux = y):
+              </div>
+              {solveResult.backward
+                .map((sum, i) => (
+                  <div key={i} className="text-xs font-mono text-[var(--sim-green)]">
+                    x[{i + 1}] = ({formatNum(solveResult.y[i])} − ({formatNum(sum)})) /{' '}
+                    {formatNum(finalStep.U[i][i])} = {formatNum(solveResult.x[i])}
+                  </div>
+                ))
+                .reverse()}
               <div className="text-sm text-[var(--text-strong)] mt-2">
-                x = [{solveResult.x.map(v => formatNum(v)).join(', ')}]
+                x = [{solveResult.x.map((v) => formatNum(v)).join(', ')}]
               </div>
             </div>
 
             <div className="bg-[var(--surface-2)] rounded-lg p-4">
-              <div className="text-sm text-[var(--text-muted)] font-semibold">Verification: Ax = </div>
+              <div className="text-sm text-[var(--text-muted)] font-semibold">
+                Verification: Ax ={' '}
+              </div>
               <div className="text-sm text-[var(--sim-amber)] font-mono">
-                [{solveResult.Ax.map(v => formatNum(v)).join(', ')}]
+                [{matVecMul(matrixInput, solveResult.x).map(formatNum).join(', ')}]
               </div>
               <div className="text-sm text-[var(--text-muted)]">
-                b = [{rhsInput.map(v => formatNum(v)).join(', ')}]
+                b = [{rhsInput.map((v) => formatNum(v)).join(', ')}]
               </div>
             </div>
           </div>

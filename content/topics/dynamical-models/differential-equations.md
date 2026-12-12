@@ -76,7 +76,15 @@ For both populations to stay positive and constant, both parentheses must vanish
 
 [[simulation lotka-volterra]]
 
-Drop the predator count to 5. Prey grow first. Once prey exceed 20 the predators start to grow too. Find the first prey peak and check whether the predator count is crossing 10. The exact model has closed orbits around the equilibrium. The forward Euler steps used here can slowly enlarge them, so use the first cycle to check the timing.
+Drop the predator count to 5. Prey grow first. Once prey exceed 20 the predators start to grow too. Find the first prey peak and check whether the predator count is crossing 10. The path in the phase plane closes around the equilibrium. Why does it return to the same loop?
+
+The quantity $H=\delta x-\gamma\log x+\beta y-\alpha\log y$ stays constant for positive populations. Substitute the two rates into its time derivative and the two terms cancel.
+
+$$
+\dot H=(\delta x-\gamma)(\alpha-\beta y)+(\beta y-\alpha)(\delta x-\gamma)=0.
+$$
+
+The first two plots use fourth-order Runge–Kutta steps on the logarithms of the populations. The bands in the last plot come directly from $H$. At each prey turning point, set $y=\alpha/\beta$ and solve for the two possible values of $x$ on the initial orbit. Try setting the initial populations back to 20 and 10. Why do the bands pinch together at $\alpha=1$?
 
 ## Big Ideas
 

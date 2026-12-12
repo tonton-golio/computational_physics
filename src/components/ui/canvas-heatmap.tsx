@@ -3,7 +3,7 @@
 import React from 'react';
 import { SimulationCanvas } from './simulation-main';
 import { getCanvasTheme, plotColor, signedScale, contrastingInk, dataPixel, rgbChannels } from '@/lib/canvas-theme';
-import { extractText } from '@/lib/canvas-utils';
+import { extractText, fmtNum } from '@/lib/canvas-utils';
 import { useCanvasPlot } from '@/lib/use-canvas-plot';
 
 // ── Colorscales ────────────────────────────────────────────────────────
@@ -117,16 +117,6 @@ export interface CanvasHeatmapProps {
   layout?: HeatmapLayout;
   style?: React.CSSProperties;
   ariaLabel?: string;
-}
-
-// ── Utility ────────────────────────────────────────────────────────────
-
-function fmtNum(v: number): string {
-  if (v === 0) return '0';
-  const abs = Math.abs(v);
-  if (abs >= 1000) return v.toFixed(0);
-  if (abs >= 1) return v.toFixed(1);
-  return v.toPrecision(2);
 }
 
 // ── Draw ───────────────────────────────────────────────────────────────
@@ -283,10 +273,8 @@ function draw(
       const fraction = (hm.z[row][col] - zMin) / zRange;
       const [r, g, b] = interpolateColor(stops, hm.reversescale ? 1 - fraction : fraction);
       ctx.fillStyle = contrastingInk(r, g, b);
-      if (ann.font?.size) {
-        ctx.font = THEME.fontTitle;
-        ctx.fillText(String(ann.text), px, py);
-      } else if (cellW > 12 && cellH > 11) {
+      if (cellW > 12 && cellH > 11) {
+        ctx.font = ann.font?.size ? THEME.fontTitle : THEME.fontAnnotation;
         ctx.fillText(String(ann.text), px, py, cellW - 2);
       }
     }
@@ -342,7 +330,10 @@ function draw(
     ctx.textBaseline = 'bottom';
     ctx.fillText(fmtNum(zMin), cbX + cbW + 3, mg.t + cbH, labelWidth);
     ctx.textBaseline = 'middle';
-    ctx.fillText(fmtNum((zMin + zMax) / 2), cbX + cbW + 3, mg.t + cbH / 2, labelWidth);
+    // Symmetric samples may differ by an ulp on opposite sides of zero.
+    const midpoint = (zMin + zMax) / 2;
+    const center = Math.abs(midpoint) < Number.EPSILON * zRange ? 0 : midpoint;
+    ctx.fillText(fmtNum(center), cbX + cbW + 3, mg.t + cbH / 2, labelWidth);
   }
 
   // Border

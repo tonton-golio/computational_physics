@@ -27,20 +27,32 @@ async function inspectThemes(
   for (const theme of ['dark', 'light']) {
     if ((await page.locator('html').getAttribute('data-theme')) !== theme) await toggle.click();
     await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
-    await figure?.scrollIntoViewIfNeeded();
+    if (figure) {
+      await expect(figure.locator('[aria-busy=true]')).toHaveCount(0);
+      await figure.evaluate((el) => el.scrollIntoView({ block: 'start', behavior: 'instant' }));
+    }
     if (process.env.CAPTURE_TOPIC_SCREENSHOTS) {
       await (figure ?? page).screenshot({
         path: info.outputPath(`${name}-${width}-${theme}.png`),
         animations: 'disabled',
+        // Keep the sticky site navigation out of isolated figure captures.
+        style: figure
+          ? '.site-header { position: static !important } html { scroll-padding: 0 !important }'
+          : undefined,
       });
     }
     expect
       .soft(await page.evaluate(() => document.documentElement.scrollWidth), theme)
       .toBeLessThanOrEqual(width);
     if (!figure) continue;
+    const caption = figure.locator('.sim-caption');
+    await caption.evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
+    await expect(caption).toBeInViewport({ ratio: 0.99 });
     const overflow = await figure.evaluate((el) => {
       const frame = el.getBoundingClientRect();
-      const targets = el.querySelectorAll('button, select, [role=slider], canvas, svg[viewBox]');
+      const targets = el.querySelectorAll(
+        'button, input, select, [role=slider], canvas, svg[viewBox]'
+      );
       return Array.from(targets).flatMap((target) => {
         const { left, right, width } = target.getBoundingClientRect();
         if (width === 0 || (left >= frame.left - 1 && right <= frame.right + 1)) return [];
@@ -131,4 +143,33 @@ test('distribution diagnostics and gradient controls track the current experimen
   await expect(result).toContainText('Input 0.0000');
   await backprop.getByRole('button', { name: 'Reconnect H1' }).click();
   await expect(result).toContainText('Input 0.0625');
+});
+
+test('the LU lesson rejects unsafe pivots and recovers after reset', async ({ page }) => {
+  await page.goto('/topics/scientific-computing/nonlinear-systems');
+  const figure = page.locator('[data-simulation="lu-decomposition"]');
+  await figure.scrollIntoViewIfNeeded();
+  const solve = figure.getByRole('button', { name: 'Solve Ax = b' });
+  await figure.getByLabel('Matrix A, row 1, column 1').fill('0');
+  await expect(solve).toBeDisabled();
+  await expect(figure.getByRole('status')).toContainText('pivot');
+  await figure.getByRole('button', { name: 'Reset' }).click();
+  await solve.click();
+  await expect(figure.getByText('Verification: Ax =')).toBeVisible();
+  await expect(figure.locator('[data-sim-slot="results"]')).toContainText('[1, 2, 3]');
+});
+
+test('the orbit range needs positive predation and returns on the next update', async ({
+  page,
+}) => {
+  await page.goto('/topics/dynamical-models/differential-equations');
+  const figure = page.locator('[data-simulation="lotka-volterra"]');
+  await figure.scrollIntoViewIfNeeded();
+  const rate = figure.getByRole('slider', { name: 'Beta (predation)' });
+  await rate.press('Home');
+  await expect(figure.getByText(/above zero to compare/)).toBeVisible();
+  await rate.press('End');
+  await expect(figure.locator('[aria-busy=false]')).toBeVisible();
+  await expect(figure.locator('canvas')).toHaveCount(3);
+  await expect(figure.getByText(/exceed numerical range/)).toHaveCount(0);
 });

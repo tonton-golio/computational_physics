@@ -1,267 +1,171 @@
-"use client";
+'use client';
 
-import { LruCache } from '@/lib/lru-cache';
-import { solveLotkaVolterra } from '@/domain/simulation/lotka-volterra';
-import { useEffect, useState, useMemo } from 'react';
+import { useState, useMemo } from 'react';
+import { orbitBounds, solveLotkaVolterra } from '@/domain/simulation/lotka-volterra';
+import { runLotkaVolterraWorker } from '@/features/simulation/simulation-worker.client';
+import { useSimulationResult } from '@/features/simulation/use-simulation-result';
 import {
   SimulationPanel,
   SimulationConfig,
   SimulationMain,
+  SimulationNote,
   SimulationLabel,
   Slider,
   CanvasChart,
+  type ChartTrace,
   swatch,
   tint,
 } from '@/components/ui/simulation-standard';
-import { runLotkaVolterraWorker, type LotkaVolterraResult } from '@/features/simulation/simulation-worker.client';
 import type { SimulationComponentProps } from '@/shared/types/simulation';
 
-function computeBifurcation(beta: number, gamma: number, delta: number, alphaRange: number[], x0: number, y0: number): { alpha: number[], minX: number[], maxX: number[], minY: number[], maxY: number[] } {
-  const alpha: number[] = [];
-  const minX: number[] = [];
-  const maxX: number[] = [];
-  const minY: number[] = [];
-  const maxY: number[] = [];
+const controls = [
+  ['alpha', 'Alpha (prey growth)', 0, 3, 0.01, 2],
+  ['beta', 'Beta (predation)', 0, 0.5, 0.001, 3],
+  ['gamma', 'Gamma (predator death)', 0, 3, 0.01, 2],
+  ['delta', 'Delta (predator efficiency)', 0, 0.2, 0.001, 3],
+  ['x0', 'Initial Prey', 1, 50, 0.1, 1],
+  ['y0', 'Initial Predator', 1, 50, 0.1, 1],
+] as const;
 
-  alphaRange.forEach(a => {
-    const solution = solveLotkaVolterra({
-      alpha: a, beta, gamma, delta, x0, y0, dt: 0.01, steps: 10000,
-    });
-    const xs = solution.x.slice(1000); // skip transient
-    const ys = solution.y.slice(1000);
-    alpha.push(a);
-    minX.push(Math.min(...xs));
-    maxX.push(Math.max(...xs));
-    minY.push(Math.min(...ys));
-    maxY.push(Math.max(...ys));
-  });
-
-  return { alpha, minX, maxX, minY, maxY };
-}
-
-const bifurcationCache = new LruCache<ReturnType<typeof computeBifurcation>>(16);
-
-function getCachedBifurcation(
-  beta: number,
-  gamma: number,
-  delta: number,
-  x0: number,
-  y0: number,
-  alphaRange: number[]
-) {
-  const key = JSON.stringify([beta, gamma, delta, x0, y0, alphaRange]);
-  const cached = bifurcationCache.get(key);
-  if (cached) return cached;
-
-  const result = computeBifurcation(beta, gamma, delta, alphaRange, x0, y0);
-  bifurcationCache.set(key, result);
-  return result;
-}
+const growth = Array.from({ length: 30 }, (_, i) => (i + 1) / 10);
 
 export default function LotkaVolterraSim({}: SimulationComponentProps) {
-  const [alpha, setAlpha] = useState([1.0]);
-  const [beta, setBeta] = useState([0.1]);
-  const [gamma, setGamma] = useState([1.5]);
-  const [delta, setDelta] = useState([0.075]);
-  const [x0, setX0] = useState([10]);
-  const [y0, setY0] = useState([5]);
-  const [workerSolution, setWorkerSolution] = useState<LotkaVolterraResult | null>(null);
-  const alphaValue = alpha[0];
-  const betaValue = beta[0];
-  const gammaValue = gamma[0];
-  const deltaValue = delta[0];
-  const x0Value = x0[0];
-  const y0Value = y0[0];
-
-  const params = useMemo(
-    () => ({
-      alpha: alphaValue,
-      beta: betaValue,
-      gamma: gammaValue,
-      delta: deltaValue,
-      x0: x0Value,
-      y0: y0Value,
-      dt: 0.01,
-      steps: 2000,
-    }),
-    [alphaValue, betaValue, gammaValue, deltaValue, x0Value, y0Value]
-  );
-
-  useEffect(() => {
-    let active = true;
-    void runLotkaVolterraWorker(params)
-      .then((result) => {
-        if (!active) return;
-        setWorkerSolution(result);
-      })
-      .catch(() => {
-        if (!active) return;
-        setWorkerSolution(null);
-      });
-
-    return () => {
-      active = false;
-    };
-  }, [params]);
-
-  const baseSolution = useMemo(
-    () => workerSolution ?? solveLotkaVolterra(params),
-    [params, workerSolution]
-  );
-
-  const timeSeriesData = useMemo(() => {
+  const [params, setParams] = useState({
+    alpha: 1,
+    beta: 0.1,
+    gamma: 1.5,
+    delta: 0.075,
+    x0: 10,
+    y0: 5,
+    dt: 0.01,
+    steps: 2000,
+  });
+  const result = useSimulationResult(params, runLotkaVolterraWorker, solveLotkaVolterra);
+  const { beta, gamma, delta, x0, y0 } = params;
+  const ranges = useMemo(() => {
+    if (!beta || !gamma || !delta) return null;
+    const bounds = growth.map((alpha) => orbitBounds({ alpha, beta, gamma, delta, x0, y0 })!);
     return [
+      { x: growth, y: bounds.map((b) => b.minX), line: { color: swatch.blue, dash: 'dot' } },
       {
-        x: baseSolution.t,
-        y: baseSolution.x,
-        mode: 'lines',
+        x: growth,
+        y: bounds.map((b) => b.maxX),
         name: 'Prey',
-        line: { color: swatch.blue },
-      },
-      {
-        x: baseSolution.t,
-        y: baseSolution.y,
-        mode: 'lines',
-        name: 'Predator',
-        line: { color: swatch.red },
-      },
-    ];
-  }, [baseSolution]);
-
-  const phasePortraitData = useMemo(() => {
-    return [
-      {
-        x: baseSolution.x,
-        y: baseSolution.y,
-        mode: 'lines',
-        type: 'scatter',
-        line: { color: swatch.green },
-      },
-    ];
-  }, [baseSolution]);
-
-  const bifurcationData = useMemo(() => {
-    const alphaRange = [];
-    for (let a = 0.1; a <= 3; a += 0.1) {
-      alphaRange.push(a);
-    }
-    const bif = getCachedBifurcation(betaValue, gammaValue, deltaValue, x0Value, y0Value, alphaRange);
-    return [
-      {
-        x: bif.alpha,
-        y: bif.minX,
-        mode: 'lines',
-        name: 'Min Prey',
-        line: { color: swatch.blue, dash: 'dot', width: 1.5 },
-        showlegend: false,
-      },
-      {
-        x: bif.alpha,
-        y: bif.maxX,
-        mode: 'lines',
-        name: 'Max Prey',
         line: { color: swatch.blue },
         fill: 'tonexty',
         fillcolor: tint(swatch.blue, 0.1),
       },
+      { x: growth, y: bounds.map((b) => b.minY), line: { color: swatch.red, dash: 'dot' } },
       {
-        x: bif.alpha,
-        y: bif.minY,
-        mode: 'lines',
-        name: 'Min Predator',
-        line: { color: swatch.red, dash: 'dot', width: 1.5 },
-        showlegend: false,
-      },
-      {
-        x: bif.alpha,
-        y: bif.maxY,
-        mode: 'lines',
-        name: 'Max Predator',
+        x: growth,
+        y: bounds.map((b) => b.maxY),
+        name: 'Predators',
         line: { color: swatch.red },
         fill: 'tonexty',
         fillcolor: tint(swatch.red, 0.1),
       },
-    ];
-  }, [betaValue, gammaValue, deltaValue, x0Value, y0Value]);
+    ] satisfies ChartTrace[];
+  }, [beta, gamma, delta, x0, y0]);
 
   return (
-    <SimulationPanel title="Lotka-Volterra Predator-Prey Model">
+    <SimulationPanel
+      title="Lotka–Volterra predator–prey model"
+      caption="Compare the timing of the population peaks with the path in the phase plane. At equilibrium the path reduces to a single point."
+    >
       <SimulationConfig>
-        <div>
-          <SimulationLabel>Alpha (prey growth): {alpha[0].toFixed(2)}</SimulationLabel>
-          <Slider value={alpha} onValueChange={setAlpha} min={0} max={3} step={0.01} />
-        </div>
-        <div>
-          <SimulationLabel>Beta (predation): {beta[0].toFixed(3)}</SimulationLabel>
-          <Slider value={beta} onValueChange={setBeta} min={0} max={0.5} step={0.001} />
-        </div>
-        <div>
-          <SimulationLabel>Gamma (predator death): {gamma[0].toFixed(2)}</SimulationLabel>
-          <Slider value={gamma} onValueChange={setGamma} min={0} max={3} step={0.01} />
-        </div>
-        <div>
-          <SimulationLabel>Delta (predator efficiency): {delta[0].toFixed(3)}</SimulationLabel>
-          <Slider value={delta} onValueChange={setDelta} min={0} max={0.2} step={0.001} />
-        </div>
-        <div>
-          <SimulationLabel>Initial Prey: {x0[0].toFixed(1)}</SimulationLabel>
-          <Slider value={x0} onValueChange={setX0} min={1} max={50} step={0.1} />
-        </div>
-        <div>
-          <SimulationLabel>Initial Predator: {y0[0].toFixed(1)}</SimulationLabel>
-          <Slider value={y0} onValueChange={setY0} min={1} max={50} step={0.1} />
-        </div>
+        {controls.map(([key, label, min, max, step, digits]) => (
+          <div key={key}>
+            <SimulationLabel>
+              {label}: {params[key].toFixed(digits)}
+            </SimulationLabel>
+            <Slider
+              aria-label={label}
+              value={[params[key]]}
+              min={min}
+              max={max}
+              step={step}
+              onValueChange={([v]) => setParams((current) => ({ ...current, [key]: v }))}
+            />
+          </div>
+        ))}
       </SimulationConfig>
-
       <SimulationMain>
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-        <div>
-          <h3 className="text-lg font-semibold mb-4">Time Series</h3>
-          {timeSeriesData && (
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4" aria-busy={!result}>
+          <CanvasChart
+            data={
+              result
+                ? [
+                    {
+                      x: result.t,
+                      y: result.x,
+                      mode: 'lines',
+                      name: 'Prey',
+                      line: { color: swatch.blue },
+                    },
+                    {
+                      x: result.t,
+                      y: result.y,
+                      mode: 'lines',
+                      name: 'Predators',
+                      line: { color: swatch.red },
+                    },
+                  ]
+                : []
+            }
+            layout={{
+              title: 'Populations over time',
+              xaxis: { title: 'Time' },
+              yaxis: { title: 'Population' },
+            }}
+          />
+          <CanvasChart
+            data={
+              result
+                ? [
+                    { x: result.x, y: result.y, mode: 'lines', line: { color: swatch.green } },
+                    {
+                      x: [x0],
+                      y: [y0],
+                      mode: 'markers',
+                      name: 'Start',
+                      marker: { size: 7, color: swatch.orange },
+                    },
+                  ]
+                : []
+            }
+            layout={{
+              title: 'Phase portrait',
+              xaxis: { title: 'Prey' },
+              yaxis: { title: 'Predators' },
+            }}
+          />
+          {ranges ? (
             <CanvasChart
-              data={timeSeriesData as any}
+              data={ranges}
               layout={{
-                width: 400,
-                height: 300,
-                xaxis: { title: { text: 'Time' } },
-                yaxis: { title: { text: 'Population' } },
-                margin: { t: 20, b: 40, l: 60, r: 20 },
+                title: 'Orbit ranges',
+                xaxis: { title: 'Prey growth α' },
+                yaxis: { title: 'Population' },
               }}
             />
+          ) : (
+            <p>
+              Set β, γ and δ above zero to compare closed orbits at different prey growth rates.
+            </p>
           )}
         </div>
-        <div>
-          <h3 className="text-lg font-semibold mb-4">Phase Portrait</h3>
-          {phasePortraitData && (
-            <CanvasChart
-              data={phasePortraitData as any}
-              layout={{
-                width: 400,
-                height: 300,
-                xaxis: { title: { text: 'Prey' } },
-                yaxis: { title: { text: 'Predator' } },
-                margin: { t: 20, b: 40, l: 60, r: 20 },
-              }}
-            />
-          )}
-        </div>
-        <div>
-          <h3 className="text-lg font-semibold mb-4">Oscillation Amplitude vs α</h3>
-          {bifurcationData && (
-            <CanvasChart
-              data={bifurcationData as any}
-              layout={{
-                width: 400,
-                height: 300,
-                xaxis: { title: { text: 'Alpha' } },
-                yaxis: { title: { text: 'Population' } },
-                margin: { t: 20, b: 40, l: 60, r: 20 },
-              }}
-            />
-          )}
-        </div>
-      </div>
       </SimulationMain>
+      <SimulationNote>
+        {result && result.t.length < params.steps && (
+          <p>The trajectory stops where the populations exceed numerical range.</p>
+        )}
+        {ranges && (
+          <p>
+            Each band spans the minimum (dotted) to the maximum (solid) over a complete cycle. The
+            last plot varies α while keeping the other controls fixed.
+          </p>
+        )}
+      </SimulationNote>
     </SimulationPanel>
   );
 }

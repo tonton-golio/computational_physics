@@ -14,7 +14,7 @@ import {
   swatch,
   tint,
 } from '@/components/ui/simulation-standard';
-import { matVecMul } from '@/domain/simulation/regularization';
+import { matVecMul } from '@/domain/simulation/linear-algebra';
 import type { SimulationComponentProps } from '@/shared/types/simulation';
 
 const X_OBS = [535, 749, 963, 1177, 1391, 1605, 1819, 2033, 2247, 2461, 2675, 2889];

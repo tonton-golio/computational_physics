@@ -1,5 +1,6 @@
 import { expect, it } from 'vitest';
-import { matVecMul, prepareTikhonov } from './regularization';
+import { matVecMul } from './linear-algebra';
+import { prepareTikhonov } from './regularization';
 
 it('fits a shared amplitude to repeated observations without accumulating penalties', () => {
   const solve = prepareTikhonov([[1], [1]], [1, 2]);

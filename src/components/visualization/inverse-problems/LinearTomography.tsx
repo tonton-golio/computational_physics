@@ -13,7 +13,8 @@ import {
   swatch,
   tint,
 } from '@/components/ui/simulation-standard';
-import { matVecMul, prepareTikhonov } from '@/domain/simulation/regularization';
+import { matVecMul } from '@/domain/simulation/linear-algebra';
+import { prepareTikhonov } from '@/domain/simulation/regularization';
 import type { SimulationComponentProps } from '@/shared/types/simulation';
 
 // Two families of diagonal rays enter on successive rows along the sides.

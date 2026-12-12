@@ -1,7 +1,8 @@
 "use client";
 
 import { runMDPSimulation } from '@/domain/simulation/mdp-simulation';
-import { useEffect, useState } from 'react';
+import { useMemo, useState } from 'react';
+import { useSimulationResult } from '@/features/simulation/use-simulation-result';
 import {
   SimulationPanel,
   SimulationConfig,
@@ -13,10 +14,7 @@ import {
   swatch,
   tint,
 } from '@/components/ui/simulation-standard';
-import {
-  runMDPSimulationWorker,
-  type MDPSimulationResult,
-} from '@/features/simulation/simulation-worker.client';
+import { runMDPSimulationWorker } from '@/features/simulation/simulation-worker.client';
 import type { SimulationComponentProps } from '@/shared/types/simulation';
 
 export default function MDPSimulation({}: SimulationComponentProps) {
@@ -25,34 +23,11 @@ export default function MDPSimulation({}: SimulationComponentProps) {
   const [maxUnfilled, setMaxUnfilled] = useState(10);
   const [alpha, setAlpha] = useState(0.5);
   const [timeHorizon, setTimeHorizon] = useState(300);
-  const [plotData, setPlotData] = useState<MDPSimulationResult | null>(null);
-
-  useEffect(() => {
-    let active = true;
-    const timeout = window.setTimeout(() => {
-      const params = {
-        costPerUnfilled,
-        setupCost,
-        maxUnfilled,
-        alpha,
-        timeHorizon,
-      };
-      void runMDPSimulationWorker(params)
-        .then((result) => {
-          if (!active) return;
-          setPlotData(result);
-        })
-        .catch(() => {
-          if (!active) return;
-          setPlotData(runMDPSimulation(params));
-        });
-    }, 80);
-
-    return () => {
-      active = false;
-      window.clearTimeout(timeout);
-    };
-  }, [costPerUnfilled, setupCost, maxUnfilled, alpha, timeHorizon]);
+  const params = useMemo(
+    () => ({ costPerUnfilled, setupCost, maxUnfilled, alpha, timeHorizon }),
+    [costPerUnfilled, setupCost, maxUnfilled, alpha, timeHorizon]
+  );
+  const plotData = useSimulationResult(params, runMDPSimulationWorker, runMDPSimulation);
 
   return (
     <SimulationPanel title="MDP Example: Order Processing Cost" caption="Orders arrive with probability &alpha;. We can process all unfilled orders (paying setup cost K) or wait (paying holding cost c per unfilled order per period). The maximum backlog is n. Explore how the fill probability affects total cost.">

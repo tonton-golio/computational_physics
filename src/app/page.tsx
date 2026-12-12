@@ -4,7 +4,7 @@ import { chapterNumber, topicHref, topicSections } from '@/lib/topic-navigation'
 
 export default function HomePage() {
   return (
-    <section className="page-shell cover" data-version="V02.01.008">
+    <section className="page-shell cover" data-version="V02.01.009">
       <div className="cover-heading">
         <h1 className="page-title">Computational physics</h1>
         <Link className="primary-link" href="/simulations">

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useMemo } from 'react';
-import { mulberry32 } from '@/lib/math';
+import { gaussianPair, mulberry32 } from '@/lib/math';
 import {
   SimulationPanel,
   SimulationConfig,
@@ -15,7 +15,7 @@ import type { SimulationComponentProps } from '@/shared/types/simulation';
 
 /**
  * PDF Visualization demo.
- * Shows samples from Uniform, Poisson (approximated), Binomial, and Gaussian distributions
+ * Shows samples from Uniform, Poisson, Binomial, and Gaussian distributions
  * side by side, controlled by a single sample-size slider.
  */
 export default function AppliedStatsSim7({}: SimulationComponentProps) {
@@ -26,12 +26,6 @@ export default function AppliedStatsSim7({}: SimulationComponentProps) {
 
   const result = useMemo(() => {
     const seededRandom = mulberry32(seed);
-    const seededNormal = () => {
-      const u1 = seededRandom();
-      const u2 = seededRandom();
-      return Math.sqrt(-2 * Math.log(u1 + 1e-10)) * Math.cos(2 * Math.PI * u2);
-    };
-
     // Uniform [0, 1]
     const uniform: number[] = [];
     for (let i = 0; i < size; i++) {
@@ -48,7 +42,7 @@ export default function AppliedStatsSim7({}: SimulationComponentProps) {
       binomial.push(successes);
     }
 
-    // Poisson approximation using inverse transform
+    // Poisson samples via the product of uniforms
     // For lambda = n*p
     const lambda = nBinomial * pBinomial;
     const poisson: number[] = [];
@@ -66,7 +60,7 @@ export default function AppliedStatsSim7({}: SimulationComponentProps) {
     // Gaussian
     const gaussian: number[] = [];
     for (let i = 0; i < size; i++) {
-      gaussian.push(seededNormal());
+      gaussian.push(gaussianPair(seededRandom)[0]);
     }
 
     return { uniform, binomial, poisson, gaussian, lambda };
