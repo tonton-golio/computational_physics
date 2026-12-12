@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useMemo, useCallback } from 'react';
-import { clamp, mulberry32 } from '@/lib/math';
+import { clamp, movingAverage, mulberry32 } from '@/lib/math';
 import {
   SimulationPanel,
   SimulationSettings,
@@ -82,17 +82,6 @@ function train(algo: 'sarsa' | 'qlearning', eps: number, numEp: number, seed: nu
   return { rewards, path };
 }
 
-function smooth(arr: number[], w: number): number[] {
-  const out: number[] = [];
-  for (let i = 0; i < arr.length; i++) {
-    const lo = Math.max(0, i - w + 1);
-    let sum = 0;
-    for (let j = lo; j <= i; j++) sum += arr[j];
-    out.push(sum / (i - lo + 1));
-  }
-  return out;
-}
-
 export default function CliffWalking({}: SimulationComponentProps) {
   const [epsilon, setEpsilon] = useState(0.1);
   const [numEpisodes, setNumEpisodes] = useState(300);
@@ -102,8 +91,8 @@ export default function CliffWalking({}: SimulationComponentProps) {
     const sarsa = train('sarsa', epsilon, numEpisodes, seed);
     const ql = train('qlearning', epsilon, numEpisodes, seed + 1000);
     const x = Array.from({ length: numEpisodes }, (_, i) => i + 1);
-    const sSmooth = smooth(sarsa.rewards, 20);
-    const qSmooth = smooth(ql.rewards, 20);
+    const sSmooth = movingAverage(sarsa.rewards, 20);
+    const qSmooth = movingAverage(ql.rewards, 20);
 
     const rewardTraces: ChartTrace[] = [
       { x, y: sSmooth, type: 'scatter', mode: 'lines', name: 'SARSA', line: { color: swatch.amber, width: 2 } },

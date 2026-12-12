@@ -88,3 +88,14 @@ export function bisect(f: (x: number) => number, lo: number, hi: number): number
   }
   return (lo + hi) / 2;
 }
+
+/** Trailing mean, using all available samples until the first full window. */
+export function movingAverage(values: number[], window: number): number[] {
+  if (!Number.isInteger(window) || window < 1) throw new RangeError('Expected a positive window size');
+  let sum = 0;
+  return values.map((value, i) => {
+    if (i >= window) sum -= values[i - window];
+    sum += value;
+    return sum / Math.min(i + 1, window);
+  });
+}

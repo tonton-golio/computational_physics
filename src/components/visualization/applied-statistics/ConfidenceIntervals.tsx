@@ -1,5 +1,6 @@
 "use client";
 
+import { gaussianPair } from '@/lib/math';
 import { useState, useMemo } from 'react';
 import {
   SimulationPanel,
@@ -61,16 +62,10 @@ export default function AppliedStatsSim6({}: SimulationComponentProps) {
       s = (s * 1664525 + 1013904223) % 4294967296;
       return s / 4294967296;
     };
-    const seededNormal = () => {
-      const u1 = seededRandom();
-      const u2 = seededRandom();
-      return Math.sqrt(-2 * Math.log(u1 + 1e-10)) * Math.cos(2 * Math.PI * u2);
-    };
-
     // Generate sample
     const sample: number[] = [];
     for (let i = 0; i < sampleSize; i++) {
-      sample.push(muTrue + sigTrue * seededNormal());
+      sample.push(muTrue + sigTrue * gaussianPair(seededRandom)[0]);
     }
 
     // Linear search for mu

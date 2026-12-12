@@ -1,5 +1,6 @@
-"use client";
+'use client';
 
+import { normalizedRing } from '@/domain/simulation/graph-learning';
 import React, { useMemo, useState } from 'react';
 import {
   SimulationPanel,
@@ -11,20 +12,10 @@ import {
 } from '@/components/ui/simulation-standard';
 import type { SimulationComponentProps } from '@/shared/types/simulation';
 
-function ringAdjacency(n: number, radius: number): number[][] {
-  return Array.from({ length: n }, (_, i) =>
-    Array.from({ length: n }, (_, j) => {
-      if (i === j) return 1;
-      const d = Math.min((i - j + n) % n, (j - i + n) % n);
-      return d <= radius ? 1 : 0;
-    })
-  );
-}
-
 export default function GraphConvolutionIntuitionDemo({}: SimulationComponentProps): React.ReactElement {
   const [n, setN] = useState(12);
   const [radius, setRadius] = useState(1);
-  const z = useMemo(() => ringAdjacency(n, radius), [n, radius]);
+  const z = useMemo(() => normalizedRing(n, radius), [n, radius]);
 
   return (
     <SimulationPanel title="Normalized Adjacency Intuition">
@@ -36,13 +27,19 @@ export default function GraphConvolutionIntuitionDemo({}: SimulationComponentPro
           </div>
           <div>
             <SimulationLabel>Neighborhood radius: {radius}</SimulationLabel>
-            <Slider min={1} max={4} step={1} value={[radius]} onValueChange={([v]) => setRadius(v)} />
+            <Slider
+              min={1}
+              max={4}
+              step={1}
+              value={[radius]}
+              onValueChange={([v]) => setRadius(v)}
+            />
           </div>
         </div>
       </SimulationConfig>
       <SimulationMain>
         <CanvasHeatmap
-          data={[{ z, colorscale: 'Magma', showscale: false }]}
+          data={[{ z, zmin: 0, showscale: true }]}
           layout={{
             xaxis: { title: { text: 'Node index' } },
             yaxis: { title: { text: 'Node index' } },

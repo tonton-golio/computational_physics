@@ -69,15 +69,38 @@ for (const width of [375, 1440]) {
 
     for (const [name, path] of [
       ['cover', '/'],
+      ['topics', '/topics'],
+      ['map', '/topics?view=points'],
       ['gallery', '/simulations'],
       ['lesson', '/topics/complex-physics/percolation'],
     ]) {
       test(name, async ({ page }, testInfo) => {
         await page.goto(path);
         if (name === 'gallery') await expect(page.locator('.index-plate').first()).toBeVisible();
+        if (name === 'map') {
+          await expect(page.locator('.map-point').first()).toBeVisible();
+          await expect(
+            page.getByRole('navigation', { name: 'Map topics' }).getByRole('link')
+          ).toHaveCount(Object.keys(TOPICS).length);
+        }
         await inspectThemes(page, testInfo, `page-${name}`, width);
       });
     }
+
+    test('graph messages use the previous layer', async ({ page }, testInfo) => {
+      await page.goto('/topics/applied-machine-learning/graph-neural-networks');
+      const figure = page.locator('[data-simulation="aml-graph-message-passing"]');
+      await figure.scrollIntoViewIfNeeded();
+      await figure.getByLabel('Preset').selectOption({ label: 'Star graph' });
+      await figure.getByLabel('Inspect node').selectOption({ label: 'A' });
+      await figure.getByRole('button', { name: /Step.*Layer 1/i }).click();
+      const results = figure.locator('[data-sim-slot="results"]');
+      await expect(results).toContainText('Center · [0.674');
+      await expect(results).toContainText('After step · [0.814');
+      await figure.getByLabel('Aggregation').selectOption('sum');
+      await expect(results).toContainText('Messages received (mean)');
+      await inspectThemes(page, testInfo, 'graph', width, figure);
+    });
 
     for (const [topic, [slug, id]] of Object.entries(lessonExamples)) {
       for (const lesson of [false, true]) {
@@ -172,4 +195,32 @@ test('the orbit range needs positive predation and returns on the next update', 
   await expect(figure.locator('[aria-busy=false]')).toBeVisible();
   await expect(figure.locator('canvas')).toHaveCount(3);
   await expect(figure.getByText(/exceed numerical range/)).toHaveCount(0);
+});
+
+test('the topic map zooms, resets and keeps focused lesson details inside the plot', async ({
+  page,
+}) => {
+  await page.goto('/topics?view=points');
+  const map = page.locator('.map-surface');
+  const first = map.locator('.map-point').first();
+  await expect(first).toBeVisible();
+  await page.getByRole('button', { name: 'Zoom in' }).click();
+  await expect(page.getByText(/lessons · 1\.25×/)).toBeVisible();
+  await page.getByRole('button', { name: 'Reset view' }).click();
+  await expect(page.getByText(/lessons · 1\.00×/)).toBeVisible();
+  await first.focus();
+  const tip = map.getByRole('tooltip');
+  await expect(tip).toBeVisible();
+  expect(
+    await tip.evaluate((el) => {
+      const rect = el.getBoundingClientRect();
+      const plot = el.closest('.map-surface')!.getBoundingClientRect();
+      return (
+        rect.left >= plot.left &&
+        rect.right <= plot.right &&
+        rect.top >= plot.top &&
+        rect.bottom <= plot.bottom
+      );
+    })
+  ).toBe(true);
 });

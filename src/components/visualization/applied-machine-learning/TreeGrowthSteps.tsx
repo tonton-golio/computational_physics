@@ -1,5 +1,6 @@
 "use client";
 
+import { giniImpurity } from '@/domain/simulation/tree-impurity';
 import React, { useMemo, useState } from 'react';
 import {
   SimulationPanel,
@@ -29,12 +30,6 @@ interface Region {
   split?: Split;
   label: number;
   gini: number;
-}
-
-function giniImpurity(labels: number[]): number {
-  if (labels.length === 0) return 0;
-  const p = labels.reduce((a, b) => a + b, 0) / labels.length;
-  return 1 - p * p - (1 - p) * (1 - p);
 }
 
 function bestSplit(

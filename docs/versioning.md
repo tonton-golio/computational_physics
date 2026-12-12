@@ -8,7 +8,7 @@ The landing page records a version string in the format `VXX.YY.ZZZ`.
 | `YY` | Minor — new topics added to the platform | Any contributor |
 | `ZZZ` | Patch — content updates, fixes, and improvements | Any contributor |
 
-Current version: **V02.01.009**
+Current version: **V02.01.010**
 
 ## Pre-commit checklist
 

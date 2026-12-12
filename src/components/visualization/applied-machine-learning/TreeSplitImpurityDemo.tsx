@@ -1,5 +1,6 @@
 "use client";
 
+import { giniImpurity, binaryEntropy } from '@/domain/simulation/tree-impurity';
 import React, { useMemo, useState } from 'react';
 import {
   SimulationPanel,
@@ -44,22 +45,11 @@ export default function TreeSplitImpurityDemo({}: SimulationComponentProps): Rea
         if (featureVals[i] <= threshold) leftLabels.push(data.labels[i]);
         else rightLabels.push(data.labels[i]);
       }
-      const gini = (ls: number[]) => {
-        if (ls.length === 0) return 0;
-        const p = ls.reduce((a, b) => a + b, 0) / ls.length;
-        return 1 - p * p - (1 - p) * (1 - p);
-      };
-      const ent = (ls: number[]) => {
-        if (ls.length === 0) return 0;
-        const p = ls.reduce((a, b) => a + b, 0) / ls.length;
-        if (p < 1e-9 || p > 1 - 1e-9) return 0;
-        return -(p * Math.log2(p) + (1 - p) * Math.log2(1 - p));
-      };
       const n = featureVals.length;
-      const lg = gini(leftLabels);
-      const rg = gini(rightLabels);
-      const le = ent(leftLabels);
-      const re = ent(rightLabels);
+      const lg = giniImpurity(leftLabels);
+      const rg = giniImpurity(rightLabels);
+      const le = binaryEntropy(leftLabels);
+      const re = binaryEntropy(rightLabels);
       return {
         leftGini: lg,
         rightGini: rg,

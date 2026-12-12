@@ -1,5 +1,6 @@
 "use client";
 
+import { movingAverage } from '@/lib/math';
 import { useMemo, useState } from 'react';
 import {
   SimulationPanel,
@@ -11,14 +12,6 @@ import {
   swatch,
 } from '@/components/ui/simulation-standard';
 import type { SimulationComponentProps } from '@/shared/types/simulation';
-
-function smooth(values: number[], window: number): number[] {
-  return values.map((_, i) => {
-    const start = Math.max(0, i - window + 1);
-    const slice = values.slice(start, i + 1);
-    return slice.reduce((a, b) => a + b, 0) / slice.length;
-  });
-}
 
 export default function CartPoleLearningCurves({}: SimulationComponentProps) {
   const [episodes, setEpisodes] = useState(250);
@@ -33,7 +26,7 @@ export default function CartPoleLearningCurves({}: SimulationComponentProps) {
       const jitter = (fractional - 0.5) * 2 * noise;
       return Math.max(5, Math.min(500, trend + wobble + jitter));
     });
-    return { raw: rawDurations, avg: smooth(rawDurations, 20) };
+    return { raw: rawDurations, avg: movingAverage(rawDurations, 20) };
   }, [episodes, noise]);
 
   return (

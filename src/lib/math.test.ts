@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { bisect, mulberry32, parkMiller, unitBallFraction } from './math';
+import { bisect, movingAverage, mulberry32, parkMiller, unitBallFraction } from './math';
 
 describe('unit ball inside a cube', () => {
   it.each([
@@ -43,4 +43,11 @@ describe('bisection', () => {
     expect(bisect((x) => x, -1, 0)).toBe(0);
     expect(() => bisect((x) => x ** 2 + 1, -1, 1)).toThrow(RangeError);
   });
+});
+
+it('smooths only current and earlier episodes and evicts old samples', () => {
+  expect(movingAverage([3,5,1,6], 3)).toEqual([3,4,3,4]);
+  expect(movingAverage([-1, 0, 1], 1)).toEqual([-1,0,1]);
+  expect(movingAverage([], 2)).toEqual([]);
+  expect(() => movingAverage([1], 0)).toThrow(RangeError);
 });

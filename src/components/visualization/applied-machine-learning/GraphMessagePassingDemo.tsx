@@ -1,5 +1,7 @@
-"use client";
+'use client';
 
+import { matVecMul } from '@/domain/simulation/linear-algebra';
+import { normalizedRing } from '@/domain/simulation/graph-learning';
 import React, { useMemo, useState } from 'react';
 import {
   SimulationPanel,
@@ -12,38 +14,14 @@ import {
 } from '@/components/ui/simulation-standard';
 import type { SimulationComponentProps } from '@/shared/types/simulation';
 
-function ringAdjacency(n: number, radius: number): number[][] {
-  return Array.from({ length: n }, (_, i) =>
-    Array.from({ length: n }, (_, j) => {
-      if (i === j) return 1;
-      const d = Math.min((i - j + n) % n, (j - i + n) % n);
-      return d <= radius ? 1 : 0;
-    })
-  );
-}
-
 export default function GraphMessagePassingDemo({}: SimulationComponentProps): React.ReactElement {
   const [n, setN] = useState(12);
   const [steps, setSteps] = useState(2);
   const [source, setSource] = useState(0);
   const series = useMemo(() => {
-    const adj = ringAdjacency(n, 1);
+    const adj = normalizedRing(n, 1);
     let signal: number[] = Array.from({ length: n }, (_, i) => (i === source ? 1 : 0));
-    for (let s = 0; s < steps; s++) {
-      const next = Array.from({ length: n }, () => 0);
-      for (let i = 0; i < n; i++) {
-        let acc = 0;
-        let deg = 0;
-        for (let j = 0; j < n; j++) {
-          if (adj[i][j] > 0) {
-            acc += signal[j];
-            deg += 1;
-          }
-        }
-        next[i] = deg > 0 ? acc / deg : signal[i];
-      }
-      signal = next;
-    }
+    for (let s = 0; s < steps; s++) signal = matVecMul(adj, signal);
     return signal;
   }, [n, steps, source]);
 
@@ -53,7 +31,16 @@ export default function GraphMessagePassingDemo({}: SimulationComponentProps): R
         <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
           <div>
             <SimulationLabel>Nodes: {n}</SimulationLabel>
-            <Slider min={6} max={24} step={1} value={[n]} onValueChange={([v]) => setN(v)} />
+            <Slider
+              min={6}
+              max={24}
+              step={1}
+              value={[n]}
+              onValueChange={([v]) => {
+                setN(v);
+                setSource((prev) => Math.min(prev, v - 1));
+              }}
+            />
           </div>
           <div>
             <SimulationLabel>Steps: {steps}</SimulationLabel>
@@ -61,13 +48,26 @@ export default function GraphMessagePassingDemo({}: SimulationComponentProps): R
           </div>
           <div>
             <SimulationLabel>Source node: {source}</SimulationLabel>
-            <Slider min={0} max={Math.max(0, n - 1)} step={1} value={[source]} onValueChange={([v]) => setSource(v)} />
+            <Slider
+              min={0}
+              max={Math.max(0, n - 1)}
+              step={1}
+              value={[source]}
+              onValueChange={([v]) => setSource(v)}
+            />
           </div>
         </div>
       </SimulationConfig>
       <SimulationMain>
         <CanvasChart
-          data={[{ x: Array.from({ length: n }, (_, i) => i), y: series, type: 'bar', marker: { color: swatch.blue } }]}
+          data={[
+            {
+              x: Array.from({ length: n }, (_, i) => i),
+              y: series,
+              type: 'bar',
+              marker: { color: swatch.blue },
+            },
+          ]}
           layout={{
             xaxis: { title: { text: 'Node index' } },
             yaxis: { title: { text: 'Signal after aggregation' } },
