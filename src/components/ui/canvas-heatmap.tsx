@@ -1,11 +1,11 @@
 "use client";
 
-import React, { useRef, useEffect } from 'react';
+import React from 'react';
 import { type CanvasTheme, DARK_THEME, getCanvasTheme } from '@/lib/canvas-theme';
 import { extractText } from '@/lib/canvas-utils';
 import { useSimulationFullscreen } from '@/lib/simulation-fullscreen-context';
 import { useIsInsideMain } from '@/components/ui/simulation-main';
-import { useThemeChangeKey } from '@/lib/use-theme';
+import { useCanvasPlot } from '@/lib/use-canvas-plot';
 
 // ── Colorscales ────────────────────────────────────────────────────────
 
@@ -67,6 +67,10 @@ function parseColorscale(
   if (typeof cs === 'string') return COLORSCALES[cs] || COLORSCALES.Viridis;
   // Custom array format: [[0, 'rgb(r,g,b)'], [1, 'rgb(r,g,b)']]
   return cs.map(([t, color]) => {
+    if (/^#[0-9a-f]{6}$/i.test(color)) {
+      const rgb = parseInt(color.slice(1), 16);
+      return [t, [rgb >> 16, (rgb >> 8) & 255, rgb & 255]] as ColorStop;
+    }
     const m = color.match(/(\d+)/g);
     if (m && m.length >= 3) return [t, [+m[0], +m[1], +m[2]]] as ColorStop;
     return [t, [128, 128, 128]] as ColorStop;
@@ -150,8 +154,19 @@ function draw(
   };
   const showScale = (data[0] as HeatmapData)?.showscale !== false;
   const colorbarWidth = showScale ? 40 : 0;
-  const pw = w - mg.l - mg.r - colorbarWidth;
-  const ph = h - mg.t - mg.b;
+  if (layout?.title) mg.t = Math.max(30, mg.t);
+  if (layout?.xaxis?.title) mg.b = Math.max(44, mg.b);
+  if (layout?.yaxis?.title) mg.l = Math.max(54, mg.l);
+  if (showScale) mg.r = Math.max(28, mg.r);
+  let pw = w - mg.l - mg.r - colorbarWidth;
+  let ph = h - mg.t - mg.b;
+  const square = layout?.yaxis?.scaleanchor === 'x';
+  if (square) {
+    const size = Math.min(pw, ph);
+    mg.l += (pw - size) / 2;
+    mg.t += (ph - size) / 2;
+    pw = ph = size;
+  }
   if (pw <= 0 || ph <= 0) return;
 
   // Clear
@@ -183,6 +198,10 @@ function draw(
 
   const stops = parseColorscale(hm.colorscale);
 
+  // Numeric axes increase upward. Matrix rows keep their supplied order.
+  const ascending = typeof hm.y?.[0] === 'number' && Number(hm.y.at(-1)) > hm.y[0];
+  const rowAt = (r: number) => ascending ? rows - 1 - r : r;
+  const label = (v: string | number) => typeof v === 'number' ? String(+v.toPrecision(3)) : v;
   // Draw cells
   const cellW = pw / cols;
   const cellH = ph / rows;
@@ -194,7 +213,7 @@ function draw(
       if (hm.reversescale) t = 1 - t;
       const [cr, cg, cb] = interpolateColor(stops, t);
       ctx.fillStyle = `rgb(${cr},${cg},${cb})`;
-      ctx.fillRect(mg.l + c * cellW, mg.t + r * cellH, Math.ceil(cellW) + 1, Math.ceil(cellH) + 1);
+      ctx.fillRect(mg.l + c * cellW, mg.t + rowAt(r) * cellH, cellW + 0.5, cellH + 0.5);
     }
   }
 
@@ -204,44 +223,48 @@ function draw(
     ctx.textBaseline = 'middle';
     ctx.font = THEME.fontAnnotation;
     for (const ann of layout.annotations) {
-      const col = typeof ann.x === 'number' ? ann.x : 0;
-      const row = typeof ann.y === 'number' ? ann.y : 0;
+      const col = typeof ann.x === 'number' ? ann.x : hm.x?.indexOf(ann.x) ?? -1;
+      const row = typeof ann.y === 'number' ? ann.y : hm.y?.indexOf(ann.y) ?? -1;
+      if (row < 0 || col < 0 || row >= rows || col >= cols) continue;
       const px = mg.l + (col + 0.5) * cellW;
-      const py = mg.t + (row + 0.5) * cellH;
+      const py = mg.t + (rowAt(row) + 0.5) * cellH;
       ctx.fillStyle = ann.font?.color || THEME.textStrong;
-      ctx.fillText(String(ann.text), px, py);
+      if (cellW > 12 && cellH > 11) ctx.fillText(String(ann.text), px, py, cellW - 2);
     }
   }
 
   // X labels
-  if (hm.x) {
+  if (hm.x && layout?.xaxis?.showticklabels !== false) {
     ctx.fillStyle = THEME.text;
     ctx.font = THEME.fontSmall;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'top';
-    const step = Math.max(1, Math.floor(cols / 10));
+    const step = Math.max(1, Math.ceil(44 / cellW));
     for (let c = 0; c < cols; c += step) {
-      ctx.fillText(String(hm.x[c] ?? c), mg.l + (c + 0.5) * cellW, mg.t + ph + 4);
+      const x = mg.l + (c + 0.5) * cellW;
+      const available = Math.min(step * cellW - 3, 2 * x, 2 * (w - x));
+      ctx.fillText(label(hm.x[c] ?? c), x, mg.t + ph + 4, available);
     }
   }
 
   // Y labels
-  if (hm.y) {
+  if (hm.y && layout?.yaxis?.showticklabels !== false) {
     ctx.fillStyle = THEME.text;
     ctx.font = THEME.fontSmall;
     ctx.textAlign = 'right';
     ctx.textBaseline = 'middle';
-    const step = Math.max(1, Math.floor(rows / 10));
+    const step = Math.max(1, Math.ceil(26 / cellH));
     for (let r = 0; r < rows; r += step) {
-      ctx.fillText(String(hm.y[r] ?? r), mg.l - 6, mg.t + (r + 0.5) * cellH);
+      ctx.fillText(label(hm.y[r] ?? r), mg.l - 6, mg.t + (rowAt(r) + 0.5) * cellH, 32);
     }
   }
 
   // Colorbar
   if (showScale) {
     const cbX = mg.l + pw + 10;
-    const cbW = 16;
+    const cbW = 10;
     const cbH = ph;
+    const labelWidth = w - cbX - cbW - 6;
     for (let py = 0; py < cbH; py++) {
       const t = 1 - py / cbH;
       const [cr, cg, cb] = interpolateColor(stops, hm.reversescale ? 1 - t : t);
@@ -256,11 +279,11 @@ function draw(
     ctx.font = THEME.fontSmall;
     ctx.textAlign = 'left';
     ctx.textBaseline = 'top';
-    ctx.fillText(fmtNum(zMax), cbX + cbW + 3, mg.t);
+    ctx.fillText(fmtNum(zMax), cbX + cbW + 3, mg.t, labelWidth);
     ctx.textBaseline = 'bottom';
-    ctx.fillText(fmtNum(zMin), cbX + cbW + 3, mg.t + cbH);
+    ctx.fillText(fmtNum(zMin), cbX + cbW + 3, mg.t + cbH, labelWidth);
     ctx.textBaseline = 'middle';
-    ctx.fillText(fmtNum((zMin + zMax) / 2), cbX + cbW + 3, mg.t + cbH / 2);
+    ctx.fillText(fmtNum((zMin + zMax) / 2), cbX + cbW + 3, mg.t + cbH / 2, labelWidth);
   }
 
   // Border
@@ -276,15 +299,15 @@ function draw(
   if (xTitle) {
     ctx.textAlign = 'center';
     ctx.textBaseline = 'top';
-    ctx.fillText(xTitle, mg.l + pw / 2, mg.t + ph + 28);
+    ctx.fillText(xTitle, mg.l + pw / 2, mg.t + ph + 23, pw);
   }
   if (yTitle) {
     ctx.save();
-    ctx.translate(14, mg.t + ph / 2);
+    ctx.translate(Math.max(3, mg.l - 53), mg.t + ph / 2);
     ctx.rotate(-Math.PI / 2);
     ctx.textAlign = 'center';
     ctx.textBaseline = 'top';
-    ctx.fillText(yTitle, 0, 0);
+    ctx.fillText(yTitle, 0, 0, ph);
     ctx.restore();
   }
 
@@ -295,7 +318,7 @@ function draw(
     ctx.font = THEME.fontTitle;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'bottom';
-    ctx.fillText(title, mg.l + pw / 2, mg.t - 8);
+    ctx.fillText(title, w / 2, mg.t - 7, w - 12);
   }
 }
 
@@ -313,45 +336,16 @@ function heatmapAriaLabel(layout?: HeatmapLayout): string {
 }
 
 export function CanvasHeatmap({ data, layout, style }: CanvasHeatmapProps) {
-  const containerRef = useRef<HTMLDivElement>(null);
-  const canvasRef = useRef<HTMLCanvasElement>(null);
-  const themeKey = useThemeChangeKey();
   const isFullscreen = useSimulationFullscreen();
   const insideMain = useIsInsideMain();
-
-  useEffect(() => {
-    const container = containerRef.current;
-    const canvas = canvasRef.current;
-    if (!container || !canvas) return;
-
-    const redraw = () => {
-      THEME = getCanvasTheme();
-      const width = container.clientWidth;
-      const height = isFullscreen && container.clientHeight > 0
-        ? container.clientHeight
-        : parseInt(String(style?.height || 320), 10);
-      const dpr = window.devicePixelRatio || 1;
-
-      canvas.width = width * dpr;
-      canvas.height = height * dpr;
-      canvas.style.width = `${width}px`;
-      canvas.style.height = `${height}px`;
-
-      const ctx = canvas.getContext('2d');
-      if (!ctx) return;
-      ctx.scale(dpr, dpr);
-      draw(ctx, width, height, data, layout);
-    };
-
-    redraw();
-
-    const ro = new ResizeObserver(redraw);
-    ro.observe(container);
-    return () => ro.disconnect();
-  }, [data, layout, style, themeKey, isFullscreen]);
+  const { containerRef, canvasRef } = useCanvasPlot((ctx, width, height) => {
+    THEME = getCanvasTheme();
+    draw(ctx, width, height, data, layout);
+  });
 
   return (
     <div
+      className={layout?.yaxis?.scaleanchor === 'x' ? "plot square-plot" : "plot"}
       ref={containerRef}
       data-fs-role={isFullscreen && !insideMain ? 'chart' : undefined}
       style={
@@ -359,14 +353,14 @@ export function CanvasHeatmap({ data, layout, style }: CanvasHeatmapProps) {
           ? { width: '100%', height: '100%' }
           : isFullscreen && !insideMain
             ? undefined
-            : { width: style?.width || '100%' }
+            : { width: style?.width || '100%', height: style?.height || Number(layout?.height) || 320 }
       }
     >
       <canvas
         ref={canvasRef}
         role="img"
         aria-label={heatmapAriaLabel(layout)}
-        style={{ display: 'block', borderRadius: '4px' }}
+        className="block h-full w-full rounded-lg"
       />
     </div>
   );

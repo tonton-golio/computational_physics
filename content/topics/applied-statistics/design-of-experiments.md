@@ -1,10 +1,8 @@
 # Basic Design of Experiments
 
-Here's a secret experienced researchers know: the quality of any analysis depends on how the data was gathered. A well-designed experiment answers your question with 50 observations. A poorly designed one might not answer it with 5000.
+Experimental design determines which effects the data can distinguish and how precisely we can estimate them.
 
 ## Principles of Experimental Design
-
-Three principles guide every good experiment:
 
 * **Randomization**: Randomly assign units to treatments. Without it, apparent effects might just reflect pre-existing differences. Use a random number generator -- human "random" assignment is notoriously non-random.
 * **Replication**: Repeat measurements to estimate variability. One measurement tells you nothing about reliability.
@@ -69,18 +67,14 @@ Randomization prevents this. If patients were randomly assigned, severity would 
 
 > **Challenge.** Explain why you need to decide sample size *before* running the experiment. Use the fishing-trip analogy: if you keep fishing until you catch something, you'll always catch something -- even in an empty lake. One minute.
 
-## Big Ideas
+## Key results
 
 * Blocking costs almost nothing if the variable is unimportant; failing to block when it matters can ruin an entire experiment.
 * Power, sample size, effect size, and significance are linked -- fix three, the fourth is determined. No free lunch.
 * Running until significance guarantees you'll find something, even in an empty lake. Pre-registration is the defense.
 * Simpson's paradox is a design problem: randomization prevents it by balancing confounders.
 
-## What Comes Next
-
-You now know how to plan data collection: randomize, replicate, block, compute sample sizes. Next: analyzing multi-group data. ANOVA compares three or more means in a single test -- the signal-to-noise ratio of group differences vs. individual scatter.
-
-## Check Your Understanding
+## Questions
 
 1. An experimenter runs a CRD with 5 treatments and 10 reps each, then realizes the experiment ran over 5 different days. How should this change the analysis?
 2. You want to detect a 10-unit difference with $\sigma = 25$. At $\alpha = 0.05$ and 80% power, roughly how many per group? What if the effect is only 5 units?

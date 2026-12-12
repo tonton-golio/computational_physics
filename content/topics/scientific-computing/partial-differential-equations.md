@@ -1,8 +1,8 @@
 # Partial Differential Equations
 
-Discretizing space can turn a partial differential equation into a system for an [ODE solver](./initial-value-problems). The spatial grid and the time step together determine stability.
+Spatial discretization gives an [ODE system](./initial-value-problems). For time-dependent equations, stability can depend on both mesh spacing and time step.
 
-## Big Ideas
+## Key results
 
 * PDEs come in three flavors — elliptic (equilibrium), parabolic (diffusion), hyperbolic (waves) — and each demands a different numerical strategy.
 * The CFL condition is not a numerical artifact but a physical constraint: the scheme must keep up with information propagating through the domain.
@@ -119,7 +119,7 @@ Every tool in this course was built for this moment. Error analysis taught you t
 
 PDEs are the language in which physics writes its deepest laws: heat, sound, light, quantum wavefunctions, fluid flow, electromagnetic fields. The numerical methods here are not approximations to that language — they are the tools that let you speak it on a finite machine. You now have everything you need to simulate the physical world at whatever resolution your computer can sustain. The rest is physics, imagination, and compute time.
 
-## Check Your Understanding
+## Questions
 
 1. The FTCS scheme for the heat equation is conditionally stable with $r \leq 1/2$. If you halve $\Delta x$, what must happen to $\Delta t$, and how does this affect the total number of time steps?
 2. The five-point stencil says every interior point equals the average of its neighbors. Use this to argue that the solution's maximum must occur on the boundary.

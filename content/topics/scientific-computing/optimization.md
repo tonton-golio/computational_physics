@@ -1,33 +1,24 @@
 # Optimization Methods
 
-At a smooth local minimum in the interior, the gradient vanishes. Quasi-Newton minimizers estimate curvature from successive gradients, much as [Broyden’s method](./nonlinear-systems) estimates a Jacobian.
+At an interior smooth minimum the gradient vanishes. Quasi-Newton methods infer curvature from gradient changes, much as [Broyden’s method](./nonlinear-systems) estimates a Jacobian.
 
-## Big Ideas
+## Key results
 
-* Gradient descent follows the steepest local slope, which is almost never the most efficient direction — it zigzags in valleys and wastes effort.
-* BFGS builds a running portrait of the landscape's curvature from gradient differences alone, converging superlinearly without ever computing a Hessian explicitly.
-* Conjugate gradients trade convergence speed for memory: $O(n)$ storage instead of $O(n^2)$, making million-dimensional problems tractable.
+* Steepest descent can zigzag across narrow valleys.
+* BFGS estimates curvature from gradient differences and can converge superlinearly near a regular minimizer.
+* Conjugate gradients need $O(n)$ working storage apart from the operator, compared with $O(n^2)$ for a dense Hessian.
 * Metaheuristics (simulated annealing, particle swarms, genetic algorithms) are frameworks for escaping local minima at the cost of convergence guarantees.
 
-## The Party in the Dark
+## Choosing an optimizer
 
-Imagine you're at a party in a pitch-dark room trying to find the coldest spot (next to the AC). You can feel the temperature where you're standing and maybe which direction is cooler. That's gradient descent — just follow the chill.
-
-But what if the room has multiple cold spots? You might get stuck in a corner that's cool but not the *coolest*. That's a local minimum. The big question is always: **How much do you know about the landscape, and how much can you afford to explore?**
-
-## When to Use What
-
-Three questions decide your method:
-1. How slow are function evaluations (and gradients)?
-2. How big is your space?
-3. How ugly is the landscape? Convex, or riddled with local minima?
+Compare the cost of gradients, the number of variables and the curvature of the objective.
 
 **Rules of thumb:**
 * **Low dimensions, fast evaluations:** Grid search + Newton-Raphson. Works even for ugly landscapes.
 * **Medium dimensions (~100):** BFGS if landscape is simple. BFGS + exploration if it's not.
 * **High dimensions (up to millions):** Conjugate gradients. Slower convergence per step than BFGS, but you don't need to store a massive Hessian matrix.
 
-Why can't you just use gradient descent for everything? Because it zigzags in narrow valleys and takes forever. BFGS and conjugate gradients learn the shape of the valley and take much better steps.
+Steepest descent zigzags in narrow valleys. Curvature information helps BFGS and conjugate gradients choose more efficient directions.
 
 [[simulation rosenbrock-banana]]
 
@@ -53,15 +44,13 @@ where $s_k = x_{k+1} - x_k$ and $y_k = \nabla f(x_{k+1}) - \nabla f(x_k)$.
 5. **Learn from the step:** Update $B_{k+1}$
 6. **Repeat** until $\|\nabla f\| < \text{tol}$
 
-BFGS achieves **superlinear convergence** near a minimum. Beyond ~100 dimensions, storing the $n\times n$ matrix becomes prohibitive — that's where **L-BFGS** comes in, keeping only the last $m$ step pairs and reconstructing the matrix-vector product on the fly. Storage drops from $O(n^2)$ to $O(mn)$.
+Under suitable smoothness and line-search conditions, BFGS converges superlinearly near a strict minimum. Storing the $n\times n$ approximation becomes expensive. **L-BFGS** retains only the last $m$ step pairs, reducing storage from $O(n^2)$ to $O(mn)$.
 
 ## Conjugate Gradient Method
 
 For high-dimensional problems, even $O(n^2)$ storage is too much. CG uses only $O(n)$.
 
-**Key idea:** Instead of steepest descent (which zigzags), choose directions that are _conjugate_ with respect to the Hessian: $d_i^T H d_j = 0$. This guarantees progress in one direction isn't undone by later steps.
-
-*Steepest descent is a drunk stumbling downhill, zigzagging across a valley. Conjugate gradients is a sober hiker who never backtracks.*
+For a positive-definite quadratic, conjugate directions satisfy $d_i^T H d_j = 0$ for distinct indices. In exact arithmetic, a line minimization preserves progress along earlier directions.
 
 **Nonlinear CG (Fletcher-Reeves):**
 1. $d_0 = -\nabla f(x_0)$
@@ -70,7 +59,7 @@ For high-dimensional problems, even $O(n^2)$ storage is too much. CG uses only $
 4. $\beta_{k+1} = \frac{g_{k+1}^T g_{k+1}}{g_k^T g_k}$
 5. $d_{k+1} = -g_{k+1} + \beta_{k+1} d_k$
 
-CG converges slower per iteration than BFGS, but each iteration is $O(n)$ instead of $O(n^2)$. Classic speed-memory tradeoff.
+The direction update costs $O(n)$ for nonlinear CG and $O(n^2)$ for dense BFGS. Both also pay for gradient evaluations and line searches.
 
 ## Simulated Annealing
 
@@ -91,7 +80,7 @@ Maintain a swarm of particles $x_1, \dots, x_m \in \mathbb{R}^n$. Each step:
 3. Follow particles with better solutions
 4. Update: $\Delta x_i = \sum_j \alpha_{ij}\phi_{ij}d_{ij} + \iota\delta_i$
 
-Here's the trick for implementation — vectorize everything:
+Vectorize the calculation across samples.
 
 ```python
 fs = array([f(x) for x in xs])
@@ -112,11 +101,7 @@ Four ingredients for evolution:
 
 ---
 
-## What Comes Next
-
-Optimization brings us to the boundary between deterministic and stochastic computation. Behind every objective function lurks a matrix, and that matrix's eigenvalues govern everything: the shape of the bowl, the stiffness of the descent, the speed of convergence. Eigenvalue problems are next.
-
-## Check Your Understanding
+## Questions
 
 1. Why does steepest descent zigzag in an elongated valley, and how does BFGS fix this?
 2. Simulated annealing sometimes accepts worse solutions. Why is this a feature, not a bug?

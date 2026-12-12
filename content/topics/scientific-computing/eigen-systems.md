@@ -1,15 +1,13 @@
 # Eigenvalue Problems
 
-An eigenvector gives a direction a matrix preserves up to a scalar factor. A real matrix can have complex eigenvalues and no real eigenvectors.
+A matrix scales each eigenvector by its eigenvalue. A real matrix can lack real eigenvectors.
 
-## Big Ideas
+## Key results
 
 * An eigenvector is a direction the matrix refuses to rotate — it only stretches. Every stable physical system whispers its eigenvectors to you through its natural modes.
 * The power method is the laziest eigenvalue finder: multiply and normalize until the biggest voice drowns out the rest. Convergence rate = ratio of the two largest eigenvalues.
 * Rayleigh quotient iteration achieves cubic convergence through a virtuous feedback loop: better eigenvector gives a better shift gives a better eigenvector...
 * The QR algorithm finds *all* eigenvalues simultaneously via repeated similarity transformations that preserve the spectrum while driving off-diagonal entries to zero.
-
-Any stable physical or chemical system can be described with an eigensystem. Wavefunctions in quantum mechanics are a typical example.
 
 $$
 Ax = \lambda x
@@ -228,11 +226,7 @@ The matrix exponential $e^{At}$ solves $\frac{dx}{dt} = Ax$ — connecting eigen
 
 [[simulation gershgorin-circles]]
 
-## What Comes Next
-
-Eigenvalues are the frequency domain of matrices: they tell you the natural scales of a system. The Fast Fourier Transform is the frequency domain of signals. The two ideas are deeply connected — and the FFT is next.
-
-## Check Your Understanding
+## Questions
 
 1. Describe a simple modification of the power method that finds the eigenvalue *closest to a given target* $\sigma$.
 2. A matrix has $\lambda_1 = 3$ and $\lambda_2 = -3$. What happens when you run the power method, and why?

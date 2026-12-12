@@ -1,8 +1,6 @@
 # Stochastic and Adversarial Bandits: UCB1 and EXP3
 
-You're standing in front of $K$ slot machines. Each one has a lever. You get to pull one lever per round, for $T$ rounds total. The machine you pull spits out a reward. The machines you did *not* pull stay silent. Your job: collect as much reward as possible.
-
-This is the multi-armed bandit problem, and it's where exploration meets exploitation head-on.
+Select one of $K$ actions in each of $T$ rounds. Only the chosen reward is observed. Maximizing cumulative reward requires balancing exploration and exploitation.
 
 ## UCB1: optimism in the face of uncertainty
 
@@ -52,10 +50,6 @@ The lower bound for adversarial bandits is $\Omega(\sqrt{KT})$, so EXP3 is near-
 [[simulation bandit-regret-comparison]]
 [[simulation bernoulli-trials]]
 
-## What Comes Next
-
-UCB1 and EXP3 treat every round as identical -- no side information distinguishes one round from the next. But in practice, you usually have a clue before you act: a user profile, a patient chart, the current state of a system. The next lesson introduces EXP4, which combines EXP3's logic with a pool of context-dependent policies. The key payoff: whether you have ten policies or a million, the regret grows only logarithmically in the policy count.
-
-## Challenge (Optional)
+## Challenge
 
 EXP3 achieves $O(\sqrt{KT \log K})$ regret. The lower bound is $\Omega(\sqrt{KT})$. The gap is $\sqrt{\log K}$. Design an argument for why this gap might or might not be closable. Then implement EXP3 on a synthetic adversarial instance where the adversary cycles through arms, and plot cumulative regret against the upper bound. How tight is the bound in practice?

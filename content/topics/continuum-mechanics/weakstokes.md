@@ -2,7 +2,7 @@
 
 ## Testing the momentum balance
 
-A weak formulation multiplies the momentum equation by a test function and integrates over the domain. Integration by parts lowers the order of derivatives required of the velocity field.
+Multiply the momentum equation by a test function and integrate by parts. The weak form requires only first derivatives of velocity.
 
 ## The Weak Form
 
@@ -32,21 +32,17 @@ $$
 
 This is a **saddle-point system**: $\mathbf{K}$ handles viscosity, $\mathbf{G}$ enforces incompressibility, and the zero block means pressure has no self-coupling -- it's determined entirely through its interaction with velocity.
 
-And here's the warning you need to take seriously: pick the wrong finite element spaces and your pressure goes haywire -- spurious oscillations everywhere. This is the **inf-sup condition** (LBB condition). It's not bureaucratic pedantry. It's the difference between a working simulation and numerical garbage.
+Pick the wrong finite element spaces and your pressure goes haywire -- spurious oscillations everywhere. This is the **inf-sup condition** (LBB condition). It's not bureaucratic pedantry. It's the difference between a working simulation and numerical garbage.
 
 [[simulation fem-convergence]]
 
-## Big Ideas
+## Key results
 
 * The strong form demands pointwise perfection; the weak form demands the right average. For well-posed problems, they're equivalent, but the weak form is what computers can actually solve.
 * Integration by parts is the magic trick: it halves the smoothness required of the solution, enabling simple piecewise-polynomial elements.
 * The inf-sup condition is non-negotiable: wrong element pairs produce pressure oscillations that ruin your solution.
 
-## What Comes Next
-
-We have the equations in the right form. Now we need to learn how to actually *solve* them -- cutting the domain into pieces and solving each one. That's the finite element method.
-
-## Check Your Understanding
+## Questions
 
 1. What does it mean for a test function to "vanish on the boundary where velocities are prescribed"? What would go wrong if test functions were nonzero on Dirichlet boundaries?
 2. The weak form has first derivatives of both $\mathbf{v}$ and $\mathbf{w}$, while the strong form has second derivatives of $\mathbf{v}$ alone. Why is first-differentiability easier to achieve in a finite element approximation?

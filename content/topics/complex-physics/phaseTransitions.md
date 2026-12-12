@@ -1,8 +1,8 @@
 # Phase Transitions
 
-At the Curie temperature a ferromagnet loses spontaneous magnetization. Magnetic moments persist above the transition, but long-range alignment disappears. The magnetization is the order parameter.
+At the Curie temperature a ferromagnet loses spontaneous magnetization. Local moments persist as long-range order disappears.
 
-## Big Ideas
+## Key results
 
 * An order parameter is a number that's zero above the transition and nonzero below -- the system's way of "announcing" that it's chosen a preferred state.
 * Phase transitions are fundamentally about symmetry breaking: the Hamiltonian treats "all up" and "all down" equally, yet the system spontaneously chooses one.
@@ -56,11 +56,9 @@ $$
 
 Look at what happened: the spins have decoupled! Each spin now sees an effective field $(Jzm + h)$ that depends on the *average* magnetization, not on the actual values of its neighbors. This makes the problem exactly solvable.
 
-## What Comes Next
+The [mean-field solution](meanFieldResults) predicts how magnetization vanishes near $T_c$.
 
-We've derived the mean-field Hamiltonian, but the real payoff comes from solving it. [Mean-Field Results](meanFieldResults) works through the partition function, the self-consistency equation for magnetization, and the Landau free energy expansion. The punchline is a family of **critical exponents** -- power laws that describe how everything behaves as you approach $T_c$. These exponents turn out to be the same for a huge class of systems, hinting at a deep universality.
-
-## Check Your Understanding
+## Questions
 
 1. The order parameter of a magnet is the magnetization $m$. Can you think of an order parameter for the liquid-gas phase transition? Why does it go to zero at the critical point?
 2. In a 1D chain where each spin has only two neighbors, why would you expect the mean-field approximation to be especially poor?

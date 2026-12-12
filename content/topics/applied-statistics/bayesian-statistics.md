@@ -1,14 +1,10 @@
 # Bayesian Statistics
 
-## A Different Way of Thinking
+## Updating a prior
 
-You've been using frequentist methods: p-values, confidence intervals, maximum likelihood. Probability as long-run frequency.
+A prior distribution encodes uncertainty about a parameter before measurement. The likelihood updates it to a **posterior distribution**.
 
-**Bayesian statistics** flips the question. Probability represents *belief*. You start with a prior belief, observe data, and update. The result is a **posterior distribution** -- everything you know about the parameter after seeing the data.
-
-Neither framework is "correct." Frequentist: "how surprising is this data if the hypothesis is true?" Bayesian: "given the data, what should I believe?" Both are useful. The best practitioners speak both languages.
-
-And here's the thing -- you've been doing Bayesian reasoning in disguise all along. The likelihood function from [PDFs](./probability-density-functions)? Same engine. The nuisance parameter constraints from [advanced fitting](./advanced-fitting-calibration)? Gaussian priors. Regularization in [ML](./machine-learning-data-analysis)? Bayesian priors again.
+The [likelihood](./probability-density-functions) describes the observations given the parameters. A Gaussian prior adds a quadratic term to the negative log posterior, connecting Bayesian estimation with [regularization](./machine-learning-data-analysis).
 
 ## Bayes' Theorem
 
@@ -75,18 +71,14 @@ For large samples with weak priors, the two are numerically similar. The distinc
 
 > **Challenge.** Explain Bayes' theorem using the rare disease example. A positive test doesn't mean you have it -- the prior (how rare the disease is) matters enormously. One minute.
 
-## Big Ideas
+## Key results
 
 * The likelihood you've been using since the beginning is Bayesian inference's engine too -- prior and posterior are new, but the data's voice is the same.
 * Credible intervals say the parameter is in this range with 95% probability; confidence intervals say 95% of such intervals contain the truth. People want the Bayesian answer but usually get the frequentist one.
 * If conclusions depend on the prior, that's a signal the data are insufficient -- useful information, not a flaw.
 * With enough data, reasonable priors wash out. The philosophical difference matters mainly when data are scarce.
 
-## What Comes Next
-
-Bayesian thinking reframes inference as belief updating. The next section shows how Bayesian priors appear in disguise inside frequentist fitting -- constraint terms on nuisance parameters are Gaussian priors, and the two philosophies converge in practice.
-
-## Check Your Understanding
+## Questions
 
 1. A disease affects 1 in 1000 people. A test has 99% sensitivity and 95% specificity. If you test positive, what is the probability you actually have the disease? Walk through Bayes' theorem step by step.
 2. Strong informative prior, posterior barely moved. "The prior was too strong." What's the equally valid alternative interpretation?

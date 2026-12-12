@@ -1,6 +1,6 @@
 # Bounding Errors
 
-A finite binary representation stores $1/2$ exactly but must round $1/3$. Rounding is one source of numerical error. Others arise when a method approximates a continuous equation or measurements contain noise.
+Binary arithmetic represents $1/2$ exactly and rounds $1/3$. Separate this rounding error from discretization error and measurement noise.
 
 Conditioning describes how sensitive the exact answer is to the input. Stability describes how the algorithm handles errors during the computation.
 
@@ -106,11 +106,7 @@ Here's the rubber-band analogy: imagine stretching a rubber band between two mar
 
 ---
 
-## What Comes Next
-
-Floating-point arithmetic corrupts every number it touches — that's the bad news. The good news is that for linear systems of equations, we have algorithms that are both exact (in exact arithmetic) and well-understood in the presence of rounding. The condition number you just met will reappear there as the precise measure of how much you should trust your answer.
-
-## Check Your Understanding
+## Questions
 
 1. A function $f(x) = x^{10}$ is applied to an input with a 0.1% relative error. Roughly what relative error do you expect in the output, and why?
 2. You decrease the step size $h$ in a finite-difference derivative estimate and the error starts *increasing*. What's happening?

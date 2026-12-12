@@ -2,7 +2,7 @@
 
 ## Beyond Simple Fitting
 
-Systematic errors are ghosts in the machine. Your detector drifts, your energy scale shifts, your efficiency varies. And behind your signal lurks a background you must model before claiming to have seen anything.
+Detector drift, uncertain efficiency and background counts can bias a fit. Model these effects alongside the signal.
 
 In [chi-square fitting](./chi-square-method), you fit models with a few parameters and Gaussian errors. Real data is messier: overlapping signals, correlated parameters, systematic uncertainties, competing models. This section handles those complications.
 
@@ -85,22 +85,18 @@ $$
 
 Each nuisance parameter is profiled out. The resulting uncertainty automatically includes systematic contributions.
 
-And here's the punchline: those constraint terms $(\lambda_k - \hat{\lambda}_k)^2/\sigma_{\lambda_k}^2$ are Gaussian priors on the nuisance parameters. This is [Bayesian reasoning](./bayesian-statistics) inside a frequentist framework. The two philosophies converge where it matters most. Nuisance parameters *are* priors in disguise -- and understanding this makes the bridge between frequentist and Bayesian fitting feel less like two separate worlds and more like old friends who speak different dialects.
+Those constraint terms $(\lambda_k - \hat{\lambda}_k)^2/\sigma_{\lambda_k}^2$ are Gaussian priors on the nuisance parameters. This is [Bayesian reasoning](./bayesian-statistics) inside a frequentist framework. The two philosophies converge where it matters most. Nuisance parameters *are* priors in disguise -- and understanding this makes the bridge between frequentist and Bayesian fitting feel less like two separate worlds and more like old friends who speak different dialects.
 
 > **Challenge.** Explain statistical vs. systematic uncertainty. Statistical: the wobble in your measurements -- take more, it shrinks. Systematic: a ruler that's slightly wrong -- no matter how many times you measure, the bias stays. One minute.
 
-## Big Ideas
+## Key results
 
 * The profile likelihood honestly reports uncertainty after letting everything else float -- the covariance diagonal misses parameter correlations.
 * AIC and BIC penalize complexity to prevent the trivial truth that more parameters always fit better.
 * Constraint terms on nuisance parameters are Gaussian priors in disguise -- frequentist and Bayesian converge here.
 * Control channels pin down the background using signal-free data. Not optional in serious analysis.
 
-## What Comes Next
-
-Advanced fitting synthesizes the entire toolkit: distributions, likelihood, chi-square, testing, and Bayesian priors. The final lesson shows how these ideas reappear inside machine learning -- often unrecognized. Regularization is Bayesian inference. Cross-validation is model comparison. Fisher's discriminant is ANOVA in disguise. Having learned the statistics, you're positioned to see what's really happening inside the algorithms.
-
-## Check Your Understanding
+## Questions
 
 1. Model with 5 parameters, 2 nuisance. Why does the covariance diagonal give wrong uncertainty on your parameter of interest? What does the profile likelihood do differently?
 2. Model A: 3 parameters, $\ln L = -120$. Model B: 5 parameters, $\ln L = -118$. Compute AIC for both. Which wins? Does BIC with $n = 200$ agree?

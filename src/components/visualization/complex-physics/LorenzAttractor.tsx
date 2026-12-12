@@ -179,7 +179,7 @@ function LorenzTrail({ sigma, rho, beta, initial, tubeRadius = 0.12 }: LorenzTra
         roughness={0.35}
         metalness={0.15}
         emissive={new THREE.Color(0xffffff)}
-        emissiveIntensity={0.45}
+        emissiveIntensity={0.045}
         toneMapped={false}
         side={THREE.DoubleSide}
       />
@@ -227,7 +227,7 @@ function Scene({ sigma, rho, beta, trails, autoRotate, isDark }: SceneProps) {
   const controlsRef = useRef<React.ComponentRef<typeof OrbitControls>>(null!);
 
   // Scale the attractor so it fits nicely in the viewport
-  const scale = 0.04;
+  const scale = 1.45 / Math.max(23, rho);
 
   const trailElements = useMemo(() => {
     const elements: React.JSX.Element[] = [];
@@ -256,7 +256,7 @@ function Scene({ sigma, rho, beta, trails, autoRotate, isDark }: SceneProps) {
       <pointLight position={[0, 2, 0]} intensity={isDark ? 0.5 : 0.3} color="#ff8844" distance={8} />
 
       {/* Attractor group */}
-      <group scale={[scale, scale, scale]}>
+      <group position={[0, -rho * scale, 0]} scale={[scale, scale, scale]}>
         {trailElements}
         <AxisLines isDark={isDark} />
       </group>
@@ -267,7 +267,7 @@ function Scene({ sigma, rho, beta, trails, autoRotate, isDark }: SceneProps) {
           <Bloom
             luminanceThreshold={0.2}
             luminanceSmoothing={0.9}
-            intensity={1.4}
+            intensity={0.35}
             mipmapBlur
           />
         </EffectComposer>
@@ -297,19 +297,21 @@ export default function LorenzAttractor({}: SimulationComponentProps) {
   const isDark = theme === 'dark';
   const [sigma, setSigma] = useState([10]);
   const [rho, setRho] = useState([28]);
-  const [beta, setBeta] = useState([2.67]);
+  const [beta, setBeta] = useState([8 / 3]);
   const [trails, setTrails] = useState([1]);
-  const [autoRotate, setAutoRotate] = useState(true);
+  const [autoRotate, setAutoRotate] = useState(() =>
+    typeof window !== 'undefined' && !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  );
 
   const toggleAutoRotate = useCallback(() => setAutoRotate((v) => !v), []);
 
   return (
     <SimulationPanel title="Lorenz Attractor">
-      <div className="flex flex-col lg:flex-row gap-4">
+      <div className="grid gap-3">
       {/* 3D Canvas */}
       <SimulationMain
-        className="flex-1 w-full rounded-lg overflow-hidden"
-        style={{ minHeight: 500, background: isDark ? '#050510' : '#f0f4ff' }}
+        className="w-full rounded-lg overflow-hidden"
+        style={{ height: "clamp(240px, 72cqi, 510px)", background: isDark ? '#050510' : '#f0f4ff' }}
         scaleMode="fill"
       >
         <Canvas
@@ -318,7 +320,7 @@ export default function LorenzAttractor({}: SimulationComponentProps) {
             toneMapping: THREE.ACESFilmicToneMapping,
             toneMappingExposure: 1.2,
           }}
-          camera={{ position: [3.5, 2.5, 3.5], fov: 50, near: 0.1, far: 100 }}
+          camera={{ position: [2.4, 0.65, -3.1], fov: 50, near: 0.1, far: 100 }}
           dpr={[1, 2]}
           style={{ width: '100%', height: '100%' }}
         >
@@ -335,13 +337,13 @@ export default function LorenzAttractor({}: SimulationComponentProps) {
       </SimulationMain>
 
       {/* Parameters panel */}
-      <SimulationConfig className="w-full lg:w-80 shrink-0">
+      <SimulationConfig className="w-full">
           {/* Sigma */}
           <div>
             <SimulationLabel>
               Sigma ({'\u03C3'}): {sigma[0].toFixed(1)}
             </SimulationLabel>
-            <Slider value={sigma} onValueChange={setSigma} min={0} max={20} step={0.1} />
+            <Slider aria-label="Sigma" value={sigma} onValueChange={setSigma} min={0} max={20} step={0.1} />
           </div>
 
           {/* Rho */}
@@ -349,7 +351,7 @@ export default function LorenzAttractor({}: SimulationComponentProps) {
             <SimulationLabel>
               Rho ({'\u03C1'}): {rho[0].toFixed(1)}
             </SimulationLabel>
-            <Slider value={rho} onValueChange={setRho} min={0} max={50} step={0.1} />
+            <Slider aria-label="Rho" value={rho} onValueChange={setRho} min={0} max={50} step={0.1} />
           </div>
 
           {/* Beta */}
@@ -357,7 +359,7 @@ export default function LorenzAttractor({}: SimulationComponentProps) {
             <SimulationLabel>
               Beta ({'\u03B2'}): {beta[0].toFixed(2)}
             </SimulationLabel>
-            <Slider value={beta} onValueChange={setBeta} min={0} max={5} step={0.01} />
+            <Slider aria-label="Beta" value={beta} onValueChange={setBeta} min={0} max={5} step={0.01} />
           </div>
 
           {/* Trails */}
@@ -365,18 +367,17 @@ export default function LorenzAttractor({}: SimulationComponentProps) {
             <SimulationLabel>
               Trails: {trails[0]}
             </SimulationLabel>
-            <Slider value={trails} onValueChange={setTrails} min={1} max={3} step={1} />
+            <Slider aria-label="Trails" value={trails} onValueChange={setTrails} min={1} max={3} step={1} />
             <p className="text-xs text-[var(--text-soft)] mt-1">
               Multiple trails show sensitivity to initial conditions
             </p>
           </div>
       </SimulationConfig>
-      <SimulationSettings className="w-full lg:w-80 shrink-0">
+      <SimulationSettings className="w-full">
           {/* Auto-rotate toggle */}
           <SimulationButton
             variant={autoRotate ? 'primary' : 'secondary'}
             onClick={toggleAutoRotate}
-            className="w-full"
           >
             Auto-rotate: {autoRotate ? 'ON' : 'OFF'}
           </SimulationButton>
@@ -392,7 +393,7 @@ export default function LorenzAttractor({}: SimulationComponentProps) {
                 onClick={() => {
                   setSigma([10]);
                   setRho([28]);
-                  setBeta([2.67]);
+                  setBeta([8 / 3]);
                 }}
               >
                 Classic
@@ -402,7 +403,7 @@ export default function LorenzAttractor({}: SimulationComponentProps) {
                 onClick={() => {
                   setSigma([10]);
                   setRho([15]);
-                  setBeta([2.67]);
+                  setBeta([8 / 3]);
                 }}
               >
                 Transient
@@ -422,7 +423,7 @@ export default function LorenzAttractor({}: SimulationComponentProps) {
                 onClick={() => {
                   setSigma([10]);
                   setRho([45]);
-                  setBeta([2.67]);
+                  setBeta([8 / 3]);
                 }}
               >
                 High Rho

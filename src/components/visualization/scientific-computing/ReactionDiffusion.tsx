@@ -20,8 +20,11 @@ export default function ReactionDiffusion({}: SimulationComponentProps) {
   const [C, setC] = useState(4.5);
   const [K, setK] = useState(9);
   const [resolution, setResolution] = useState(64);
-  const [dt, setDt] = useState(0.01);
-  const [isRunning, setIsRunning] = useState(false);
+  const [dt, setDt] = useState(0.005);
+  const [isRunning, setIsRunning] = useState(() =>
+    typeof window !== 'undefined' && !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  );
+  const [revision, setRevision] = useState(0);
   const [stepCount, setStepCount] = useState(0);
   const [stepsPerFrame, setStepsPerFrame] = useState(10);
   const [stable, setStable] = useState(true);
@@ -53,6 +56,7 @@ export default function ReactionDiffusion({}: SimulationComponentProps) {
 
     pRef.current = p;
     qRef.current = q;
+    setRevision(value => value + 1);
     setStepCount(0);
     setStable(true);
   }, [resolution, C, K]);
@@ -163,21 +167,21 @@ export default function ReactionDiffusion({}: SimulationComponentProps) {
   }, []);
 
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  const pGrid = useMemo(() => getGrid(pRef.current, resolution), [getGrid, resolution, stepCount]);
+  const pGrid = useMemo(() => getGrid(pRef.current, resolution), [getGrid, resolution, stepCount, revision]);
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  const qGrid = useMemo(() => getGrid(qRef.current, resolution), [getGrid, resolution, stepCount]);
+  const qGrid = useMemo(() => getGrid(qRef.current, resolution), [getGrid, resolution, stepCount, revision]);
 
   const heatmapLayout = useMemo(
     () => ({
       margin: { t: 35, r: 10, b: 30, l: 30 },
       xaxis: { showticklabels: false, ticks: '' as const },
-      yaxis: { showticklabels: false, ticks: '' as const },
+      yaxis: { scaleanchor: 'x', showticklabels: false, ticks: '' as const },
     }),
     []
   );
 
   return (
-    <SimulationPanel title="Reaction-Diffusion Patterns" caption="Gray-Scott reaction-diffusion model solved with forward Euler. Patterns emerge from the interplay of diffusion rates and reaction kinetics. Try different presets to see stripes, spots, and other Turing patterns.">
+    <SimulationPanel title="Reaction-Diffusion Patterns" caption="The Brusselator couples two reacting species on a periodic grid. Compare their diffusion rates and watch small perturbations grow or decay.">
       <SimulationSettings>
         <div className="flex flex-wrap gap-3">
           <SimulationPlayButton
@@ -343,7 +347,7 @@ export default function ReactionDiffusion({}: SimulationComponentProps) {
       </SimulationMain>
 
       <SimulationResults>
-        <div className="flex gap-6 text-sm text-[var(--text-muted)]">
+        <div className="flex flex-wrap gap-3 text-sm text-[var(--text-muted)]">
           <span>Steps: <span className="text-[var(--text-strong)]">{stepCount}</span></span>
           <span>Time: <span className="text-[var(--text-strong)]">{(stepCount * dt).toFixed(3)}</span></span>
           <span>Status: <span className={stable ? 'text-green-400' : 'text-red-400'}>{stable ? 'Stable' : 'Unstable'}</span></span>

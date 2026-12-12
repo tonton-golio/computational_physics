@@ -1,10 +1,10 @@
-# Python Packages -- Let's Play With the Universe
+# Python Packages
 
 ## Computing continuum models in Python
 
-Symbolic algebra can check a derivative or tensor identity. Finite-element software assembles and solves the weak form on a mesh.
+Use symbolic algebra to check tensor identities and finite elements to solve weak formulations on a mesh.
 
-## FEniCS -- The Heavy Lifter
+## FEniCS
 
 FEniCS solves PDEs by letting you write the weak form almost like math. Here's a complete script -- elastic bar under gravity:
 
@@ -27,7 +27,7 @@ solve(a == L, u_sol, bc)
 plot(u_sol)
 ```
 
-That's it. 15 lines. Key functions:
+15 lines. Key functions:
 
 | Function | What it does |
 |----------|-------------|
@@ -51,7 +51,7 @@ bc = DirichletBC(V, Constant((0, 0)), bottom)
 
 FEniCS handles meshing, assembly, and linear algebra behind the scenes. Your job is to express the physics in weak form.
 
-## SymPy -- Algebra Without Tears
+## SymPy
 
 Symbolic computation inside Python. Invaluable for tensor calculations:
 
@@ -68,7 +68,7 @@ print(f"eps_xy = {eps_xy}")
 
 Use `lambdify` to convert symbolic expressions into fast numerical functions.
 
-## Plotly -- Interactive 3D Visualization
+## Plotly
 
 For 3D stress fields and deformation surfaces:
 
@@ -78,25 +78,21 @@ fig = go.Figure(data=[go.Surface(z=stress_field, x=X, y=Y)])
 fig.show()
 ```
 
-## Shapely and Rasterio -- Real-World Geometry
+## Shapely and Rasterio
 
 Shapely for geometric operations (cross-sections, centroids). Rasterio for reading GeoTIFF terrain data into NumPy arrays.
 
-## Gmsh -- Custom Meshes
+## Gmsh
 
 For domains more complex than rectangles, Gmsh generates high-quality finite element meshes. Define geometries programmatically or through its GUI, export, and import into FEniCS.
 
-## Big Ideas
+## Key results
 
 * FEniCS lets you write PDEs in weak form almost exactly as you'd write them on paper -- the code mirrors the math.
 * SymPy bridges pencil-and-paper algebra and numerical computation: derive symbolically, then `lambdify` for speed.
 * The workflow is a closed loop: write the PDE, express it in weak form, encode in FEniCS, mesh the domain, visualize.
 
-## What Comes Next
-
-We've covered solids, fluids, and the computational tools to simulate them. Time for the grand finale: a review of every major idea, told through stories.
-
-## Check Your Understanding
+## Questions
 
 1. In the FEniCS code, `TrialFunction` and `TestFunction` look similar but play different roles. What is the difference, and why does FEM need both?
 2. The weak form in FEniCS is `a = inner(grad(u), grad(w)) * dx`. How does this correspond to $\int_\Omega \nabla u \cdot \nabla w\,dx$?

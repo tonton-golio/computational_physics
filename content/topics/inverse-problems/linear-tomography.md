@@ -1,6 +1,6 @@
 # Linear Tomography
 
-A seismic travel time accumulates along a ray. Given known ray paths, travel times constrain sums of slowness along those paths. Recovering a spatial slowness map from many such sums is a tomographic inverse problem.
+Travel time integrates slowness along a ray. Tomography reconstructs a spatial map from many such path integrals.
 
 ## Forward Model: Rays Through the Earth
 
@@ -75,15 +75,9 @@ If you've been following along, this should feel familiar — it's exactly the T
 
 ---
 
-## What Comes Next
+For fixed rays, $\mathbf{G}$ is independent of slowness. Each row of $\mathbf{G}$ records a ray’s path lengths. If rays bend with the model, $\mathbf{G}$ must be updated.
 
-Linear tomography succeeds by assuming that travel time is a linear function of the slowness field — the sensitivity matrix $\mathbf{G}$ does not depend on the model you are trying to find. In the real Earth, this assumption breaks down: wave paths bend as they pass through heterogeneous material, and the forward model becomes a nonlinear function of the unknowns.
-
-For nonlinear problems, instead of solving once for a best model, you must explore a family of plausible models — characterizing the posterior rather than optimizing it. The computational machinery for doing that at scale is Monte Carlo sampling, which connects the geometric intuition of tomography to the probabilistic framework developed in the Bayesian lessons.
-
-So here's the essence: the sensitivity matrix $\mathbf{G}$ is not just a computational object — each row is the literal geometric footprint of one measurement on the model. Always validate on synthetic data first, because if you can't recover a known model from clean data, your workflow has a bug. And the sparsity of $\mathbf{G}$ is what makes the whole enterprise computationally feasible.
-
-## Let's Make Sure You Really Got It
+## Questions
 1. In the matrix $\mathbf{G}$ for 2D tomography, what is the physical meaning of the entry $G_{ij}$? Why are most entries zero for typical ray geometries, and why is this sparsity computationally useful?
 2. You run a delta-function spike test and find that the recovered image is a horizontal smear rather than a compact blob. What does this tell you about the ray geometry in that region of the model?
 3. Explain why a checkerboard pattern that recovers cleanly in the top-left of your image but degrades into a homogeneous gray in the bottom-right is useful information, even if you are primarily interested in a different part of the model.

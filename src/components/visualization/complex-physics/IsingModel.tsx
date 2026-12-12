@@ -165,7 +165,7 @@ export default function IsingModel({}: SimulationComponentProps) {
   }, [size, nsteps, beta, seed]);
 
   const activeGrid = result.snapshots[snapshotIndex].grid;
-  const cameraDistance = size * 0.9;
+  const cameraDistance = size * 1.45;
 
   return (
     <SimulationPanel title="2D Ising Model">
@@ -211,7 +211,7 @@ export default function IsingModel({}: SimulationComponentProps) {
       </SimulationConfig>
 
       {/* 3D Spin Grid */}
-      <SimulationMain className="w-full rounded-lg overflow-hidden" style={{ height: 400, background: isDark ? '#0a0a0f' : '#f0f4ff' }}>
+      <SimulationMain className="w-full rounded-lg overflow-hidden" style={{ height: "min(82cqi, 450px)", background: isDark ? '#0a0a0f' : '#f0f4ff' }}>
         <Canvas
           camera={{
             position: [cameraDistance * 0.6, cameraDistance * 0.7, cameraDistance * 0.6],

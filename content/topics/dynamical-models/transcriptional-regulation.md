@@ -1,16 +1,14 @@
 # Transcriptional Regulation and the Hill Function
 
-## Where we are headed
+A Hill function relates transcription rate to regulator concentration. Its slope quantifies how sharply the response changes near half saturation.
 
-Through four lessons, we've treated the transcription rate as a constant -- the gene is either on or off, and we didn't ask what controls it. But in a real cell, genes are regulated. A repressor sits on the promoter and blocks transcription; an activator recruits RNA polymerase and cranks it up. Today we derive the **Hill function** -- and you'll see how nature turns a gentle, graded response into a sharp, switch-like one. This is one of the most important functions in all of quantitative biology.
+## Binding and response
 
-## The committee picture
+With a single binding site, occupancy rises gradually with concentration.
 
-Before any math, think about it this way. A gene's promoter is like a conference room, and the gene only turns on when the room is occupied by a transcription factor. If only *one* molecule needs to sit down, the gene turns on gradually as concentration increases.
+Cooperative binding can sharpen the response around half occupancy.
 
-But now suppose the promoter requires a *committee*: four TF molecules must all show up simultaneously. At low concentrations, the chance of all four appearing is tiny. At high concentrations, it's almost certain. The transition from "almost never" to "almost always" happens over a narrow range. You've turned a gentle slope into a switch.
-
-That's the Hill function. The Hill coefficient $n$ is the size of the committee.
+The Hill coefficient $n$ measures response steepness. Its fitted value need not equal a molecular count.
 
 ## Deriving the Hill function from binding kinetics
 
@@ -30,7 +28,7 @@ $$
 
 > *$K$ is the **dissociation constant** -- the concentration at which the promoter is occupied half the time. Below $K$, the gene is mostly on; above $K$, mostly off.*
 
-### Dimers: the committee of two
+### Dimer binding
 
 If the TF must form a **dimer** before binding, the binding rate goes as $c_\mathrm{p}^2$:
 
@@ -55,7 +53,7 @@ Play with this in your head:
 * **$n = 2$**: steeper transition.
 * **$n = 4$**: nearly all-or-nothing, with a narrow switching zone around $c_\mathrm{p} = K$.
 
-And here's the gorgeous part: suddenly a gentle slope becomes a switch. That's how a cell decides "on" or "off" with almost no in-between.
+Increasing cooperativity sharpens the transition near half saturation.
 
 [[simulation hill-function]]
 
@@ -93,7 +91,7 @@ Nature has another trick: **small RNAs** that bind mRNA and mark it for destruct
 
 Degradation lets a cell change levels quickly. The Hill function adds the ability to *switch* -- making $n$ small for graded control or large for all-or-nothing commitment.
 
-## Check your understanding
+## Questions
 
 * At what repressor concentration is a gene with Hill coefficient $n$ at exactly half its maximal rate?
 * Why does dimerization increase the effective Hill coefficient?
@@ -103,12 +101,8 @@ Degradation lets a cell change levels quickly. The Hill function adds the abilit
 
 Plot $f(c) = 1/(1 + (c/K)^n)$ for $K = 1$ and $n = 1, 2, 4, 8$. At what concentration range does the function go from 90% to 10% activity? How does the width of this "switching window" depend on $n$? Can you derive a formula?
 
-## Big ideas
+## Key results
 
 * The Hill function $1/(1 + (c/K)^n)$ is the universal model for cooperative regulation in biology.
 * The Hill coefficient $n$ controls steepness: $n = 1$ is gentle, $n \geq 4$ is switch-like.
 * The dissociation constant $K$ sets the midpoint: the concentration at which response is half-maximal.
-
-## What comes next
-
-We now have a knob that turns genes up or down. But what happens when the gene product reaches back and turns its *own* knob? That's feedback -- and it changes everything.

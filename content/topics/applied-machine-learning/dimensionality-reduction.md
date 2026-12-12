@@ -1,6 +1,6 @@
 # Dimensionality Reduction
 
-A spectrum can contain thousands of wavelength measurements driven by only a few sources of variation. Dimensionality reduction looks for coordinates that retain those variations.
+A few physical processes can drive thousands of spectral measurements. Dimensionality reduction seeks coordinates that capture this shared variation.
 
 ## PCA: finding the directions that matter
 

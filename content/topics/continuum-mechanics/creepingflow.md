@@ -2,22 +2,22 @@
 
 ## Low Reynolds number
 
-In slow viscous flow around a small particle, the viscous force can dominate inertia. In the steady limit the velocity field follows the applied forces without a significant inertial delay.
+At low Reynolds number, viscosity dominates inertia. Steady Stokes flow balances viscous forces, pressure gradients and body forces.
 
 This is **creeping flow** (Stokes flow): the regime where viscosity completely dominates over inertia, Re $\ll 1$. It describes heavy oils, cellular-scale biology, magma oozing through rock, and glaciers.
 
-## The Stokes Equations -- Navier-Stokes Without the Hard Part
+## The Stokes equations
 
 When Re $\ll 1$, the advective term $(\mathbf{v} \cdot \nabla)\mathbf{v}$ becomes negligible. For steady flow:
 $$
 \nabla p = \eta \nabla^2 \mathbf{v}, \qquad \nabla \cdot \mathbf{v} = 0
 $$
 
-Pressure gradient balances viscous forces. And here's the gorgeous part: this equation is *linear*. Superposition works. Solutions are unique. The math becomes tractable.
+The pressure gradient balances viscous forces. Linearity allows solutions to be superposed.
 
-That linearity has a wild consequence: creeping flow is **time-reversible**. Reverse all the forces and the flow runs backward through exactly the same states. This is why a scallop opening and closing its shell goes absolutely *nowhere* at low Re -- reciprocal motions produce zero net displacement. Microorganisms need non-reciprocal strokes (helical flagella, flexible cilia) to swim. Nature had to get creative.
+In steady Stokes flow, reversing the driving forces reverses the velocity. A reciprocal stroke retraces the same path and produces no net swimming displacement. A rotating helical flagellum breaks that symmetry.
 
-## Stokes Drag -- The Formula That Explains Fog
+## Stokes Drag
 
 Place a sphere of radius $a$ in a creeping flow at speed $U$. The math spits out:
 $$
@@ -43,17 +43,13 @@ For glaciers, $n \approx 3$ (Glen's flow law), making ice strongly shear-thinnin
 
 [[simulation stokes-flow-demo]]
 
-## Big Ideas
+## Key results
 
 * Creeping flow is the world where viscosity rules absolutely: stop pushing and the fluid stops instantly. No coasting.
 * The Stokes equation is linear, which means superposition works and time runs backward just as well as forward. The scallop theorem forbids reciprocal swimming at low Re.
 * Stokes' drag $D = 6\pi\eta a U$ is linear in velocity -- the formula behind sedimentation, aerosol dynamics, and viscometry.
 
-## What Comes Next
-
-We've seen what happens when viscosity dominates. Now let's meet the other limit: fluids sitting perfectly still. Pressure, buoyancy, and floating icebergs.
-
-## Check Your Understanding
+## Questions
 
 1. You reverse the pressure gradient driving a Stokes flow around a bump. What happens to the flow field? Contrast this with a high-Reynolds-number flow.
 2. Microorganisms can't swim using a single hinged flap that opens and closes. What makes flagella and cilia effective at low Re, and why does a helix work when a flap doesn't?

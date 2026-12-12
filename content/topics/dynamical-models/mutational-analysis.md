@@ -1,8 +1,6 @@
 # Rare Events and the Poisson Fingerprint
 
-## Where we are headed
-
-Those smooth differential equations from last time? They describe the average beautifully. But life isn't average. Every molecular event is random, and randomness shows up first and most dramatically in DNA replication. DNA polymerase makes fewer than one error per billion bases copied -- that's absurdly precise. And when errors *do* slip through, the statistics of their appearance have a distinctive shape. The distributions we develop here -- **binomial** and **Poisson** -- will be our toolkit for understanding randomness throughout this course.
+Random events early in a growing population can affect many descendants. The resulting counts fluctuate much more than a model of independent final observations predicts.
 
 ## The statistics of rare events
 
@@ -34,7 +32,7 @@ In biology, $N$ is enormous (millions of divisions) and $p$ is tiny (one error p
 > $$
 > When $N$ is large and $p$ is small (with $m = Np$ moderate), the binomial simplifies to the Poisson: the universal distribution for counting rare, independent events.
 
-And here's the gorgeous part: the Poisson's mean and variance are *both* equal to $m$. This gives us the **Fano factor** $F = \text{Var}/\text{mean} = 1$. A Poisson process has $F = 1$. When we see $F > 1$, something more interesting is going on -- bursts, correlations, or feedback.
+The Poisson's mean and variance are *both* equal to $m$. This gives us the **Fano factor** $F = \text{Var}/\text{mean} = 1$. A Poisson process has $F = 1$. When we see $F > 1$, something more interesting is going on -- bursts, correlations, or feedback.
 
 [[simulation poisson-distribution]]
 
@@ -54,7 +52,7 @@ Luria and Delbruck found the jackpot pattern -- variance far larger than the mea
 
 Compare the two models side by side. Left: directed mutations (Poisson, low variance). Right: spontaneous mutations (jackpots, enormous variance). Play with the mutation rate and watch the Fano factor distinguish the two.
 
-## Check your understanding
+## Questions
 
 * You plate 10 cultures on antibiotic plates. Nine have 0--5 colonies, but one has 200. Consistent with spontaneous mutation? Why?
 * If the mutation rate is $10^{-9}$ per base per replication and a gene is 1000 bases long, what's the probability of a mutation in that gene in one replication?
@@ -63,12 +61,8 @@ Compare the two models side by side. Left: directed mutations (Poisson, low vari
 
 A gene is 1,200 bases long, mutation rate $10^{-9}$ per base per replication. You grow from one cell to $10^9$ cells (~30 generations). What's the expected number of mutants? Now: suppose one mutation happened in the very first generation. How many mutant descendants by the time the culture hits $10^9$? Compare to a mutation in the last generation. That's the Luria-Delbruck jackpot.
 
-## Big ideas
+## Key results
 
 * The Poisson distribution emerges when you count many rare, independent events -- it's nature's fingerprint for randomness.
 * Its Fano factor ($F = 1$) is the baseline; $F > 1$ signals bursts or correlations.
 * The Luria-Delbruck jackpot pattern proves mutations are spontaneous, and the same high-variance signature will reappear when we study transcriptional noise.
-
-## What comes next
-
-You now own the Poisson distribution and the Fano factor. Next, we discover that the noise in gene expression isn't a nuisance -- it's a feature that lets genetically identical cells make wildly different decisions.

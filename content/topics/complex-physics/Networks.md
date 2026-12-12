@@ -1,8 +1,8 @@
 # Networks
 
-In a growing network, a new link may be more likely to attach to a node that already has many connections. This preferential attachment can generate a broad degree distribution.
+**Preferential attachment** favors nodes with many existing links. Repeated growth by this rule can produce a broad degree distribution.
 
-## Big Ideas
+## Key results
 
 * Preferential attachment -- new nodes connect to well-connected nodes -- is all you need to generate a power-law degree distribution. The rich get richer, and the math takes care of the rest.
 * On a scale-free network the epidemic threshold drops to zero. A few super-spreaders are enough to infect the whole world. Suddenly vaccination strategy changes completely -- target the hubs!
@@ -73,11 +73,7 @@ Scale-free networks respond very differently to random failures versus targeted 
 
 This **robustness-yet-fragility** has real consequences: the internet is resilient to random router failures but vulnerable to targeted attacks on major hubs. Same principle for disease control (vaccinate super-spreaders) and infrastructure protection.
 
-## What Comes Next
-
-Networks describe the *structure* of interactions, but not what happens on them. [Agent-Based Models](agentbased) puts dynamics back in: place agents on a network, give each one simple local rules, and watch collective patterns emerge -- flocking, traffic jams, epidemic waves. The connection to the Ising model, percolation, and SOC becomes clear when you see that emergence is a single theme running through all of complex physics.
-
-## Check Your Understanding
+## Questions
 
 1. Why does the scale-free distribution lead to a vanishing epidemic threshold, while the Poisson distribution gives a nonzero one?
 2. Explain intuitively why rewiring in the Watts-Strogatz model destroys clustering even as average path length drops dramatically.

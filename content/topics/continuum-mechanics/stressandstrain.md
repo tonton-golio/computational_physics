@@ -1,27 +1,21 @@
 # Stress and Strain
 
-## Getting Physical -- The Rubber Band Experiment
+## Normal and shear stress
 
-Imagine you've got a thick rubber band between your fingers. Pull it straight -- feel it resist, feel your fingers being tugged together. That's **normal stress**: force perpendicular to the surface, pulling the material apart.
+Across a cut through a loaded solid, force per unit area has two parts. **Normal stress** acts perpendicular to the cut and **shear stress** acts along it.
 
-Now twist the rubber band while holding it taut. Feel that sideways tug, the way the material wants to slide past itself? That's **shear stress**: force parallel to the surface.
-
-Every point inside a stressed material experiences some combination of both. The stress tensor is the bookkeeping system that tracks all of it.
-
-## The Stress Tensor -- Forces on Imaginary Surfaces
+## The Stress Tensor
 
 Imagine slicing through a stressed material with an imaginary plane. Its orientation is described by the outward normal $\hat{n}$. The **traction vector** -- force per unit area on that surface -- is:
 $$
 t_i = \sigma_{ij} \, n_j
 $$
 
-That's the stress tensor's job: give it a direction, get back a force per unit area. It's a machine that converts orientations into forces.
-
-The stress tensor is symmetric ($\sigma_{ij} = \sigma_{ji}$) because if the torques didn't balance, every little cube would spin faster and faster forever -- and we'd all be in trouble. This means six independent components in 3D, not nine.
+In the absence of body couples, angular momentum balance implies a symmetric stress tensor ($\sigma_{ij} = \sigma_{ji}$) with six independent components in 3D.
 
 [[simulation stress-strain-sim]]
 
-## Principal Stresses -- Finding the Sweet Spot
+## Principal Stresses
 
 No matter how complicated the stress state, there's always a special orientation where all shear vanishes. In this **principal coordinate system**, the stress tensor is diagonal:
 $$
@@ -30,7 +24,7 @@ $$
 
 The values $\sigma_1$, $\sigma_2$, $\sigma_3$ are the **principal stresses** -- the eigenvalues of $\sigma_{ij}$. They tell you the maximum and minimum normal stresses at that point. Finding them is just an eigenvalue problem.
 
-## The Strain Tensor -- Measuring Deformation
+## The Strain Tensor
 
 When you push on a material, it deforms. The **strain tensor** quantifies that:
 $$
@@ -40,11 +34,11 @@ $$
 * **Normal strain** ($\varepsilon_{ii}$): fractional change in length along axis $i$. Positive = stretching, negative = compressing.
 * **Shear strain** ($\varepsilon_{ij}$, $i \neq j$): change in angle between two originally perpendicular lines. It measures skewing.
 
-## Hooke's Law -- The Simplest Possible Relationship
+## Hooke's Law
 
 Stress causes strain, and strain implies stress. What's the relationship?
 
-For a **linear elastic, isotropic** material (same response in all directions, proportional to load), the answer is beautifully simple:
+For an isotropic linear elastic material, the constitutive law is
 $$
 \sigma_{ij} = \lambda \, \varepsilon_{kk} \, \delta_{ij} + 2\mu \, \varepsilon_{ij}
 $$
@@ -61,7 +55,7 @@ What do the constants mean?
 
 [[simulation stress-strain-curve]]
 
-## Mohr's Circle -- The World's Most Useful Clock Face
+## Mohr's Circle
 
 You have a stress state. You want to know: if I cut through the material at some angle, what normal and shear stress will I see? You *could* do the matrix rotation every time. Or you could use **Mohr's circle**.
 
@@ -83,18 +77,14 @@ No eigenvalue calculation needed. Draw the circle, read the answer. Engineers ha
 
 [[simulation mohr-circle]]
 
-## Big Ideas
+## Key results
 
 * The stress tensor is a machine: feed it a surface orientation, get back force per unit area. Its symmetry is angular momentum conservation in disguise.
 * Principal stresses are the eigenvalues -- the stress state in the "sweet spot" basis where all shear vanishes.
 * Hooke's law in 3D needs just two material constants ($E$ and $\nu$) because an isotropic solid has two independent ways to store elastic energy.
 * Mohr's circle is a geometric picture of how stress rotates under change of basis -- maximum shear stress for free.
 
-## What Comes Next
-
-We've been treating materials as though they bounce back perfectly. In the next section, we push further into elasticity: energy, vibrations, wave speeds, and what happens when you stretch things too far.
-
-## Check Your Understanding
+## Questions
 
 1. Normal strain $\varepsilon_{ii}$ is dimensionless -- it's a ratio of lengths. What does it mean physically if $\varepsilon_{11} = -0.003$?
 2. Hooke's law says $\sigma_{ij} = \lambda\varepsilon_{kk}\delta_{ij} + 2\mu\varepsilon_{ij}$. What is the role of the $\lambda\varepsilon_{kk}\delta_{ij}$ term? What would happen to the stress if the material were incompressible?

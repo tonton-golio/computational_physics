@@ -1,11 +1,11 @@
 "use client";
 
-import React, { useRef, useEffect } from 'react';
+import React from 'react';
 import { type CanvasTheme, DARK_THEME, getCanvasTheme } from '@/lib/canvas-theme';
 import { extractText, fmtNum } from '@/lib/canvas-utils';
 import { useSimulationFullscreen } from '@/lib/simulation-fullscreen-context';
 import { useIsInsideMain } from '@/components/ui/simulation-main';
-import { useThemeChangeKey } from '@/lib/use-theme';
+import { useCanvasPlot } from '@/lib/use-canvas-plot';
 
 // ── Types (Plotly-compatible for easy migration) ───────────────────────
 
@@ -120,8 +120,10 @@ function niceNum(range: number, round: boolean): number {
 
 function genTicks(min: number, max: number, maxTicks = 7): number[] {
   if (min === max) return [min];
+  if (min > max) return genTicks(max, min, maxTicks);
   const range = niceNum(max - min, false);
   const step = niceNum(range / (maxTicks - 1), true);
+  if (!(step > 0) || min + step === min) return [min, max];
   const start = Math.floor(min / step) * step;
   const ticks: number[] = [];
   for (let t = start; t <= max + step * 0.01; t += step) {
@@ -133,6 +135,7 @@ function genTicks(min: number, max: number, maxTicks = 7): number[] {
 }
 
 function genLogTicks(min: number, max: number): number[] {
+  if (!(min > 0) || !Number.isFinite(max)) return [];
   const logMin = Math.floor(Math.log10(min));
   const logMax = Math.ceil(Math.log10(max));
   const ticks: number[] = [];
@@ -164,6 +167,7 @@ function setDash(ctx: CanvasRenderingContext2D, dash?: string) {
 }
 
 function hexToRgba(hex: string, alpha: number): string {
+  if (!/^#[a-f0-9]{6}$/i.test(hex)) return hex;
   const r = parseInt(hex.slice(1, 3), 16);
   const g = parseInt(hex.slice(3, 5), 16);
   const b = parseInt(hex.slice(5, 7), 16);
@@ -213,10 +217,10 @@ function draw(
   layout?: ChartLayout,
 ) {
   const mg = {
-    t: layout?.margin?.t ?? 40,
-    r: layout?.margin?.r ?? 20,
-    b: layout?.margin?.b ?? 50,
-    l: layout?.margin?.l ?? 60,
+    t: Math.max(layout?.title ? 30 : 10, layout?.margin?.t ?? 36),
+    r: Math.max(18, layout?.margin?.r ?? 22),
+    b: Math.max(layout?.xaxis?.title ? 44 : 24, layout?.margin?.b ?? 46),
+    l: Math.max(layout?.yaxis?.title ? 56 : 38, layout?.margin?.l ?? 60),
   };
   const pw = w - mg.l - mg.r;
   const ph = h - mg.t - mg.b;
@@ -263,6 +267,10 @@ function draw(
       const ys = trace.y || [];
       const xs = (trace.x as number[]) || ys.map((_, i) => i);
       allX.push(...xs);
+      if (xs.length > 1 && !xLog) {
+        const halfBin = Math.abs(xs[1] - xs[0]) / 2;
+        allX.push(arrMin(xs) - halfBin, arrMax(xs) + halfBin);
+      }
       allY.push(0, ...ys);
       processedTraces.push({ trace, xs, ys, isHist: false, isBar: true });
     } else {
@@ -314,6 +322,8 @@ function draw(
     }
   }
 
+  if (xLog && xMin <= 0) xMin = arrMin(allX);
+  if (yLog && yMin <= 0) yMin = arrMin(allY);
   if (xLog) { xMax = Math.max(xMax, xMin * 10); }
   if (yLog) { yMax = Math.max(yMax, yMin * 10); }
 
@@ -342,12 +352,12 @@ function draw(
   ctx.fillRect(mg.l, mg.t, pw, ph);
 
   // ── Grid ─────────────────────────────────────────────────────────
-  const xTickCount = Math.max(3, Math.min(7, Math.floor(pw / 45)));
+  const xTickCount = Math.max(3, Math.min(7, Math.floor(pw / 58)));
   const xTicks = layout?.xaxis?.tickvals ?? (xLog ? genLogTicks(xMin, xMax) : genTicks(xMin, xMax, xTickCount));
   const yTicks = layout?.yaxis?.tickvals ?? (yLog ? genLogTicks(yMin, yMax) : genTicks(yMin, yMax));
 
   ctx.strokeStyle = THEME.grid;
-  ctx.lineWidth = 0.5;
+  ctx.lineWidth = 0.75;
   ctx.setLineDash([]);
   for (const t of xTicks) {
     const px = mapX(t);
@@ -376,7 +386,7 @@ function draw(
   for (let ti = 0; ti < processedTraces.length; ti++) {
     const { trace, xs, ys, isHist, histData, isBar } = processedTraces[ti];
     const color = (typeof trace.marker?.color === 'string' ? trace.marker.color : trace.line?.color) || PALETTE[ti % PALETTE.length];
-    const lineWidth = trace.line?.width ?? 1.5;
+    const lineWidth = trace.line?.width ?? 2;
     const mode = trace.mode || (isHist || isBar ? '' : 'lines');
 
     // Histogram bars
@@ -535,11 +545,17 @@ function draw(
   ctx.font = THEME.fontSmall;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'top';
+  let labelEnd = -Infinity;
   for (const t of xTicks) {
     const px = mapX(t);
     if (px >= mg.l - 1 && px <= mg.l + pw + 1) {
       const label = layout?.xaxis?.tickvals && layout.xaxis.ticktext?.[layout.xaxis.tickvals.indexOf(t)];
-      ctx.fillText(String(label ?? (xLog ? fmtLogNum(t) : fmtNum(t))), px, mg.t + ph + 4);
+      const text = String(label ?? (xLog ? fmtLogNum(t) : fmtNum(t)));
+      const half = Math.min(ctx.measureText(text).width, pw) / 2;
+      const center = Math.max(half + 3, Math.min(px, w - half - 3));
+      if (center - half < labelEnd) continue;
+      ctx.fillText(text, center, mg.t + ph + 5, pw);
+      labelEnd = center + half + 6;
     }
   }
   ctx.textAlign = 'right';
@@ -548,7 +564,7 @@ function draw(
     const py = mapY(t);
     if (py >= mg.t - 1 && py <= mg.t + ph + 1) {
       const label = layout?.yaxis?.tickvals && layout.yaxis.ticktext?.[layout.yaxis.tickvals.indexOf(t)];
-      ctx.fillText(String(label ?? (yLog ? fmtLogNum(t) : fmtNum(t))), mg.l - 6, py);
+      ctx.fillText(String(label ?? (yLog ? fmtLogNum(t) : fmtNum(t))), mg.l - 6, py, mg.l - (layout?.yaxis?.title ? 25 : 8));
     }
   }
 
@@ -560,15 +576,15 @@ function draw(
   if (xTitle) {
     ctx.textAlign = 'center';
     ctx.textBaseline = 'top';
-    ctx.fillText(xTitle, mg.l + pw / 2, mg.t + ph + 28);
+    ctx.fillText(xTitle, mg.l + pw / 2, mg.t + ph + 23, pw);
   }
   if (yTitle) {
     ctx.save();
-    ctx.translate(14, mg.t + ph / 2);
+    ctx.translate(5, mg.t + ph / 2);
     ctx.rotate(-Math.PI / 2);
     ctx.textAlign = 'center';
     ctx.textBaseline = 'top';
-    ctx.fillText(yTitle, 0, 0);
+    ctx.fillText(yTitle, 0, 0, ph);
     ctx.restore();
   }
 
@@ -579,40 +595,10 @@ function draw(
     ctx.font = THEME.fontTitle;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'bottom';
-    ctx.fillText(title, mg.l + pw / 2, mg.t - 8);
+    ctx.fillText(title, w / 2, mg.t - 7, w - 12);
   }
 
-  // ── Legend ────────────────────────────────────────────────────────
-  const showLegend = layout?.showlegend ?? data.some(d => d.name);
-  const legendItems = data.filter(d => d.name && (d.showlegend !== false));
-  if (showLegend && legendItems.length > 0) {
-    ctx.font = THEME.fontSmall;
-    const legendX = mg.l + pw - 8;
-    let legendY = mg.t + 8;
-    for (let i = 0; i < legendItems.length; i++) {
-      const tr = legendItems[i];
-      const c = (typeof tr.marker?.color === 'string' ? tr.marker.color : tr.line?.color) || PALETTE[i % PALETTE.length];
-      const textW = ctx.measureText(tr.name!).width;
-      // Background
-      ctx.fillStyle = THEME.legendBg;
-      ctx.fillRect(legendX - textW - 24, legendY - 2, textW + 28, 16);
-      // Color line
-      ctx.strokeStyle = c;
-      ctx.lineWidth = 2;
-      setDash(ctx, tr.line?.dash);
-      ctx.beginPath();
-      ctx.moveTo(legendX - textW - 20, legendY + 6);
-      ctx.lineTo(legendX - textW - 6, legendY + 6);
-      ctx.stroke();
-      ctx.setLineDash([]);
-      // Label
-      ctx.fillStyle = THEME.text;
-      ctx.textAlign = 'left';
-      ctx.textBaseline = 'middle';
-      ctx.fillText(tr.name!, legendX - textW - 2, legendY + 6);
-      legendY += 18;
-    }
-  }
+
 }
 
 // ── React Component ────────────────────────────────────────────────────
@@ -629,64 +615,62 @@ function chartAriaLabel(layout?: ChartLayout): string {
 }
 
 export function CanvasChart({ data, layout, style }: CanvasChartProps) {
-  const containerRef = useRef<HTMLDivElement>(null);
-  const canvasRef = useRef<HTMLCanvasElement>(null);
-  const themeKey = useThemeChangeKey();
   const isFullscreen = useSimulationFullscreen();
   const insideMain = useIsInsideMain();
+  const { containerRef, canvasRef } = useCanvasPlot((ctx, width, height) => {
+    THEME = getCanvasTheme();
+    draw(ctx, width, height, data, layout);
+  });
 
-  useEffect(() => {
-    const container = containerRef.current;
-    const canvas = canvasRef.current;
-    if (!container || !canvas) return;
-
-    const redraw = () => {
-      THEME = getCanvasTheme();
-      const width = container.clientWidth;
-      const height = isFullscreen && container.clientHeight > 0
-        ? container.clientHeight
-        : parseInt(String(style?.height || layout?.height || 320), 10);
-      const dpr = window.devicePixelRatio || 1;
-
-      canvas.width = width * dpr;
-      canvas.height = height * dpr;
-      canvas.style.width = `${width}px`;
-      canvas.style.height = `${height}px`;
-
-      const ctx = canvas.getContext('2d');
-      if (!ctx) return;
-      ctx.scale(dpr, dpr);
-
-      // Clear
-      ctx.clearRect(0, 0, width, height);
-      draw(ctx, width, height, data, layout);
-    };
-
-    redraw();
-
-    const ro = new ResizeObserver(redraw);
-    ro.observe(container);
-    return () => ro.disconnect();
-  }, [data, layout, style, themeKey, isFullscreen]);
+  const legend =
+    layout?.showlegend === false
+      ? []
+      : data.flatMap((trace, index) => {
+          if (!trace.name || trace.showlegend === false) return [];
+          const color =
+            (typeof trace.marker?.color === 'string' ? trace.marker.color : trace.line?.color) ||
+            PALETTE[index % PALETTE.length];
+          return [
+            <span key={index} className="inline-flex items-center gap-1.5">
+              <i
+                aria-hidden="true"
+                className="w-4 border-t-[3px]"
+                style={{
+                  borderColor: color,
+                  borderStyle:
+                    trace.line?.dash === 'dot'
+                      ? 'dotted'
+                      : trace.line?.dash?.includes('dash')
+                        ? 'dashed'
+                        : 'solid',
+                }}
+              />
+              {trace.name}
+            </span>,
+          ];
+        });
 
   return (
-    <div
-      ref={containerRef}
-      data-fs-role={isFullscreen && !insideMain ? 'chart' : undefined}
-      style={
-        isFullscreen && insideMain === 'main'
-          ? { width: '100%', height: '100%' }
-          : isFullscreen && !insideMain
-            ? undefined
-            : { width: style?.width || '100%' }
-      }
-    >
-      <canvas
-        ref={canvasRef}
-        role="img"
-        aria-label={chartAriaLabel(layout)}
-        style={{ display: 'block', borderRadius: '4px' }}
-      />
+    <div className="chart-stack" data-fs-role={isFullscreen && !insideMain ? 'chart' : undefined}>
+      <div
+        className="plot"
+        ref={containerRef}
+        style={
+          isFullscreen && insideMain === 'main'
+            ? { width: '100%', height: '100%' }
+            : isFullscreen && !insideMain
+              ? undefined
+              : { width: style?.width || '100%', height: style?.height || Number(layout?.height) || 320 }
+        }
+      >
+        <canvas
+          ref={canvasRef}
+          role="img"
+          aria-label={chartAriaLabel(layout)}
+          className="block h-full w-full rounded-lg"
+        />
+      </div>
+      {legend.length > 0 && <div className="chart-legend">{legend}</div>}
     </div>
   );
 }

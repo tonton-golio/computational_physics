@@ -4,7 +4,8 @@ import { notFound, redirect } from "next/navigation";
 import { MarkdownContent } from "@/components/content/MarkdownContent";
 import { CollapsibleTopicLayout } from "@/components/layout/CollapsibleTopicLayout";
 import { TopicSidebar } from "@/components/layout/TopicSidebar";
-import { TOPICS } from "@/lib/topic-config";
+import { SimulationHost } from "@/features/simulation/SimulationHost";
+import { TOPICS, type TopicId } from "@/lib/topic-config";
 import { getTopicLesson } from "@/features/content/content-gateway";
 import { resolveTopicRoute, topicHref, TOPIC_ROUTES } from "@/lib/topic-navigation";
 import {
@@ -13,6 +14,19 @@ import {
   getLessonsForTopic,
   getOrderedLessonSlugs,
 } from "@/features/content/topic-lessons";
+
+const topicExperiment: Record<TopicId, string> = {
+  "complex-physics": "percolation",
+  "continuum-mechanics": "deformation-grid",
+  "quantum-optics": "wigner-cat-state",
+  "dynamical-models": "gillespie-trajectory",
+  "inverse-problems": "linear-tomography",
+  "scientific-computing": "error-vs-h",
+  "applied-statistics": "weighted-mean",
+  "applied-machine-learning": "aml-loss-curves-outliers",
+  "advanced-deep-learning": "adl-convolution-demo",
+  "online-reinforcement-learning": "gridworld-mdp",
+};
 
 interface TopicPageProps {
   params: Promise<{ topic: string }>;
@@ -84,6 +98,12 @@ export default async function TopicPage({ params }: TopicPageProps) {
               Start with {lessons[0].title} <span aria-hidden="true">→</span>
             </Link>
           )}
+          <div className="mt-8">
+            <SimulationHost id={topicExperiment[route.topicId]} key={route.topicId} />
+            <Link href={`/simulations?id=${topicExperiment[route.topicId]}`} className="reading-link inline-block mt-4">
+              Open in the simulation gallery →
+            </Link>
+          </div>
         </article>
       </CollapsibleTopicLayout>
     </div>

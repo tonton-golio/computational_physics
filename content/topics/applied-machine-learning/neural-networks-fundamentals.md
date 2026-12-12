@@ -1,6 +1,6 @@
 # Neural Network Fundamentals
 
-A neural network composes simple parameterized functions. Training adjusts their weights to reduce a loss, so the intermediate layers can learn features of the input.
+A neural network learns features by adjusting the weights of successive layers to reduce prediction error.
 
 ## The multilayer perceptron
 

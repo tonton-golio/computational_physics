@@ -69,7 +69,7 @@ export default function AppliedStatsSim7({}: SimulationComponentProps) {
   }, [size, nBinomial, pBinomial, seed]);
 
   return (
-    <SimulationPanel title="Probability Density Functions" caption="Compare samples drawn from four fundamental distributions: Uniform, Poisson, Binomial, and Gaussian. Adjust the number of samples and binomial parameters to see how the histograms change.">
+    <SimulationPanel title="Sampling distributions">
       <SimulationConfig>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
           <div>

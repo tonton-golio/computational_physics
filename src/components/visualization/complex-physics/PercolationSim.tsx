@@ -128,10 +128,10 @@ function drawHexagon(ctx: CanvasRenderingContext2D, cx: number, cy: number, r: n
 
 function cellColor(clusterId: number, isDark: boolean): string {
   if (clusterId >= 0) {
-    const hue = (clusterId * 137.508) % 360;
+    const hue = 158 + (clusterId * 137.508) % 102;
     return isDark ? `hsl(${hue}, 70%, 55%)` : `hsl(${hue}, 65%, 50%)`;
   }
-  return isDark ? '#1a1a2e' : '#dfe8fb';
+  return isDark ? '#233835' : '#dae4dd';
 }
 
 function GridCanvas({
@@ -160,7 +160,10 @@ function GridCanvas({
       if (!ctx) return;
       ctx.scale(dpr, dpr);
 
-      const bg = isDark ? '#0a0a0f' : '#f0f4ff';
+      const bg = isDark ? '#0c211f' : '#eef3ed';
+      const bottom = new Set(clusterMap[size - 1]);
+      const crossings = new Set(clusterMap[0].filter(id => id >= 0 && bottom.has(id)));
+      const color = (id: number) => crossings.has(id) ? (isDark ? '#ffc06e' : '#c45420') : cellColor(id, isDark);
       ctx.fillStyle = bg;
       ctx.fillRect(0, 0, width, height);
 
@@ -170,7 +173,7 @@ function GridCanvas({
         const gap = Math.max(cellW * 0.06, 0.5);
         for (let i = 0; i < size; i++) {
           for (let j = 0; j < size; j++) {
-            ctx.fillStyle = cellColor(clusterMap[i][j], isDark);
+            ctx.fillStyle = color(clusterMap[i][j]);
             ctx.fillRect(
               j * cellW + gap / 2,
               i * cellH + gap / 2,
@@ -188,7 +191,7 @@ function GridCanvas({
         for (let i = 0; i < size; i++) {
           const offset = (i % 2 === 1) ? cellW * 0.5 : 0;
           for (let j = 0; j < size; j++) {
-            ctx.fillStyle = cellColor(clusterMap[i][j], isDark);
+            ctx.fillStyle = color(clusterMap[i][j]);
             const cx = j * cellW + cellW / 2 + offset;
             const cy = i * cellH + cellH / 2;
 
@@ -254,7 +257,7 @@ export default function PercolationSim({}: SimulationComponentProps) {
   }, [grid, lattice]);
 
   return (
-    <SimulationPanel title="Percolation Simulation">
+    <SimulationPanel title="Site percolation">
       <SimulationSettings>
         <div>
           <SimulationLabel>Lattice</SimulationLabel>
@@ -272,7 +275,7 @@ export default function PercolationSim({}: SimulationComponentProps) {
       </SimulationSettings>
       <SimulationConfig>
         <div>
-          <SimulationLabel>Occupied fraction (p) · {p.toFixed(2)}</SimulationLabel>
+          <SimulationLabel>Occupation probability (p) · {p.toFixed(2)}</SimulationLabel>
           <Slider
             aria-label="Occupation probability"
             min={0.01}
@@ -280,7 +283,7 @@ export default function PercolationSim({}: SimulationComponentProps) {
             step={0.01}
             value={[p]}
             onValueChange={([v]) => setP(v)}
-            className="w-48"
+            className="w-full"
           />
         </div>
         <div>
@@ -292,7 +295,7 @@ export default function PercolationSim({}: SimulationComponentProps) {
             step={5}
             value={[size]}
             onValueChange={([v]) => setSize(v)}
-            className="w-48"
+            className="w-full"
           />
         </div>
         <div>
@@ -304,13 +307,13 @@ export default function PercolationSim({}: SimulationComponentProps) {
             step={1}
             value={[seed]}
             onValueChange={([v]) => setSeed(v)}
-            className="w-48"
+            className="w-full"
           />
         </div>
       </SimulationConfig>
       <SimulationResults>
         <div className="text-sm text-[var(--text-muted)]">
-          {spans ? "A cluster spans top to bottom" : "No top-to-bottom spanning cluster"} · {numClusters} clusters · {info.pcLabel}
+          {spans ? "Orange clusters span top to bottom" : "No top-to-bottom spanning cluster"} · {numClusters} clusters · {info.pcLabel}
         </div>
       </SimulationResults>
 
@@ -328,8 +331,11 @@ export default function PercolationSim({}: SimulationComponentProps) {
               y: npData.ns,
               type: 'scatter',
               mode: 'lines+markers',
-              line: { color: '#3b82f6', width: 2 },
+              line: { color: isDark ? '#5eead4' : '#117265', width: 2.5 },
               marker: { size: 5 },
+            }, {
+              x: [p], y: [numClusters], mode: 'markers', type: 'scatter',
+              marker: { color: isDark ? '#ffc06e' : '#c45420', size: 11 },
             }]}
             layout={{
               title: { text: 'Number of Clusters N(p)', font: { size: 13 } },

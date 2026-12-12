@@ -1,5 +1,7 @@
 "use client";
 
+import { setupCanvasDpi } from '@/lib/canvas-utils';
+
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { clamp } from '@/lib/math';
 import { SimulationPanel, SimulationSettings, SimulationResults, SimulationLabel, SimulationButton } from '@/components/ui/simulation-panel';
@@ -229,12 +231,9 @@ export default function GnnMessagePassingLive({}: SimulationComponentProps): Rea
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas || nodes.length === 0) return;
-    const ctx = canvas.getContext('2d');
+    const W = 550, H = 420;
+    const ctx = setupCanvasDpi(canvas, W, H);
     if (!ctx) return;
-
-    const W = canvas.width;
-    const H = canvas.height;
-    ctx.clearRect(0, 0, W, H);
 
     // Scale positions to canvas
     const scale = Math.min(W, H) / 550;
@@ -327,9 +326,9 @@ export default function GnnMessagePassingLive({}: SimulationComponentProps): Rea
       const canvas = canvasRef.current;
       if (!canvas) return;
       const rect = canvas.getBoundingClientRect();
-      const mx = e.clientX - rect.left;
-      const my = e.clientY - rect.top;
-      const scale = Math.min(canvas.width, canvas.height) / 550;
+      const mx = (e.clientX - rect.left) * 550 / rect.width;
+      const my = (e.clientY - rect.top) * 420 / rect.height;
+      const scale = 420 / 550;
 
       for (const node of nodes) {
         const dx = node.x * scale - mx;

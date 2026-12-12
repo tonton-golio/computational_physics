@@ -1,6 +1,6 @@
 # Decision Trees and Ensemble Methods
 
-A decision tree partitions data with a sequence of questions about individual features. Each split aims to make the observations in each child node more alike.
+A decision tree splits observations by feature value to make the resulting groups more homogeneous.
 
 ## Decision trees
 
@@ -42,7 +42,7 @@ A decision tree is the most interpretable nonlinear model that exists -- you can
 
 Bagging and boosting are two philosophies for turning weak models into strong ones. Bagging parallelizes imperfect estimators and averages away their independent errors. Boosting serializes them and forces each new one to focus on what the others got wrong.
 
-And here is the gorgeous part: on structured tabular data, gradient-boosted trees *still* routinely outperform deep neural networks. Do not reach for deep learning until you have tried XGBoost.
+On tabular data, compare boosted trees against neural networks using the same validation split.
 
 ## Challenge
 

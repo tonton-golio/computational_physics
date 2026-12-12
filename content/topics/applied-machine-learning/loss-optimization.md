@@ -1,6 +1,6 @@
 # Loss Functions and Optimization
 
-A loss assigns a cost to each prediction. Training adjusts the model parameters to reduce the average cost.
+Training minimizes a loss that specifies how much each prediction error costs.
 
 ## Classification losses
 

@@ -23,7 +23,7 @@ function SimulationPanel({
   return (
     <div
       className={cn(
-        "w-full min-w-0 bg-[var(--surface-1)] p-3 sm:p-5",
+        "sim-panel w-full min-w-0 bg-[var(--surface-1)] p-3 sm:p-5",
         className,
       )}
       {...props}
@@ -161,7 +161,7 @@ function SimulationResults({
   return (
     <div data-sim-slot="results" className={cn("space-y-2 py-2", className)} {...props}>
       {alertContent && (
-        <div className="rounded-md border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-sm text-amber-300">
+        <div className="rounded-md border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-sm text-amber-800 dark:text-amber-300">
           {alertContent}
         </div>
       )}
@@ -240,7 +240,7 @@ function SimulationPlayButton({
   const pauseLabel = labels?.pause ?? "Pause"
   return (
     <SimulationButton
-      variant={isRunning ? "danger" : "primary"}
+      variant={isRunning ? "secondary" : "primary"}
       onClick={onToggle}
       className={className}
       disabled={disabled}

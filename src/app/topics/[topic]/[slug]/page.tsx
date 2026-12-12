@@ -54,6 +54,7 @@ export default async function LessonPage({ params }: LessonPageProps) {
   if (!lesson) notFound();
 
   const position = lessons.findIndex(entry => entry.slug === lesson.slug);
+  const previous = lessons[position - 1];
   const next = lessons[position + 1];
 
   return (
@@ -79,10 +80,19 @@ export default async function LessonPage({ params }: LessonPageProps) {
               {topicMeta.title}
             </Link>
             <span className="text-xs text-[var(--text-soft)]">/</span>
-            <span className="text-xs text-[var(--text-strong)]">{lesson.title}</span>
+            <span className="text-xs text-[var(--text-strong)]">{position >= 0 ? `Lesson ${position + 1} of ${lessons.length}` : "Overview"}</span>
           </nav>
           <MarkdownContent content={lesson.content} />
-          {next && <Link className="reading-link lesson-next" href={topicHref(route.routeSlug, next.slug)}>Next · {next.title} <span aria-hidden="true">→</span></Link>}
+          <nav className="lesson-next" aria-label="Lesson navigation">
+            <Link className="reading-link" href={topicHref(route.routeSlug, previous?.slug)}>
+              <small>← {previous ? "Previous" : "Overview"}</small>
+              {previous?.title ?? topicMeta.title}
+            </Link>
+            <Link className="reading-link" href={next ? topicHref(route.routeSlug, next.slug) : "/topics"}>
+              <small>{next ? "Next" : "Browse"} →</small>
+              {next?.title ?? "All topics"}
+            </Link>
+          </nav>
         </article>
       </CollapsibleTopicLayout>
     </div>

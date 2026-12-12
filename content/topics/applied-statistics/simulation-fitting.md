@@ -1,8 +1,8 @@
 # Simulation Methods
 
-What if you could run your experiment a million times? Not in the real world -- that'd take forever and cost a fortune -- but inside a computer, where electrons are cheap and time runs fast.
+Repeated synthetic experiments reveal how much a fitted parameter varies and whether the fitting procedure introduces bias.
 
-The CLT and error propagation rely on analytical formulas. When those assumptions break down, you let the computer do the experiment for you. Generate millions of random samples, push them through your calculation, and look at what happens. That's **Monte Carlo simulation** -- named after the casino, because it runs on random numbers.
+Simulation is particularly useful when the estimator is nonlinear or the error distribution is asymmetric.
 
 ## Producing Random Numbers
 
@@ -71,18 +71,14 @@ Now that you can fake the universe a million times, watch what happens when you 
 
 > **Challenge.** Explain accept-reject to a friend using only the dartboard analogy. The dartboard is the proposal, you only keep darts under the target curve. One minute.
 
-## Big Ideas
+## Key results
 
 * Monte Carlo is just running a virtual experiment millions of times -- turning "what's the uncertainty?" into "how much do the outputs spread when I wiggle the inputs?"
 * The transformation method is elegant: invert the CDF, and uniform noise becomes any distribution you want.
 * Monte Carlo's $1/\sqrt{N}$ convergence is dimension-independent -- this is why it wins in high-dimensional problems.
 * Accept-reject works for *any* evaluable distribution. Tighter proposals waste fewer samples.
 
-## What Comes Next
-
-You can now generate random samples from arbitrary distributions and run virtual experiments. The next step: given real data and a model, find the parameters that best describe what you see. That's chi-square fitting -- the workhorse of model fitting in the physical sciences, and it connects directly to the MLE principle from the PDFs section.
-
-## Check Your Understanding
+## Questions
 
 1. You want samples from $f(x) = 3x^2$ on $[0, 1]$. Walk through the transformation method: CDF, inverse, and how a uniform number produces a sample.
 2. You use a uniform proposal for a highly peaked distribution. What fraction of samples gets accepted, and why is this a problem?

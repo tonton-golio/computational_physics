@@ -2,7 +2,7 @@
 
 ## A field with a classical amplitude
 
-A number state has definite photon number and zero mean electric field. A coherent state can have an oscillating mean field and vacuum-level quadrature noise.
+A number state has definite photon count and zero mean field. A coherent state can have an oscillating mean field with vacuum-level noise.
 
 ## Definition: eigenstates of annihilation
 
@@ -51,7 +51,7 @@ A coherent state with $\bar{n} = 100$ photons still has $\sqrt{100} = 10$ photon
 
 The expectation value of the electric field in a coherent state is a perfect sine wave, with amplitude set by $|\alpha|$. That's exactly what you'd call "classical" light.
 
-And here's the gorgeous part: the *variance* of the electric field is independent of $\alpha$:
+The field variance is independent of $\alpha$.
 
 $$
 \langle(\Delta E_x)^2\rangle_\alpha = \frac{\hbar\omega}{2\epsilon_0 V}
@@ -97,14 +97,14 @@ Overcomplete means you can expand any state in the coherent basis, but not uniqu
 
 > **Computational Note.** Plot the Poissonian photon number distribution for coherent states with $\bar{n} = 1, 5, 25$ and compare to the thermal (geometric) distribution with the same mean. The visual difference is striking -- and it takes about 10 lines of Python with matplotlib.
 
-## Big Ideas
+## Key results
 
 * A coherent state is the eigenstate of $\hat{a}$, with complex eigenvalue $\alpha$ encoding both amplitude and phase.
 * Photon statistics are Poissonian: $P_n = e^{-\bar{n}}\bar{n}^n/n!$, with mean equal to variance.
 * The field variance is independent of $\alpha$ -- same noise as vacuum. Coherent states are as classical as quantum mechanics allows.
 * Coherent states are non-orthogonal but overcomplete, forming the foundation of phase-space representations.
 
-## Check Your Understanding
+## Questions
 
 1. Why does it make physical sense that the eigenvalue $\alpha$ is complex? What do its modulus and argument represent?
 2. Adding more photons doesn't reduce the noise. What *would* you have to do to get below-vacuum noise?

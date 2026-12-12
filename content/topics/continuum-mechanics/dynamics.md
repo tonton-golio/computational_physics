@@ -1,11 +1,10 @@
-# The Heartbeat Equation -- Dynamics of Continua
+# The Heartbeat Equation
 
 ## Momentum balance
 
-A small volume changes momentum under surface tractions and body forces. The Cauchy momentum equation expresses this balance locally.
+The Cauchy momentum equation balances local acceleration against surface tractions and body forces.
 
-
-## The Ingredients -- Mass, Momentum, and Forces
+## The Ingredients
 
 For a chunk of material occupying volume $V$:
 
@@ -17,7 +16,7 @@ For a chunk of material occupying volume $V$:
 
 **Kinetic energy**: $K = \int_V \frac{1}{2} \rho \, v^2 \, dV$
 
-## Conservation of Mass -- Stuff Doesn't Disappear
+## Conservation of Mass
 
 Mass in a volume $V$ can only change if stuff flows in or out through the surface $S$:
 $$
@@ -31,7 +30,7 @@ $$
 
 This is the **continuity equation**. Density changes at a point equal the rate mass flows away from it.
 
-## The Material Derivative -- Riding the Flow
+## The Material Derivative
 
 There are two ways to watch a river. **Stand on the bank** (Eulerian): the water flows past your fixed spot. **Jump in a boat** (Lagrangian): you ride along with the water.
 
@@ -55,14 +54,14 @@ $$
 
 Mass conservation terms cancel, leaving only the "ride along" derivative.
 
-## Cauchy's Equation -- The Heartbeat
+## Cauchy's Equation
 
 Newton's second law for a smear of matter:
 $$
 \rho \frac{D\mathbf{v}}{Dt} = \mathbf{f} + \nabla \cdot \sigma
 $$
 
-That's it. Left side: mass per volume times acceleration (following the flow). $\mathbf{f}$: body forces like gravity. $\nabla \cdot \sigma$: net internal stress force per unit volume.
+Left side: mass per volume times acceleration (following the flow). $\mathbf{f}$: body forces like gravity. $\nabla \cdot \sigma$: net internal stress force per unit volume.
 
 This is **Cauchy's equation**, and it's universal. Solids and fluids differ only in what $\sigma$ looks like:
 
@@ -77,17 +76,13 @@ Same heartbeat. Different constitutive law. That's the deep unity of continuum m
 
 [[simulation ps-wave-animation]]
 
-## Big Ideas
+## Key results
 
 * The continuity equation is "stuff doesn't disappear" written as a PDE.
 * The material derivative $D/Dt$ is the derivative that rides with the flow -- what a boat observer experiences versus a bank observer.
 * Cauchy's equation $\rho\,D\mathbf{v}/Dt = \mathbf{f} + \nabla\cdot\sigma$ is Newton's second law for continuous matter. Solids and fluids are just different choices for $\sigma$.
 
-## What Comes Next
-
-We know the general equation of motion. What's the simplest thing we can do with it? Drop the inertia. When viscosity dominates so completely that acceleration is negligible, Cauchy's equation collapses to the Stokes equation -- the world of honey, magma, and glaciers.
-
-## Check Your Understanding
+## Questions
 
 1. Give a physical example where the local term $\partial/\partial t$ is zero but the advective term $(\mathbf{v} \cdot \nabla)$ is nonzero. Then give an example of the reverse.
 2. For an incompressible material, $D\rho/Dt = 0$. Show that this implies $\nabla \cdot \mathbf{v} = 0$ using the continuity equation.

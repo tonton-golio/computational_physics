@@ -6,9 +6,12 @@ import { AuthButton } from "@/components/layout/AuthButton";
 export function Header() {
   return (
     <header className="site-header">
-      <div className="page-shell flex min-h-16 items-center gap-3 sm:gap-6">
+      <div className="page-shell header-inner">
         <Link href="/" className="wordmark">Koala Brain</Link>
-        <Link href="/topics" className="header-link">Topics</Link>
+        <nav className="main-nav" aria-label="Main">
+          <Link href="/topics" className="header-link">Topics</Link>
+          <Link href="/simulations" className="header-link">Simulations</Link>
+        </nav>
         <nav className="ml-auto flex items-center gap-1" aria-label="Account and preferences">
           <AuthButton />
           <LeaderboardButton />

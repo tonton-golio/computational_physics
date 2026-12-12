@@ -2,13 +2,13 @@
 
 ## The Logic of Hypothesis Testing
 
-Think courtroom trial. The defendant (your null hypothesis) is presumed innocent until proven guilty. You gather evidence, and if it's overwhelming enough, you convict. Notice the asymmetry: you never *prove* innocence -- you either find enough evidence to convict, or you don't.
+A hypothesis test asks whether the data are compatible with a specified null model. Failing to reject that model leaves other explanations open.
 
-The **null hypothesis** $H_0$ is the boring explanation -- nothing happening, no effect, drug doesn't work. The **alternative** $H_1$ says something real is going on.
+The **null hypothesis** $H_0$ specifies the reference model. The **alternative** $H_1$ defines the departures of interest.
 
-The **p-value** is the probability you'd see data this extreme *if the null were true*. Not the probability the null is true. Huge difference. It's like asking: "how surprising would an innocent person look if they had this much evidence against them?" Not "is this person guilty?"
+The **p-value** is the probability, under the null model, of a test statistic at least as extreme as the observed value in the direction specified by the test.
 
-A small p-value means the data would be shocking under $H_0$, so you reject it. The threshold is the **significance level** $\alpha$ (typically 0.05).
+Reject $H_0$ when the p-value falls below the prespecified significance level $\alpha$.
 
 ## The Testing Toolkit
 
@@ -74,18 +74,14 @@ Here's how smart people get fooled. In 1973, UC Berkeley was accused of gender b
 
 The lesson: aggregated data can reverse the true trend. Whenever you test a hypothesis, ask whether a lurking variable could be confounding the results. This is the strongest argument for careful experimental design, which is next.
 
-## Big Ideas
+## Key results
 
 * A p-value is the probability of data this extreme if $H_0$ were true -- not the probability $H_0$ is true. Confusing them is one of the most common errors in published science.
 * The t-test honestly admits you estimated $\sigma$ from the data; the z-test pretends you knew it.
 * A confidence interval and a hypothesis test are the same thing in disguise.
 * Simpson's paradox is a warning: aggregated data can reverse the real trend.
 
-## What Comes Next
-
-You now have a toolkit for testing hypotheses. But every test assumes the data was collected properly. Before analyzing multi-group experiments, you need to learn how to *collect* data -- randomize, replicate, block, and compute sample sizes so your tests actually answer the question you're asking.
-
-## Check Your Understanding
+## Questions
 
 1. You get $p = 0.04$. A colleague says "4% chance the null is true." Why is this wrong, and what's the correct interpretation?
 2. You build a 95% CI from 12.3 to 18.7. "So the true value is almost certainly in there?" How do you answer correctly?

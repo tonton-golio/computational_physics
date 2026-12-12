@@ -63,7 +63,7 @@ export default function AppliedStatsSim8({}: SimulationComponentProps) {
   }, [W, L, sigW, sigL]);
 
   return (
-    <SimulationPanel title="Error Propagation: Area of a Rectangle" caption="Consider a rectangle with width W and length L, each measured with Gaussian uncertainty. The area A = W * L inherits the propagated error. The left plot shows the uncertain edges of the rectangle; the right plot shows the resulting distribution of the area.">
+    <SimulationPanel title="Uncertainty in a rectangle’s area">
       <SimulationConfig>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
           <div>

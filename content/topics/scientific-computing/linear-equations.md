@@ -1,8 +1,8 @@
 # Linear Equations
 
-The [condition number](./bounding-errors) measures how sensitive the solution of a linear system can be to small perturbations.
+The [condition number](./bounding-errors) bounds how strongly perturbations can affect a linear system’s solution.
 
-## Big Ideas
+## Key results
 
 * In finite dimensions, every linear map *is* a matrix — the abstract and the concrete are secretly the same thing once you pick a basis.
 * LU decomposition works by recording the steps of Gaussian elimination; solving then costs almost nothing compared to the factorization itself.
@@ -103,7 +103,7 @@ def lu_factorize(M):
 
 ## forward_substitute
 
-**Back-substitution is like unwrapping a present.** Once you have $LU$, solving $Ly = b$ is like opening boxes from the outside in. The first equation gives you $y_1$ immediately. Plug that into the second and you get $y_2$. Each step peels off one more layer.
+After $LU$ factorization, solve $Ly = b$ by **forward substitution**. The first equation determines $y_1$, the second determines $y_2$, and the process continues down the rows.
 
 ```python
 def forward_substitute(L, b):
@@ -161,11 +161,7 @@ So how do you know if your answer is any good? Compute `np.linalg.cond(A)`. If i
 
 ---
 
-## What Comes Next
-
-Linear systems are paradise: existence and uniqueness are decided by a single rank check, and LU reaches the exact answer in a fixed number of steps. But real data is noisy, and real experiments give you *more* equations than unknowns — that's the least-squares problem, and it's next.
-
-## Check Your Understanding
+## Questions
 
 1. You solve $Ax = b$ using LU decomposition and get a residual $\|b - A\hat{x}\|$ that is nearly zero, yet the true error $\|x - \hat{x}\|$ is large. What property of $A$ makes this possible?
 2. Forward substitution solves $Ly = b$ top to bottom; backward substitution solves $Ux = y$ bottom to top. Why does the triangular structure make each step trivial?

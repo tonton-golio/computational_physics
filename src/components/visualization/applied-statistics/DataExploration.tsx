@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from 'react';
+import { useState, useMemo } from 'react';
 import { CanvasChart } from '@/components/ui/canvas-chart';
 import { Slider } from '@/components/ui/slider';
 import { SimulationPanel, SimulationConfig, SimulationResults, SimulationLabel } from '@/components/ui/simulation-panel';
@@ -13,24 +13,11 @@ export default function AppliedStatsSim1({}: SimulationComponentProps) {
   const [noise, setNoise] = useState(1);
   const [sampleSize, setSampleSize] = useState(20);
 
-  const [data, setData] = useState<{
-    x: number[],
-    y: number[],
-    yHat: number[],
-    residuals: number[],
-    ciUpper: number[],
-    ciLower: number[],
-    rSquared: number,
-    chiSquare: number,
-    beta0: number,
-    beta1: number
-  } | null>(null);
-
-  useEffect(() => {
+  const data = useMemo(() => {
     const trueBeta0 = 2;
     const trueBeta1 = 1.5;
-    const x = Array.from({length: sampleSize}, () => randUniform(0, 10));
-    const y = x.map(xi => trueBeta0 + trueBeta1 * xi + (Math.random() - 0.5) * noise * 2);
+    const x = Array.from({length: sampleSize}, () => randUniform(0, 10)).sort((a, b) => a - b);
+    const y = x.map(xi => trueBeta0 + trueBeta1 * xi + noise * Math.sqrt(-2 * Math.log(1 - Math.random())) * Math.cos(2 * Math.PI * Math.random()));
     const meanX = mean(x);
     const meanY = mean(y);
     const sxy = x.reduce((a, xi, i) => a + (xi - meanX) * (y[i] - meanY), 0);
@@ -43,7 +30,7 @@ export default function AppliedStatsSim1({}: SimulationComponentProps) {
     const ssTot = sum(y.map(yi => (yi - meanY) ** 2));
     const rSquared = 1 - ssRes / ssTot;
     const sigmaHat = Math.sqrt(ssRes / (sampleSize - 2));
-    const chiSquare = ssRes / (sigmaHat ** 2); // assuming constant variance
+    const chiSquare = ssRes / (noise ** 2);
     const sumSqX = sum(x.map(xi => (xi - meanX) ** 2));
     const t = 2; // approx for large n
     const ciUpper = x.map((xi, i) => {
@@ -55,17 +42,15 @@ export default function AppliedStatsSim1({}: SimulationComponentProps) {
       return yHat[i] - t * se;
     });
 
-    setData({ x, y, yHat, residuals, ciUpper, ciLower, rSquared, chiSquare, beta0, beta1 });
+    return { x, y, yHat, residuals, ciUpper, ciLower, rSquared, chiSquare, beta0, beta1 };
   }, [noise, sampleSize]);
-
-  if (!data) return <div>Loading...</div>;
 
   const residualTraces = data.x.map((xi, i) => ({
     x: [xi, xi],
     y: [data.y[i], data.yHat[i]],
     type: 'scatter' as const,
     mode: 'lines' as const,
-    line: { color: 'red', width: 1 },
+    line: { color: '#de8249', width: 1 },
     showlegend: i === 0,
     name: 'Residuals'
   }));
@@ -77,7 +62,7 @@ export default function AppliedStatsSim1({}: SimulationComponentProps) {
       type: 'scatter' as const,
       mode: 'markers' as const,
       name: 'Data Points',
-      marker: { color: 'blue' }
+      marker: { color: '#4a9be6' }
     },
     {
       x: data.x,
@@ -85,7 +70,7 @@ export default function AppliedStatsSim1({}: SimulationComponentProps) {
       type: 'scatter' as const,
       mode: 'lines' as const,
       name: 'Fitted Line',
-      line: { color: 'green' }
+      line: { color: '#22ab8a' }
     },
     {
       x: data.x,
@@ -103,17 +88,17 @@ export default function AppliedStatsSim1({}: SimulationComponentProps) {
       fill: 'tonexty',
       fillcolor: 'rgba(128,128,128,0.2)',
       line: { color: 'gray' },
-      name: '95% CI'
+      name: 'Approx. 95% CI'
     },
     ...residualTraces
   ];
 
   return (
-    <SimulationPanel title="Interactive Linear Regression Simulation" caption="Generate noisy data points around a true linear relationship (y = 2 + 1.5x + e), fit a line using least squares, and visualize the fitted line, residuals, and confidence intervals.">
+    <SimulationPanel title="Linear regression">
       <SimulationConfig>
         <div className="grid grid-cols-2 gap-4">
           <div>
-            <SimulationLabel>Noise Level (sigma): {noise.toFixed(1)}</SimulationLabel>
+            <SimulationLabel>Noise σ: {noise.toFixed(1)}</SimulationLabel>
             <Slider
               min={0.1}
               max={5}
@@ -140,7 +125,7 @@ export default function AppliedStatsSim1({}: SimulationComponentProps) {
       <CanvasChart
         data={plotData as any}
         layout={{
-          title: { text: 'Linear Regression: Data, Fit, Residuals, and 95% CI' },
+          title: { text: 'True line  y = 2 + 1.5x' },
           xaxis: { title: { text: 'x' } },
           yaxis: { title: { text: 'y' } },
           height: 500,

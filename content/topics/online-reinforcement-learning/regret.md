@@ -1,6 +1,6 @@
 # The Notion of Regret
 
-Suppose you make 210 incorrect forecasts in 1,000 days. The best of five experts, chosen in hindsight, makes 180. Your **external regret** is 30 mistakes, or 0.03 per day. A no-regret strategy drives average regret toward zero as the number of rounds grows.
+With 210 mistakes in 1,000 forecasts against the best expert’s 180, **external regret** is 30, or 0.03 per forecast. A no-regret strategy drives average regret toward zero.
 
 External regret compares your sequence to a single fixed action. **Internal regret** asks how much you could gain by replacing one particular action each time you used it. **Swap regret** allows a replacement rule for every action at once.
 
@@ -22,7 +22,7 @@ If you plot two curves -- your loss growing over time and the best expert's loss
 
 **Sublinear regret** means $R_T = o(T)$. In plain English: your regret grows, but slower than the number of rounds. Play for a thousand rounds with regret 30? That's 3% per round. Play for a million rounds with regret 1000? That's 0.1% per round. The longer you play, the closer your average performance gets to the best expert.
 
-And here's the kicker -- you don't need any i.i.d. assumption. The data doesn't have to come from a nice distribution. The losses can be chosen by an adversary who's actively trying to mess you up, and you can *still* guarantee sublinear regret. That's a remarkable guarantee.
+You don't need any i.i.d. assumption. The data doesn't have to come from a nice distribution. The losses can be chosen by an adversary who's actively trying to mess you up, and you can *still* guarantee sublinear regret. That's a remarkable guarantee.
 
 ## Variants of regret
 
@@ -47,9 +47,3 @@ The minimax lower bounds tell you the price of feedback. With full information (
 Think of a portfolio manager who invests in stocks every day. At year's end, she compares her cumulative return to the single best stock she could have held all year. Her regret is the difference. A no-regret strategy guarantees she's not much worse than that best-in-hindsight stock, even though she couldn't predict the market.
 
 Or think of an email system routing messages to folders using a set of rules (experts). After a year, you compare accuracy to the single best rule. Regret measures the gap, and a good algorithm makes it vanishingly small.
-
-## What Comes Next
-
-The regret framework tells us *what to measure*, but nothing yet about *what information* we get to make decisions with. Before we can design any algorithm, we need to nail down the feedback model: does the world show you every outcome, or only the one you chose?
-
-That question -- full information versus bandit versus contextual -- determines almost everything: which algorithms are possible, how fast regret can shrink, and what exploration costs you. The next lesson maps out that landscape.

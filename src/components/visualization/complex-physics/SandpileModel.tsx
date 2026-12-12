@@ -284,7 +284,7 @@ export default function SandpileModel({}: SimulationComponentProps) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [chartEpoch, playing, simRef]);
 
-  const camDist = size * 1.18;
+  const camDist = size * 1.52;
 
   return (
     <SimulationPanel title="Abelian Sandpile Model">

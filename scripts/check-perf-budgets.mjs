@@ -36,7 +36,23 @@ function formatKB(bytes) {
   return `${(bytes / 1024).toFixed(1)} KB`;
 }
 
-function getEntryJSFiles(manifestPath, entryKey) {
+// Webpack omits entryJSFiles. Count the union of scripts shipped in the
+// prerendered pages for this route, including the shared runtime.
+function webpackScripts(route) {
+  const root = path.join(projectRoot, ".next");
+  const { routes } = JSON.parse(fs.readFileSync(path.join(root, "prerender-manifest.json"), "utf8"));
+  const scripts = new Set();
+  for (const [url, page] of Object.entries(routes)) {
+    if ((page.srcRoute ?? url) !== route) continue;
+    const html = fs.readFileSync(path.join(root, "server/app", url + ".html"), "utf8");
+    for (const match of html.matchAll(/<script [^>]*src="\/_next\/(static\/[^"]+?\.js)"/g)) {
+      scripts.add(decodeURIComponent(match[1]));
+    }
+  }
+  return [...scripts];
+}
+
+function getEntryJSFiles(manifestPath, entryKey, route) {
   const fullPath = path.join(projectRoot, manifestPath);
   if (!fs.existsSync(fullPath)) return null;
 
@@ -45,7 +61,8 @@ function getEntryJSFiles(manifestPath, entryKey) {
   eval(content);
 
   const manifest = Object.values(globalThis.__RSC_MANIFEST).pop();
-  if (!manifest || !manifest.entryJSFiles) return null;
+  if (!manifest) return null;
+  if (!manifest.entryJSFiles) return webpackScripts(route);
 
   return manifest.entryJSFiles[entryKey] ?? null;
 }
@@ -67,13 +84,13 @@ let hasFailure = false;
 console.log("Route bundle budget check:");
 for (const [route, budgetBytes] of Object.entries(budgets)) {
   const { manifestPath, entryKey } = routeManifestMap[route];
-  const files = (getEntryJSFiles(manifestPath, entryKey) ?? []).filter((file) =>
+  const files = (getEntryJSFiles(manifestPath, entryKey, route) ?? []).filter((file) =>
     file.endsWith(".js")
   );
 
   const totalBytes = files.reduce((sum, file) => {
     const filePath = path.join(projectRoot, ".next", file);
-    if (!fs.existsSync(filePath)) return sum;
+    if (!fs.existsSync(filePath)) throw new Error(`Missing route chunk: ${file}`);
     return sum + fs.statSync(filePath).size;
   }, 0);
 

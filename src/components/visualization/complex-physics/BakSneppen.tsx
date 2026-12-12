@@ -104,7 +104,7 @@ function EvolutionCanvas({ chains, size, isDark }: { chains: number[][]; size: n
 
         p.setup = () => {
           p.createCanvas(canvasWidth, canvasHeight);
-          p.pixelDensity(1);
+          p.pixelDensity(Math.min(2, Math.ceil(window.devicePixelRatio || 1)));
           p.noLoop();
           render(p, canvasWidth, canvasHeight);
         };

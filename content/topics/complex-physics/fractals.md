@@ -1,6 +1,6 @@
 # Fractals
 
-At the percolation threshold, a connected cluster contains holes on scales from a lattice spacing up to the sample size. Its mass grows more slowly with radius than the area of a disk.
+At criticality a percolation cluster has holes on many scales. Its mass grows more slowly with radius than the area of a disk.
 
 ## Fractal dimension
 

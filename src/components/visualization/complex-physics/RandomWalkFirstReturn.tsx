@@ -90,8 +90,8 @@ function WalkCanvas({ path, pathSteps, isDark }: { path: { x: number[]; y: numbe
 
       instance = new p5((p: any) => {
         const canvasSize = containerRef.current?.clientWidth || 500;
-        let frame = 0;
         const totalPoints = path.x.length;
+        let frame = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? totalPoints : Math.floor(totalPoints / 4);
         const animSpeed = Math.max(1, Math.floor(totalPoints / 120));
 
         const xs = path.x;
@@ -122,7 +122,7 @@ function WalkCanvas({ path, pathSteps, isDark }: { path: { x: number[]; y: numbe
 
         p.setup = () => {
           p.createCanvas(canvasSize, canvasSize);
-          p.pixelDensity(1);
+          p.pixelDensity(Math.min(2, Math.ceil(window.devicePixelRatio || 1)));
           if (isDark) p.background(10, 10, 15);
           else p.background(240, 244, 255);
           p.frameRate(60);
@@ -206,7 +206,7 @@ function WalkCanvas({ path, pathSteps, isDark }: { path: { x: number[]; y: numbe
     };
   }, [path, pathSteps, isDark]);
 
-  return <div ref={containerRef} className="w-full" />;
+  return <div ref={containerRef} className="mx-auto w-full max-w-[560px]" />;
 }
 
 /* ---------- Main component ---------- */
@@ -262,7 +262,7 @@ export default function RandomWalkFirstReturn({}: SimulationComponentProps) {
       <SimulationMain
         scaleMode="contain"
         className="w-full rounded-lg overflow-hidden"
-        style={{ background: isDark ? '#0a0a0f' : '#f0f4ff', aspectRatio: '1 / 1' }}
+        style={{ background: isDark ? '#0a0a0f' : '#f0f4ff', aspectRatio: '1 / 1', maxWidth: 560, marginInline: 'auto' }}
       >
         <WalkCanvas path={path} pathSteps={pathSteps} isDark={isDark} />
       </SimulationMain>

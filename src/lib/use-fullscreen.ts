@@ -12,11 +12,10 @@ function isFullscreenApiAvailable(): boolean {
   );
 }
 
-const FAKE_FS_CLASS = "sim-fake-fullscreen";
-
 export function useFullscreen(ref: RefObject<HTMLElement | null>) {
   const [isFullscreen, setIsFullscreen] = useState(false);
-  const savedOverflowRef = useRef<string>("");
+  const fallback = useRef<string | null>(null);
+  const [isFallback, setIsFallback] = useState(false);
 
   // ── Native Fullscreen API listeners ──
   useEffect(() => {
@@ -40,50 +39,24 @@ export function useFullscreen(ref: RefObject<HTMLElement | null>) {
     };
   }, [ref]);
 
-  // ── Cleanup CSS fallback on unmount ──
-  useEffect(() => {
-    const el = ref.current;
-    return () => {
-      if (el && el.classList.contains(FAKE_FS_CLASS)) {
-        el.style.removeProperty("position");
-        el.style.removeProperty("inset");
-        el.style.removeProperty("z-index");
-        el.style.removeProperty("width");
-        el.style.removeProperty("height");
-        el.classList.remove(FAKE_FS_CLASS);
-        document.body.style.overflow = savedOverflowRef.current;
-      }
-    };
-  }, [ref]);
+  useEffect(() => () => {
+    if (fallback.current !== null) document.body.style.overflow = fallback.current;
+  }, []);
 
   const toggle = useCallback(() => {
     const el = ref.current;
     if (!el) return;
 
-    // ── CSS fallback path (iOS iPhone) ──
+    // React owns the fallback class so layout changes cannot overwrite it.
     if (!isFullscreenApiAvailable()) {
-      if (el.classList.contains(FAKE_FS_CLASS)) {
-        // Exit fake fullscreen
-        el.style.removeProperty("position");
-        el.style.removeProperty("inset");
-        el.style.removeProperty("z-index");
-        el.style.removeProperty("width");
-        el.style.removeProperty("height");
-        el.classList.remove(FAKE_FS_CLASS);
-        document.body.style.overflow = savedOverflowRef.current;
-        setIsFullscreen(false);
+      if (fallback.current !== null) {
+        document.body.style.overflow = fallback.current;
+        fallback.current = null;
       } else {
-        // Enter fake fullscreen
-        savedOverflowRef.current = document.body.style.overflow;
-        el.style.position = "fixed";
-        el.style.inset = "0";
-        el.style.zIndex = "9999";
-        el.style.width = "100vw";
-        el.style.height = "100dvh";
-        el.classList.add(FAKE_FS_CLASS);
+        fallback.current = document.body.style.overflow;
         document.body.style.overflow = "hidden";
-        setIsFullscreen(true);
       }
+      setIsFallback(fallback.current !== null);
       return;
     }
 
@@ -109,5 +82,5 @@ export function useFullscreen(ref: RefObject<HTMLElement | null>) {
     }
   }, [ref]);
 
-  return { isFullscreen, toggle } as const;
+  return { isFullscreen: isFullscreen || isFallback, isFallback, toggle } as const;
 }

@@ -1,6 +1,6 @@
 # Critical Phenomena
 
-Near a continuous transition, correlated regions can grow much larger than the microscopic spacing. A uniaxial magnet and a simple fluid can then share critical exponents even though their microscopic interactions differ.
+Near a continuous transition, correlations extend far beyond the lattice spacing. A magnet and a fluid can share critical exponents despite different microscopic interactions.
 
 ## Universality
 
@@ -89,11 +89,9 @@ where $\tilde{\chi}$ is a universal scaling function. Plot $\chi / L^{\gamma/\nu
 
 [[simulation data-collapse]]
 
-## What Comes Next
+In [percolation](percolation), the occupation probability $p$ controls connectivity. Near $p_c$, clusters occur on many scales.
 
-Critical phenomena are driven by thermal fluctuations tuned by temperature. But there's an entirely different kind of phase transition where temperature plays no role: the connectivity transition of [Percolation](percolation). Fill a lattice randomly at probability $p$, and at a critical $p_c$ a giant cluster suddenly spans the system. The same power-law scaling and universality classes appear -- in a completely different context.
-
-## Check Your Understanding
+## Questions
 
 1. The 3D Ising magnet and the liquid-gas critical point are in the same universality class. What is the shared symmetry?
 2. The correlation function switches from exponential decay to power-law decay at $T_c$. What does this reveal about the structure of the system at criticality?

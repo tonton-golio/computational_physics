@@ -4,7 +4,7 @@ import { useState, useMemo } from 'react';
 import { Slider } from '@/components/ui/slider';
 import { SimulationPanel, SimulationSettings, SimulationConfig, SimulationLabel, SimulationToggle } from '@/components/ui/simulation-panel';
 import { SimulationMain } from '@/components/ui/simulation-main';
-import { CanvasHeatmap } from '@/components/ui/canvas-heatmap';
+import { WignerPlot } from './WignerPlot';
 import type { SimulationComponentProps } from '@/shared/types/simulation';
 
 
@@ -64,12 +64,12 @@ export default function WignerSqueezed({}: SimulationComponentProps) {
   }, [realAlpha, imagAlpha, squeezeR, squeezeTheta]);
 
   return (
-    <SimulationPanel title="Squeezed State Wigner Function" caption="|psi⟩ = |α, ξ⟩ = D(α) S(ξ)|0⟩, where S(ξ) = exp[½(ξ* â² − ξ (â†)²)] and ξ = r·exp(iθ). Squeezing reduces fluctuations in one quadrature at the expense of the other.">
+    <SimulationPanel title="Squeezed state" caption="Squeezing reduces variance along one axis and increases it along the perpendicular axis.">
       <SimulationSettings>
         <SimulationToggle
           options={[
-            { label: '2D Contour', value: '2d' },
-            { label: '3D Surface', value: '3d' },
+            { label: 'Heatmap', value: '2d' },
+            { label: '3D surface', value: '3d' },
           ]}
           value={show3D ? '3d' : '2d'}
           onChange={(v) => setShow3D(v === '3d')}
@@ -80,9 +80,10 @@ export default function WignerSqueezed({}: SimulationComponentProps) {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
             <SimulationLabel>
-              Re(alpha): {realAlpha.toFixed(2)}
+              Re(α): {realAlpha.toFixed(2)}
             </SimulationLabel>
             <Slider
+              aria-label="Real part of alpha"
               value={[realAlpha]}
               onValueChange={(val) => setRealAlpha(val[0])}
               min={-3}
@@ -93,9 +94,10 @@ export default function WignerSqueezed({}: SimulationComponentProps) {
           </div>
           <div>
             <SimulationLabel>
-              Im(alpha): {imagAlpha.toFixed(2)}
+              Im(α): {imagAlpha.toFixed(2)}
             </SimulationLabel>
             <Slider
+              aria-label="Imaginary part of alpha"
               value={[imagAlpha]}
               onValueChange={(val) => setImagAlpha(val[0])}
               min={-3}
@@ -109,6 +111,7 @@ export default function WignerSqueezed({}: SimulationComponentProps) {
               Squeeze parameter r: {squeezeR.toFixed(2)}
             </SimulationLabel>
             <Slider
+              aria-label="Squeezing strength"
               value={[squeezeR]}
               onValueChange={(val) => setSqueezeR(val[0])}
               min={0}
@@ -122,6 +125,7 @@ export default function WignerSqueezed({}: SimulationComponentProps) {
               Squeeze angle theta: {(squeezeTheta * 180 / Math.PI).toFixed(0)} deg
             </SimulationLabel>
             <Slider
+              aria-label="Squeezing phase"
               value={[squeezeTheta]}
               onValueChange={(val) => setSqueezeTheta(val[0])}
               min={0}
@@ -134,54 +138,7 @@ export default function WignerSqueezed({}: SimulationComponentProps) {
       </SimulationConfig>
 
       <SimulationMain>
-        {!show3D ? (
-          <CanvasHeatmap
-            data={[
-              {
-                z: W,
-                x: xvec,
-                y: pvec,
-                type: 'heatmap',
-                colorscale: 'RdBu',
-                colorbar: { title: { text: 'W(q, p)' } },
-              },
-            ]}
-            layout={{
-              title: { text: `Squeezed State W(q, p) [r=${squeezeR.toFixed(2)}]` },
-              xaxis: {
-                title: { text: 'q' },
-              },
-              yaxis: {
-                title: { text: 'p' },
-                scaleanchor: 'x',
-              },
-              height: 500,
-              margin: { t: 40, r: 20, b: 50, l: 50 },
-            }}
-            style={{ width: '100%', height: '500px' }}
-          />
-        ) : (
-          <CanvasHeatmap
-            data={[
-              {
-                z: W,
-                x: xvec,
-                y: pvec,
-                type: 'heatmap',
-                colorscale: 'RdBu',
-                colorbar: { title: { text: 'W(q,p)' } },
-              },
-            ]}
-            layout={{
-              title: { text: `Squeezed State W(q, p) - 3D [r=${squeezeR.toFixed(2)}]` },
-              xaxis: { title: { text: 'q' } },
-              yaxis: { title: { text: 'p' } },
-              height: 500,
-              margin: { t: 40, r: 20, b: 50, l: 50 },
-            }}
-            style={{ width: '100%', height: '500px' }}
-          />
-        )}
+        <WignerPlot x={xvec} y={pvec} z={W} surface={show3D} />
       </SimulationMain>
     </SimulationPanel>
   );

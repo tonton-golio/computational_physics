@@ -2,9 +2,9 @@
 
 ## Inertia and viscosity
 
-Two flows with the same geometry can behave differently when their speeds or viscosities differ. The Reynolds number compares inertial and viscous effects.
+The Reynolds number compares inertia with viscosity and helps predict how a change of speed alters the flow.
 
-## Viscosity -- How Sticky Is Your Fluid?
+## Viscosity
 
 Viscosity is a fluid's resistance to being sheared. Imagine two parallel plates with fluid between them. Slide the top plate while holding the bottom still. The fluid develops a velocity gradient. **Newton's law of viscosity**:
 $$
@@ -17,7 +17,7 @@ The **kinematic viscosity** $\nu = \eta/\rho$ is what shows up in the equations.
 
 ## Viscosity as Diffusion
 
-Here's a beautiful connection. Set a plate in motion suddenly. The velocity profile evolves as:
+After a plate starts moving, the velocity profile evolves as follows.
 $$
 \frac{\partial v_x}{\partial t} = \nu \frac{\partial^2 v_x}{\partial y^2}
 $$
@@ -52,7 +52,7 @@ Every term means something:
 
 These equations can produce laminar flow, turbulence, boundary layers, vortex streets, and chaos -- all from four lines of math.
 
-## The Reynolds Number -- Who Wins?
+## The Reynolds Number
 
 $$
 \text{Re} = \frac{UL}{\nu}
@@ -80,18 +80,14 @@ Everything above assumes **Newtonian**: stress linearly proportional to strain r
 
 The power-law model: $\sigma = K \dot{\gamma}^n$. Navier-Stokes is the special case $n = 1$.
 
-## Big Ideas
+## Key results
 
 * Viscosity is momentum diffusion: it smooths velocity gradients the way thermal conductivity smooths temperature gradients.
 * The Reynolds number $\text{Re} = UL/\nu$ is the single most important dimensionless number in fluid mechanics: inertia versus viscosity.
 * The boundary-layer thickness grows as $\sqrt{\nu t}$ -- diffusive scaling at its finest.
 * Non-Newtonian fluids (ketchup, blood, glacial ice) are far more common in nature than the Newtonian ideal.
 
-## What Comes Next
-
-Armed with the Navier-Stokes equation and the Reynolds number, we can now solve exact problems: flow through channels and pipes. Simple enough geometry for analytical solutions -- and the insight they give is deep.
-
-## Check Your Understanding
+## Questions
 
 1. The kinematic viscosity of air ($\nu \approx 1.5 \times 10^{-5}$ m^2/s) is actually *larger* than water's ($\nu \approx 10^{-6}$ m^2/s), even though air is far less "sticky." How is this possible, and what does it mean physically?
 2. A bacterium ($L \sim 2\,\mu$m, $U \sim 30\,\mu$m/s) swims in water. Estimate its Reynolds number. What swimming strategy would be useless at this Re?

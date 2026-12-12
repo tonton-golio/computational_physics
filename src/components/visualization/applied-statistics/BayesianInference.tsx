@@ -100,7 +100,7 @@ export default function AppliedStatsSim5({}: SimulationComponentProps) {
   }, [resolution, nSamples, seed]);
 
   return (
-    <SimulationPanel title="Chi-Squared Grid Search Demo" caption="Generate noisy data from y = 2x + 4, then search over a grid of (a, b) values to find the parameters that minimize the chi-squared statistic. The left plot shows data and the best fit; the right plot shows the chi-squared surface as a heatmap.">
+    <SimulationPanel title="Chi-squared grid search">
       <SimulationConfig>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div>

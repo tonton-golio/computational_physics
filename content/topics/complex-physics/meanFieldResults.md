@@ -1,10 +1,8 @@
 # Mean-Field Results
 
-Every spin feels an average field from all its neighbors, like a crowd where everyone faces the same way because they see everyone else doing it. We derived the mean-field Hamiltonian. Now let's see what comes out.
+Mean-field theory replaces neighboring spins with their average. The magnetization must reproduce the average used to compute that field.
 
-The punchline first:
-
-## MF: Z, m, Tc, F & critical exponents
+## Partition function and critical exponents
 
 $$
 \begin{align*}
@@ -42,7 +40,7 @@ $$
 
 Now let's earn these results.
 
-## Big Ideas
+## Key results
 
 * The self-consistency equation $m = \tanh(\beta J z m)$ is a fixed-point equation -- the magnetization is whatever value produces that same magnetization as an effective field.
 * The free energy landscape changes shape at $T_c$: a single bowl becomes a double well, forcing the system to spontaneously break symmetry.
@@ -150,11 +148,7 @@ Near $T_c$:
 
 These mean-field exponents are the same for all systems -- because mean-field ignores spatial details. They're exact above the upper critical dimension $d_c = 4$, but only approximate below.
 
-## What Comes Next
-
-Mean-field theory is analytically tractable but ignores spatial fluctuations. For a reality check, consider the opposite limit: a one-dimensional chain where each spin talks only to its two nearest neighbors. The [Transfer Matrix](transferMatrix) method solves this exactly -- no approximations -- using a beautiful linear-algebra trick where the partition function becomes the trace of a matrix power. The exact solution reveals something mean-field gets completely wrong: the 1D Ising model has *no* phase transition at any finite temperature.
-
-## Check Your Understanding
+## Questions
 
 1. The self-consistency equation has the solution $m = 0$ for all temperatures, plus two nonzero solutions for $T < T_c$. Why is $m = 0$ unstable below $T_c$, even though it's always a valid solution?
 2. The mean-field order parameter exponent is $\beta = 1/2$. The exact 2D Ising exponent is $\beta = 1/8$. What does this tell you about how fluctuations affect the onset of magnetization?

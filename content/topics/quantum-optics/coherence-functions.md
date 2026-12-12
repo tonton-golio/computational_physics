@@ -2,9 +2,7 @@
 
 ## Field correlations
 
-An interferometer can combine light from the same source at two different times. Fringe visibility then depends on how strongly the two field amplitudes are correlated.
-
-That's what the first-order correlation function measures.
+Interfering a field with a delayed copy measures temporal coherence through fringe visibility.
 
 ## Classical coherence
 
@@ -51,13 +49,13 @@ The probability of detecting a photon at $(\mathbf{r}, t)$ is proportional to $G
 
 [[simulation wigner-coherent]]
 
-## Big Ideas
+## Key results
 
 * $g^{(1)}(\tau)$ measures how well the field remembers its own past -- it governs interference fringe visibility.
 * The Wiener-Khintchine theorem ties time-domain coherence to spectral purity: narrow linewidth means long memory.
 * First-order coherence can't distinguish quantum from classical light. The real quantum signatures show up at higher orders.
 
-## Check Your Understanding
+## Questions
 
 1. A thermal source and a laser both have $|g^{(1)}(0)| = 1$. How does $g^{(1)}(\tau)$ differ as $\tau$ increases?
 2. Single photons make fringes in Young's experiment. How does a single particle "go through both slits"?

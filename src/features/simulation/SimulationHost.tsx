@@ -122,7 +122,12 @@ export function SimulationHost({ id, variant }: { id: string; variant?: "embedde
 
     if (typeof IntersectionObserver === "undefined") return;
 
-    const observer = new IntersectionObserver(([entry]) => setIsVisible(entry.isIntersecting), {
+    const observer = new IntersectionObserver(([entry]) => {
+      // Preserve the space occupied by a suspended experiment above the reader.
+      element.style.minHeight = entry.isIntersecting || element.matches(":focus-within, :hover")
+        ? "" : `${entry.boundingClientRect.height}px`;
+      setIsVisible(entry.isIntersecting);
+    }, {
       rootMargin: "200px 0px 200px 0px",
       threshold: 0.01,
     });
@@ -201,7 +206,7 @@ export function SimulationHost({ id, variant }: { id: string; variant?: "embedde
     );
   }, [id, Simulation, Graph]);
 
-  const { isFullscreen, toggle: toggleFullscreen } = useFullscreen(containerRef);
+  const { isFullscreen, isFallback, toggle: toggleFullscreen } = useFullscreen(containerRef);
   const [compact, setCompact] = useState(false);
   useEffect(() => {
     if (!isFullscreen) return;
@@ -308,11 +313,12 @@ export function SimulationHost({ id, variant }: { id: string; variant?: "embedde
   return (
     <div
       ref={containerRef}
-      className={
+      data-simulation={id}
+      className={(isFallback ? "sim-fake-fullscreen " : "") + (
         useFullscreenLayout
           ? "relative w-full h-full bg-[var(--surface-1)] overflow-hidden"
           : compactFullscreen ? "sim-frame sim-compact-fullscreen" : "sim-frame"
-      }
+      )}
       data-sim-embedded={isEmbedded && !isFullscreen ? "" : undefined}
       onMouseEnter={() => setHasUserIntent(true)}
       onFocus={() => setHasUserIntent(true)}

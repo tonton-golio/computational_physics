@@ -128,7 +128,7 @@ export default function AppliedStatsSim6({}: SimulationComponentProps) {
   }, [muTrue, sigTrue, sampleSize, seed]);
 
   return (
-    <SimulationPanel title="Maximum Likelihood Estimation" caption="Draw samples from a normal distribution, then find the best-fit parameters via maximum likelihood. The left plot shows the sample histogram overlaid with the MLE-fitted Gaussian PDF. The right plot shows the log-likelihood as a function of the parameter being optimized.">
+    <SimulationPanel title="Maximum likelihood for a Gaussian">
       <SimulationConfig>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
           <div>

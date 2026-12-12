@@ -2,7 +2,7 @@
 
 ## The quadrature plane
 
-Use the two field quadratures as coordinates. The vacuum has a Gaussian Wigner distribution centered at the origin. Displacing it gives a coherent state with the same width. A photon-number state has rotational symmetry and can have regions of negative Wigner density.
+A displacement shifts the vacuum’s Gaussian Wigner function without changing its width. Number states have rotational symmetry and can exhibit negative regions.
 
 ## The Husimi Q function
 
@@ -50,7 +50,7 @@ $$
 \int W(q,p)\,dp = |\psi(q)|^2, \qquad \int W(q,p)\,dq = |\tilde{\psi}(p)|^2
 $$
 
-And here's the gorgeous part: **the Wigner function can go negative**. Negative values are a smoking gun for non-classicality:
+**the Wigner function can go negative**. Negative values are a smoking gun for non-classicality:
 
 * **Coherent states**: positive Gaussian. Classical behavior.
 * **Fock states** ($n \ge 1$): oscillating $W$ with negative regions. No classical analogue.
@@ -58,13 +58,13 @@ And here's the gorgeous part: **the Wigner function can go negative**. Negative 
 
 [[simulation phase-space-explorer]]
 
-## Big Ideas
+## Key results
 
 * A coherent state is a fuzzy dot in phase space; a number state is a ring with no angular localization -- it knows photon count but not phase.
 * The P function is the classicality test: $P \ge 0$ and no worse than a delta means classical; anything else is genuinely quantum.
 * The Wigner function is the most informative quasi-probability: its marginals are real probabilities, but its negativity is the clearest signature of non-classical light.
 
-## Check Your Understanding
+## Questions
 
 1. Thermal light has a smooth, non-negative P function ($P(\alpha) = e^{-|\alpha|^2/\bar{n}}/(\pi\bar{n})$). Why does this make thermal light "classical" even though it's noisy?
 2. The Wigner function can be negative, yet marginals are always non-negative. How does this avoid producing negative probabilities for any actual measurement?

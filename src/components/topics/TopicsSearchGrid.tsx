@@ -25,43 +25,72 @@ interface TopicsSearchGridProps {
   entries: TopicsSearchEntry[];
 }
 
+const sections = [
+  {
+    title: "Physical systems",
+    topics: ["complex-physics", "quantum-optics", "continuum-mechanics", "dynamical-models"],
+  },
+  {
+    title: "Numerical methods and inference",
+    topics: ["scientific-computing", "applied-statistics", "inverse-problems"],
+  },
+  {
+    title: "Machine learning",
+    topics: ["applied-machine-learning", "advanced-deep-learning", "online-reinforcement-learning"],
+  },
+];
+
 export function TopicCards({ entries, expand = false }: TopicsSearchGridProps & { expand?: boolean }) {
   return (
     <div className="mt-5">
-      <div className="grid items-start gap-4 md:grid-cols-2">
-        {entries.map((entry) => (
-          <div key={entry.routeSlug} className="catalog-card">
-            <div className="flex items-start justify-between gap-3">
-              <div>
-                <h2><Link
-                  href={topicHref(entry.routeSlug)}
-                  className="topic-title"
-                >
-                  {entry.meta.title}
-                </Link></h2>
-                <p className="mt-3 text-sm text-[var(--text-muted)]">{entry.meta.description}</p>
-              </div>
-              <ExportPdfButton topicId={entry.topicId} topicTitle={entry.meta.title} variant="compact" />
-            </div>
+      {sections.map((section) => {
+        const matches = section.topics.flatMap((id) => entries.filter((entry) => entry.topicId === id));
+        if (!matches.length) return null;
+        return (
+          <section key={section.title} className="catalog-section">
+            <h2>{section.title}</h2>
+            <div className="grid gap-4 md:grid-cols-2">
+              {matches.map((entry) => (
+                <div key={entry.routeSlug} className="catalog-card">
+                  <div className="flex items-start justify-between gap-3">
+                    <div>
+                      <h3>
+                        <Link href={topicHref(entry.routeSlug)} className="topic-title">
+                          {entry.meta.title}
+                        </Link>
+                      </h3>
+                      <p className="mt-3 text-sm text-[var(--text-muted)]">{entry.meta.description}</p>
+                    </div>
+                    <ExportPdfButton topicId={entry.topicId} topicTitle={entry.meta.title} variant="compact" />
+                  </div>
 
-            <details key={expand ? "matches" : "browse"} open={expand ? true : undefined} className="lesson-disclosure">
-              <summary>{entry.lessons.length} {entry.lessons.length === 1 ? "lesson" : "lessons"}</summary>
-              <div className="mt-2 grid">
-              {entry.lessons.map((lesson) => (
-                <Link
-                  key={lesson.slug}
-                  href={topicHref(entry.routeSlug, lesson.slug)}
-                  title={lesson.summary}
-                  className="lesson-row"
-                >
-                  {lesson.title}
-                </Link>
+                  <details
+                    key={expand ? "matches" : "browse"}
+                    open={expand ? true : undefined}
+                    className="lesson-disclosure"
+                  >
+                    <summary>
+                      {entry.lessons.length} {entry.lessons.length === 1 ? "lesson" : "lessons"}
+                    </summary>
+                    <div className="mt-2 grid">
+                      {entry.lessons.map((lesson) => (
+                        <Link
+                          key={lesson.slug}
+                          href={topicHref(entry.routeSlug, lesson.slug)}
+                          title={lesson.summary}
+                          className="lesson-row"
+                        >
+                          {lesson.title}
+                        </Link>
+                      ))}
+                    </div>
+                  </details>
+                </div>
               ))}
-              </div>
-            </details>
-          </div>
-        ))}
-      </div>
+            </div>
+          </section>
+        );
+      })}
     </div>
   );
 }
@@ -438,7 +467,7 @@ export function TopicsSearchGrid({ entries }: TopicsSearchGridProps) {
       <div className="catalog-tools">
         <label className="min-w-0 flex-1">
           <span className="sr-only">Search topics and lessons</span>
-          <input type="search" className="catalog-search" placeholder="Search lessons"
+          <input type="search" className="catalog-search" placeholder="Search topics and lessons"
             value={searchParams.get("q") ?? ""} onChange={event => updateSearch("q", event.target.value)} />
         </label>
         <div className="switch-group" role="group" aria-label="Topic view">
@@ -465,7 +494,7 @@ export function TopicsSearchGrid({ entries }: TopicsSearchGridProps) {
             }`}
             style={{ touchAction: "none" }}
           >
-            {/* radial gradient is now applied globally on body in dark mode */}
+
             {pointCloudError ? (
               <div className="absolute inset-x-6 top-6 rounded-lg border border-[var(--border-strong)] bg-[var(--surface-1)] p-3 text-sm text-[var(--text-muted)]">
                 {pointCloudError}
@@ -480,26 +509,26 @@ export function TopicsSearchGrid({ entries }: TopicsSearchGridProps) {
               </div>
             ) : transformedPoints.length === 0 ? (
               <div className="absolute inset-x-6 top-6 rounded-lg border border-[var(--border-strong)] bg-[var(--surface-1)] p-3 text-sm text-[var(--text-muted)]">
-                <p>Points are outside the current viewport.</p>
+                <p>Pan or reset to see lessons.</p>
                 <button
                   type="button"
                   onClick={resetView}
-                  className="mt-2 rounded-md border border-[var(--border-strong)] bg-[var(--surface-2)] px-2 py-1 text-[10px] uppercase tracking-wide text-[var(--text-muted)] transition hover:border-[var(--accent)] hover:text-[var(--text-strong)]"
+                  className="mt-2 rounded-md border border-[var(--border-strong)] bg-[var(--surface-2)] px-2 py-1 text-xs uppercase tracking-wide text-[var(--text-muted)] transition hover:border-[var(--accent)] hover:text-[var(--text-strong)]"
                 >
-                  reset view
+                  Reset view
                 </button>
               </div>
             ) : (
               <>
-                <div className="pointer-events-none absolute right-6 top-6 z-20 rounded-md border border-[var(--border-strong)] bg-[var(--surface-1)] px-2 py-1 text-[10px] text-[var(--text-muted)]">
+                <div className="pointer-events-none absolute right-6 top-6 z-20 rounded-md border border-[var(--border-strong)] bg-[var(--surface-1)] px-2 py-1 text-xs text-[var(--text-muted)]">
                   {transformedPoints.length}/{filteredPoints.length} points - zoom {zoom.toFixed(2)}x
                 </div>
                 <button
                   type="button"
                   onClick={resetView}
-                  className="absolute left-6 top-6 z-20 rounded-md border border-[var(--border-strong)] bg-[var(--surface-1)] px-2 py-1 text-[10px] text-[var(--text-muted)] transition hover:border-[var(--accent)] hover:text-[var(--text-strong)]"
+                  className="absolute left-6 top-6 z-20 rounded-md border border-[var(--border-strong)] bg-[var(--surface-1)] px-2 py-1 text-xs text-[var(--text-muted)] transition hover:border-[var(--accent)] hover:text-[var(--text-strong)]"
                 >
-                  reset view
+                  Reset view
                 </button>
                 {topicCentroids.map((centroid) => (
                   <Link
@@ -555,9 +584,9 @@ export function TopicsSearchGrid({ entries }: TopicsSearchGridProps) {
                     style={{ left: hoveredPoint.x, top: hoveredPoint.y, transform: "translateY(-100%)" }}
                   >
                     <p className="truncate text-[var(--text-strong)]">{shortLabel(hoveredPoint.point.lessonTitle, 42)}</p>
-                    <p className="truncate text-[10px] text-[var(--text-muted)]">{hoveredPoint.point.topicTitle}</p>
+                    <p className="truncate text-xs text-[var(--text-muted)]">{hoveredPoint.point.topicTitle}</p>
                     {lessonSummaryMap.get(`${hoveredPoint.point.routeSlug}:${hoveredPoint.point.lessonSlug}`) && (
-                      <p className="mt-1 text-[10px] leading-tight text-[var(--text-soft)]">
+                      <p className="mt-1 text-xs leading-tight text-[var(--text-soft)]">
                         {lessonSummaryMap.get(`${hoveredPoint.point.routeSlug}:${hoveredPoint.point.lessonSlug}`)}
                       </p>
                     )}

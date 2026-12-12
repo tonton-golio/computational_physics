@@ -1,6 +1,6 @@
 # Statistical Mechanics
 
-Two systems can exchange energy in many ways. The equilibrium division is the one compatible with the largest number of microscopic arrangements. Counting those arrangements connects entropy and temperature.
+The most probable energy split between two systems maximizes their combined multiplicity. Counting microscopic arrangements connects entropy and temperature.
 
 ## Microcanonical Ensemble
 
@@ -36,7 +36,7 @@ $$
     \frac{1}{T_\mathrm{s}} = \frac{1}{T_\mathrm{r}}.
 $$
 
-That's it. In equilibrium, system and reservoir have the same temperature. We didn't assume this -- it *followed* from counting states. Temperature equality is the most probable outcome, and for large systems it's overwhelmingly probable.
+In equilibrium, system and reservoir have the same temperature. We didn't assume this -- it *followed* from counting states. Temperature equality is the most probable outcome, and for large systems it's overwhelmingly probable.
 
 ### Boltzmann distribution
 
@@ -92,7 +92,7 @@ $$
     \frac{\partial^2}{\partial \beta^2} \ln Z.
 $$
 
-And here's where things get gorgeous. The specific heat equals the **variance** of the energy:
+In the canonical ensemble, the heat capacity at fixed volume is proportional to the **variance** of the energy.
 $$
     k_\mathrm{B} T^2 C
     =
@@ -133,13 +133,9 @@ $$
 
 This is a deep pattern: response functions (how much a system reacts to a small push) are always related to fluctuations (how much the system jiggles on its own). It's called the **fluctuation-dissipation theorem**, and it's one of the most beautiful results in all of physics.
 
-## What Comes Next
+Computing $Z$ directly is expensive. For an Ising lattice, $Z$ sums over $2^N$ states. [Metropolis sampling](metropolisAlgorithm) uses ratios in which $Z$ cancels.
 
-The machinery of statistical mechanics is complete in principle: once you have $Z$, you have everything. But for an interacting system like a lattice of spins, computing $Z$ means summing $2^N$ terms -- a number that dwarfs the count of atoms in the observable universe for any macroscopic system.
-
-The [Metropolis Algorithm](metropolisAlgorithm) is the clever escape from this impossibility. Rather than summing over all configurations, you let the computer wander through configuration space, visiting states with the correct Boltzmann probabilities. The trick is that you never need to know $Z$ at all -- only energy *differences* matter, and those are cheap to compute.
-
-## Check Your Understanding
+## Questions
 
 1. The specific heat equals the variance of energy: $k_\mathrm{B} T^2 C = \langle E^2 \rangle - \langle E \rangle^2$. What does it mean physically that a system with large energy fluctuations also has a large heat capacity?
 2. Two systems at different temperatures are placed in thermal contact. Explain, in terms of counting microstates, why energy flows from the hotter system to the cooler one.

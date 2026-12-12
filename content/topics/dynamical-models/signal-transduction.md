@@ -1,8 +1,6 @@
 # Signal Transduction
 
-## Where we are headed
-
-Watch this tiny bug. An *E. coli* bacterium -- no brain, no eyes, no map -- swims through a sugar gradient doing calculus with its body. It detects a concentration change of one extra molecule per cell volume per micron, across five orders of magnitude of background. It's the most sensitive navigation system in nature, and you're about to understand exactly how it works.
+A cell can respond to a change in signal and then return to its original activity. This behavior is called **adaptation**.
 
 ## What is a signal?
 
@@ -68,7 +66,7 @@ This **lateral inhibition** explains the regular spacing of bristles on a fly, a
 
 Cells need to respond to *changes*, not absolute levels. Degradation gives speed. Feedback gives memory. Adaptation gives sensitivity across a huge dynamic range. Signal transduction combines all three.
 
-## Check your understanding
+## Questions
 
 * Why does the bacterium respond to *changes* in concentration? What goes wrong without adaptation?
 * Delete CheR. What happens to chemotaxis?
@@ -80,12 +78,8 @@ Simplified adaptation model: activity $A = (1 + M) / (1 + L)$, methylation adjus
 
 *Hint: at steady state, $\dot{M} = 0$ gives $A^* = k_R / k_B$. Notice anything about $L$?*
 
-## Big ideas
+## Key results
 
 * Bacterial chemotaxis achieves extraordinary sensitivity by responding to concentration *changes* through methylation-based adaptation.
 * Perfect adaptation means steady-state activity is independent of background concentration -- the cell only notices what's *changing*.
 * Lateral inhibition (Notch-Delta) creates spatial patterns through mutual repression between neighbors.
-
-## What comes next
-
-We've been studying individual circuits. But inside a real cell, all these circuits are wired together into networks built from a small toolkit of recurring motifs -- each with its own computational personality.

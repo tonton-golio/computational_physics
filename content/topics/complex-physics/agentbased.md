@@ -1,8 +1,8 @@
 # Agent-Based Models and Stochastic Simulation
 
-In a flocking model each bird responds to nearby birds. Collective motion depends on the local alignment rule, the density and the amount of noise.
+In a flock, local alignment competes with noise. Density determines how many neighbors influence each bird.
 
-## Big Ideas
+## Key results
 
 * Emergence from simple local rules is the central theme. Agent-based models make it concrete: flocks, traffic, epidemics all show coherent macroscopic patterns from agents with no global plan.
 * The Gillespie algorithm is exact stochastic simulation: it generates sample paths from the master equation one reaction at a time, capturing fluctuations that ODEs completely miss.
@@ -56,11 +56,7 @@ Put this on a spatial grid as agents -- rabbits reproducing, foxes hunting nearb
 
 Mean-field tells you what happens on average. Agents live in a world of fluctuations, space, and individual histories. The average can be deeply misleading.
 
-## What Comes Next
-
-Agent-based models distill complex systems to their purest form: agents, rules, interactions, and emergent behavior. In [Econophysics](econophysics), we apply this entire framework to financial markets -- one of the most consequential and least understood complex systems. Markets exhibit power-law events (crashes and rallies), fat tails, volatility clustering -- the same signatures we've seen in sandpiles, percolation clusters, and scale-free networks. The question: are markets just another self-organized critical system?
-
-## Check Your Understanding
+## Questions
 
 1. Conway's Game of Life is deterministic -- same initial state always produces the same trajectory. How can a deterministic system be unpredictable?
 2. The Gillespie algorithm draws waiting times from an exponential distribution with rate $a_0$. Why exponential? What assumption about the underlying process makes this correct?

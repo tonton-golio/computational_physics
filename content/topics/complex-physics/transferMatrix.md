@@ -1,8 +1,8 @@
 # 1D Ising Model and Transfer Matrix Method
 
-For a one-dimensional Ising chain with nearest-neighbor interactions, each bond contributes a factor to the Boltzmann weight. A transfer matrix multiplies those factors and sums over the intervening spins.
+For a nearest-neighbor Ising chain, a transfer matrix collects the Boltzmann weights of adjacent spins. Matrix multiplication sums over the intervening spins.
 
-## Big Ideas
+## Key results
 
 * The transfer matrix converts a statistical mechanics sum over $2^N$ configurations into a linear algebra problem -- the partition function is just $\mathrm{Tr}(T^N)$.
 * In the thermodynamic limit, only the largest eigenvalue $\lambda_+$ survives: all thermodynamics comes from a single number.
@@ -100,17 +100,13 @@ $$
 
 Both eigenvalues are positive and smooth functions of temperature for all $T > 0$. Since the free energy $f = -(1/\beta)\ln\lambda_+$ is smooth, there's no singularity. No singularity means no phase transition.
 
-And here's the gorgeous part: both eigenvalues are always positive and smooth -- no place for a sudden jump. That single fact tells you there is no phase transition in one dimension. Nature refuses to freeze in a line.
+Both eigenvalues are always positive and smooth -- no place for a sudden jump. That single fact tells you there is no phase transition in one dimension. Nature refuses to freeze in a line.
 
 Why? A single domain wall costs energy $2J$ but gains entropy $k_\mathrm{B} \ln N$ (it can sit at any of $N$ bonds). For large enough $N$, entropy always wins, and domain walls proliferate, destroying any long-range order.
 
 Mean-field theory predicted a 1D phase transition -- and got it wrong. This is a concrete example of why mean-field fails in low dimensions: it ignores the fluctuations that matter most.
 
-## What Comes Next
-
-The transfer matrix gave us an exact result, but it was a small-system trick -- beautiful in 1D, not straightforwardly generalizable. The next question is bigger and more mysterious: why do completely different systems -- magnets, fluids, alloys -- behave *identically* near their critical points? [Critical Phenomena](criticalPhenomena) introduces universality classes and the renormalization group, which explain this miracle by showing that microscopic details become irrelevant at the critical point.
-
-## Check Your Understanding
+## Questions
 
 1. Explain in words why summing over intermediate spin values is equivalent to matrix multiplication.
 2. The eigenvalues for $h = 0$ are $\lambda_+ = 2\cosh(\beta J)$ and $\lambda_- = 2\sinh(\beta J)$. Both are positive and analytic for all $T > 0$. Why does this immediately rule out a phase transition?

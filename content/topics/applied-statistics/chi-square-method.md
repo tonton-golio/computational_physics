@@ -1,16 +1,16 @@
 # Chi-Square Method
 
-You have a model and some data. The model says straight line; the data scatter around it. The question is sharp: *how well does this model actually describe the data?*
+Do the residuals of a fitted line agree with the reported measurement uncertainties?
 
 ## Linear Regression
 
-The simplest model -- a straight line through data:
+For a straight line with additive noise,
 
 $$
 y = \beta_0 + \beta_1 x + \epsilon
 $$
 
-But this treats all points equally. What if some measurements are much more precise? You need to weight the fit -- listen more carefully to reliable measurements, less to noisy ones.
+Ordinary least squares weights observations equally. Independent measurements with unequal variances call for inverse-variance weighting.
 
 [[simulation applied-stats-sim-1]]
 
@@ -34,7 +34,7 @@ $$
 
 A good fit has $\chi^2$ roughly equal to $N_\text{dof}$. That's it -- the reduced chi-squared $\chi^2_\nu = \chi^2/N_\text{dof}$ should be around 1.
 
-Way above 1? Either the model is wrong or the error bars are too small. Way below 1? The error bars are probably too big -- the fit is suspiciously good. Figure out which.
+Large values can signal model error or underestimated uncertainty. Small values can reflect overestimated uncertainty or correlations.
 
 If errors are large, different models all fit similarly -- the data can't distinguish them. With small, precise errors, even slight model defects produce large $\chi^2$. That's a feature: better data demands better models.
 
@@ -54,7 +54,7 @@ $$
 \chi^2 = \sum_{i\in \text{bins}} \frac{(O_i-E_i)^2}{E_i}
 $$
 
-where $O_i$ is observed and $E_i$ expected. Exclude empty bins.
+Here $O_i$ is the observed count and $E_i$ the expected count. Retain zero observations with positive expectation. For sparse data consider a Poisson likelihood.
 
 ### Why Chi-Square Is Powerful
 
@@ -70,7 +70,7 @@ $$
 \sigma_{y_i}^{\text{new}} = \sqrt{\sigma_{y_i}^2 + \left( \frac{\partial y}{\partial x}\bigg|_{x_i} \sigma_{x_i} \right)^2}
 $$
 
-Repeat. Converges in one or two rounds.
+Iterate until the parameter estimates stabilize.
 
 ### Reporting Errors
 
@@ -80,20 +80,16 @@ $$
 a = (0.24 \pm 0.05_\text{stat} \pm 0.07_\text{syst}) \times 10^4 \; \text{kg}
 $$
 
-> **Challenge.** Explain chi-square fitting as a target-and-arrows analogy. Each arrow lands near the bullseye; closer arrows get more credit. One minute.
+> **Check.** How does doubling one measurement’s uncertainty change its weight?
 
-## Big Ideas
+## Key results
 
 * Minimizing $\chi^2$ and maximizing likelihood are the same operation when errors are Gaussian.
 * $\chi^2 \approx N_\text{dof}$ means good fit. Much larger means wrong model or underestimated errors.
 * Precise measurements don't just give better answers -- they demand better models.
 * Residuals are not a formality: patterns tell you the model is missing something, even when overall $\chi^2$ looks fine.
 
-## What Comes Next
-
-Chi-square tells you how well a model fits and what the best parameters are. But it doesn't directly answer: *is there a real effect at all, or is what you see just noise?* That's hypothesis testing -- the formal framework for deciding between competing explanations.
-
-## Check Your Understanding
+## Questions
 
 1. You fit a line to 20 points (2 parameters) and get $\chi^2 = 36$. Good fit? Compute the reduced chi-squared and explain.
 2. A fit gives $\chi^2_\nu = 0.3$. "Great fit -- even better than expected!" What does this actually suggest?

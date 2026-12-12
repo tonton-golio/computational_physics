@@ -2,7 +2,7 @@
 
 ## A two-level atom and one mode
 
-The Jaynes–Cummings model couples a two-level atom to one quantized field mode. In the rotating-wave approximation the total excitation number is conserved.
+The Jaynes–Cummings model couples a two-level atom to one quantized mode and conserves total excitation in the rotating-wave approximation.
 
 $$
 \hat{H} = \hbar\omega_c\hat{a}^\dag\hat{a} + \frac{\hbar\omega_a}{2}\hat{\sigma}_z + \hbar g(\hat{a}^\dag\hat{\sigma}_- + \hat{a}\hat{\sigma}_+)
@@ -55,14 +55,14 @@ $$
 
 where $\chi = g^2/\Delta$. The cavity frequency shifts by $\pm\chi$ depending on the atomic state. By measuring this frequency shift, you can determine the atom's state without absorbing any photons -- a **quantum non-demolition** measurement. This is exactly how superconducting qubits are read out in circuit QED.
 
-## Big Ideas
+## Key results
 
 * The JC model is exactly solvable because total excitation number is conserved, splitting the Hilbert space into $2\times 2$ blocks.
 * The $\sqrt{n+1}$ Rabi frequency is a purely quantum effect -- a classical field can't produce it.
 * Collapse and revival with a coherent field is the clearest fingerprint of field quantization: discrete photon numbers cause dephasing and rephasing that no classical model can explain.
 * In the dispersive regime, the atom becomes a phase meter for cavity photons without absorbing them.
 
-## Check Your Understanding
+## Questions
 
 1. On resonance, what are the dressed states explicitly? What does the splitting $2g\sqrt{n+1}$ tell you if you sweep a probe laser through the resonance?
 2. The ratio $t_r/t_c \sim 2\pi\sqrt{\bar{n}}$ grows with photon number. What does this mean for observing revivals with very bright coherent states?

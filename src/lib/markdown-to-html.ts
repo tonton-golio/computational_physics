@@ -173,39 +173,30 @@ export function markdownToHtml(
     return `<blockquote>\n\n${body}\n\n</blockquote>\n`;
   });
 
-  // Convert block LaTeX ($$...$$ or \[...\])
-  processed = processed.replace(/\$\$([\s\S]*?)\$\$/g, (_, math: string) => {
-    try {
-      return `<div class="katex-block">${katexModule ? katexModule.renderToString(math.trim(), { displayMode: true, throwOnError: false }) : math.trim()}</div>`;
-    } catch {
-      return `$$${math}$$`;
-    }
-  });
-
-  processed = processed.replace(/\\\[([\s\S]*?)\\\]/g, (_, math: string) => {
-    try {
-      return `<div class="katex-block">${katexModule ? katexModule.renderToString(math.trim(), { displayMode: true, throwOnError: false }) : math.trim()}</div>`;
-    } catch {
-      return `\\[${math}\\]`;
-    }
-  });
-
-  // Convert inline LaTeX ($...$ or \(...\))
-  processed = processed.replace(/\$([^$\n]+?)\$/g, (_, math: string) => {
-    try {
-      return `<span class="katex-inline">${katexModule ? katexModule.renderToString(math.trim(), { displayMode: false, throwOnError: false }) : math.trim()}</span>`;
-    } catch {
-      return `$${math}$`;
-    }
-  });
-
-  processed = processed.replace(/\\\(([^)]+?)\\\)/g, (_, math: string) => {
-    try {
-      return `<span class="katex-inline">${katexModule ? katexModule.renderToString(math.trim(), { displayMode: false, throwOnError: false }) : math.trim()}</span>`;
-    } catch {
-      return `\\(${math}\\)`;
-    }
-  });
+  // Protect TeX (including stars, table separators and KaTeX annotations)
+  // from the Markdown passes, then render it once the block structure is fixed.
+  const equations: string[] = [];
+  function equation(displayMode: boolean) {
+    return (raw: string, math: string) => {
+      try {
+        const rendered = katexModule
+          ? katexModule.renderToString(math.trim(), { displayMode, throwOnError: false })
+          : escapeHtml(math.trim());
+        const index = equations.push(rendered) - 1;
+        const token = `%%MATH_${index}%%`;
+        return displayMode
+          ? `\n\n<div class="katex-block">${token}</div>\n\n`
+          : `<span class="katex-inline">${token}</span>`;
+      } catch {
+        return raw;
+      }
+    };
+  }
+  processed = processed
+    .replace(/\$\$([\s\S]*?)\$\$/g, equation(true))
+    .replace(/\\\[([\s\S]*?)\\\]/g, equation(true))
+    .replace(/\$([^$\n]+?)\$/g, equation(false))
+    .replace(/\\\((.+?)\\\)/g, equation(false));
 
   // Convert headers (order matters: longest prefix first)
   processed = processed.replace(/^###### (.+)$/gm, '<h6 class="text-sm font-semibold mt-4 mb-1 text-white">$1</h6>');
@@ -292,6 +283,8 @@ export function markdownToHtml(
       return para;
     })
     .join("\n");
+
+  processed = processed.replace(/%%MATH_(\d+)%%/g, (raw, index) => equations[Number(index)] ?? raw);
 
   // Restore extracted code markers to HTML (escaped) after all other transforms,
   // so paragraph splitting / inline passes never injected tags into code.

@@ -1,6 +1,6 @@
 # Introduction and General Concepts
 
-Repeated measurements of the same length rarely agree exactly. To report a result, choose a measure of center, describe the scatter and account for differences in precision.
+Repeated measurements scatter. A useful estimate reports both the center and its uncertainty, accounting for differences in precision.
 
 ## Measures of central tendency
 
@@ -77,7 +77,7 @@ For nonzero, finite variances, $-1\leq\rho_{xy}\leq1$. A value of zero rules out
 
 **Spearman correlation** applies Pearson correlation to ranks and measures monotonic association. A scatter plot can reveal a curved or nonmonotonic relationship that either coefficient misses. Mutual information and distance correlation can detect more general dependence.
 
-## Check your understanding
+## Questions
 
 1. A commute survey includes a few trips lasting three hours. Which average answers “How long does a typical commuter travel?” Which one gives total travel time divided by the number of commuters?
 2. Two samples have the same mean and standard deviation. Sketch two different histograms consistent with those summaries.

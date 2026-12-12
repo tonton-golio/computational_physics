@@ -2,7 +2,7 @@
 
 ## Standard autoencoders
 
-An **autoencoder** compresses input $\mathbf{x}$ to a low-dimensional latent representation $\mathbf{z}$ through an encoder, then reconstructs through a decoder:
+An **autoencoder** encodes $\mathbf{x}$ as a latent vector $\mathbf{z}$ and decodes it to reconstruct the input.
 
 $$
 \mathbf{z} = f_\phi(\mathbf{x}), \qquad \hat{\mathbf{x}} = g_\theta(\mathbf{z}).
@@ -36,7 +36,7 @@ The first term says "reconstruct well." The second says "don't stray too far fro
 
 ## Reconstruction vs KL: Beta-VAE
 
-And here's a knob you can turn. **Beta-VAE** introduces an explicit tradeoff:
+**Beta-VAE** weights the divergence penalty relative to the reconstruction loss.
 
 $$
 \mathcal{L}_{\beta\text{-VAE}} = \mathbb{E}[-\log p_\theta(\mathbf{x}|\mathbf{z})] + \beta \cdot D_{\text{KL}}(q_\phi \| p).
@@ -147,12 +147,8 @@ FUNCTION vae_loss(recon_x, x, mu, logvar):
 
 Walk through the latent space and the digits melt smoothly into one another -- a 3 becomes a 5 becomes an 8 in a continuous morphing that never passes through garbage. That smoothness is the whole point. Every point sampled from the prior decodes to something plausible. There are no dead zones. And individual latent dimensions may correspond to interpretable factors -- digit identity, slant, thickness. Twist one knob and only one thing changes.
 
-## Big Ideas
+## Key results
 
 * The reparameterization trick moves randomness out of the parameters and into a fixed noise variable -- backprop can flow through deterministic operations but not through sampling, so you change where the sampling happens.
 * The KL term is a leash on the encoder: without it, each training example retreats to its own isolated point, and the space between them becomes a wasteland.
 * A smooth latent space isn't an aesthetic preference -- it's what makes interpolation and generation meaningful.
-
-## What Comes Next
-
-The VAE gives you a smooth latent space and principled generation, but the blurriness of its outputs reveals a fundamental limitation of pixel-level reconstruction losses. The next lesson introduces the **U-Net architecture**, which takes the encoder-decoder structure you just learned and applies it to a different problem: **image segmentation**. Instead of generating images from latent codes, the U-Net maps images to pixel-level predictions -- assigning a class label to every single pixel.

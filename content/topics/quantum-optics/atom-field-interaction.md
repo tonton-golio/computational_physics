@@ -2,7 +2,7 @@
 
 ## Dipole coupling
 
-An atom exchanges energy with a light field through its electric dipole. Near resonance, two atomic levels can dominate the interaction.
+Near resonance, two atomic levels can dominate the electric dipole interaction with light.
 
 ## The dipole approximation
 
@@ -44,13 +44,13 @@ The full interaction Hamiltonian contains four terms. Two of them -- $\hat{a}^\d
 
 These terms oscillate at $2\omega$ and average to nearly zero when $g \ll \omega$. Dropping them is the **rotating wave approximation** (RWA), and it makes the problem exactly solvable. The counter-rotating terms only matter in the ultrastrong coupling regime -- interesting physics, but a story for another day.
 
-## Big Ideas
+## Key results
 
 * The dipole approximation works because optical wavelengths dwarf atomic sizes ($|\vec{k}\cdot\vec{r}| \ll 1$), reducing the interaction to $-\hat{\vec{d}}\cdot\hat{\vec{E}}$.
 * The two-level approximation holds when the driving field is near-resonant with one transition, so all other levels can be ignored.
 * Coupling a two-level atom to a quantized field produces entangled atom-field states (dressed states) that are neither pure atom nor pure field.
 
-## Check Your Understanding
+## Questions
 
 1. Under what conditions would the dipole approximation break down? What kind of radiation would you need?
 2. The perturbation theory ansatz has terms $\Ket{a, n}$ and $\Ket{b, n-1}$. What physical process does each represent? Why is total excitation number approximately conserved?

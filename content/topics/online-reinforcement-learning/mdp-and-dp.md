@@ -1,8 +1,8 @@
 # MDPs and Dynamic Programming
 
-## The world remembers
+## State transitions
 
-Up to now, the world had no memory. You pulled a lever, got a payout, and everything reset. Your action didn't change what happened next. Now the world *remembers*. And that changes everything.
+In a Markov decision process, each action affects both the immediate reward and the distribution of the next state.
 
 Picture a robot navigating a warehouse. Turn left at the first aisle, and you're in a different part of the building than if you turned right. Your position depends on your previous action. And the reward -- finding the package vs hitting a wall -- depends on that position. This is a **Markov Decision Process**: a world where your actions have consequences that ripple forward in time.
 
@@ -76,12 +76,6 @@ These methods are elegant and exact, but they need the model. No model, no dynam
 [[simulation dp-convergence]]
 [[simulation mdp-simulation]]
 
-## What Comes Next
-
-Dynamic programming solves MDPs perfectly, but only when you know the model. In the real world, you have to learn by interacting. The next lesson introduces Monte Carlo methods: run complete episodes, observe returns, and estimate value functions -- no model needed. Understanding its trade-offs (low bias, high variance, requires episodes to end) sets up the TD methods that follow.
-
-Later, in the [final lesson](./average-reward-online-rl), we'll see how optimism-based planning (UCRL) brings together model-based DP with the regret analysis from the opening lessons.
-
-## Challenge (Optional)
+## Challenge
 
 Design a small MDP (5 states, 2 actions) where policy iteration converges in exactly 2 improvement steps but value iteration requires many sweeps to reach the same accuracy. Compute the exact optimal policy and the number of value-iteration sweeps needed to get within $\epsilon = 0.01$ of $V^*$ in the $\ell^\infty$ norm. What does this reveal about the relationship between policy and value convergence rates?

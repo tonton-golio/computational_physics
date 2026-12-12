@@ -1,8 +1,6 @@
 # Feedback Loops in Biological Systems
 
-## Where we are headed
-
-In [transcriptional regulation](./transcriptional-regulation) you saw how the Hill function lets a cell turn a gene up or down. That's powerful, but it's a one-way street. Now we close the loop. What happens when a gene product influences its *own* production? This simple act -- feedback -- gives cells memory, decision-making, and the ability to keep time.
+When a gene product changes its own [transcription rate](./transcriptional-regulation), the resulting feedback can stabilize a concentration or create multiple steady states.
 
 ## Negative autoregulation: the thermostat
 
@@ -104,7 +102,7 @@ Three vivid stories show these motifs in nature:
 
 Negative feedback provides stability and speed (the thermostat). Positive feedback provides commitment and memory (the switch). Odd-numbered repression rings provide timing (the clock). Together, these are the building blocks of cellular logic.
 
-## Check your understanding
+## Questions
 
 * Why does negative autoregulation speed up response time? (Hint: what happens at $t = 0$ when $X = 0$?)
 * Draw production and degradation curves for positive feedback with $n = 4$. How many intersections?
@@ -114,12 +112,8 @@ Negative feedback provides stability and speed (the thermostat). Positive feedba
 
 Take negative autoregulation with $\beta = 10$, $K = 1$, $n = 2$, $\gamma = 1$, starting from $X(0) = 0$. Does $X$ overshoot before settling? Compare to a no-feedback gene $\dot{X} = \beta_\mathrm{eff} - \gamma X$ with the same steady state. Which reaches steady state faster?
 
-## Big ideas
+## Key results
 
 * Negative feedback = homeostasis, speed, noise reduction. The thermostat.
 * Positive feedback = bistability and memory. The commitment switch.
 * Odd-numbered repression rings oscillate; even-numbered ones switch. Nature's clock-vs-toggle rule.
-
-## What comes next
-
-Feedback lets the cell talk to itself. But it also needs to listen to the outside world -- and bacterial chemotaxis is the most elegant navigation system in nature.

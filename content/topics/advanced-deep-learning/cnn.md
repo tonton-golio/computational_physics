@@ -2,13 +2,13 @@
 
 ## Seeing edges by hand
 
-Before any formulas, let's do a convolution by hand. Take a tiny 5x5 image -- say, a white square on a black background. Now take a small 3x3 grid of numbers called a **Sobel filter**: $[[-1, 0, 1], [-2, 0, 2], [-1, 0, 1]]$. Place this little grid on the top-left corner of the image, multiply each overlapping pair of numbers, add them up. That gives you one number. Slide the grid one pixel to the right and repeat. What you get is a new image where bright spots mark vertical edges -- places where the intensity changes sharply. That sliding-and-multiplying operation is a **convolution**, and the little grid is a **kernel**.
+Slide the **Sobel kernel** $[[-1, 0, 1], [-2, 0, 2], [-1, 0, 1]]$ over an image. Sum the elementwise products in each patch. Large responses mark sharp horizontal changes in intensity, such as vertical edges.
 
-And here's the key insight: a neural network can *learn* what kernels to use. Instead of hand-designing a Sobel filter, the network discovers -- through backpropagation -- exactly which patterns to look for.
+A convolutional network learns kernel weights by backpropagation.
 
 ## Why convolutions?
 
-Fully connected networks treat each pixel independently, ignoring spatial structure. **Convolutional neural networks** (CNNs) exploit three properties that make them absurdly more efficient:
+Convolutional layers exploit three properties of image data.
 
 * **Translation equivariance**: A pattern detected in one part of the image can be recognized elsewhere. An edge is an edge, whether it's in the top-left or bottom-right.
 * **Parameter sharing**: The same kernel weights apply at every spatial location, dramatically slashing the parameter count.
@@ -114,12 +114,8 @@ Training a CNN from scratch on a small dataset often overfits. **Transfer learni
 
 The lower layers (edges, textures) transfer well across almost any image domain. Only the higher layers need task-specific adaptation. This is one of the most impactful practical techniques in deep learning.
 
-## Big Ideas
+## Key results
 
 * Translation equivariance means the same edge detector works in every corner of the image -- no reason to learn a separate one for each location.
 * Stacking small 3x3 kernels achieves the same receptive field as a large kernel but with fewer parameters and more nonlinearities -- depth is cheaper than width for spatial context.
 * Transfer learning works because the visual hierarchy is genuinely universal -- the same filters that recognize dog fur recognize cat fur.
-
-## What Comes Next
-
-You now have a network that exploits spatial structure -- but so far it only classifies whole images. What if you want to *generate* images instead? The next lesson introduces **generative adversarial networks**, where two networks compete: a forger tries to produce convincing fakes, and a detective tries to catch them. The adversarial game drives the generator to produce outputs so realistic they fool an expert classifier.

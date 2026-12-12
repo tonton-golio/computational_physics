@@ -2,9 +2,7 @@
 
 ## The pixel-level challenge
 
-Suppose you're a doctor looking at a brain scan, and you need to outline exactly where a tumor is -- not just "there's a tumor in this image," but the precise boundary of every single pixel that belongs to the tumor. That's **image segmentation**: assigning a class label to every pixel, producing a mask with the same spatial dimensions as the input.
-
-The challenge is you need two things simultaneously. You need the **big picture** -- enough context to know this blob is a tumor, not normal tissue. And you need **fine detail** -- the exact pixel boundaries where the tumor ends and healthy tissue begins. How do you build a network that sees both the forest and the trees? You build a U-shaped pipe.
+**Image segmentation** assigns a class to each pixel. Outlining a region requires both spatial context and precise boundaries.
 
 ## Encoder-decoder architecture
 
@@ -17,7 +15,7 @@ An **encoder-decoder** addresses this by first compressing through an encoder (l
 
 ## Skip connections: the key insight
 
-Here's the innovation. **U-Net** adds **skip connections** that directly connect encoder layers to their corresponding decoder layers at each resolution level. Instead of forcing all information through the narrow bottleneck, skip connections give the decoder a shortcut to the fine-grained details from the encoder.
+U-Net passes high-resolution encoder features directly to corresponding decoder layers through **skip connections**.
 
 At each level, encoder feature maps are concatenated with decoder feature maps. The decoder gets both the high-level "what" from the bottleneck and the low-level "where" from the encoder -- and learns to combine them.
 
@@ -124,12 +122,8 @@ $$
 
 Dice handles class imbalance naturally because it measures the *ratio* of overlap, not the absolute count. In practice, a weighted combination of cross-entropy and Dice loss often works best.
 
-## Big Ideas
+## Key results
 
 * The encoder-decoder pattern is a general principle: compress to understand *what* something is, then expand to reconstruct *where* it is.
 * Skip connections bypass the destruction that pooling inflicts on fine spatial detail -- the decoder gets a direct copy of what the encoder saw.
 * Pixel accuracy is misleading with class imbalance -- Dice loss forces the model to actually find the rare class.
-
-## What Comes Next
-
-The U-Net is a *discriminative* model -- given an input, it predicts a structured output. But all architectures so far have been spatial: convolutions, pooling, local receptive fields. The next lesson introduces **transformers and attention mechanisms**, which throw away locality entirely. Instead of sliding a small window across the input, every position attends directly to every other position. Attention turned out to be so powerful that it displaced not just recurrence but, in many domains, convolutions too.

@@ -32,7 +32,7 @@ export function SuggestionBox({ variant = "default" }: SuggestionBoxProps) {
     }>
       <div className="flex items-center gap-2">
         <div
-          className="rounded-full border border-[var(--border-strong)] bg-[var(--surface-1)] transition-all duration-300 ease-in-out"
+          className="min-w-0 rounded-full border border-[var(--border-strong)] bg-[var(--surface-1)] transition-all duration-300 ease-in-out"
           style={{ width: isOpen ? `min(${inline ? 320 : 340}px, calc(100vw - ${inline ? "6rem" : "5rem"}))` : "auto" }}
         >
           {!isOpen ? (
@@ -68,7 +68,7 @@ export function SuggestionBox({ variant = "default" }: SuggestionBoxProps) {
                 }}
                 placeholder="What could be better?"
                 rows={1}
-                className={`flex-1 resize-none bg-transparent ${inline ? "text-xs" : "text-sm"} text-[var(--text-strong)] placeholder-[var(--text-soft)] outline-none`}
+                className={`min-w-0 flex-1 resize-none bg-transparent ${inline ? "text-xs" : "text-sm"} text-[var(--text-strong)] placeholder-[var(--text-soft)] outline-none`}
                 style={{ minHeight: inline ? "20px" : "24px", maxHeight: inline ? "120px" : "160px" }}
               />
               <button

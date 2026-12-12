@@ -157,7 +157,7 @@ export default function HeatEquation2D({}: SimulationComponentProps) {
   const yGrid = Array.from({ length: GRID_SIZE }, (_, i) => i * dx);
 
   return (
-    <SimulationPanel title="2D Heat Equation Solver" caption="Watch heat diffuse from an initial distribution. The FTCS scheme solves u_t = \u03B1(u_xx + u_yy) with zero boundary conditions.">
+    <SimulationPanel title="2D Heat Equation Solver" caption="Forward Euler in time and centered differences in space solve ∂ₜu = α∇²u with zero boundary temperature.">
       <SimulationSettings>
         <div>
           <SimulationLabel>Initial condition</SimulationLabel>
@@ -227,7 +227,7 @@ export default function HeatEquation2D({}: SimulationComponentProps) {
           layout={{
             title: { text: `Temperature at t = ${stats.time.toFixed(4)}` },
             xaxis: { title: { text: 'x' } },
-            yaxis: { title: { text: 'y' } },
+            yaxis: { title: { text: 'y' }, scaleanchor: 'x' },
             margin: { t: 40, r: 60, b: 50, l: 60 },
           }}
           style={{ width: '100%', height: 450 }}

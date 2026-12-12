@@ -2,9 +2,9 @@
 
 ## The adversarial framework
 
-Picture a boxing ring with two fighters. In one corner stands the **forger** -- a network that takes random noise and tries to paint a convincing fake image. In the other corner stands the **detective** -- a network that looks at images and tries to figure out which ones are real and which are forgeries. They train simultaneously, each getting better in response to the other. The forger studies why the detective caught him and paints more convincingly next time. The detective studies the forger's latest tricks and sharpens her eye. Round after round, the forgeries become indistinguishable from reality.
+A generator and a discriminator learn from each other’s errors.
 
-That's a **generative adversarial network** (GAN). The **generator** $G$ maps random noise $\mathbf{z} \sim p_z(\mathbf{z})$ to synthetic data $G(\mathbf{z})$, while the **discriminator** $D$ tries to distinguish real from generated samples. Training proceeds as a minimax game:
+In a **generative adversarial network** (GAN), the **generator** $G$ maps random noise $\mathbf{z} \sim p_z(\mathbf{z})$ to synthetic data $G(\mathbf{z})$, while the **discriminator** $D$ tries to distinguish real from generated samples. Training proceeds as a minimax game:
 
 $$
 \min_G \max_D \; \mathbb{E}_{\mathbf{x} \sim p_{\text{data}}}[\log D(\mathbf{x})] + \mathbb{E}_{\mathbf{z} \sim p_z}[\log(1 - D(G(\mathbf{z})))].
@@ -35,13 +35,11 @@ CLASS Generator:
 
 ## Training challenges
 
-GAN training is notoriously unstable. The two-player game introduces failure modes that single-loss training never encounters.
+**Mode collapse** occurs when many latent inputs map to a narrow subset of plausible outputs.
 
-**Mode collapse** is the big one. It happens when the forger discovers that one particular type of forgery reliably fools the detective, and stops trying anything else. It's like a forger who can perfectly copy one Rembrandt but can't paint anything else. The generator produces only a few distinct outputs, ignoring the rich diversity of the training distribution.
+**Vanishing gradients.** If $D(G(\mathbf{z})) \approx 0$, the minimax generator loss can saturate. A common alternative trains $G$ to maximize $\log D(G(\mathbf{z}))$.
 
-**Vanishing gradients** happen when the detective becomes too good too fast. If $D(G(\mathbf{z})) \approx 0$ for all generated samples, the generator gets no useful learning signal. The forger has been so thoroughly defeated she can't even tell *how* to improve. A practical fix: train $G$ to maximize $\log D(G(\mathbf{z}))$ instead.
-
-**Training instability** means the two-player game may not converge at all. The losses oscillate, with generator and discriminator taking turns dominating.
+**Oscillation.** Updating one network changes the objective for the other. The parameters can cycle without converging.
 
 [[simulation adl-gan-training-dynamics]]
 
@@ -72,12 +70,8 @@ GANs have found applications across science and engineering:
 * **Super-resolution**: SRGAN recovers high-resolution images from low-resolution inputs.
 * **Physics simulations**: Fast surrogate generators for expensive Monte Carlo simulations in particle physics and cosmology.
 
-## Big Ideas
+## Key results
 
-* Mode collapse is the forger discovering a single forgery that reliably fools the detective and stopping there -- the game has a Nash equilibrium in principle, but practice offers many worse equilibria to fall into first.
-* The discriminator's job is not to win -- it's to be *helpful*. A discriminator that crushes the generator too quickly leaves no gradient; a weak one teaches nothing. The useful regime is always in between.
-* WGAN keeps providing gradient signal even when the two distributions are far apart, which is why it stabilized training where the original loss couldn't.
-
-## What Comes Next
-
-GANs produce sharp, realistic outputs -- but their training is chaotic and they offer no way to measure how likely the data is under the model. The next lesson introduces **variational autoencoders**, which take a principled probabilistic approach. Instead of an adversarial game, the VAE learns a smooth latent space through a single stable loss derived from probability theory. The tradeoff: mathematical elegance and smooth interpolation at the cost of blurrier outputs.
+* Check both sample quality and coverage of the training distribution.
+* A saturated discriminator can leave the minimax generator with little gradient.
+* A Wasserstein critic can provide a useful gradient even when the distributions have disjoint support.

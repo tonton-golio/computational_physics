@@ -1,6 +1,6 @@
 # Monte Carlo Methods
 
-When a posterior is too complex to integrate directly, samples can approximate its expectations. Markov chain Monte Carlo generates correlated samples by constructing transitions that preserve the target distribution.
+Markov chain Monte Carlo estimates posterior expectations using correlated samples from transitions that preserve the target distribution.
 
 ## Why Sampling?
 
@@ -56,7 +56,7 @@ We need a smarter strategy.
 
 ## Markov Chain Monte Carlo (MCMC)
 
-Here's the key insight: instead of generating independent samples from a hard distribution, build a **chain** of samples where each step depends on the previous one. Design the chain so that it spends more time in high-probability regions — exactly where the posterior puts its weight.
+Instead of generating independent samples from a hard distribution, build a **chain** of samples where each step depends on the previous one. Design the chain so that it spends more time in high-probability regions — exactly where the posterior puts its weight.
 
 The **Metropolis algorithm** tells a simple story: you start somewhere, propose a random step, and ask "is this new spot more probable?" If yes, move there. If no, flip a biased coin — sometimes go anyway, sometimes stay put. The probability of accepting a downhill step is exactly the ratio of the densities:
 
@@ -80,11 +80,7 @@ Running MCMC is easy. Knowing whether it *worked* is the hard part.
 
 So here's the thread running through all of this: the $O(N^{-1/2})$ convergence of Monte Carlo is dimension-independent — same rate in one dimension as in a thousand, and that's the entire reason MCMC exists as a discipline. The Metropolis acceptance rule is not an approximation; when the chain has mixed, the histogram of visited states is the exact posterior. And burn-in and acceptance rate are not optional diagnostics — they're the only evidence you have that the chain actually worked.
 
-## What Comes Next
-
-Monte Carlo methods give you samples from the posterior. But knowing what to do with those samples — and what they mean scientifically — requires applying them to real problems. The theoretical machinery becomes concrete when you run MCMC on an earthquake fault geometry and watch the sampler reveal a trade-off between fault depth and slip that no point estimate could show you. It becomes real when the glacier bed example demonstrates that some features are sharply constrained by the data while others remain genuinely unknown, no matter how long the chain runs.
-
-## Let's Make Sure You Really Got It
+## Questions
 1. Why does rejection sampling fail in high dimensions, even when the proposal distribution is reasonable? Describe what happens geometrically as dimension increases.
 2. You run 100,000 Metropolis steps and compute the acceptance rate as 78%. Should you be worried, and if so, what should you change? What if the rate is 2%?
 3. Two independent Markov chains are started from very different initial points. After 10,000 steps they have converged to the same stationary distribution. What does this tell you — and what does it still not guarantee?

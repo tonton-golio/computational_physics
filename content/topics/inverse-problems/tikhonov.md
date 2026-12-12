@@ -1,6 +1,6 @@
 # Big Problems Need Clever Tricks
 
-The [Tikhonov penalty](./regularization) has a [Gaussian prior interpretation](./bayesian-inversion). For large models, forming the normal matrix can cost more memory than the observations themselves. Iterative solvers can work with matrix–vector products.
+A [Tikhonov penalty](./regularization) can represent a [Gaussian prior](./bayesian-inversion). Iterative solvers avoid storing the normal matrix by using matrix–vector products.
 
 ## Steepest Descent
 
@@ -82,13 +82,7 @@ Use the closed-form solution when you can. Use iterative methods when you must �
 
 So here's the thread: the bottleneck in large-scale inversion is never the physics — it's the cost of building and inverting a dense matrix. Iterative methods dissolve that bottleneck by working only with matrix-vector products. The choice of penalty is a scientific statement, not a numerical decision. And early stopping is regularization by another name — fit the big features first, stop before the noise creeps in, and walk away with a better model than you'd get by running to convergence.
 
-## What Comes Next
-
-With iterative methods in hand, you can solve the Tikhonov problem at any scale. But both the closed-form formula and the iterative solver share the same limitation: they recover a single model — the MAP estimate. If the posterior has multiple modes, or if parameter trade-offs create curved ridges in the probability landscape, a point estimate misses the story entirely.
-
-Linear tomography shows what a complete inversion workflow looks like in practice, from constructing the sensitivity matrix to choosing regularization to diagnosing resolution with checkerboard tests. It is the bridge between the abstract machinery developed so far and the concrete geometry of a real imaging problem.
-
-## Let's Make Sure You Really Got It
+## Questions
 1. Why does the steepest descent algorithm tend to zigzag in narrow, elongated valleys, and how do conjugate gradients avoid this behavior?
 2. Explain why early stopping in iterative optimization acts as a form of regularization. What property of iterative methods makes this work — and what does it imply about the order in which the algorithm recovers information from the data?
 3. For a problem where $\mathbf{G}$ is only available as a function (you can compute $\mathbf{G}\mathbf{v}$ but never write $\mathbf{G}$ explicitly), which of the methods discussed here still apply, and why?

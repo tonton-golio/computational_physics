@@ -1,6 +1,6 @@
 # Graph Neural Networks
 
-In a molecule, atoms with the same element can play different roles depending on their bonds. A graph neural network updates each node using information from its neighbors.
+Two atoms of the same element can have different bonds. A graph neural network updates each atom’s representation using its neighbors.
 
 ## Why graphs
 
@@ -15,7 +15,7 @@ A graph $G=(V,E)$ has nodes $V$ (entities) and edges $E$ (relationships). Each n
 
 ## Message passing: the gossip network
 
-And here is the gorgeous part. The central idea in GNNs is beautifully simple. Every node is gossiping with its neighbors, then updating its own diary based on what it heard.
+Each node aggregates messages from its neighbors and updates its representation.
 
 A single GNN layer does two things:
 

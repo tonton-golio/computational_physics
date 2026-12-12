@@ -2,13 +2,9 @@
 
 ## Learning without waiting for the end
 
-Monte Carlo said: play the whole game, then learn from the final score. TD learning says: why wait? After every single step, update your estimate using the reward you just got and your current guess about the next state's value.
-
-This is **bootstrapping** -- using your own estimates as part of the learning target. It sounds circular. But it works, and remarkably well.
+Temporal-difference learning updates a value after each transition. It **bootstraps** from the observed reward and the estimated value of the next state.
 
 ## TD(0): the one-step update
-
-The simplest TD method updates after every transition. Here's the rule:
 
 $$
 V(s_t)\leftarrow V(s_t)+\alpha\left[r_{t+1}+\gamma V(s_{t+1})-V(s_t)\right].
@@ -79,10 +75,6 @@ Tabular Q-learning survives because it has no function approximation. DQN, which
 [[simulation concentration-bounds]]
 [[simulation stochastic-approximation]]
 
-## What Comes Next
-
-TD methods and Q-learning work beautifully when the state space fits in a table, but most interesting problems have state spaces too large for any table. The next lesson replaces the lookup table with a neural network -- and that changes everything. The replay buffer and the target network are engineering patches on the deadly triad, and understanding what each one fixes is the central payoff.
-
-## Challenge (Optional)
+## Challenge
 
 Implement both SARSA and Q-learning on cliff-walking (4x12 grid, cliff along the bottom, start bottom-left, goal bottom-right). Run both with $\epsilon = 0.1$ for 500 episodes. Plot per-episode reward. Explain the gap between curves, verify Q-learning's policy is closer to optimal while SARSA's is safer, and show what happens when $\epsilon$ drops to 0.01 after episode 500.

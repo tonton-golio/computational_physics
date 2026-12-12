@@ -1,8 +1,6 @@
 # Differential Equations for Transcription and Translation
 
-## Where we are headed
-
-Last time you saw how a single molecule type reaches steady state through production and degradation. Now we apply that same idea to the two-step process at the heart of every cell: DNA is transcribed into mRNA, and mRNA is translated into protein. The beautiful thing? These two steps operate on wildly different timescales -- and that difference has profound consequences.
+Transcription produces mRNA from DNA. Translation uses mRNA to make protein. The two stages introduce distinct response times.
 
 ## The equations
 
@@ -60,7 +58,7 @@ All the parameters have disappeared. The solution $\tilde{n}(\tilde{t}) = 1 - e^
 
 The two-step design adds two advantages beyond what degradation alone gives you: **amplification** (each mRNA is translated many times, turning one gene into thousands of proteins) and **independent control** (the cell can regulate transcription and translation separately -- two knobs instead of one).
 
-## Check your understanding
+## Questions
 
 * If $\Gamma_\mathrm{m} \gg \Gamma_\mathrm{p}$, what happens to the protein response time? Why?
 * A gene is transcribed 10 times/min and each mRNA is translated 20 times before degradation. Roughly how many proteins per minute?
@@ -70,12 +68,8 @@ The two-step design adds two advantages beyond what degradation alone gives you:
 
 In *E. coli*, a typical mRNA half-life is ~3 min, and the effective protein half-life (dominated by dilution) is ~20 min. Compute $\Gamma_\mathrm{m}$ and $\Gamma_\mathrm{p}$. With $k_\mathrm{m} = 0.5$ mRNA/min and $k_\mathrm{p} = 20$ proteins/mRNA/min, find the steady-state protein level. Now shut off transcription. How long for mRNA to halve? How long for protein?
 
-## Big ideas
+## Key results
 
 * Transcription and translation form a coupled two-step system, each described by a bathtub equation.
 * mRNA is fast and jittery, protein is slow and smooth -- the two-timescale structure is nature's built-in noise filter.
 * Steady-state protein = $(k_\mathrm{p} \, k_\mathrm{m}) / (\Gamma_\mathrm{p} \, \Gamma_\mathrm{m})$.
-
-## What comes next
-
-Every one of these molecular events -- polymerase finding the promoter, ribosome latching onto mRNA -- is fundamentally random. Next, we confront the statistics of rare events and discover that the Poisson distribution is nature's fingerprint for randomness.

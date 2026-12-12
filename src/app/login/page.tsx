@@ -80,9 +80,9 @@ function LoginForm() {
   }
 
   return (
-    <div className="flex min-h-[60vh] items-center justify-center px-4">
+    <div className="flex min-h-[70vh] items-center justify-center px-4 py-10">
       <div className="w-full max-w-sm rounded-xl border border-[var(--border-strong)] bg-[var(--surface-1)] p-6">
-        <h1 className="mb-6 text-center text-lg font-semibold text-[var(--text-strong)]">
+        <h1 className="utility-title mb-6 text-center">
           {mode === "signin" ? "Sign in" : "Create account"}
         </h1>
 
@@ -126,7 +126,7 @@ function LoginForm() {
             type="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            placeholder="Email"
+            placeholder="Email" aria-label="Email" autoComplete="email"
             required
             className="w-full rounded-lg border border-[var(--border-strong)] bg-[var(--surface-2)] px-4 py-2 text-sm text-[var(--text-strong)] outline-none transition placeholder:text-[var(--text-muted)] focus:border-[var(--accent)]"
           />
@@ -134,7 +134,7 @@ function LoginForm() {
             type="password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            placeholder="Password"
+            placeholder="Password" aria-label="Password" autoComplete={mode === "signin" ? "current-password" : "new-password"}
             required
             minLength={6}
             className="w-full rounded-lg border border-[var(--border-strong)] bg-[var(--surface-2)] px-4 py-2 text-sm text-[var(--text-strong)] outline-none transition placeholder:text-[var(--text-muted)] focus:border-[var(--accent)]"
@@ -154,10 +154,10 @@ function LoginForm() {
 
         {/* Error / success messages */}
         {error && (
-          <p className="mt-3 text-center text-xs text-red-400">{error}</p>
+          <p className="mt-3 text-center text-sm text-red-700 dark:text-red-300">{error}</p>
         )}
         {message && (
-          <p className="mt-3 text-center text-xs text-green-400">{message}</p>
+          <p className="mt-3 text-center text-sm text-[var(--accent)]">{message}</p>
         )}
 
         {/* Toggle sign-in / sign-up */}

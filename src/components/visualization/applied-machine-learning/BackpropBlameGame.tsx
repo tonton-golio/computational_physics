@@ -1,5 +1,7 @@
 "use client";
 
+import { setupCanvasDpi } from '@/lib/canvas-utils';
+
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Slider } from '@/components/ui/slider';
 import { SimulationPanel, SimulationSettings, SimulationConfig, SimulationLabel, SimulationButton } from '@/components/ui/simulation-panel';
@@ -124,20 +126,9 @@ export default function BackpropBlameGame({}: SimulationComponentProps): React.R
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
-    const ctx = canvas.getContext('2d');
+    const W = 700, H = 280;
+    const ctx = setupCanvasDpi(canvas, W, H);
     if (!ctx) return;
-
-    const W = canvas.width;
-    const H = canvas.height;
-    const dpr = window.devicePixelRatio || 1;
-
-    canvas.width = W * dpr;
-    canvas.height = H * dpr;
-    canvas.style.width = `${W}px`;
-    canvas.style.height = `${H}px`;
-    ctx.scale(dpr, dpr);
-
-    ctx.clearRect(0, 0, W, H);
 
     const nLayers = layers.length;
     const layerSpacing = W / (nLayers + 1);

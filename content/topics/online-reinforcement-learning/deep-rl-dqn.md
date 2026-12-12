@@ -2,11 +2,9 @@
 
 ## When the lookup table doesn't fit
 
-Imagine building a Q-table for a spaceship with a million rooms, ten actions each. That's ten million entries. Now imagine the spaceship is an Atari game -- the state space is every possible arrangement of pixels, astronomically large. Your table needs more entries than atoms in the universe. It doesn't fit.
+A table needs a separate entry for each state–action pair. A **function approximator** shares parameters across states, making value estimation feasible for large inputs such as images.
 
-So you do something radical: instead of storing one value per state-action pair, you build a **function approximator**. A machine that takes a state and outputs a value estimate. For simple problems, a linear model. For high-dimensional problems like game screens, a deep neural network that takes raw pixels and outputs Q-values for every action.
-
-## The network starts chasing its own tail
+## Moving targets
 
 The idea is elegant: train a network $Q(s,a;\theta)$ to approximate $Q^*(s,a)$. Collect experience, minimize the TD error -- the gap between the network's prediction and the bootstrap target $r + \gamma \max_{a'} Q(s',a';\theta)$.
 
@@ -38,10 +36,6 @@ DQN opened the floodgates. **Policy gradient methods** skip Q-values entirely an
 [[simulation activation-functions]]
 [[simulation cartpole-learning-curves]]
 
-## What Comes Next
-
-DQN works for episodic tasks with discrete actions, but many tasks never end, and the discount factor feels artificial when there's no natural episode boundary. The next lesson introduces the average-reward formulation and connects it to regret-based guarantees -- closing the loop between the online learning perspective that opened this topic and the full RL setting.
-
-## Challenge (Optional)
+## Challenge
 
 Implement a minimal DQN on CartPole-v1. Train two versions: standard DQN (replay buffer + target network) and naive neural Q-learning (neither). Plot training curves and measure episodes to reach a score of 195 averaged over 100 episodes. Then ablate: add back one component at a time (buffer only, target only). Which contributes more to stability? Write a paragraph explaining what your ablation reveals about the deadly triad.

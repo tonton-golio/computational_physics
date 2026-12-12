@@ -1,6 +1,6 @@
 # Nonlinear Equations
 
-A nonlinear equation can have several roots or none. A bracketing interval or an initial estimate determines which root an iteration can find.
+With multiple roots, the bracket or starting point can determine which root an iteration finds.
 
 ## Root finding in one dimension
 
@@ -63,13 +63,11 @@ Linear convergence has $r=1$ and $0<c<1$. Bisection halves the bracket width at 
 
 ## Fixed Point Solvers
 
-Picture a drunkard trying to walk home. He starts somewhere, takes a step according to some rule, and ends up somewhere new. If the rule is a contraction — each step brings him closer regardless of where he is — he's guaranteed to stumble through his front door. That's fixed-point iteration.
+A fixed point is unchanged by the iteration. Contraction gives a sufficient condition for convergence.
 
-We use _Banach's fixed point theorem_: if $g$ is a contraction on a closed set $S$ (meaning $\|g(x) - g(x')\| \leq c\|x - x'\|$ for some $c < 1$), then $g(x) = x$ has a unique solution, and iterating $x_{k+1} = g(x_k)$ from any starting point in $S$ will find it.
+**Banach’s fixed point theorem.** If $g$ maps a nonempty closed set $S$ in Euclidean space into itself and $\|g(x) - g(x')\| \leq c\|x - x'\|$ for some $c < 1$, then $g(x) = x$ has a unique solution. Iteration $x_{k+1} = g(x_k)$ converges to it from any point in $S$.
 
-*If every step brings points closer together, all roads lead to Rome.*
-
-How do you know if your choice of $g$ will converge? Check the derivative at the fixed point. If $|g'(x^*)| < 1$, it converges. If $|g'(x^*)| = 0$, you've hit the jackpot — quadratic convergence.
+For a smooth scalar map $g$, the condition $|g'(x^*)| < 1$ ensures local convergence. If $|g'(x^*)| = 0$, convergence is at least quadratic.
 
 The error analysis (1D): by the Mean Value Theorem, $|e_{k+1}| = |g'(\theta)||e_k|$ for some $\theta$ between $x_k$ and $x^*$. If $|g'|$ is bounded by $c < 1$ near the root, each step shrinks the error.
 
@@ -93,11 +91,9 @@ You have to start close enough, but once you do it converges like wildfire.
 
 [[simulation basins-of-attraction]]
 
-## What Comes Next
+In $n$ dimensions, a Newton step replaces scalar division with a linear solve involving the Jacobian.
 
-One-dimensional root-finding already reveals the full drama: the tension between global reliability and local speed, and the role of the derivative as the key to fast convergence. In $n$ dimensions, the derivative becomes a Jacobian matrix, and each Newton step requires solving a linear system — exactly what we studied in the linear equations lesson.
-
-## Check Your Understanding
+## Questions
 
 1. Bisection on $[0, 10]$ has run for 20 steps. What's the maximum possible distance between the current midpoint and the true root?
 2. Newton's method achieves quadratic convergence because $g'(x^*) = 0$. Explain in your own words why this makes the error square each step.

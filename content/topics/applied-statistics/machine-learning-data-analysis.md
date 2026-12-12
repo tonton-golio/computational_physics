@@ -1,10 +1,10 @@
 # Machine Learning and Data Analysis
 
-## The Grand Finale
+## Prediction and validation
 
-Machine learning is statistics with really good marketing -- and now you know all the tricks inside the black box.
+A predictive model must generalize to unseen observations. Evaluate it on data held out of training.
 
-Logistic regression? Maximum likelihood ([PDFs](./probability-density-functions)) applied to classification. Cross-validation? Model comparison from [advanced fitting](./advanced-fitting-calibration). Fisher's discriminant? [ANOVA](./anova)'s variance decomposition in disguise. Everything you've learned is secretly running inside every modern ML algorithm.
+Logistic regression uses [maximum likelihood](./probability-density-functions). Fisher’s discriminant compares between-group and within-group variation, as in [ANOVA](./anova).
 
 ML methods handle three core tasks: **classification** (signal vs. background), **regression** (predicting continuous quantities), and **clustering** (discovering structure without labels). **Supervised learning** trains on labeled examples. **Unsupervised learning** finds structure without them.
 
@@ -92,20 +92,14 @@ The **ROC curve** plots true positive rate vs. false positive rate as you vary t
 
 > **Challenge.** Explain overfitting: memorizing the textbook word-for-word aces the practice test, but if the exam has new questions, you fail. Understanding beats memorization. One minute.
 
-## Big Ideas
+## Key results
 
 * ML is statistics rebranded and turbocharged by computation. Recognizing the statistical ideas lets you reason about when algorithms work and when they fail.
 * Regularization and Bayesian priors are the same operation. Ridge = Gaussian prior, lasso = Laplace prior.
 * Cross-validation is empirical model selection: honest generalization estimates from held-out data.
 * Overfitting is the fundamental tension between fitting what you have and generalizing to what you haven't seen.
 
-## What Comes Next
-
-You've traveled the full arc: summarizing data, modeling with distributions, propagating uncertainties, fitting models, testing hypotheses, comparing groups, designing experiments, handling hierarchy and time, reasoning Bayesian-style, managing systematics, and connecting it all to machine learning.
-
-The deepest skill isn't any individual method. It's the habit of asking: what is the probabilistic structure of my problem, and which tool honestly answers my question given the data I actually have?
-
-## Check Your Understanding
+## Questions
 
 1. A neural network: 99% training accuracy, 72% validation. A decision tree: 91% training, 89% validation. Which do you deploy, and what does each gap tell you?
 2. In what sense is ridge regression a Gaussian prior on coefficients? What prior is lasso? Why does lasso produce sparse solutions?

@@ -1,8 +1,6 @@
 # Quantifying Noise in Gene Expression
 
-## Where we are headed
-
-Remember the bathtub equation's clean, smooth steady state? That steady state is a *lie*. Or rather, it's the average of something much messier. Inside a real cell, molecules are made and destroyed one at a time by random collisions. When the numbers are small -- tens or hundreds of molecules, not trillions -- the randomness matters enormously. Today we find out just how noisy gene expression really is, and why that noise isn't a nuisance but a tool cells use to make life-or-death decisions.
+A steady mean can hide large fluctuations. Random production and degradation events matter most when molecule counts are small.
 
 ## The central dogma, revisited
 
@@ -10,7 +8,7 @@ $$
 \text{DNA} \xrightarrow{\text{transcription}} \text{mRNA} \xrightarrow{\text{translation}} \text{Protein}
 $$
 
-In our deterministic model, the molecular machines hum along at constant rates. But in reality, every encounter -- polymerase finding the promoter, ribosome latching onto mRNA -- is a random event. The molecules are doing a drunken walk through the cytoplasm.
+Rate equations average over discrete events. Individual reaction times fluctuate.
 
 ## Why is gene expression noisy?
 
@@ -97,7 +95,7 @@ Watch molecular counts diverge across the lineage. Start with 100 molecules -- m
 
 Noise seems like a problem, and cells do suppress it when precision matters (negative autoregulation, as you'll see in [feedback loops](./feedback-loops)). But noise can also be *useful*: a population with noisy gene expression hedges its bets, so some cells are already in the right state when the environment suddenly changes.
 
-## Check your understanding
+## Questions
 
 * If you increase mean protein level while keeping variance fixed, what happens to the CV?
 * In the Elowitz two-color experiment, what would the scatter plot look like if noise were *entirely* intrinsic?
@@ -107,12 +105,8 @@ Noise seems like a problem, and cells do suppress it when precision matters (neg
 
 A gene has mean $\langle N \rangle = 100$ and $\text{Var}[N] = 400$. Compute the CV and Fano factor. Burstier than Poisson? Now add negative feedback that halves the variance without changing the mean. New CV and Fano factor? Has feedback pushed below the Poisson limit?
 
-## Big ideas
+## Key results
 
 * Gene expression is inherently noisy because small numbers of molecules undergo random reactions.
 * Intrinsic noise = random molecular firing; extrinsic noise = cell-to-cell variation in shared factors. They add in quadrature.
 * The Fano factor ($F = \text{Var}/\text{mean}$) is a fingerprint: $F = 1$ is Poisson, $F > 1$ is bursty.
-
-## What comes next
-
-So far we've treated the transcription rate as a fixed number. But real genes have a knob -- a repressor that shuts them down, an activator that cranks them up. Next, we derive the Hill function and watch nature turn a gentle dimmer into a sharp on-off switch.

@@ -1,12 +1,10 @@
 # Gene Regulatory Networks
 
-## Where we are headed
-
-You've built a full toolkit: differential equations, the Hill function, feedback loops, and signaling. Now step back and look at the big picture. Inside every cell, hundreds of genes regulate each other in a vast **network**. How do you make sense of something so complex? The answer: these networks aren't random tangles. They're built from a small set of recurring patterns called **motifs** -- the Lego bricks nature uses over and over.
+A regulatory network connects genes through activation and repression. Small recurring groups of connections are called **motifs**.
 
 ## Types of regulation
 
-Every regulatory interaction is one of two things:
+The sign of a direct interaction describes the local response.
 
 * **Positive**: $A \rightarrow B$. More A means more B.
 * **Negative**: $A \dashv B$. More A means less B.
@@ -27,19 +25,19 @@ gives $(+1)(+1)(-1) = -1$: **negative feedback**. An odd number of repressions m
 
 Certain subpatterns appear far more often in real networks than chance would predict. Evolution discovered these motifs are *useful* and keeps reusing them. Each has its own personality:
 
-### Negative autoregulation -- "the thermostat"
+### Negative autoregulation
 
 A gene represses itself. The most common motif in *E. coli* -- about half of all TFs do this.
 
 **Personality**: stability and speed. Locks protein to a set point and gets there fast.
 
-### Positive autoregulation -- "the commitment device"
+### Positive autoregulation
 
 A gene activates itself. With cooperativity, this creates bistability.
 
 **Personality**: memory and irreversibility. *B. subtilis* uses this for competence -- once a cell commits, it stays committed.
 
-### The feed-forward loop -- "the delay timer"
+### The feed-forward loop
 
 > **Key Equation -- Feed-Forward Loop Logic**
 > $$
@@ -51,7 +49,7 @@ The **coherent type-1**: $X$ activates $Z$ two ways -- directly (fast) and throu
 
 The **incoherent type-1**: $X$ activates $Z$ directly but also activates $Y$ which *represses* $Z$. Result: a pulse -- $Z$ spikes fast then comes back down.
 
-### The toggle switch -- "the memory bank"
+### The toggle switch
 
 $$
 U \dashv V, \qquad V \dashv U.
@@ -59,7 +57,7 @@ $$
 
 Mutual repression = binary memory. The cell can sit in "high-$U$" or "high-$V$" and remember which. Lambda phage lysis-lysogeny (CI vs. Cro) is the textbook case.
 
-### The single input module -- "the temporal program"
+### The single input module
 
 One TF controls a set of targets $Z_1, Z_2, \ldots, Z_n$, each with a different threshold. As the TF rises, targets turn on one by one in order. That's how *E. coli* builds its flagellum.
 
@@ -99,7 +97,7 @@ Switch between positive and negative regulation. Negative always gives one cross
 
 Every principle from earlier lessons -- degradation for speed, the Hill function for switching, feedback for memory and timing -- reappears here as a motif. Nature builds complex behavior from a small reusable toolkit. Learn the motifs and you can read the wiring diagram of any cell.
 
-## Check your understanding
+## Questions
 
 * Given $A \dashv B \dashv C \rightarrow A$: positive or negative feedback? Oscillate or switch?
 * Why does the coherent feed-forward loop filter brief signals? What if you replace AND with OR?
@@ -109,12 +107,8 @@ Every principle from earlier lessons -- degradation for speed, the Hill function
 
 For the toggle switch with $\dot{U} = \alpha_1/(1+V^n) - U$ and $\dot{V} = \alpha_2/(1+U^n) - V$ ($\alpha_1 = \alpha_2 = 5$, $n = 2$), find the nullclines by setting each derivative to zero. Plot them in the $(U,V)$ plane. Where do they cross? Why does mutual repression create two stable states and one unstable saddle?
 
-## Big ideas
+## Key results
 
 * Networks are built from recurring motifs, each with a personality: thermostat, commitment device, delay timer, memory bank, temporal program.
 * The multiplication rule (multiply $\pm 1$ around a loop) instantly tells you positive vs. negative feedback.
 * Graphical analysis reveals steady states for any motif without solving equations.
-
-## What comes next
-
-We've assembled the full molecular toolkit. In the final lesson, we put it all together and ask the biggest question: how does a cell *grow*? The answer involves a beautiful resource-allocation problem and a tiny molecule called ppGpp.

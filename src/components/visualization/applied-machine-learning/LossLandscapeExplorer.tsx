@@ -1,5 +1,7 @@
 "use client";
 
+import { setupCanvasDpi } from '@/lib/canvas-utils';
+
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { clamp } from '@/lib/math';
 import { Slider } from '@/components/ui/slider';
@@ -125,62 +127,63 @@ function TrailOverlay({
   useEffect(() => {
     const canvas = ref.current;
     if (!canvas || trail.length === 0) return;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
+
 
     // Match parent dimensions
     const parent = canvas.parentElement;
     if (!parent) return;
-    const w = parent.clientWidth;
-    const h = parent.clientHeight;
-    canvas.width = w;
-    canvas.height = h;
-    canvas.style.width = `${w}px`;
-    canvas.style.height = `${h}px`;
+    const draw = () => {
+      const w = parent.clientWidth;
+      const h = parent.clientHeight;
+      if (!w || !h) return;
+      const ctx = setupCanvasDpi(canvas, w, h);
+      if (!ctx) return;
 
-    ctx.clearRect(0, 0, w, h);
+      // Map from data coordinates to canvas pixels
+      // Heatmap has margins: t=20, r=20, b=45, l=55
+      const ml = 55, mr = 20, mt = 20, mb = 45;
+      const plotW = w - ml - mr;
+      const plotH = h - mt - mb;
+      const toX = (v: number) => ml + ((v + gridRange) / (2 * gridRange)) * plotW;
+      const toY = (v: number) => mt + plotH - ((v + gridRange) / (2 * gridRange)) * plotH;
 
-    // Map from data coordinates to canvas pixels
-    // Heatmap has margins: t=20, r=20, b=45, l=55
-    const ml = 55, mr = 20, mt = 20, mb = 45;
-    const plotW = w - ml - mr;
-    const plotH = h - mt - mb;
-    const toX = (v: number) => ml + ((v + gridRange) / (2 * gridRange)) * plotW;
-    const toY = (v: number) => mt + plotH - ((v + gridRange) / (2 * gridRange)) * plotH;
-
-    // Draw trail line
-    if (trail.length > 1) {
-      ctx.strokeStyle = 'rgba(239, 68, 68, 0.8)';
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.moveTo(toX(trail[0][0]), toY(trail[0][1]));
-      for (let i = 1; i < trail.length; i++) {
-        ctx.lineTo(toX(trail[i][0]), toY(trail[i][1]));
+      // Draw trail line
+      if (trail.length > 1) {
+        ctx.strokeStyle = 'rgba(239, 68, 68, 0.8)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(toX(trail[0][0]), toY(trail[0][1]));
+        for (let i = 1; i < trail.length; i++) {
+          ctx.lineTo(toX(trail[i][0]), toY(trail[i][1]));
+        }
+        ctx.stroke();
       }
+
+      // Start marker
+      ctx.fillStyle = '#22d3ee';
+      ctx.beginPath();
+      ctx.arc(toX(trail[0][0]), toY(trail[0][1]), 6, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Current position
+      const last = trail[trail.length - 1];
+      ctx.fillStyle = '#ef4444';
+      ctx.beginPath();
+      ctx.arc(toX(last[0]), toY(last[1]), 8, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = 'white';
+      ctx.lineWidth = 2;
       ctx.stroke();
-    }
-
-    // Start marker
-    ctx.fillStyle = '#22d3ee';
-    ctx.beginPath();
-    ctx.arc(toX(trail[0][0]), toY(trail[0][1]), 6, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Current position
-    const last = trail[trail.length - 1];
-    ctx.fillStyle = '#ef4444';
-    ctx.beginPath();
-    ctx.arc(toX(last[0]), toY(last[1]), 8, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.strokeStyle = 'white';
-    ctx.lineWidth = 2;
-    ctx.stroke();
+    };
+    const observer = new ResizeObserver(draw);
+    observer.observe(parent);
+    return () => observer.disconnect();
   }, [trail, gridRange, gridSize]);
 
   return (
     <canvas
       ref={ref}
-      className="pointer-events-none absolute inset-0"
+      className="pointer-events-none absolute inset-0 w-full h-full"
       style={{ zIndex: 10 }}
     />
   );

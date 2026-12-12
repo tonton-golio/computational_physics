@@ -2,7 +2,7 @@
 
 ## The multimode vacuum
 
-Each wave vector and polarization defines a field mode. For the free field these modes contribute independent harmonic-oscillator terms to the Hamiltonian.
+Each wave vector and polarization contributes an independent oscillator to the free-field Hamiltonian.
 
 $$
 \hat{H} = \sum_{\vec{k},s} \hbar\omega_k\left(\hat{a}^\dag_{\vec{k},s}\hat{a}_{\vec{k},s} + \frac{1}{2}\right)
@@ -34,7 +34,7 @@ The formula that started quantum mechanics.
 
 ## Observable effects of vacuum energy
 
-Here's where it gets exciting. Those vacuum fluctuations aren't just theoretical bookkeeping -- they produce real, measurable effects.
+Those vacuum fluctuations aren't just theoretical bookkeeping -- they produce real, measurable effects.
 
 ### The Lamb shift
 
@@ -76,13 +76,13 @@ The minus sign means attraction. The force scales as $1/d^4$ -- it's tiny, but i
 
 > **Computational Note.** You can verify the Casimir result numerically: sum the vacuum energies $\frac{1}{2}\hbar\omega_{lmn}$ over modes with a smooth exponential cutoff $e^{-\omega/\omega_c}$, subtract the continuum integral, and watch the $d^{-3}$ scaling emerge. About 20 lines of NumPy.
 
-## Big Ideas
+## Key results
 
 * A real field has infinitely many modes, each an independent quantum oscillator. Thermal light at room temperature has essentially zero photons per visible mode.
 * The Lamb shift splits hydrogen's $2S$ and $2P$ levels by about 1 GHz because the electron trembles in the vacuum field.
 * Two neutral conducting plates attract each other (Casimir effect) because the vacuum modes between them are restricted while modes outside are not -- the energy imbalance produces a measurable force.
 
-## Check Your Understanding
+## Questions
 
 1. The Lamb shift integral diverges over all frequencies, yet the physical shift is finite. What cutoff makes it converge, and what does this say about which vacuum modes actually matter?
 2. The Casimir energy scales as $-d^{-3}$. What does the sign tell you? How does the force scale with separation? Is it easier or harder to measure as the plates get closer?

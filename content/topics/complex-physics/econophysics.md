@@ -1,8 +1,8 @@
 # Econophysics
 
-Price returns can have heavier tails than a Gaussian distribution, while large changes tend to cluster in time. Statistical physics provides tools to measure these two effects separately.
+Returns can have heavy tails and periods of high volatility. The return distribution and temporal correlations measure different effects.
 
-## Big Ideas
+## Key results
 
 * Real prices look like a random walk on the surface, but the volatility -- the size of the steps -- clusters like earthquakes. The market has memory in its nervousness, not in its direction.
 * The arithmetic-geometric inequality is the deepest insight here: variance isn't just "risk" in an abstract sense -- it's a literal drag on long-run growth, which is why diversification is mathematically optimal, not just psychologically comforting.
@@ -68,13 +68,7 @@ Compare a "specialist" (high expected return, high variance) with a "diversifier
 
 The math is the same whether you're a bacterium hedging against environmental shifts or a portfolio manager hedging against crashes. In a calm, predictable world, specialize. In a noisy, uncertain world, diversify.
 
-## What Comes Next
-
-With econophysics, the arc of complex physics comes full circle. We started with [Statistical Mechanics](statisticalMechanics) -- counting states. We built up: [Metropolis Algorithm](metropolisAlgorithm) for simulation, [Phase Transitions](phaseTransitions) for collective ordering, [Mean-Field Results](meanFieldResults) for theory, the [Transfer Matrix](transferMatrix) for exact solutions, [Critical Phenomena](criticalPhenomena) for universality, [Percolation](percolation) and [Fractals](fractals) for geometric criticality, [Self-Organized Criticality](selfOrganizedCriticality) for systems that tune themselves to the edge, [Networks](Networks) for interaction topology, and [Agent-Based Models](agentbased) for emergence.
-
-The unifying theme: complex collective behavior -- phase transitions, power laws, fractals, emergent order -- arises not from special ingredients but from simple interactions among many components. Whether those components are spins, sand grains, network nodes, birds, or traders, the mathematics is the same. That's the deepest lesson of complex physics.
-
-## Check Your Understanding
+## Questions
 
 1. Real stock returns have $H \approx 0.5$ (uncorrelated), but absolute returns have $H > 0.5$ (persistent). What does it mean that prices are unpredictable but volatility has memory?
 2. In bet hedging, variance reduces long-run growth by $\frac{1}{2}\text{Var}(r_t)$. If two strategies have the same arithmetic mean return but different variances, which wins long-term, and why?

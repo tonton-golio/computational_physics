@@ -1,6 +1,6 @@
 # Probability Density Functions
 
-You've summarized data you already have. Now the deeper question: what *process* generated it? Describe the mechanism with a mathematical function, and you unlock prediction, extrapolation, and honest uncertainty. That function is the **probability density function**.
+A **probability density function** describes how probability is distributed across a continuous range of outcomes.
 
 ## What is a PDF?
 
@@ -50,7 +50,7 @@ $$
 
 [[simulation poisson-to-gaussian]]
 
-And here's the gorgeous part: the Poisson's mean and variance are both $\lambda$. So the error on a count is just $\sqrt{N}$. A histogram bin with 100 events has uncertainty $\pm 10$. You'll use this constantly.
+The Poisson's mean and variance are both $\lambda$. So the error on a count is just $\sqrt{N}$. A histogram bin with 100 events has uncertainty $\pm 10$. You'll use this constantly.
 
 The sum of independent Poissons is itself Poisson: $\lambda = \lambda_a + \lambda_b$. And when $\lambda$ gets large ($\gtrsim 20$), it approaches a Gaussian. Nature keeps converging on that bell curve.
 
@@ -68,21 +68,17 @@ Why does it appear everywhere? The central limit theorem (next section) gives th
 
 ### Student's t-Distribution
 
-The Gaussian works beautifully with plenty of data. But with small samples, the estimated standard deviation is itself uncertain, and the Gaussian underestimates the tails. The **Student's t-distribution** has heavier tails to account for this. As sample size grows, it converges to the Gaussian. For small-sample work, always prefer the $t$-distribution.
+For a normal sample with unknown variance, the standardized sample mean using the sample standard error follows Student’s $t$-distribution. Its heavier tails account for uncertainty in the variance estimate. They approach Gaussian tails as the sample grows.
 
 ## Maximum Likelihood Estimation
 
-You've met the distributions. Now: given data, how do you figure out *which* distribution and parameters generated it?
+### Estimating a coin bias
 
-Think detective story. The data are clues at the scene. The parameters are the culprit. Your job: which culprit makes these clues least surprising?
+Suppose 10 independent flips yield 7 heads. Compare $p = 0.5$, $p = 0.7$ and $p = 0.99$. The middle value maximizes the probability of this count over all possible $p$.
 
-### The Detective's Question
+Another 6 heads in 10 flips gives 13 in 20 overall, so $\hat{p} = 0.65$. Under independent sampling the standard error falls with the inverse square root of the number of flips.
 
-You flip a coin 10 times and get 7 heads. If $p = 0.5$, seven heads is possible but not the most likely result. If $p = 0.7$, it is. If $p = 0.99$, getting *only* seven is surprising -- you'd expect more. The answer is around 0.7. That's what the detective does: find the $p$ that makes the evidence least surprising.
-
-Now here's where it gets fun. Flip 10 more times. Get 6 heads this time. Now your total is 13 heads out of 20, so $\hat{p} = 0.65$. Each batch of data nudges your estimate. With 100 flips, the estimate tightens. With 1000, it's razor-sharp. The more evidence the detective gathers, the more confident the verdict.
-
-> **Challenge.** Grab a coin and flip it 10 times. How many heads? What $p$ makes your result least surprising? If you got 6, the MLE is $\hat{p} = 0.6$. Simple -- but that simplicity hides a powerful principle.
+> **Challenge.** Which $p$ maximizes the likelihood of 6 heads in 10 flips? Verify that $\hat{p} = 0.6$.
 
 [[simulation likelihood-surface]]
 
@@ -115,20 +111,16 @@ Three desirable properties. **Consistent**: more data means the estimate homes i
 
 Now you have distributions and a method for fitting them. But why do Gaussian errors keep appearing everywhere? That's the mystery the central limit theorem solves next.
 
-> **Challenge.** Explain MLE to a friend using only the coin example. No equations -- just "which $p$ makes my data least surprising?" One minute.
+> **Challenge.** How does the likelihood for $p$ change if the same fraction of heads occurs in 100 flips?
 
-## Big Ideas
+## Key results
 
-* A PDF is a density, not a probability -- integrate over a region to get a probability, just like integrating mass density to get mass.
-* The Poisson's mean and variance are the same number, so uncertainty on any count is just its square root.
-* MLE asks "which parameters make my data least surprising?" -- the same question a good detective asks about a suspect.
-* No consistent estimator beats MLE in the large-sample limit (Cramer-Rao bound).
+* Integrate a probability density over an interval to obtain its probability.
+* A Poisson variable has equal mean and variance. The square root of the observed count estimates the standard deviation.
+* Maximum likelihood selects the parameter values that maximize the likelihood of the observations.
+* Under regularity conditions, maximum likelihood estimators are asymptotically efficient.
 
-## What Comes Next
-
-You have distributions and a fitting method. But why does the Gaussian show up *everywhere*, even when the underlying process has nothing to do with a bell curve? The central limit theorem answers this -- and once you have it, you can track how uncertainties in raw measurements flow through to derived quantities. That's error propagation, and together with the CLT it's the foundation for almost everything ahead.
-
-## Check Your Understanding
+## Questions
 
 1. You count 25 photons in one second. What's your best estimate of the true rate, and what's the uncertainty? (Hint: Poisson.)
 2. A friend fits a Gaussian to 8 data points and calls it definitive. What distribution should they use instead, and why do the tails matter?

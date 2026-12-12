@@ -138,7 +138,7 @@ function GameOfLifeCanvas({ gridRef, isDark, onCellToggle }: CanvasProps) {
 
         p.setup = () => {
           p.createCanvas(canvasWidth, canvasWidth);
-          p.pixelDensity(1);
+          p.pixelDensity(Math.min(2, Math.ceil(window.devicePixelRatio || 1)));
           p.frameRate(30);
         };
 
@@ -218,7 +218,7 @@ function GameOfLifeCanvas({ gridRef, isDark, onCellToggle }: CanvasProps) {
     };
   }, [isDark, gridRef, onCellToggle]);
 
-  return <div ref={containerRef} className="w-full" />;
+  return <div ref={containerRef} className="mx-auto w-full max-w-[560px]" />;
 }
 
 // ---------------------------------------------------------------------------

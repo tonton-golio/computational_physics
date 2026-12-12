@@ -2,7 +2,7 @@
 
 ## A single neuron
 
-A neuron takes a weighted sum of its inputs, adds a bias and applies an **activation function**.
+A neuron applies an **activation function** to a biased, weighted sum.
 
 $$
 y = \sigma\!\left(\sum_{i=1}^{n} w_i x_i + b\right) = \sigma(\mathbf{w}^T \mathbf{x} + b).
@@ -142,12 +142,8 @@ FOR epoch = 1 TO 10:
 
 Training iterates over the dataset in **epochs**, processing **mini-batches** at each step. When validation loss stops decreasing while training loss keeps falling, the model is overfitting -- time to stop training or add regularization.
 
-## Big Ideas
+## Key results
 
 * Without nonlinearity, a million-layer network is still just a straight line -- activations are what make depth matter.
 * Backprop is the chain rule applied cleverly: one backward pass computes every gradient simultaneously.
 * The universal approximation theorem promises width is enough, but depth is what makes fitting *efficient*.
-
-## What Comes Next
-
-You now have a network that can learn, but you've left enormous questions on the table: what learning rate should you use? How do you stop the network from memorizing noise? How do you find good hyperparameters in a space with hundreds of dimensions? The next lesson takes on the optimizer and the full toolkit of regularization, schedules, and initialization strategies that separate a network that trains from one that generalizes.

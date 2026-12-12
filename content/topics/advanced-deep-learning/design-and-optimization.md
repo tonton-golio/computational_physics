@@ -2,7 +2,7 @@
 
 ## The optimization problem
 
-Training a deep network means finding the parameter values that make the loss as small as possible. Imagine standing on a vast mountain range in the dark, and all you have is a flashlight that shows you the slope under your feet. You take a step downhill, check the slope again, repeat. That's gradient descent. The real question is: how big should each step be, and should you remember which direction you've been going?
+Gradient descent moves parameters downhill on the loss surface. The learning rate sets the step size, and momentum carries information from previous gradients.
 
 ## Stochastic gradient descent
 
@@ -26,7 +26,7 @@ Typical $\mu = 0.9$.
 
 The history of optimizers follows a clean arc. AdaGrad gave each parameter its own learning rate. RMSProp fixed AdaGrad's tendency to shrink rates to zero. **Adam** combined the best of both worlds -- momentum for direction plus adaptive rates for scale -- and became the default for most of deep learning.
 
-And here's the thing about Adam: it's like each parameter having its own personal coach who remembers how fast it's been moving. The coach adjusts the step size automatically -- parameters with consistently large gradients take smaller, more careful steps, while rarely-updated parameters take bolder ones.
+Adam estimates first and second moments of the gradient to adapt each parameter’s step.
 
 There was one remaining flaw: in standard Adam, weight decay gets scaled by the adaptive learning rate, weakening regularization for parameters with large gradients. **AdamW** fixes this by decoupling weight decay from the gradient update. This simple change measurably improves generalization and makes AdamW the go-to optimizer in modern practice.
 
@@ -144,12 +144,8 @@ You've built a network, picked an optimizer, added regularization. Now the harde
 
 **Bayesian optimization** got even cleverer: it builds a surrogate model of the validation loss as a function of hyperparameters, then picks the next configuration to try by maximizing expected improvement. Each experiment teaches the model something about the landscape.
 
-## Big Ideas
+## Key results
 
 * The learning rate is the single most important hyperparameter -- and changing it during training is almost always better than keeping it fixed.
 * Dropout's real power is that it forces the network to distribute knowledge across many pathways, preventing any single neuron from becoming irreplaceable.
 * Residual connections reframe the problem: instead of learning a transformation, learn a correction to the identity, which turns out to be much easier.
-
-## What Comes Next
-
-Armed with an optimizer, a regularizer, a learning rate schedule, and residual connections, you can train networks that actually generalize -- even very deep ones. But so far we've treated images as flat vectors -- a 28x28 image is just 784 numbers in a row, with no notion of which pixels are neighbors. The next lesson introduces convolutional neural networks, which bake spatial structure directly into the architecture. The residual connections you just learned will reappear as **ResNet**, enabling 100+ layer networks.

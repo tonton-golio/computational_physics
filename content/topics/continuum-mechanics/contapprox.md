@@ -1,6 +1,6 @@
 # Continuum Approximation
 
-The **continuum approximation** replaces discrete particles with locally averaged fields such as density and velocity. The averaging region must contain many particles while remaining small compared with the length scale of the flow.
+The **continuum approximation** averages particles into density and velocity fields. Each averaging volume must contain many particles yet resolve spatial variations.
 
 ## Density fluctuations
 
@@ -28,7 +28,7 @@ For air at sea level, $L_{\text{mol}} \approx 3 \times 10^{-9}$ m. So $L_{\text{
 
 [[simulation averaging-volume]]
 
-## Macroscopic Smoothness -- The Slow-Change Rule
+## Macroscopic Smoothness
 
 Having enough molecules in each box is necessary but not sufficient. You also need the density to change *gradually* from one box to the next. If density jumps wildly between neighboring cells, "smooth" is a lie and your derivatives are meaningless.
 
@@ -62,7 +62,7 @@ $$
 
 This is the **Knudsen number**. When Kn $\ll 1$, molecules collide so frequently within your length scale that they've thoroughly mixed their information, and the continuum picture is reliable. When Kn $\sim 1$ or larger -- gas flow through nanoscale pores, spacecraft re-entering the upper atmosphere -- the continuum approximation breaks down and you need kinetic theory.
 
-## Check Your Understanding
+## Questions
 
 1. The mean free path in air at sea level is about 68 nm. A microchip has features down to ~7 nm. Does the continuum approximation hold inside those features? What number would you compute to decide?
 2. Why do slow-moving flows require a *larger* spatial averaging volume than fast-moving flows to achieve the same relative precision in the velocity field?

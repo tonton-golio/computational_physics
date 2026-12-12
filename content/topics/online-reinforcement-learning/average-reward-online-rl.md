@@ -2,7 +2,7 @@
 
 ## What if the game never ends?
 
-Every algorithm we've built assumes the game eventually stops. An episode starts, rewards pile up, the episode ends. But what about a server running 24/7? A robot that never shuts down? A factory line that keeps going? No "end of episode." No final score.
+A continuously operating system has no natural final score. Its long-run average reward measures performance per step.
 
 When the game never ends, the discounted return $\sum_{t=0}^{\infty}\gamma^t r_t$ still works mathematically -- geometric discount makes far-future rewards negligible. But as we saw in the [MDP lesson](./mdp-and-dp), the discount factor gets awkward for continuing tasks. There's a more natural way.
 
@@ -58,14 +58,6 @@ Modern methods simply bring the same optimism trick from UCB1 into the full MDP 
 
 [[simulation average-reward-vs-discounted]]
 
-## What Comes Next
-
-This lesson closes a long arc. We started with a simple question -- how do you measure the cost of not knowing? -- and followed it from regret through bandits, contextual bandits, MDPs, Monte Carlo, TD learning, deep function approximation, and finally continuing tasks with average reward.
-
-The thread throughout is exploration versus exploitation. Every algorithm in this topic is a different answer to the same question: how do you act well under uncertainty, and how fast do you recover as uncertainty shrinks?
-
-The ideas don't stop at the textbook. Average-reward RL underlies real-time control, UCRL-style optimism is the theoretical spine of model-based RL, and the deadly triad still keeps researchers up at night. The best way to consolidate is to build something: implement one algorithm end to end, break it, fix it, and understand in your hands why each design choice matters. Oh... that's why.
-
-## Challenge (Optional)
+## Challenge
 
 Consider a 3-state ergodic MDP with two actions, where you don't know the transition probabilities. Design a UCRL-style algorithm from scratch: build a confidence set for transitions using concentration inequalities, define the "optimistic MDP" as the one inside the set that maximizes the gain, and specify how often to replan. Implement it and run against a fixed policy on your MDP. Plot regret over 10,000 steps. Does it grow sublinearly? What's the empirical exponent, and how does it compare to the theoretical $O(\sqrt{T})$ bound?

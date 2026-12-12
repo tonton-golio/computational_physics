@@ -1,6 +1,6 @@
 # Generative Adversarial Networks (Extension)
 
-A generator produces synthetic samples. A discriminator compares them with training data. Its errors provide the signal that updates the generator.
+A discriminator learns to distinguish generated samples from training data. Its gradients guide the generator.
 
 ## The adversarial game
 
@@ -15,22 +15,14 @@ $$
 \min_G \max_D \; \mathbb{E}_{x\sim p_{data}}[\log D(x)] + \mathbb{E}_{z\sim p_z}[\log(1-D(G(z)))]
 $$
 
-Think of it as a zero-sum tennis match. The discriminator tries to maximize its score (correctly classifying real vs. fake), while the generator tries to minimize it (making fakes the discriminator calls real). At equilibrium -- if you ever reach it -- the generator produces samples so realistic that the discriminator can do no better than random guessing.
+At the ideal equilibrium the generated distribution matches the data distribution. With equally likely classes the best discriminator then achieves 50% accuracy.
 
-## Mode collapse: when the forger gets lazy
+## Mode collapse
 
-Here is the most infamous failure mode. The forger discovers that painting only happy faces always fools the detective -- so they never learn to paint landscapes, animals, or buildings. The generator has found one narrow pocket of "safe" outputs and refuses to explore the full diversity of the data.
+A generator can fool the current discriminator with a few convincing outputs. When many latent inputs yield nearly identical samples, the model has lost diversity.
 
-You asked for a model that can generate any face, and you got one that generates the same three faces over and over. Mode collapse is the GAN version of "the model found one answer that works and stopped exploring."
-
-## So what did we really learn?
-
-A GAN is a machine for turning a simple, known distribution (random noise) into a complex, unknown one (real data), with no explicit density to fit -- only a critic that says "real" or "fake."
-
-Mode collapse reveals the core tension: the generator is rewarded for fooling the discriminator, not for being diverse. A clever forger who specializes in one convincing fake beats an honest forger who tries to cover everything.
-
-GANs are historically important not because they are perfect, but because they taught us you can train a critic to tell you when something looks right. That idea is still spreading everywhere -- reinforcement learning from human feedback, learned metrics, adversarial robustness. Once you have internalized the forger-and-detective story, you will recognize it operating quietly in places that do not call themselves GANs at all.
+For a face generator, compare identities across a batch. Sharp images of the same three people can hide poor coverage of the population.
 
 ## Challenge
 
-Mode collapse is easier to demonstrate than to fix. Build a toy GAN that tries to learn a mixture of five well-separated Gaussians in 2D (small enough to train on a laptop in minutes). Train it with the standard binary cross-entropy objective and observe whether it collapses to fewer than five modes. Measure diversity quantitatively: fit a Gaussian mixture to the generator's samples and count how many modes it recovers. What hyperparameters (learning rate ratio between G and D, number of discriminator steps per generator step) most influence whether collapse occurs?
+Train a GAN on five well-separated Gaussian clusters in 2D. Assign each generated point to its nearest center and compare cluster frequencies with the training mixture. How do the relative learning rates and the number of discriminator updates affect coverage?

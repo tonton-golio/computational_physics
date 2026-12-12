@@ -1,10 +1,8 @@
 # Monte Carlo Methods for RL
 
-## Just play the game and write down the score
+## Episodic returns
 
-Monte Carlo is "play the game until it ends and write down the score." Sounds stupid. But that's exactly how you learned to ride a bike -- you didn't solve differential equations of balance and angular momentum. You got on, fell off, got on again, and eventually your brain figured out the pattern from accumulated experience.
-
-Monte Carlo methods estimate values from **complete episodes**. No model required. You don't need to know any probabilities. Just play the game, observe rewards, and remember what happened.
+Monte Carlo methods estimate values by averaging returns from **complete episodes**. They require no transition model.
 
 ## The core idea
 
@@ -19,8 +17,6 @@ That's the sum of rewards from time $t$ onward, each multiplied by $\gamma^k$ so
 $$
 V^\pi(s)\approx \frac{1}{N(s)}\sum_{t:\,s_t=s} G_t.
 $$
-
-That's it. Play many episodes, average the returns for each state, and the law of large numbers does the rest.
 
 ## First-visit vs every-visit
 
@@ -46,10 +42,6 @@ Monte Carlo is also **naturally episodic**. You have to wait until the episode e
 
 [[simulation blackjack-trajectory]]
 
-## What Comes Next
-
-Monte Carlo waits until the episode ends -- clean and unbiased, but maddeningly slow. Temporal-difference learning asks: why wait? After a single transition, you can bootstrap -- update right away using the next state's estimated value. The next lesson develops TD(0), SARSA, and Q-learning: the backbone of modern model-free RL.
-
-## Challenge (Optional)
+## Challenge
 
 Implement first-visit Monte Carlo control on Blackjack. Compare learning curves for $\epsilon = 0.1$ vs $\epsilon = 0.5$. Then implement off-policy MC with a target policy of always hitting below 18 and sticking at 18+, using a uniform random behavior policy. How many episodes does off-policy need to match on-policy accuracy? Explain the result in terms of the importance weights.

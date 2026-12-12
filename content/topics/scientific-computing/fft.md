@@ -1,6 +1,6 @@
 # Fast Fourier Transform
 
-A discrete Fourier transform decomposes a finite sequence into frequency components. An FFT computes the same coefficients in fewer operations.
+The FFT computes the discrete Fourier coefficients of a finite sequence by reusing smaller transforms.
 
 For a sampled piano chord, the coefficients identify which frequencies contribute and with what amplitudes and phases. A finite observation window limits frequency resolution. Frequencies between bins spread power across neighboring bins.
 
@@ -71,11 +71,7 @@ Real signals are finite. Truncation introduces spectral **leakage** — energy s
 
 ---
 
-## What Comes Next
-
-The FFT is the last of the *static* tools — it analyzes a snapshot of a signal or a fixed spatial domain. Next: time itself. How do you march a solution forward step by step through a differential equation? Everything feeds into this: error analysis for step sizes, linear algebra inside implicit solvers, eigenvalues for stiffness, and the FFT for spectral spatial discretization.
-
-## Check Your Understanding
+## Questions
 
 1. A signal sampled at 1000 Hz. What's the highest frequency the DFT can represent without aliasing, and what happens to a 700 Hz component?
 2. For $N = 2^{20} \approx 10^6$, by what factor is the FFT faster than the naive DFT?

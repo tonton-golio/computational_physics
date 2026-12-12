@@ -2,7 +2,7 @@
 
 ## Shear and pressure
 
-Apply a constant shear stress to a Newtonian fluid and it continues to deform. A linearly elastic solid under the same small stress can reach a fixed shear strain.
+Under constant shear stress a Newtonian fluid keeps deforming. An elastic solid can sustain the same stress at fixed strain.
 
 A **fluid** is a material with zero shear modulus. At rest, the only stress it sustains is pressure -- equal in all directions:
 $$
@@ -11,7 +11,7 @@ $$
 
 Negative pressure (compression) equally on every face of every tiny cube.
 
-## Pressure -- The Weight of Everything Above
+## Pressure
 
 The force on a small surface element $d\mathbf{S}$ due to pressure:
 $$
@@ -36,7 +36,7 @@ Every 10 meters of water adds about 1 atmosphere of pressure.
 
 For an ideal gas: $p = \rho R T / M_{\text{mol}}$. For liquids, the **bulk modulus** $K = -V \, dp/dV$ tells you how much pressure changes when you compress the fluid. Water: $K \approx 2.2$ GPa, which is why it's nearly incompressible under everyday conditions.
 
-## Buoyancy -- Why Icebergs Float
+## Buoyancy
 
 A floating body displaces exactly its own weight of fluid -- full stop.
 
@@ -49,7 +49,7 @@ Less dense than the fluid? It floats. Denser? It sinks.
 
 A beautiful way to think about it: imagine replacing the object with an equal volume of fluid. That "fluid object" would be in perfect equilibrium. Now swap in the real object. If it's lighter, net upward force. If heavier, net downward force.
 
-## Stability -- Will It Tip Over?
+## Stability
 
 Floating isn't enough. A floating body must be *stable* -- nudge it, and it rocks back upright rather than capsizing.
 
@@ -66,18 +66,14 @@ $$
 
 For stability, tilting the body must create a *restoring* moment. This is why ships have heavy keels (lower $\mathbf{x}_G$) and wide hulls (raise $\mathbf{x}_B$ when tilted).
 
-## Big Ideas
+## Key results
 
 * A fluid can't resist shear. At rest, the only allowed stress is isotropic pressure.
 * The hydrostatic equation $\nabla p = \rho\mathbf{g}$ is Cauchy's equation with all velocities set to zero.
 * Archimedes' principle: a floating body displaces its own weight of fluid. You don't need to know the shape -- just the mass and the fluid's density.
 * Stability comes down to geometry: the center of buoyancy must shift outward faster than the center of gravity when the body tilts.
 
-## What Comes Next
-
-We've studied fluids sitting still. Now we set them in motion -- hoses, tea cups, and wind. The next section brings ideal flows, Euler's equations, and Bernoulli's theorem.
-
-## Check Your Understanding
+## Questions
 
 1. A submarine descends from the surface to 300 m depth in seawater ($\rho \approx 1025$ kg/m^3). By how much does the external pressure on the hull increase?
 2. A hollow steel sphere has outer radius 10 cm and wall thickness 2 mm ($\rho_{\text{steel}} \approx 7800$ kg/m^3). Does it float in water? Show your calculation.

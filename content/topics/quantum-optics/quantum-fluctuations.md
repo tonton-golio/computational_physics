@@ -2,10 +2,9 @@
 
 ## Vacuum field variance
 
-A cavity in its ground state contains zero photons. Its electric field has zero mean and a nonzero variance.
+The cavity vacuum has zero photons and zero mean electric field, yet the field variance is finite and positive.
 
-
-## The field averages to zero -- but it's not zero
+## Field moments
 
 Take a number state $\Ket{n}$ and compute the average electric field:
 
@@ -55,13 +54,13 @@ This isn't a statement about your instruments being lousy. It's a structural fea
 
 States that *saturate* this bound -- where the product equals exactly $1/16$ -- are called **minimum-uncertainty states**. The vacuum is one of them, with equal noise in both directions: $\langle(\Delta\hat{X}_1)^2\rangle = \langle(\Delta\hat{X}_2)^2\rangle = 1/4$. A perfect, symmetric fuzzy blob in phase space.
 
-## Big Ideas
+## Key results
 
 * Number states have zero average field but nonzero variance -- the field fluctuates even when its mean is silent.
 * The quadrature operators $\hat{X}_1$ and $\hat{X}_2$ decompose the field into two oscillation components; measuring one unavoidably disturbs the other.
 * The uncertainty product $\langle(\Delta\hat{X}_1)^2\rangle\langle(\Delta\hat{X}_2)^2\rangle \ge 1/16$ is not an instrumental limitation -- it's built into the structure of the quantum field.
 
-## Check Your Understanding
+## Questions
 
 1. For $\Ket{n}$, the mean field is zero but the mean-square field grows with $n$. What's physically fluctuating, and why do more photons produce *larger* fluctuations rather than a more definite field?
 2. Why are $\hat{X}_1$ and $\hat{X}_2$ called "quadratures"? What does measuring one versus the other physically correspond to?

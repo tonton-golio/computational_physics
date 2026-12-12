@@ -1,8 +1,8 @@
 # Nonlinear Systems
 
-Each Newton update for a system of equations solves a [linear system](./linear-equations) involving the Jacobian.
+Each Newton step solves a [linear system](./linear-equations) with the current Jacobian.
 
-## Big Ideas
+## Key results
 
 * Multidimensional Newton's method is just 1D Newton with division replaced by solving a linear system — the structure is identical, only the cost changes.
 * Computing the full Jacobian costs $O(n^2)$ function evaluations via finite differences; for large $n$, this alone is prohibitive, which is why quasi-Newton methods matter.
@@ -92,11 +92,9 @@ $$F_\gamma(t) = F(\gamma(t))^T d$$
 
 ---
 
-## What Comes Next
+Root finding solves for a zero of $F(x)$. Smooth unconstrained optimization seeks a zero of $\nabla f(x)$ and checks whether it is a minimum.
 
-Root-finding and optimization share the same engine: linearize, solve the linear problem, take the step. The difference is whether you're chasing a zero of $F(x)$ or a zero of $\nabla f(x)$. Optimization adds line searches to guarantee each step actually improves things — and BFGS is exactly Broyden's method adapted for that setting.
-
-## Check Your Understanding
+## Questions
 
 1. Newton's method in $n$ dimensions solves $F'(x_k)\Delta x = -F(x_k)$ at every step. Why solve instead of computing $[F'(x_k)]^{-1}$?
 2. Broyden's update satisfies the secant equation but changes $B_k$ minimally. In what sense is "minimally"?

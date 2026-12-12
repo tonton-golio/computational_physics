@@ -2,14 +2,14 @@
 
 ## Coupling and loss rates
 
-An atom in a cavity can reabsorb a photon it emitted. Resolving this exchange requires comparing the atom–field coupling with photon leakage and atomic decay.
+A cavity can return an emitted photon to the atom. The coupling strength competes with photon leakage and atomic decay.
 
-Three rates determine the answer:
+Compare three rates.
 * $g$: atom-cavity coupling strength (how fast they talk)
 * $\kappa$: cavity decay rate (how fast photons leak out)
 * $\gamma$: atomic decay rate (how fast the atom emits into non-cavity modes)
 
-**Strong coupling** ($g \gg \kappa, \gamma$): the atom and field exchange excitations many times before either decays. You see reversible Rabi oscillations, vacuum Rabi splitting, and all the gorgeous JC physics.
+**Strong coupling** ($g \gg \kappa, \gamma$) allows repeated exchange of excitations before decay. Signatures include coherent Rabi oscillations and vacuum Rabi splitting.
 
 **Weak coupling** ($g < \kappa$): the cavity dumps photons faster than the atom can reabsorb them. Instead of oscillations, you get enhanced irreversible decay -- the **Purcell effect**.
 
@@ -63,14 +63,14 @@ where $\mathcal{D}[\hat{O}]\hat{\rho} = \hat{O}\hat{\rho}\hat{O}^\dag - \frac{1}
 
 **Quantum jumps** are visible when you monitor the environment. Between jumps, the system evolves smoothly under a non-Hermitian Hamiltonian. Each jump -- a photon clicking in a detector -- abruptly changes the state. Haroche's group tracked photon number in a microwave cavity decaying from $n = 7$ to $n = 0$, one photon at a time. You literally watch the quantum state collapse, photon by photon.
 
-## Big Ideas
+## Key results
 
 * Cavity QED is defined by the race between coupling $g$, cavity decay $\kappa$, and atomic decay $\gamma$. Strong coupling is where the quantum magic happens.
 * Spontaneous emission is not a fixed atomic property -- it's an atom-environment interaction. Change the cavity, change the decay rate (Purcell effect).
 * Cat states can be created and observed, and their decoherence scales as $|\alpha|^2$ -- bigger cats die faster.
 * Circuit QED extends this physics to superconducting chips, making strong coupling routine and powering modern quantum computing.
 
-## Check Your Understanding
+## Questions
 
 1. Why does small mode volume $V$ enhance the coupling? Why does high $Q$? What would a "perfect" Purcell cavity look like?
 2. Cat state decoherence scales as $2\kappa|\alpha|^2$. Why do bigger superpositions die faster? Relate this to the distinguishability of $\Ket{\alpha}$ and $\Ket{-\alpha}$.

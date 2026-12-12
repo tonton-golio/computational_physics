@@ -4,12 +4,12 @@ import { useState, useMemo } from 'react';
 import { Slider } from '@/components/ui/slider';
 import { SimulationPanel, SimulationSettings, SimulationConfig, SimulationLabel, SimulationToggle } from '@/components/ui/simulation-panel';
 import { SimulationMain } from '@/components/ui/simulation-main';
-import { CanvasHeatmap } from '@/components/ui/canvas-heatmap';
+import { WignerPlot } from './WignerPlot';
 import type { SimulationComponentProps } from '@/shared/types/simulation';
 
 
 /**
- * Wigner function for a Schrodinger cat state:
+ * Wigner function for a Schrödinger cat state:
  *   |psi> = N * (|alpha> + e^{iPhi} |-alpha>)
  *
  * where N = 1/sqrt(2 + 2*cos(Phi)*exp(-2|alpha|^2))
@@ -32,7 +32,7 @@ export default function WignerCatState({}: SimulationComponentProps) {
   const [show3D, setShow3D] = useState(false);
 
   const { xvec, pvec, W } = useMemo(() => {
-    const plotRange = 7;
+    const plotRange = Math.max(7, 2.4 + Math.SQRT2 * Math.max(Math.abs(realAlpha), Math.abs(imagAlpha)));
     const N = 160;
     const xvec = Array.from({ length: N }, (_, i) => -plotRange + (2 * plotRange * i) / (N - 1));
     const pvec = Array.from({ length: N }, (_, i) => -plotRange + (2 * plotRange * i) / (N - 1));
@@ -71,12 +71,12 @@ export default function WignerCatState({}: SimulationComponentProps) {
   const catType = phi === 0 ? 'even cat' : Math.abs(phi - Math.PI) < 0.1 ? 'odd cat' : 'general superposition';
 
   return (
-    <SimulationPanel title="Schrodinger Cat State Wigner Function" caption="|ψ⟩ = N(|α⟩ + e^(iΦ)|−α⟩). The interference fringes between the two coherent state components are a hallmark of quantum superposition. Φ=0 gives the even cat state; Φ=π gives the odd cat state.">
+    <SimulationPanel title="Schrödinger cat state" caption="The phase Φ sets the parity of the superposition at Φ = 0 (even) and Φ = π (odd).">
       <SimulationSettings>
         <SimulationToggle
           options={[
-            { label: '2D Contour', value: '2d' },
-            { label: '3D Surface', value: '3d' },
+            { label: 'Heatmap', value: '2d' },
+            { label: '3D surface', value: '3d' },
           ]}
           value={show3D ? '3d' : '2d'}
           onChange={(v) => setShow3D(v === '3d')}
@@ -87,9 +87,10 @@ export default function WignerCatState({}: SimulationComponentProps) {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div>
             <SimulationLabel>
-              Re(alpha): {realAlpha.toFixed(2)}
+              Re(α): {realAlpha.toFixed(2)}
             </SimulationLabel>
             <Slider
+              aria-label="Real part of alpha"
               value={[realAlpha]}
               onValueChange={(val) => setRealAlpha(val[0])}
               min={0}
@@ -100,9 +101,10 @@ export default function WignerCatState({}: SimulationComponentProps) {
           </div>
           <div>
             <SimulationLabel>
-              Im(alpha): {imagAlpha.toFixed(2)}
+              Im(α): {imagAlpha.toFixed(2)}
             </SimulationLabel>
             <Slider
+              aria-label="Imaginary part of alpha"
               value={[imagAlpha]}
               onValueChange={(val) => setImagAlpha(val[0])}
               min={-3}
@@ -113,9 +115,10 @@ export default function WignerCatState({}: SimulationComponentProps) {
           </div>
           <div>
             <SimulationLabel>
-              Phi: {(phi * 180 / Math.PI).toFixed(0)} deg ({catType})
+              Φ = {(phi * 180 / Math.PI).toFixed(0)}° ({catType})
             </SimulationLabel>
             <Slider
+              aria-label="Relative phase"
               value={[phi]}
               onValueChange={(val) => setPhi(val[0])}
               min={0}
@@ -128,54 +131,7 @@ export default function WignerCatState({}: SimulationComponentProps) {
       </SimulationConfig>
 
       <SimulationMain>
-        {!show3D ? (
-          <CanvasHeatmap
-            data={[
-              {
-                z: W,
-                x: xvec,
-                y: pvec,
-                type: 'heatmap',
-                colorscale: 'RdBu',
-                colorbar: { title: { text: 'W(q, p)' } },
-              },
-            ]}
-            layout={{
-              title: { text: `Cat State W(q, p)` },
-              xaxis: {
-                title: { text: 'q' },
-              },
-              yaxis: {
-                title: { text: 'p' },
-                scaleanchor: 'x',
-              },
-              height: 500,
-              margin: { t: 40, r: 20, b: 50, l: 50 },
-            }}
-            style={{ width: '100%', height: '500px' }}
-          />
-        ) : (
-          <CanvasHeatmap
-            data={[
-              {
-                z: W,
-                x: xvec,
-                y: pvec,
-                type: 'heatmap',
-                colorscale: 'RdBu',
-                colorbar: { title: { text: 'W(q,p)' } },
-              },
-            ]}
-            layout={{
-              title: { text: `Cat State W(q, p) - 3D` },
-              xaxis: { title: { text: 'q' } },
-              yaxis: { title: { text: 'p' } },
-              height: 500,
-              margin: { t: 40, r: 20, b: 50, l: 50 },
-            }}
-            style={{ width: '100%', height: '500px' }}
-          />
-        )}
+        <WignerPlot x={xvec} y={pvec} z={W} surface={show3D} />
       </SimulationMain>
     </SimulationPanel>
   );

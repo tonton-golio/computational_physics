@@ -10,7 +10,7 @@ const Slider = React.forwardRef<
   <SliderPrimitive.Root
     ref={ref}
     className={cn(
-      "group relative flex w-full touch-none select-none items-center min-h-8",
+      "group relative flex w-full touch-none select-none items-center cursor-pointer min-h-10",
       className
     )}
     {...props}

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from 'react';
+import { useState, useMemo } from 'react';
 import { CanvasChart } from '@/components/ui/canvas-chart';
 import { Slider } from '@/components/ui/slider';
 import { SimulationPanel, SimulationConfig, SimulationLabel } from '@/components/ui/simulation-panel';
@@ -9,7 +9,7 @@ import type { SimulationComponentProps } from '@/shared/types/simulation';
 
 // Box-Muller transform for generating normal random variables
 function boxMuller(): number {
-  const u1 = Math.random();
+  const u1 = 1 - Math.random();
   const u2 = Math.random();
   return Math.sqrt(-2 * Math.log(u1)) * Math.cos(2 * Math.PI * u2);
 }
@@ -18,13 +18,10 @@ export default function RegressionAnalysis({}: SimulationComponentProps) {
   const [mean, setMean] = useState(0);
   const [stdDev, setStdDev] = useState(1);
   const [numSamples, setNumSamples] = useState(1000);
-  const [samples, setSamples] = useState<number[]>([]);
-
-  // Generate samples when parameters change
-  useEffect(() => {
-    const newSamples = Array.from({ length: numSamples }, () => mean + stdDev * boxMuller());
-    setSamples(newSamples);
-  }, [mean, stdDev, numSamples]);
+  const samples = useMemo(
+    () => Array.from({ length: numSamples }, () => mean + stdDev * boxMuller()),
+    [mean, stdDev, numSamples],
+  );
 
   // Calculate theoretical normal PDF
   const xMin = mean - 4 * stdDev;
@@ -47,7 +44,7 @@ export default function RegressionAnalysis({}: SimulationComponentProps) {
       nbinsx: 50,
       name: 'Sample Histogram',
       opacity: 0.7,
-      marker: { color: '#007bff' },
+      marker: { color: '#309b93' },
       histnorm: 'probability density' as const,
     },
     {
@@ -55,17 +52,17 @@ export default function RegressionAnalysis({}: SimulationComponentProps) {
       y: pdfValues,
       type: 'scatter' as const,
       mode: 'lines' as const,
-      name: `Normal PDF (mu=${mean.toFixed(1)}, sigma=${stdDev.toFixed(1)})`,
-      line: { color: 'red', width: 2 },
+      name: `Normal PDF (μ=${mean.toFixed(1)}, σ=${stdDev.toFixed(1)})`,
+      line: { color: '#e78240', width: 2 },
     },
   ];
 
   return (
-    <SimulationPanel title="Interactive Normal Distribution Simulation" caption="Adjust the mean and standard deviation to see how the theoretical normal distribution (red line) fits the histogram of randomly generated samples.">
+    <SimulationPanel title="Normal distribution">
       <SimulationConfig>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div>
-            <SimulationLabel>Mean (mu): {mean.toFixed(1)}</SimulationLabel>
+            <SimulationLabel>Mean μ: {mean.toFixed(1)}</SimulationLabel>
             <Slider
               min={-3}
               max={3}
@@ -76,7 +73,7 @@ export default function RegressionAnalysis({}: SimulationComponentProps) {
             />
           </div>
           <div>
-            <SimulationLabel>Standard Deviation (sigma): {stdDev.toFixed(1)}</SimulationLabel>
+            <SimulationLabel>Standard deviation σ: {stdDev.toFixed(1)}</SimulationLabel>
             <Slider
               min={0.1}
               max={3}

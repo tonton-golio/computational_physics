@@ -2,11 +2,9 @@
 
 ## Photon correlations
 
-Sources with the same first-order coherence can produce different counting statistics. Coincidences between two detectors reveal whether photons tend to arrive together or apart.
+Photon coincidences distinguish bunching from antibunching even when sources share the same first-order coherence.
 
-That's what the second-order correlation function measures.
-
-## $g^{(2)}(0)$: the one number that classifies everything
+## $g^{(2)}(0)$: photon correlations at zero delay
 
 $$
 g^{(2)}(\tau) = \frac{\langle\hat{a}^\dag\hat{a}^\dag\hat{a}\hat{a}\rangle}{\langle\hat{a}^\dag\hat{a}\rangle^2}
@@ -59,13 +57,13 @@ $$
 
 For thermal light, $g^{(n)}(0) = n!$, while for coherent light, $g^{(n)}(0) = 1$ for all $n$. These provide increasingly stringent tests of non-classicality.
 
-## Big Ideas
+## Key results
 
 * $g^{(2)}(0)$ is the single most powerful number for classifying light: $= 1$ coherent, $= 2$ thermal, $< 1$ non-classical, $= 0$ single photon.
 * Any measurement giving $g^{(2)}(0) < 1$ is direct proof that quantum mechanics is needed.
 * Bunching is bosonic statistics, not photon-photon attraction. Antibunching is a single emitter that can't fire twice in a row.
 
-## Check Your Understanding
+## Questions
 
 1. A single two-level atom emits fluorescence with $g^{(2)}(0) = 0$. Why can't it emit two photons at once, and what does this tell you about the statistics right after a detection event?
 2. The Mandel Q parameter is zero for coherent, positive for thermal, and $-1$ for number states. Interpret the sign: are the photon arrivals more or less "regular" than random Poissonian events?

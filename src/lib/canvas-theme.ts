@@ -11,7 +11,7 @@ export interface CanvasTheme {
   fontAnnotation: string;
 }
 
-const FONT_STACK = 'ui-monospace, SFMono-Regular, Menlo, monospace';
+const FONT_STACK = 'system-ui, -apple-system, sans-serif';
 
 export const DARK_THEME: CanvasTheme = {
   bg: '#172321',
@@ -20,10 +20,10 @@ export const DARK_THEME: CanvasTheme = {
   text: '#c0d0c5',
   textStrong: '#edf3ea',
   legendBg: 'rgba(23,35,33,0.85)',
-  font: `11px ${FONT_STACK}`,
-  fontTitle: `13px ${FONT_STACK}`,
-  fontSmall: `10px ${FONT_STACK}`,
-  fontAnnotation: `9px ${FONT_STACK}`,
+  font: `500 13px ${FONT_STACK}`,
+  fontTitle: `600 14px ${FONT_STACK}`,
+  fontSmall: `11px ${FONT_STACK}`,
+  fontAnnotation: `11px ${FONT_STACK}`,
 };
 
 export const LIGHT_THEME: CanvasTheme = {
@@ -33,10 +33,10 @@ export const LIGHT_THEME: CanvasTheme = {
   text: '#405750',
   textStrong: '#192e29',
   legendBg: 'rgba(255,254,249,0.9)',
-  font: `11px ${FONT_STACK}`,
-  fontTitle: `13px ${FONT_STACK}`,
-  fontSmall: `10px ${FONT_STACK}`,
-  fontAnnotation: `9px ${FONT_STACK}`,
+  font: `500 13px ${FONT_STACK}`,
+  fontTitle: `600 14px ${FONT_STACK}`,
+  fontSmall: `11px ${FONT_STACK}`,
+  fontAnnotation: `11px ${FONT_STACK}`,
 };
 
 export function getCanvasTheme(): CanvasTheme {

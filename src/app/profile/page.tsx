@@ -4,7 +4,7 @@ import { ProfileActions } from "./ProfileActions";
 import { SuggestionsTable } from "./SuggestionsTable";
 
 export const metadata = {
-  title: "Profile | Koala Brain",
+  title: "Profile",
 };
 
 export default async function ProfilePage() {
@@ -30,7 +30,7 @@ export default async function ProfilePage() {
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-12">
-      {/* User info */}
+      <h1 className="page-title">Profile</h1>
       <div className="flex items-center gap-4">
         {avatarUrl ? (
           /* eslint-disable-next-line @next/next/no-img-element */
@@ -41,7 +41,7 @@ export default async function ProfilePage() {
             referrerPolicy="no-referrer"
           />
         ) : (
-          <span className="flex h-14 w-14 items-center justify-center rounded-full bg-[var(--accent)] text-xl font-bold text-white">
+          <span className="flex h-14 w-14 items-center justify-center rounded-full bg-[var(--accent)] text-xl font-bold text-[var(--accent-ink)]">
             {initial}
           </span>
         )}
@@ -74,7 +74,7 @@ export default async function ProfilePage() {
 
       {allSuggestions.length === 0 ? (
         <p className="mt-3 text-sm text-[var(--text-muted)]">
-          No suggestions yet. Use the suggestion box at the bottom of any page.
+          Send a suggestion from the footer of any page.
         </p>
       ) : (
         <SuggestionsTable suggestions={allSuggestions} />

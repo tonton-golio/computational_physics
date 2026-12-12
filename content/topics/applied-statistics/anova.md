@@ -1,6 +1,6 @@
 # Analysis of Variance (ANOVA)
 
-Your fertilizer worked... or did it? You tested three fertilizers on three fields, and the yields look different. But fields vary naturally -- soil, sun, drainage. So the real question isn't "are the numbers different?" (they always are). It's "are they *more* different than noise alone would produce?"
+How large are differences between group means compared with variation within groups? Analysis of variance (ANOVA) separates these contributions.
 
 ## The Idea Behind ANOVA
 
@@ -73,18 +73,14 @@ Now you can compare groups. But what happens when data has natural grouping you 
 
 > **Challenge.** Explain the F-statistic using signal-to-noise. The signal is how different the group averages are; the noise is how much individuals scatter within groups. Big signal relative to noise = something real. One minute.
 
-## Big Ideas
+## Key results
 
 * ANOVA tests whether between-group variance exceeds what you'd expect from within-group variance. The name describes the method, not the question.
 * Multiple t-tests inflate false positives: 10 comparisons at $\alpha = 0.05$ gives ~40% chance of a false hit.
 * The interaction in two-way ANOVA often contains the most interesting science.
 * Kruskal-Wallis handles non-normal data by working with ranks -- trading some power for broader applicability.
 
-## What Comes Next
-
-ANOVA tells you which groups differ. But what happens when your data has nested structure -- students in classrooms in schools? Treating all observations as independent inflates sample sizes and produces false discoveries. Random effects models fix this by partitioning variability across hierarchy levels.
-
-## Check Your Understanding
+## Questions
 
 1. You test four fertilizers with six pairwise t-tests. Why is this problematic? What should you do instead?
 2. One-way ANOVA: $F = 2.1$, $k = 4$, $N = 40$. What degrees of freedom do you need? How would you assess significance?

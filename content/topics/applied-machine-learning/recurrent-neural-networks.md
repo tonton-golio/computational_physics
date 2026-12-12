@@ -1,6 +1,6 @@
 # Recurrent Neural Networks (Extension)
 
-A recurrent network updates a hidden state at each time step. The state carries information forward, while training sends gradients backward through the same sequence of updates.
+A recurrent network carries a hidden state forward through time. Training propagates gradients backward through the same updates.
 
 ## Core recurrence
 

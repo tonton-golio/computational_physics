@@ -2,7 +2,7 @@
 
 ## Approximating a field on a mesh
 
-To calculate deformation in a glacier valley, divide the irregular domain into elements. Approximate the displacement with basis functions on each element and enforce the governing equations in weak form.
+Divide a glacier valley into elements, approximate displacement with local basis functions and enforce the equations in weak form.
 
 ## The Approximation
 
@@ -54,18 +54,14 @@ The simulation below solves a 1D bar fixed at one end under a uniform load. Watc
 
 [[simulation fem-1d-bar-sim]]
 
-## Big Ideas
+## Key results
 
 * FEM approximates the solution itself (as local basis functions), not the derivatives -- this gives it flexibility with irregular geometries that finite differences can't match.
 * Galerkin's method: require the residual to be orthogonal to every basis function. $N$ equations for $N$ unknowns.
 * Sparsity is the killer feature: each basis function is local, so the stiffness matrix is almost all zeros and huge systems stay tractable.
 * Nature minimizes energy; FEM finds the best approximation within the element space -- a projection onto a finite-dimensional subspace.
 
-## What Comes Next
-
-We have the theory. Now we get our hands dirty with actual computation -- setting up and solving FEM problems in Python.
-
-## Check Your Understanding
+## Questions
 
 1. In Galerkin, we require $\int r^N \phi_i \, dx = 0$ for every basis function. Why is orthogonality the right condition?
 2. FEM produces a sparse stiffness matrix. Why? Which entries of $\mathbf{K}_{ij}$ are nonzero?

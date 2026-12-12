@@ -1,5 +1,7 @@
 "use client";
 
+import { setupCanvasDpi } from '@/lib/canvas-utils';
+
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Slider } from '@/components/ui/slider';
 import { SimulationPanel, SimulationSettings, SimulationConfig, SimulationLabel } from '@/components/ui/simulation-panel';
@@ -85,12 +87,9 @@ export default function RnnMemoryHighway({}: SimulationComponentProps): React.Re
       showHighway: boolean,
     ) => {
       if (!canvas) return;
-      const ctx = canvas.getContext('2d');
+      const W = 700, H = 120;
+      const ctx = setupCanvasDpi(canvas, W, H);
       if (!ctx) return;
-
-      const W = canvas.width;
-      const H = canvas.height;
-      ctx.clearRect(0, 0, W, H);
 
       const n = states.length;
       const cellW = Math.min(50, (W - 40) / n);
@@ -216,14 +215,14 @@ export default function RnnMemoryHighway({}: SimulationComponentProps): React.Re
             ref={rnnCanvasRef}
             width={700}
             height={120}
-            className="w-full rounded-lg bg-[var(--surface-2,#27272a)]"
+            className="w-full rounded-lg bg-[#142638]"
             style={{ maxWidth: 700 }}
           />
           <canvas
             ref={lstmCanvasRef}
             width={700}
             height={120}
-            className="w-full rounded-lg bg-[var(--surface-2,#27272a)]"
+            className="w-full rounded-lg bg-[#142638]"
             style={{ maxWidth: 700 }}
           />
         </div>

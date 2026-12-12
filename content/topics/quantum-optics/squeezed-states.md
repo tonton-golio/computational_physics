@@ -2,7 +2,7 @@
 
 ## Quadrature noise
 
-A squeezed state has less variance than the vacuum in one quadrature and more in its conjugate quadrature. Its uncertainty product still obeys the Heisenberg bound.
+Squeezing reduces noise below the vacuum level in one quadrature while increasing it in the conjugate quadrature.
 
 ## The squeezing operator
 
@@ -24,7 +24,7 @@ One direction gets quieter, the other gets louder. In decibels: squeezing of $r$
 
 ## Photon statistics: only even numbers
 
-Here's a surprise. The squeezed vacuum contains **only even photon numbers**:
+The squeezed vacuum contains **only even photon numbers**.
 
 $$
 \Ket{\xi} = \frac{1}{\sqrt{\cosh r}}\sum_{n=0}^\infty \frac{(-e^{i\theta}\tanh r)^n\sqrt{(2n)!}}{2^n\,n!}\Ket{2n}
@@ -83,14 +83,14 @@ Both vanish as $r \to \infty$ -- that's the original EPR state. The Duan criteri
 
 [[simulation tmsv-entanglement]]
 
-## Big Ideas
+## Key results
 
 * Squeezed states redistribute quantum noise: one quadrature drops below vacuum while the other inflates, always satisfying $\Delta X \cdot \Delta P \ge 1/4$.
 * The squeezing operator creates photons in pairs -- that's why squeezed vacuum has only even photon numbers.
 * Parametric down-conversion is the workhorse: a nonlinear crystal breaks pump photons into pairs, and that pairwise creation *is* the squeezing Hamiltonian.
 * Two-mode squeezing creates EPR-type entanglement: individually thermal, jointly correlated beyond any classical limit.
 
-## Check Your Understanding
+## Questions
 
 1. Use the Bogoliubov transformation $\hat{S}^\dag\hat{a}\hat{S} = \hat{a}\cosh r - \hat{a}^\dag e^{i\theta}\sinh r$ to show that $\langle\hat{n}\rangle = \sinh^2 r$ for squeezed vacuum. Why does the vacuum acquire photons after squeezing?
 2. Reducing intensity noise necessarily inflates phase variance and vice versa. Why?

@@ -18,7 +18,7 @@ export function CollapsibleTopicLayout({ sidebar, children }: CollapsibleTopicLa
         <button
           type="button"
           onClick={() => setMobileOpen((prev) => !prev)}
-          className="flex w-full items-center justify-between rounded-md border border-[var(--border-strong)] bg-[var(--surface-1)] px-3 py-2 text-xs font-semibold uppercase tracking-wide text-[var(--text-muted)] transition hover:border-[var(--accent)] hover:text-[var(--accent)]"
+          className="flex w-full items-center justify-between rounded-md border border-[var(--border-strong)] bg-[var(--surface-1)] px-3 py-3 text-sm font-semibold text-[var(--text-muted)] transition hover:border-[var(--accent)] hover:text-[var(--accent)]"
           aria-expanded={mobileOpen}
         >
           Lessons

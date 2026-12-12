@@ -2,7 +2,7 @@
 
 ## Beam splitter transformations
 
-A lossless beam splitter mixes two incoming modes into two outgoing modes. The relative phases of the reflected and transmitted amplitudes determine the interference.
+A lossless beam splitter mixes two modes. Relative phases determine how the reflected and transmitted amplitudes interfere.
 
 Quantum mechanically, a lossless beam splitter transforms the input mode operators as:
 
@@ -74,14 +74,14 @@ Double your photons, *double* your precision. Strategies include:
 * **NOON states** $\Ket{N,0} + \Ket{0,N}$: Heisenberg-limited but fragile.
 * **Twin-Fock states** $\Ket{N,N}$: more robust against losses.
 
-## Big Ideas
+## Key results
 
 * A single photon at a beam splitter never splits: one detector clicks, never both. That's proof of quantization.
 * The Hong-Ou-Mandel effect: two indistinguishable photons always exit together. Zero coincidences. No classical explanation.
 * Homodyne detection projects onto a quadrature; rotating the LO phase enables full state tomography.
 * The shot-noise limit $1/\sqrt{\bar{n}}$ is not fundamental -- squeezing or entanglement can breach it, approaching the Heisenberg limit $1/\bar{n}$.
 
-## Check Your Understanding
+## Questions
 
 1. Why can't you measure $\hat{X}$ and $\hat{P}$ simultaneously with a single homodyne setup?
 2. What kind of quantum state achieves Heisenberg-limited sensitivity? Why do entangled photons beat independent ones?

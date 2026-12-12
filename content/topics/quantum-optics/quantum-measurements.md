@@ -2,7 +2,7 @@
 
 ## Probabilities and conditional states
 
-A measurement model predicts both the probability of a detector outcome and the state conditioned on observing it.
+A measurement model predicts outcome probabilities and the state conditioned on each outcome.
 
 ## The measurement formalism
 
@@ -64,14 +64,14 @@ $$
 
 This comes from the trade-off between measurement imprecision (not enough photons to see clearly) and radiation-pressure back-action (too many photons kick the mirror). Beating the SQL requires correlating these two noise sources -- achievable with squeezed light or back-action evasion techniques.
 
-## Big Ideas
+## Key results
 
 * Every detection event changes the quantum state. The post-measurement state matters as much as the outcome probability.
 * POVMs capture realistic detectors: threshold detectors, homodyne, heterodyne -- each corresponds to different POVM elements.
 * Quantum state tomography reconstructs the full density matrix from quadrature histograms via the inverse Radon transform -- same math as CT scanning.
 * Back-action is unavoidable: learning about $\hat{X}$ disturbs $\hat{P}$. Beating the SQL requires correlating the disturbance, not eliminating it.
 
-## Check Your Understanding
+## Questions
 
 1. A threshold detector can't distinguish $\Ket{1}$ from $\Ket{10}$. What information is lost compared to a PNR detector, and why does this matter for Wigner function reconstruction?
 2. Homodyne tomography uses the inverse Radon transform. How many phase angles do you need in principle, and what limits precision in practice?

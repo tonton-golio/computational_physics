@@ -1,6 +1,6 @@
 # Percolation
 
-Occupy each site of a lattice independently with probability $p$. Neighboring occupied sites form clusters. At low density a path soon runs into an empty site. At high density a single connected cluster can span the sample.
+Occupy each lattice site independently with probability $p$. As the density rises, neighboring sites can form a cluster spanning the sample.
 
 ## Site percolation
 

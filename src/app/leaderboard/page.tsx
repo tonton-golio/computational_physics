@@ -1,7 +1,7 @@
 import { createClient } from "@/infra/supabase/server";
 
 export const metadata = {
-  title: "Leaderboard | Koala Brain",
+  title: "Leaderboard",
 };
 
 type LeaderboardEntry = {
@@ -19,16 +19,16 @@ export default async function LeaderboardPage() {
 
   return (
     <div className="mx-auto max-w-2xl px-4 py-12">
-      <h1 className="text-2xl font-semibold text-[var(--text-strong)]">
+      <h1 className="page-title">
         Leaderboard
       </h1>
       <p className="mt-1 text-sm text-[var(--text-muted)]">
-        Users ranked by implemented suggestions
+        Contributors ranked by suggestions put into practice.
       </p>
 
       {entries.length === 0 ? (
         <p className="mt-8 text-sm text-[var(--text-muted)]">
-          No implemented suggestions yet. Be the first!
+          Contributors appear here once a suggestion goes live.
         </p>
       ) : (
         <ol className="mt-8 space-y-2">

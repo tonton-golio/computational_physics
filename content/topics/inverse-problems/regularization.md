@@ -1,6 +1,6 @@
 # Regularization
 
-Several density profiles can fit the same noisy measurements. **Regularization** adds a penalty, such as the squared gradient of the profile, to express a preference among the possible fits.
+Several density profiles can fit noisy data. **Regularization** can favor smoother profiles by penalizing squared gradients.
 
 ## The Setup
 
@@ -29,7 +29,7 @@ Plot these against each other in log-log space. You get an L-shaped curve. On on
 
 This is the **L-curve method**, and it's pure gold. The data is screaming "fit me!" and the model norm is whispering "don't get crazy." The corner is where they shake hands.
 
-**Rule of thumb you can remember forever:** Sweep $\epsilon$ on a log scale. Plot the L-curve. Pick the corner — the simplest model that still fits the data within its noise level. Everything else is either drunk (overfitting noise) or dead (ignoring data).
+Sweep $\epsilon$ on a logarithmic grid. The corner of the L-curve is a candidate compromise. Check the residuals against the measurement uncertainties.
 
 ---
 
@@ -73,29 +73,19 @@ Here's the practical recipe:
 
 ---
 
-## The Drunk, the Sober, and the Dead
+## Regularization strength
 
-Here's a picture that will stay with you. Three regularization regimes, three personalities:
+**Weak penalty** ($\epsilon \approx 0$). Noise in poorly constrained directions can dominate the solution.
 
-**The Drunk** ($\epsilon \approx 0$). No regularization. The solution lurches through every data point, noise included — wild, oscillatory, physically absurd. It has memorized the measurement errors and mistaken them for geology. This is **overfitting**.
+**Intermediate penalty** (moderate $\epsilon$). Regularization suppresses unstable components at the cost of bias.
 
-**The Sober** ($\epsilon$ just right). The solution captures every real feature while ignoring the noise. Smooth where the Earth is smooth, sharp where the Earth is sharp. Clear-eyed. This is the answer you want.
-
-**The Dead** ($\epsilon$ huge). Too much regularization. The solution is flat, featureless, comatose — so terrified of complexity that it sees nothing at all. This is **underfitting**.
-
-Your entire job in regularization is finding the sober regime. Your whole job is to find the place where the party ends and the science begins.
+**Strong penalty** (large $\epsilon$). The penalty dominates the observations and can erase real features.
 
 ---
 
-## What Comes Next
+A penalty proportional to $\|\mathbf{m}\|^2$ corresponds to a centered isotropic Gaussian prior. Its strength $\epsilon$ controls the preference for small models.
 
-The Tikhonov formula gives you a solvable system, but it raises a nagging question: why exactly that penalty? Why $\|\mathbf{m}\|^2$ and not something else? The answer turns out to be deeply satisfying — the penalty term is a prior probability distribution in disguise. When you rewrite the regularized objective as a posterior probability, every choice of $\epsilon$ and every choice of penalty corresponds to a precise probabilistic statement about what you believe before seeing the data.
-
-That reframing — from optimization problem to inference problem — is what Bayesian inversion is about. Once you make the connection, regularization stops feeling like a trick and starts feeling like honest scientific reasoning.
-
-So the whole story is this: noise amplification isn't bad luck — it's the mathematical signature of an ill-conditioned problem, and regularization is how you fight back. The L-curve shows you the tug-of-war between data fit and model sanity. And the regularization parameter isn't a knob you fiddle with — it's where your beliefs about the world enter the computation.
-
-## Let's Make Sure You Really Got It
+## Questions
 1. Why does an ill-conditioned matrix $\mathbf{G}$ cause direct inversion to fail catastrophically when the data contains even a small amount of noise?
 2. If you sweep $\epsilon$ from very small to very large and plot the L-curve, describe qualitatively what you expect to see in the model $\hat{\mathbf{m}}$ at each extreme. What feature of the plot indicates the best compromise?
 3. Why does adding $\epsilon^2\mathbf{I}$ to $\mathbf{G}^T\mathbf{G}$ stabilize the inversion? What does this operation do to the eigenvalues of the matrix?

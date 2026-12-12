@@ -2,9 +2,7 @@
 
 ## What Makes Longitudinal Data Special
 
-Same subjects, measured repeatedly over time. You follow 200 patients for five years, measuring blood pressure every six months. Some drop out. Some miss visits. Now what?
-
-Two fundamental challenges:
+Measurements repeated on the same subjects are correlated. Irregular sampling and missing visits complicate estimates of change over time.
 
 * **Within-subject correlation**: a patient with high blood pressure in January probably still has it in March.
 * **Time structure**: today's measurement correlates more with yesterday's than with last month's.
@@ -92,18 +90,14 @@ When temporal patterns are the primary interest: **moving averages** smooth nois
 
 Throughout this course you've built a likelihood-based, frequentist toolkit. But there's a fundamentally different way to think about probability -- where it represents *belief* rather than long-run frequency, and you formally incorporate what you knew before seeing data. That's Bayesian statistics, next.
 
-## Big Ideas
+## Key results
 
 * Longitudinal data is grouped data with a time axis -- random effects handle it once you account for within-subject correlation and time ordering.
 * The *mechanism* of missingness (MCAR, MAR, MNAR) determines which analyses are valid. This is not optional to think about.
 * Correlation structure is a modeling decision, not a default setting -- inform it with data and evaluate with information criteria.
 * Repeated measures ANOVA is a special case of LMMs that requires complete, equally-spaced data. LMMs handle messy reality.
 
-## What Comes Next
-
-You've built a frequentist toolkit: distributions, likelihood, chi-square, tests, ANOVA, design, mixed models, longitudinal analysis. All treat probability as long-run frequency. Bayesian statistics offers a complementary view: probability as degree of belief. Start with what you knew, update with the likelihood, get a posterior. The likelihood you've been using since PDFs is the bridge -- same engine, different direction.
-
-## Check Your Understanding
+## Questions
 
 1. A patient drops out because their condition worsens. MCAR, MAR, or MNAR? What are the consequences for a linear mixed model?
 2. Compound symmetry vs. AR(1): what does each assume? Give a real-world example where each is appropriate.

@@ -138,6 +138,13 @@ describe("markdownToHtml", () => {
     expect(html).toContain("<blockquote>");
   });
 
+  it("keeps emphasis and table syntax out of equation markup", () => {
+    const { html } = markdownToHtml("| Fixed point | $|x^* - y^*|$ |", noKatex);
+    expect(html).toContain("|x^* - y^*|");
+    expect(html).not.toContain("<em>");
+    expect(html.match(/<th /g)).toHaveLength(2);
+  });
+
   describe("horizontal rule", () => {
     it("converts --- to <hr>", () => {
       const { html } = markdownToHtml("---", noKatex);

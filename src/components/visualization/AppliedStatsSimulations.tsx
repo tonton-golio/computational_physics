@@ -1,4 +1,4 @@
-"use client";
+'use client';
 
 import React, { useState, useMemo } from 'react';
 import { CanvasChart } from '@/components/ui/canvas-chart';
@@ -25,10 +25,16 @@ import PriorInfluence from './applied-statistics/PriorInfluence';
 import ProfileLikelihood from './applied-statistics/ProfileLikelihood';
 import OverfittingCarousel from './applied-statistics/OverfittingCarousel';
 import ROCLive from './applied-statistics/ROCLive';
+import {
+  SimulationPanel,
+  SimulationConfig,
+  SimulationResults,
+  SimulationLabel,
+} from '@/components/ui/simulation-panel';
+import { SimulationMain } from '@/components/ui/simulation-main';
 import { Slider } from '@/components/ui/slider';
 import { mean, variance, randUniform } from '@/lib/stats-helpers';
 import type { SimulationComponentProps } from '@/shared/types/simulation';
-
 
 // Central Limit Theorem Simulation
 function CentralLimitTheoremSim() {
@@ -47,110 +53,109 @@ function CentralLimitTheoremSim() {
     return samples;
   }, [sampleSize, numSamples]);
 
-  const histData = data.length > 0 ? data : [];
-  const hist = histData.length > 0 ? {
-    x: histData,
-    type: 'histogram',
-    nbinsx: 50,
-    name: 'Sample Means'
-  } : null;
-
   return (
-    <div className="w-full bg-[var(--surface-1)] rounded-lg p-6 mb-8">
-      <h3 className="text-xl font-semibold mb-4 text-[var(--text-strong)]">Central Limit Theorem</h3>
-      <div className="grid grid-cols-2 gap-4 mb-4">
+    <SimulationPanel
+      title="Central limit theorem"
+      caption="Each sample contains n independent uniform draws between 0 and 1."
+    >
+      <SimulationConfig>
         <div>
-          <label className="text-[var(--text-strong)]">Sample Size: {sampleSize}</label>
+          <SimulationLabel>Sample size n = {sampleSize}</SimulationLabel>
           <Slider
+            aria-label="Sample size"
             min={1}
             max={100}
             step={1}
             value={[sampleSize]}
             onValueChange={([v]) => setSampleSize(v)}
-            className="w-full"
           />
         </div>
         <div>
-          <label className="text-[var(--text-strong)]">Number of Samples: {numSamples}</label>
+          <SimulationLabel>Samples · {numSamples}</SimulationLabel>
           <Slider
+            aria-label="Number of samples"
             min={100}
             max={1000}
             step={50}
             value={[numSamples]}
             onValueChange={([v]) => setNumSamples(v)}
-            className="w-full"
           />
         </div>
-      </div>
-      <CanvasChart
-        data={hist ? [hist as any] : []}
-        layout={{
-          title: { text: `Distribution of Sample Means (n=${sampleSize})` },
-          xaxis: { title: { text: 'Sample Mean' } },
-          yaxis: { title: { text: 'Frequency' } },
-          height: 400,
-        }}
-      />
-    </div>
+      </SimulationConfig>
+      <SimulationMain>
+        <CanvasChart
+          data={[{ type: 'histogram', x: data, nbinsx: 40 }]}
+          layout={{
+            xaxis: { title: 'Sample mean', range: [0, 1] },
+            yaxis: { title: 'Frequency' },
+          }}
+        />
+      </SimulationMain>
+      <SimulationResults>
+        <p>
+          Standard deviation of the means · {Math.sqrt(variance(data)).toFixed(3)} observed,{' '}
+          {Math.sqrt(1 / (12 * sampleSize)).toFixed(3)} predicted
+        </p>
+      </SimulationResults>
+    </SimulationPanel>
   );
 }
 
-// Hypothesis Testing Simulation
 function HypothesisTestingSim() {
-  const [group1, setGroup1] = useState('1,2,3,4,5');
-  const [group2, setGroup2] = useState('2,3,4,5,6');
-  const { tStat, meanDiff } = useMemo(() => {
-    try {
-      const g1 = group1.split(',').map(Number);
-      const g2 = group2.split(',').map(Number);
-      if (g1.some(isNaN) || g2.some(isNaN)) return { tStat: 0, meanDiff: 0 };
-
-      const mean1 = mean(g1);
-      const mean2 = mean(g2);
-      const var1 = variance(g1);
-      const var2 = variance(g2);
-      const n1 = g1.length;
-      const n2 = g2.length;
-
-      const pooledVar = ((n1 - 1) * var1 + (n2 - 1) * var2) / (n1 + n2 - 2);
-      const se = Math.sqrt(pooledVar * (1/n1 + 1/n2));
-      const t = (mean1 - mean2) / se;
-
-      return { tStat: t, meanDiff: mean1 - mean2 };
-    } catch {
-      return { tStat: 0, meanDiff: 0 };
-    }
-  }, [group1, group2]);
+  const [values, setValues] = useState(['1, 2, 3, 4, 5', '2, 3, 4, 5, 6']);
+  const groups = values.map((value) => value.split(',').map((part) => (part.trim() ? Number(part) : NaN)));
+  const valid = groups.every((group) => group.length >= 2 && group.every(Number.isFinite));
+  const [a, b] = groups;
+  const df = a.length + b.length - 2;
+  const difference = mean(a) - mean(b);
+  const pooled = ((a.length - 1) * variance(a) + (b.length - 1) * variance(b)) / df;
+  const se = Math.sqrt(pooled * (1 / a.length + 1 / b.length));
 
   return (
-    <div className="w-full bg-[var(--surface-1)] rounded-lg p-6 mb-8">
-      <h3 className="text-xl font-semibold mb-4 text-[var(--text-strong)]">Hypothesis Testing (Two-Sample t-Test)</h3>
-      <div className="grid grid-cols-2 gap-4 mb-4">
-        <div>
-          <label className="text-[var(--text-strong)]">Group 1 (comma-separated):</label>
-          <input
-            type="text"
-            value={group1}
-            onChange={(e) => setGroup1(e.target.value)}
-            className="w-full p-2 bg-[var(--surface-2)] border border-[var(--border-strong)] rounded text-[var(--text-strong)]"
+    <SimulationPanel
+      title="Two-sample t-test"
+      caption="Enter independent samples with equal population variance. Separate values with commas."
+    >
+      <SimulationConfig>
+        {values.map((value, i) => (
+          <label key={i} className="flex-1 min-w-36">
+            Group {i + 1}
+            <input
+              type="text"
+              value={value}
+              onChange={(event) => setValues(values.map((old, j) => (i === j ? event.target.value : old)))}
+              className="mt-1 w-full p-2 bg-[var(--surface-2)] border border-[var(--border-strong)] rounded"
+            />
+          </label>
+        ))}
+      </SimulationConfig>
+      {valid && (
+        <SimulationMain>
+          <CanvasChart
+            data={groups.map((x, i) => ({
+              mode: 'markers',
+              x,
+              y: x.map(() => i + 1),
+              marker: { size: 11 },
+            }))}
+            layout={{
+              height: 210,
+              xaxis: { title: 'Observation' },
+              yaxis: { tickvals: [1, 2], ticktext: ['Group 1', 'Group 2'], range: [0.5, 2.5] },
+            }}
           />
-        </div>
-        <div>
-          <label className="text-[var(--text-strong)]">Group 2 (comma-separated):</label>
-          <input
-            type="text"
-            value={group2}
-            onChange={(e) => setGroup2(e.target.value)}
-            className="w-full p-2 bg-[var(--surface-2)] border border-[var(--border-strong)] rounded text-[var(--text-strong)]"
-          />
-        </div>
-      </div>
-      <div className="mb-4 text-[var(--text-muted)]">
-        <p>t-statistic: {tStat.toFixed(3)}</p>
-        <p>Mean difference: {meanDiff.toFixed(3)}</p>
-        <p>Note: For significance, |t| {'>'} 2 suggests difference (approx.)</p>
-      </div>
-    </div>
+        </SimulationMain>
+      )}
+      <SimulationResults>
+        <p role="status">
+          {!valid
+            ? 'Enter at least two numbers per group.'
+            : !Number.isFinite(difference / se)
+              ? 'The t-statistic is undefined for these samples.'
+              : `Mean difference ${difference.toFixed(3)} · SE ${se.toFixed(3)} · t(${df}) = ${(difference / se).toFixed(3)}`}
+        </p>
+      </SimulationResults>
+    </SimulationPanel>
   );
 }
 
@@ -184,4 +189,4 @@ export const APPLIED_STATS_SIMULATIONS: Record<string, React.ComponentType<Simul
 
 // ============ CO-LOCATED DESCRIPTIONS ============
 
-export { STATS_DESCRIPTIONS } from "@/lib/simulation-descriptions";
+export { STATS_DESCRIPTIONS } from '@/lib/simulation-descriptions';

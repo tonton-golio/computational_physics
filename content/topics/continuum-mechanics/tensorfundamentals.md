@@ -1,16 +1,12 @@
 # Tensor Fundamentals
 
-## The Ant on the Rubber Sheet
+## Directional strain
 
-Imagine you're an ant walking on a rubber sheet while someone stretches it -- pulling right, squeezing from above. The ground under your feet stretches one way and compresses another. How it deforms depends on *which direction you're facing*. That direction-dependent description of stretching and squeezing? That's a tensor.
+Stretch a sheet in one direction and compress it in another. A strain tensor describes how the extension depends on direction.
 
-A scalar tells you one number at each point. A vector gives you magnitude and direction. A tensor tells you something richer: how a quantity *changes depending on which direction you look*. We need tensors because forces inside a material aren't just big or small -- they act differently in different directions. A beam might be compressed vertically but stretched horizontally, all at the same point.
+## The Cauchy stress tensor
 
-Let's give these ideas precise names.
-
-## The Cauchy Stress Tensor -- Six Little Hands
-
-Picture cutting a tiny cube out of a stressed material. On each face, the surrounding material pushes and pulls. It's like having **six little hands** pressing and twisting every tiny cube inside the material.
+Consider a small cube inside a loaded material. The traction on each face depends on the face normal.
 
 The Cauchy stress tensor $\sigma$ captures all of this. In 3D, it's a $3 \times 3$ matrix:
 $$
@@ -26,7 +22,7 @@ $$
 
 The columns are **traction vectors**: force per unit area on each face. Units: Pascal ($\text{N/m}^2$).
 
-And here's the gorgeous part: if the torques didn't balance, the little cube would spin faster and faster forever. Angular momentum conservation forces the tensor to be symmetric: $\sigma = \sigma^T$. Only 6 independent components in 3D, not 9.
+In the absence of body couples, angular momentum balance implies $\sigma = \sigma^T$. Six independent components remain in three dimensions.
 
 In 2D and 1D, the tensor shrinks:
 $$
@@ -37,9 +33,9 @@ $$
 \sigma_{1D} = \sigma_{11}
 $$
 
-Here's a key insight: **normal and shear stresses are a matter of perspective**. They depend on your coordinate system. There always exists a special basis -- the eigenbasis -- where all shear stresses vanish. The stresses in that basis are the **principal stresses**, the purest description of the stress state at that point.
+**normal and shear stresses are a matter of perspective**. They depend on your coordinate system. There always exists a special basis -- the eigenbasis -- where all shear stresses vanish. The stresses in that basis are the **principal stresses**, the purest description of the stress state at that point.
 
-## The Stress Deviator -- Relative to What?
+## The Stress Deviator
 
 Sometimes you don't care about total stress -- you care about how it *deviates* from uniform pressure. Think about building a house. The materials were tested at atmospheric pressure. The house stands at atmospheric pressure. You want to know: how much *extra* stress does the structure experience?
 
@@ -65,7 +61,7 @@ $$
 
 The deviator is what matters for predicting *shape change* and *failure*. Uniform pressure changes volume but doesn't change shape -- it's the deviator that warps, bends, and eventually breaks things.
 
-## Invariants -- What Doesn't Change When You Rotate
+## Invariants
 
 The stress tensor looks different in different coordinate systems, but certain quantities stay the same no matter how you rotate. These **invariants** are the truly physical quantities.
 
@@ -96,7 +92,7 @@ $$
 $$
 exceeds the yield strength. Works regardless of your coordinates -- that's the power of invariants.
 
-## The Cauchy Strain Tensor -- Measuring Deformation
+## The Cauchy Strain Tensor
 
 We've described the *forces*. What about the *deformation*? Push on Rosie the Rubber Band -- how much does she actually stretch?
 
@@ -134,18 +130,14 @@ $$
 
 Strain tells you how the material *deforms*. Spin tells you how it *rotates*. Together, they give the complete first-order picture of motion. And here's the punchline: only the strain part does mechanical work.
 
-## Big Ideas
+## Key results
 
 * A tensor is a machine that converts one vector (a surface normal) into another (the force on that surface) -- and it works correctly in any coordinate system.
 * The stress tensor has only six independent components because angular momentum conservation forces symmetry.
 * The stress deviator isolates what actually changes shape; invariants like $J_2$ let you predict failure regardless of your coordinates.
 * Every velocity field splits cleanly into strain (deformation) and spin (rotation) -- only strain does work.
 
-## What Comes Next
-
-We have the language. Now let's use it. Next up: connecting stress and strain through Hooke's law, and seeing how real materials behave when you push on them.
-
-## Check Your Understanding
+## Questions
 
 1. Why must the stress tensor be symmetric? What physical catastrophe would occur if $\sigma_{12} \neq \sigma_{21}$?
 2. You rotate your coordinate system by 45 degrees. The stress tensor entries all change. Yet the von Mises stress $\sqrt{3J_2}$ stays the same. Why?

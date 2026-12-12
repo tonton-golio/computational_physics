@@ -2,11 +2,9 @@
 
 ## Flow through a constriction
 
-In steady incompressible flow through a pipe with impermeable walls, the same volume crosses each section per unit time. The mean speed rises where the cross section narrows.
+Steady incompressible flow conserves volume flux along a sealed pipe. Mean speed increases as the cross section narrows.
 
-*Why?* The same amount of water has to get through a smaller opening in the same time. That simple observation -- **what goes in must come out** -- is all the continuity equation is saying.
-
-## Ideal Flows -- The Simplest Starting Point
+## Ideal Flows
 
 Start with the most idealized fluid: **incompressible**, **inviscid**, and **irrotational**. Real fluids are never this perfect, but ideal flow gives surprisingly useful results.
 
@@ -21,7 +19,7 @@ Four equations, four unknowns ($v_x$, $v_y$, $v_z$, $p$). The system is closed.
 
 One striking consequence: pressure is *non-local*. Change it somewhere and it instantly adjusts everywhere. That's because incompressibility makes pressure waves travel at infinite speed (in reality, at the speed of sound -- very fast but not infinite).
 
-## Bernoulli's Theorem -- Energy Conservation Along a Streamline
+## Bernoulli's Theorem
 
 Back to the hose. The water speeds up when you pinch. Where does the kinetic energy come from? The pressure drops. This trade-off is **Bernoulli's theorem**.
 
@@ -44,7 +42,7 @@ $$
 
 In steady, irrotational flow, $\nabla H = 0$ everywhere -- $H$ is constant not just along streamlines but throughout the entire flow. That's the strongest Bernoulli.
 
-## Vorticity -- The Local Spin
+## Vorticity
 
 Imagine dropping a tiny ice skater into a flowing river. At some points the current is uniform and she glides straight. At other points the flow is faster on one side, and she starts to **spin**. That spin rate is the **vorticity**:
 $$
@@ -58,7 +56,7 @@ $$
 \frac{\partial \boldsymbol{\omega}}{\partial t} = \nabla \times (\mathbf{v} \times \boldsymbol{\omega})
 $$
 
-Here's the punchline: **if a flow starts irrotational, it stays irrotational** (for an ideal fluid). You need viscosity or boundaries to create vorticity. This is **Kelvin's circulation theorem**.
+**if a flow starts irrotational, it stays irrotational** (for an ideal fluid). You need viscosity or boundaries to create vorticity. This is **Kelvin's circulation theorem**.
 
 ## Circulation and Stokes' Theorem
 
@@ -69,17 +67,13 @@ $$
 
 Circulation is the "total spin" enclosed by a loop. Kelvin's theorem says that for an ideal fluid, circulation around a material loop is conserved. Vorticity isn't created or destroyed -- just transported and stretched.
 
-## Big Ideas
+## Key results
 
 * Bernoulli's theorem is energy conservation along a streamline: fast flow means low pressure, slow flow means high pressure. It explains garden hoses, airplane wings, and venturi meters.
 * Vorticity $\omega = \nabla \times \mathbf{v}$ measures local spin; Kelvin's theorem says it can't spontaneously appear in an ideal fluid.
 * Pressure in an incompressible fluid is non-local: it adjusts everywhere instantly.
 
-## What Comes Next
-
-Ideal flows can't explain why the water in your cup eventually stops spinning after you stir it. Real fluids have *viscosity* -- internal friction that dissipates energy. Next up: the Navier-Stokes equation.
-
-## Check Your Understanding
+## Questions
 
 1. Water flows through a pipe that narrows from diameter 4 cm to 2 cm. If the velocity in the wide section is 1 m/s, what is the velocity in the narrow section? What is the pressure difference? (Use Bernoulli and $\rho = 1000$ kg/m^3.)
 2. Bernoulli's function $H = \frac{1}{2}v^2 + gz + p/\rho$ is constant along a streamline in steady flow. Under what stronger condition is it constant throughout the entire flow field?

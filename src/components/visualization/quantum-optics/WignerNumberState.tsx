@@ -4,7 +4,7 @@ import { useState, useMemo } from 'react';
 import { Slider } from '@/components/ui/slider';
 import { SimulationPanel, SimulationSettings, SimulationConfig, SimulationLabel, SimulationToggle } from '@/components/ui/simulation-panel';
 import { SimulationMain } from '@/components/ui/simulation-main';
-import { CanvasHeatmap } from '@/components/ui/canvas-heatmap';
+import { WignerPlot } from './WignerPlot';
 import type { SimulationComponentProps } from '@/shared/types/simulation';
 
 
@@ -36,7 +36,7 @@ function laguerre(n: number, x: number): number {
  * where L_n is the n-th Laguerre polynomial.
  */
 export default function WignerNumberState({}: SimulationComponentProps) {
-  const [photonNumber, setPhotonNumber] = useState(0);
+  const [photonNumber, setPhotonNumber] = useState(3);
   const [show3D, setShow3D] = useState(false);
 
   const { xvec, pvec, W } = useMemo(() => {
@@ -64,12 +64,12 @@ export default function WignerNumberState({}: SimulationComponentProps) {
   }, [photonNumber]);
 
   return (
-    <SimulationPanel title="Number State (Fock State) Wigner Function" caption="|ψ⟩ = |n⟩. The Wigner function involves Laguerre polynomials and exhibits negativity for n ≥ 1, demonstrating non-classical behavior.">
+    <SimulationPanel title="Fock state" caption="The Wigner function of |n⟩ is rotationally symmetric. Its sign at the origin gives the photon-number parity.">
       <SimulationSettings>
         <SimulationToggle
           options={[
-            { label: '2D Contour', value: '2d' },
-            { label: '3D Surface', value: '3d' },
+            { label: 'Heatmap', value: '2d' },
+            { label: '3D surface', value: '3d' },
           ]}
           value={show3D ? '3d' : '2d'}
           onChange={(v) => setShow3D(v === '3d')}
@@ -82,7 +82,8 @@ export default function WignerNumberState({}: SimulationComponentProps) {
             Photon number n: {photonNumber}
           </SimulationLabel>
           <Slider
-            value={[photonNumber]}
+            aria-label="Photon number"
+              value={[photonNumber]}
             onValueChange={(val) => setPhotonNumber(Math.round(val[0]))}
             min={0}
             max={15}
@@ -93,54 +94,7 @@ export default function WignerNumberState({}: SimulationComponentProps) {
       </SimulationConfig>
 
       <SimulationMain>
-        {!show3D ? (
-          <CanvasHeatmap
-            data={[
-              {
-                z: W,
-                x: xvec,
-                y: pvec,
-                type: 'heatmap',
-                colorscale: 'RdBu',
-                colorbar: { title: { text: 'W(q, p)' } },
-              },
-            ]}
-            layout={{
-              title: { text: `Fock State |${photonNumber}> W(q, p)` },
-              xaxis: {
-                title: { text: 'q' },
-              },
-              yaxis: {
-                title: { text: 'p' },
-                scaleanchor: 'x',
-              },
-              height: 500,
-              margin: { t: 40, r: 20, b: 50, l: 50 },
-            }}
-            style={{ width: '100%', height: '500px' }}
-          />
-        ) : (
-          <CanvasHeatmap
-            data={[
-              {
-                z: W,
-                x: xvec,
-                y: pvec,
-                type: 'heatmap',
-                colorscale: 'RdBu',
-                colorbar: { title: { text: 'W(q,p)' } },
-              },
-            ]}
-            layout={{
-              title: { text: `Fock State |${photonNumber}> W(q, p) - 3D` },
-              xaxis: { title: { text: 'q' } },
-              yaxis: { title: { text: 'p' } },
-              height: 500,
-              margin: { t: 40, r: 20, b: 50, l: 50 },
-            }}
-            style={{ width: '100%', height: '500px' }}
-          />
-        )}
+        <WignerPlot x={xvec} y={pvec} z={W} surface={show3D} />
       </SimulationMain>
     </SimulationPanel>
   );

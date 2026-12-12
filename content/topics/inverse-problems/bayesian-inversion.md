@@ -1,6 +1,6 @@
 # Bayesian Inversion — Why Regularization Works
 
-In [regularization](./regularization), a penalty favors some models over others. Bayesian inference makes that preference explicit as a prior distribution and updates it with a likelihood for the measurements.
+A prior makes the preferences in [regularization](./regularization) explicit. The likelihood updates those preferences using the measurements.
 
 ## Regularization as a Gaussian Prior
 
@@ -58,7 +58,7 @@ When both the prior and the noise are Gaussian and the forward model is linear, 
 
 When everything is Gaussian, the MAP estimate and the posterior mean are the same number, and the covariance has a beautiful closed form — but the real point is this: regularization is just a prior in disguise. Set $\mathbf{C}_M = \epsilon^{-2}\mathbf{I}$ and $\mathbf{C}_D = \mathbf{I}$, and you recover the Tikhonov formula from the [regularization lesson](./regularization). The "regularization parameter" $\epsilon$ was the ratio of noise standard deviation to prior standard deviation all along.
 
-And here's the gorgeous part: the posterior covariance depends on $\mathbf{G}$, $\mathbf{C}_M$, and $\mathbf{C}_D$, but **not on the data** $\mathbf{d}$. The data shifts the posterior mean but doesn't change its shape. This means you can compute how uncertain your answer will be *before you collect a single measurement* — which is the foundation of experimental design. If two survey configurations give different posterior covariances, you can pick the one with smaller uncertainty and know you're making an optimal investment.
+The posterior covariance depends on $\mathbf{G}$, $\mathbf{C}_M$, and $\mathbf{C}_D$, but **not on the data** $\mathbf{d}$. The data shifts the posterior mean but doesn't change its shape. This means you can compute how uncertain your answer will be *before you collect a single measurement* — which is the foundation of experimental design. If two survey configurations give different posterior covariances, you can pick the one with smaller uncertainty and know you're making an optimal investment.
 
 ---
 
@@ -80,13 +80,9 @@ But before we sample — we need to scale up. When the model has millions of par
 
 So here's the takeaway: every regularization choice is secretly a prior — own that belief rather than hiding it in notation. Data covariance and model covariance encode everything you know before the inversion starts. And the MAP estimate is just one number extracted from a distribution. For linear-Gaussian problems, it's sufficient. For everything else, it's a starting point, not the answer.
 
-## What Comes Next
+Large linear inverse problems can use products with $\mathbf{G}$ and $\mathbf{G}^T$ instead of storing a dense normal matrix.
 
-Finding the peak of the posterior is tractable for Gaussian problems, but inverse problems in the real world are rarely that clean. The model might have a million parameters, making the closed-form Tikhonov matrix too large to even store in memory. The answer to this is iterative optimization: rather than solving the system in one shot, you walk toward the solution step by step, using only matrix-vector products with $\mathbf{G}$ and $\mathbf{G}^T$.
-
-These iterative strategies carry forward the same prior encoded by the regularization term, now expressed as gradient updates rather than a matrix inverse. Understanding how to apply them efficiently — and when to stop early as a form of implicit regularization — opens the door to the large-scale inversions that appear in seismology, climate science, and medical imaging.
-
-## Let's Make Sure You Really Got It
+## Questions
 1. Show explicitly why minimizing the Tikhonov objective $\|\mathbf{d} - \mathbf{Gm}\|^2 + \epsilon^2\|\mathbf{m}\|^2$ is equivalent to maximizing a posterior probability with a zero-mean Gaussian prior on $\mathbf{m}$ and Gaussian noise on $\mathbf{d}$. What assumptions are required?
 2. In the weighted formulation, why is it important to whiten the data before solving the standard Tikhonov problem? What goes wrong if you ignore the off-diagonal structure in $\mathbf{C}_D$?
 3. The posterior distribution over a model with a million parameters cannot be visualized directly. How would you extract useful scientific conclusions from it?

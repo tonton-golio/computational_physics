@@ -1,6 +1,6 @@
 # Differential Equations in a Nutshell
 
-Suppose molecules appear at a constant rate $k$ and each molecule disappears at rate $\Gamma$. The mean count $n$ obeys
+With production rate $k$ and per-molecule removal rate $\Gamma$, the mean count $n$ obeys
 
 $$
 \dot n = k - \Gamma n.
@@ -54,7 +54,7 @@ $$
 0 = k - \Gamma \, n_\mathrm{ss} \quad \Longrightarrow \quad n_\mathrm{ss} = \frac{k}{\Gamma}.
 $$
 
-> *Steady-state molecules = production rate divided by degradation rate. That's it. This beautifully simple result shows up everywhere in biology.*
+> At steady state, the mean count equals the production rate divided by the first-order degradation rate.
 
 Start with zero molecules? The system climbs toward $n_\mathrm{ss}$ on a timescale set by $1/\Gamma$. Start above? The excess decays on the same timescale.
 
@@ -66,7 +66,7 @@ Slide the production and degradation knobs yourself. Watch how fast degradation 
 
 You might wonder why a cell would waste energy destroying its own mRNA. The answer is speed. A cell that only produces molecules can never reduce their levels -- it's stuck. But a cell that both produces *and* degrades can change its steady state simply by adjusting the production rate. The faster the degradation, the quicker the response. That's why many bacterial mRNAs have half-lives of just a few minutes.
 
-## Check your understanding
+## Questions
 
 * Double $k$ while keeping $\Gamma$ fixed -- what happens to steady state?
 * An mRNA has a half-life of 3 minutes. What is $\Gamma$?
@@ -76,12 +76,8 @@ You might wonder why a cell would waste energy destroying its own mRNA. The answ
 
 A gene starts producing mRNA at $k = 10$ molecules/min from zero, with $\Gamma = 0.2$/min. Without solving the ODE, guess the steady state and the approximate time to get there. Then solve $\dot{n} = k - \Gamma n$ and check. How close were you?
 
-## Big ideas
+## Key results
 
 * The bathtub equation $\dot{n} = k - \Gamma n$ is the foundation of almost every model in this course.
 * Steady state is where production balances degradation: $n_\mathrm{ss} = k / \Gamma$.
 * The degradation rate $\Gamma$ sets the response time -- fast turnover means the cell can change its mind quickly.
-
-## What comes next
-
-Real cells make proteins from mRNA, introducing a second variable and two very different timescales -- that's where we go next.

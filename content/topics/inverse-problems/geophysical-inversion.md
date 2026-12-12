@@ -1,6 +1,6 @@
 # Geophysical Inversion Examples
 
-Surface observations can constrain a buried fault or the bed beneath a glacier. In both examples the inverse problem gives a range of plausible geometries.
+Surface measurements constrain a range of possible fault geometries or glacier bed profiles.
 
 ## Example 1: Vertical Fault Inversion
 
@@ -75,7 +75,7 @@ We parameterize the bed as a smooth curve (control points with interpolation) an
 
 [[simulation glacier-thickness-mcmc]]
 
-The result isn't one bed profile — it's a family of plausible profiles. Where the glacier is thin and surface data is dense, the posterior is narrow — we know the bed pretty well. Near the glacier center, where the ice is thickest, many different bed shapes produce similar surface patterns and the posterior is wide. Some sampled beds show an overdeepening; others don't — the data simply cannot resolve whether this feature exists. That matters hugely for predictions of future glacier retreat, because warm ocean water can intrude into an overdeepening and accelerate melting.
+Compare the spread of inferred bed profiles across the glacier. Wide intervals mark regions weakly constrained by the surface data under the assumed prior.
 
 The smoothness prior keeps the bed shapes geologically realistic while the likelihood pulls them toward the observations. You could create a bumpy bed that fits the data marginally better, but it would be geologically absurd.
 
@@ -119,15 +119,9 @@ Recall from [Bayesian Inversion](./bayesian-inversion) that Tikhonov regularizat
 
 ---
 
-So here's what stays with you from these examples: a trade-off between depth and slip is not a failure of the inversion — it's a fact about the data. Well-constrained and poorly-constrained regions coexist in every real inversion, and identifying which is which matters as much as the best-fit model itself. The smoothness prior isn't arbitrary aesthetics — it encodes the physical fact that geological structures don't change abruptly at the meter scale. And when two different models explain your data equally well, the right response is to report both and quantify what additional data would break the ambiguity.
+Different parameter combinations can predict similar surface signals. Inspect joint posterior samples before interpreting any single estimate.
 
-## What Comes Next
-
-These examples show the posterior distribution as a collection of samples — histograms, scatter plots, families of curves. But how much did the data actually teach us? We can see that the fault depth is uncertain, but is that uncertainty 20% of the prior range or 80%? Is the data worth collecting at all? To answer these questions precisely requires a way to measure information — to quantify the reduction in uncertainty from prior to posterior in consistent units.
-
-That measurement is Shannon entropy and KL divergence, and they provide the deepest unifying framework for everything in this topic.
-
-## Let's Make Sure You Really Got It
+## Questions
 1. In the fault inversion example, the total seismic moment (proportional to depth times slip) is well-constrained while depth and slip individually are not. Explain geometrically why this happens using the shape of the posterior in the depth-slip plane.
 2. In the glacier example, uncertainty in the reconstructed bed is largest where the ice is thickest. What is the physical reason for this — what property of the forward model causes thick ice to be harder to constrain?
 3. The fault inversion uses a nonlinear forward model, which means the posterior cannot be computed analytically. Explain in your own words why nonlinearity of the forward model destroys the possibility of an analytical closed-form posterior, even if the prior and noise model are both Gaussian.

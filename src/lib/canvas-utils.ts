@@ -28,14 +28,15 @@ export function setupCanvasDpi(
   width: number,
   height: number,
 ): CanvasRenderingContext2D | null {
-  const dpr = window.devicePixelRatio || 1;
-  canvas.width = width * dpr;
-  canvas.height = height * dpr;
-  canvas.style.width = `${width}px`;
-  canvas.style.height = `${height}px`;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const pixelsX = Math.max(1, Math.round(width * dpr));
+  const pixelsY = Math.max(1, Math.round(height * dpr));
+  if (canvas.width !== pixelsX) canvas.width = pixelsX;
+  if (canvas.height !== pixelsY) canvas.height = pixelsY;
   const ctx = canvas.getContext('2d');
   if (!ctx) return null;
-  ctx.scale(dpr, dpr);
+  ctx.setTransform(pixelsX / width, 0, 0, pixelsY / height, 0, 0);
+  ctx.clearRect(0, 0, width, height);
   return ctx;
 }
 

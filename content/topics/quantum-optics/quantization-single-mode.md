@@ -1,6 +1,6 @@
 # Quantization of a Single-Mode Field
 
-A single electromagnetic cavity mode obeys the harmonic oscillator equation. Quantization gives that mode discrete energy levels and a vacuum state with fluctuating electric and magnetic fields.
+Quantizing one cavity mode as a harmonic oscillator gives discrete energies and vacuum fluctuations in both fields.
 
 An excited atom is stationary under the isolated atomic Hamiltonian. Coupling it to the quantized field allows it to emit a photon even when the field starts in the vacuum.
 
@@ -50,7 +50,7 @@ $$
 \hat{a} = \frac{1}{\sqrt{2\hbar\omega}}(\omega\hat{q} + i\hat{p}), \qquad \hat{a}^\dag = \frac{1}{\sqrt{2\hbar\omega}}(\omega\hat{q} - i\hat{p})
 $$
 
-They satisfy the beautifully simple commutation relation:
+The operators obey the commutation relation
 
 $$
 [\hat{a}, \hat{a}^\dag] = 1
@@ -94,14 +94,14 @@ $$
 \hat{a}(t) = \hat{a}(0)\,e^{-i\omega t}, \qquad \hat{a}^\dag(t) = \hat{a}^\dag(0)\,e^{i\omega t}
 $$
 
-## Big Ideas
+## Key results
 
 * The electromagnetic field in a cavity is mathematically identical to a harmonic oscillator. Quantizing the field *is* quantizing that oscillator.
 * Photons aren't little particles flying around -- they're excitation quanta of a field mode, counted by $\hat{n} = \hat{a}^\dag\hat{a}$.
 * Even with zero photons, the field carries vacuum energy $\frac{1}{2}\hbar\omega$. The vacuum is not empty.
 * The commutation relation $[\hat{a}, \hat{a}^\dag] = 1$ generates the entire ladder of energy levels and everything non-classical that follows.
 
-## Check Your Understanding
+## Questions
 
 1. What plays the role of "position" and "momentum" in the harmonic-oscillator analogy, and why can't you interpret them as a photon's actual position and momentum?
 2. The ladder stops at the bottom ($\hat{a}\Ket{0} = 0$) but never at the top. Why?

@@ -105,7 +105,7 @@ function FractalCanvas({ mask, resolution, isDark }: { mask: number[][]; resolut
 
         p.setup = () => {
           p.createCanvas(canvasWidth, canvasHeight);
-          p.pixelDensity(1);
+          p.pixelDensity(Math.min(2, Math.ceil(window.devicePixelRatio || 1)));
           p.noLoop();
           renderFractal(p, canvasWidth, canvasHeight);
         };

@@ -2,7 +2,7 @@
 
 ## Fixed vs Random Effects
 
-You're studying a new teaching method across 10 classrooms in 5 schools. The teaching method is a **fixed effect** -- you chose it, and your conclusions apply to it. But the classrooms and schools? You didn't pick them because they're special. They're a sample from a larger population. That's a **random effect**.
+In a study across schools, a common teaching effect can be fixed while classroom and school effects vary across the population.
 
 * **Fixed effect**: specific levels are of direct interest.
 * **Random effect**: levels are sampled from a population. You estimate the *variance* across levels.
@@ -72,18 +72,14 @@ Ignoring the structure leads to underestimated standard errors, inflated type I 
 
 Now you know how to handle grouped data at a single time point. But what happens when you follow the same subjects over time? Each person becomes a cluster of their own repeated measurements, and time ordering carries information. That's longitudinal data, and random effects are exactly what makes it tractable.
 
-## Big Ideas
+## Key results
 
 * Fixed vs. random is about the science, not the math. Care about specific levels? Fixed. Levels sampled from a population? Random.
 * Pseudo-replication inflates your sample size and makes weak effects look real. The mice-in-cages mistake has killed entire research programs.
 * REML is Bessel's correction for mixed models -- fixing the bias that plain ML introduces.
 * ICC above 0.05-0.10 means you can't safely ignore grouping structure.
 
-## What Comes Next
-
-You can now handle grouped data at a single time point. The natural extension: data where the same subjects are measured repeatedly over time. Each subject is their own cluster, time ordering carries information, and the within-subject correlation needs explicit modeling. That's longitudinal data.
-
-## Check Your Understanding
+## Questions
 
 1. A drug study uses 5 hospitals, 30 patients each. The 150 patients are analyzed as independent. Why is this wrong? What's the effective sample size if ICC = 0.20?
 2. In what sense is REML doing the same thing as Bessel's correction?

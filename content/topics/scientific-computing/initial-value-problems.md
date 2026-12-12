@@ -1,8 +1,8 @@
 # Initial Value Problems
 
-An initial condition and a rate law determine the trajectory to integrate. Widely separated decay rates, visible in the [Jacobian eigenvalues](./eigen-systems), can make explicit stepping inefficient.
+Widely separated decay rates in the [Jacobian spectrum](./eigen-systems) can force an explicit solver to take tiny steps even along a smooth trajectory.
 
-## Big Ideas
+## Key results
 
 * Every ODE solver is a trade-off: explicit methods are cheap per step but require tiny steps near stiff eigenvalues; implicit methods pay per step to solve a nonlinear equation but can take arbitrarily large steps.
 * Stiffness is a property of the equation *relative to the time scale you care about*. A problem is stiff when fast modes are irrelevant but still force your step size.
@@ -140,11 +140,7 @@ For Hamiltonian systems, **symplectic integrators** (Stormer-Verlet) preserve ph
 
 ---
 
-## What Comes Next
-
-ODEs describe systems evolving at a single point. The final topic extends to *fields* — functions of both space and time. Partial differential equations require everything we've built: finite differences, linear algebra, eigenvalues, the FFT, and ODE integrators. The method of lines makes it explicit: discretize space to get ODEs, then apply these integrators.
-
-## Check Your Understanding
+## Questions
 
 1. RK4 has global error $O(h^4)$. If you halve $h$, by what factor does the error decrease, and how many more evaluations per unit time?
 2. A problem has Jacobian eigenvalues from $-1$ to $-10^6$. Is it stiff? Which solver would you choose?

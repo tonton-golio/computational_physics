@@ -1,14 +1,10 @@
 # Bacterial Growth Physiology
 
-## Where we are headed
-
-This is the final lesson, and it's where everything comes together. We've modeled individual genes, noise, regulation, feedback, signaling, and networks. Now zoom all the way out and ask: how does a cell *grow*? A bacterium takes in nutrients and converts them into more of itself, doubling every twenty minutes. The answer involves a stunning resource-allocation problem and a single small molecule -- ppGpp -- that acts as the cell's "I'm starving" alarm.
+During balanced growth, cells allocate a finite supply of resources between protein synthesis and nutrient processing. How does that constraint set the growth rate?
 
 ## The growth curve
 
 Jacques Monod, in the 1940s, carefully measured how bacteria grow over time. We focus on the **exponential growth phase**: every component doubles once per generation, nutrient supply is constant, and the population increases exponentially.
-
-There's something profound about it. This enormously complex biochemical machine -- thousands of genes, thousands of reactions -- achieves such simple, predictable behavior.
 
 ## Defining steady-state growth
 
@@ -104,13 +100,7 @@ The ppGpp system is the culmination of every principle in this course: degradati
 
 And that's how a single cell turns physics into life.
 
-## What Comes Next
-
-This lesson completes a journey from a single differential equation to a whole cell making decisions in real time. The same structures -- feedback loops, noise, bistability, oscillations, network motifs -- reappear at every scale.
-
-The framework extends far beyond bacteria. Cancer cells face their own resource-allocation problem. Immune cells use bistable switches for commitment. Neurons integrate signals through mechanisms resembling genetic circuits. Natural next steps: synthetic biology (designing circuits from scratch), systems biology (larger networks), or statistical mechanics of biological systems.
-
-## Check your understanding
+## Questions
 
 * You just moved from rich to poor medium. What do you do with your ribosome budget?
 * Why does ppGpp target rRNA *promoters* specifically, rather than slowing all transcription?
@@ -120,7 +110,7 @@ The framework extends far beyond bacteria. Cancer cells face their own resource-
 
 $\phi_\mathrm{Q} = 0.4$ is fixed, so $\phi_\mathrm{P} + \phi_\mathrm{R} = 0.6$. Nutrient influx $\propto \phi_\mathrm{P}$, growth rate $\propto \phi_\mathrm{R}$. What allocation maximizes growth? Add a constraint: the cell needs $\phi_\mathrm{P} \geq 0.1$ to survive. How does optimal $\phi_\mathrm{R}$ change? Plot growth rate vs $\phi_\mathrm{R}$.
 
-## Big ideas
+## Key results
 
 * Bacterial growth is a resource-allocation problem: ribosomes (growth machinery) vs. metabolic enzymes (nutrient acquisition), constrained by a fixed protein budget.
 * ppGpp senses nutrient scarcity through ribosome stalling and shuts down ribosome production -- the master regulator of the proteome.

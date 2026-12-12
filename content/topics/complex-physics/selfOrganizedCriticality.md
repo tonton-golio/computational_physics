@@ -1,6 +1,6 @@
 # Self-Organized Criticality
 
-A grain added to a stable pile may stay where it lands or trigger a cascade across the lattice. In a slowly driven system with open boundaries, input is balanced over time by grains lost at the edges. This is a model of **self-organized criticality**.
+One grain can trigger a system-wide avalanche. In a slowly driven sandpile, losses at open edges balance the input on average.
 
 ## The Bak–Tang–Wiesenfeld sandpile
 

@@ -2,9 +2,7 @@
 
 ## Gravity as a restoring force
 
-A displaced free surface can oscillate as gravity accelerates fluid back toward equilibrium. The wave speed depends on depth and wavelength.
-
-These are **gravity waves**: waves where gravity provides the restoring force. Water gets pushed above its equilibrium level, gravity pulls it back down, inertia carries it past, and the oscillation propagates outward.
+Gravity restores a displaced free surface. The resulting waves travel at speeds set by depth and wavelength.
 
 ## The Shallow-Water Equations
 
@@ -28,7 +26,7 @@ $$
 c = \sqrt{g_0 D}
 $$
 
-And here's the punchline: it depends on depth, not wavelength. All frequencies travel at the same speed, so the wave shape is preserved as it propagates. This is why tsunamis are so dangerous -- a pulse of energy crosses entire ocean basins without spreading out.
+It depends on depth, not wavelength. All frequencies travel at the same speed, so the wave shape is preserved as it propagates. This is why tsunamis are so dangerous -- a pulse of energy crosses entire ocean basins without spreading out.
 
 In the deep ocean ($D \approx 4000$ m): $c \approx 200$ m/s $\approx 700$ km/h. A tsunami crossing 8000 km of open Pacific takes roughly 11 hours.
 
@@ -38,17 +36,13 @@ With Earth's rotation ($f \neq 0$), waves slower than one cycle per half-day get
 
 [[simulation dispersion-relation]]
 
-## Big Ideas
+## Key results
 
 * Gravity waves exist because gravity and inertia compete: gravity pulls displaced water back, inertia carries it past, and the oscillation propagates.
 * In shallow water, wave speed $c = \sqrt{g_0 D}$ depends only on depth -- all frequencies travel together and wave shapes are preserved.
 * This dispersionless property makes tsunamis lethal: energy crosses oceans without spreading out.
 
-## What Comes Next
-
-We've covered the main exact solutions and wave phenomena. To solve the Stokes equation for realistic geometries (like Gladys flowing through an irregular valley), we need to reformulate it in **weak form** -- the step that prepares the equation for the finite element method.
-
-## Check Your Understanding
+## Questions
 
 1. Estimate the speed of a tsunami in the open Pacific (depth ~4000 m) in km/h. How long to cross 8000 km?
 2. As a tsunami approaches shore and depth decreases from 4000 m to 10 m, by what factor does wave speed decrease? What must happen to amplitude to conserve energy flux?

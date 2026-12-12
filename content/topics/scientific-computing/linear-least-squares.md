@@ -1,23 +1,21 @@
 # Linear Least Squares
 
-For a full-column-rank matrix, forming the normal equations squares the [condition number](./bounding-errors) in the two-norm. A QR factorization avoids this loss of conditioning.
+For a full-column-rank matrix, the normal equations square the two-norm [condition number](./bounding-errors). QR avoids that amplification.
 
-## Big Ideas
+## Key results
 
-* When there are more equations than unknowns, the residual inevitably has a component perpendicular to the image of $A$ — that part is irreducible, no matter how clever your solver.
-* Forming the normal equations $A^T A x = A^T b$ squares the condition number, which is like photocopying a blurry photo — every generation loses quality.
-* Householder reflections are orthogonal transformations (pure rotations and reflections), so they never stretch the problem and never amplify the condition number.
-* QR factorization is the right algorithm not because it's elegant (though it is), but because it's the numerically stable way to get what the normal equations give you algebraically.
+* At a least-squares solution, the residual is perpendicular to the column space of $A$. It vanishes for consistent data.
+* Forming the normal equations $A^T A x = A^T b$ can therefore amplify roundoff.
+* Householder reflections preserve vector norms.
+* Orthogonal transformations reduce the problem to a triangular solve.
 
 ## Overdetermined Systems: m > n
 
-Lots of equations, few unknowns. In general, there are _no exact solutions_.
-
 You can only reach vectors in $Im(A)$. If $b$ isn't in the image, you're stuck — but you can get as close as possible.
 
-### How does a least squares solution look?
+### Orthogonal projection
 
-Watch this trick — Pythagoras makes the whole thing click:
+Orthogonal decomposition separates the fitted component from the residual.
 
 **Write** $\mathbb{C}^m = Im(A) \oplus Im(A)^\perp$
 
@@ -111,11 +109,7 @@ def least_squares(A, b):
 
 ---
 
-## What Comes Next
-
-Least squares is the last linear paradise. From here on, the world is nonlinear: equations where you can't express the solution as a matrix times a vector, where the number of solutions is unknown, and where convergence is a gift rather than a guarantee.
-
-## Check Your Understanding
+## Questions
 
 1. You have 100 measurements and want to fit a degree-3 polynomial. How many columns does $A$ have, how many rows, and why is the system overdetermined?
 2. The normal equations give the same mathematical answer as QR. So why do numerical analysts insist on QR?
