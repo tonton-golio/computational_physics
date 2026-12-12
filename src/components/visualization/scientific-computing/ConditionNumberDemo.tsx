@@ -1,10 +1,11 @@
 "use client";
 
+import { useCanvasTheme } from '@/lib/use-theme';
+import { plotColor } from '@/lib/canvas-theme';
 import { useState, useMemo, useRef, useEffect, useCallback } from 'react';
 import { Slider } from '@/components/ui/slider';
 import { SimulationPanel, SimulationConfig, SimulationResults, SimulationLabel } from '@/components/ui/simulation-panel';
 import { SimulationMain } from '@/components/ui/simulation-main';
-import { getCanvasTheme } from '@/lib/canvas-theme';
 import type { SimulationComponentProps } from '@/shared/types/simulation';
 
 const TRACE_COLORS = [
@@ -23,6 +24,7 @@ const TRACE_COLORS = [
  * Live readout: cond(A), ||dx||/||x||, ||db||/||b||, amplification ratio.
  */
 export default function ConditionNumberDemo({}: SimulationComponentProps) {
+  const theme = useCanvasTheme();
   const [angleDeg, setAngleDeg] = useState(30);
   const [epsilon, setEpsilon] = useState(0.05);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -108,8 +110,6 @@ export default function ConditionNumberDemo({}: SimulationComponentProps) {
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
-
-    const theme = getCanvasTheme();
 
     const dpr = window.devicePixelRatio || 1;
     const rect = canvas.getBoundingClientRect();
@@ -213,10 +213,10 @@ export default function ConditionNumberDemo({}: SimulationComponentProps) {
       ctx.fill();
 
       // Label
-      ctx.fillStyle = color;
+      ctx.fillStyle = color === TRACE_COLORS[0] ? theme.series[3] : plotColor(theme, color);
       ctx.font = `bold 12px ${'ui-monospace, SFMono-Regular, Menlo, monospace'}`;
       ctx.textAlign = 'left';
-      ctx.fillText(label, ex + 6, ey - 6);
+      ctx.fillText(label, ex + 6, ey + (label === 'b' || label === 'x' ? 14 : -6));
     };
 
     // Left: Column space (b vectors)
@@ -276,7 +276,7 @@ export default function ConditionNumberDemo({}: SimulationComponentProps) {
     ctx.lineTo(midX, H);
     ctx.stroke();
     ctx.setLineDash([]);
-  }, [result]);
+  }, [result, theme]);
 
   useEffect(() => {
     draw();

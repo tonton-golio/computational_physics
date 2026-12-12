@@ -20,7 +20,7 @@ export default function MatrixExponentialSimulation({}: SimulationComponentProps
 
     const data = [
       // Unit circle
-      { x: circleX, y: circleY, type: 'scatter' as const, mode: 'lines' as const, line: { color: '#444', width: 1 }, name: 'Unit circle', showlegend: false },
+      { x: circleX, y: circleY, type: 'scatter' as const, mode: 'lines' as const, line: { color: 'var(--text-muted)', width: 1 }, name: 'Unit circle', showlegend: false },
       // Linear transformation (A)
       { x: linearX, y: linearY, type: 'scatter' as const, mode: 'lines' as const, line: { color: COLORS.primary, width: 2 }, name: 'A \u2022 circle' },
       // Exponential transformation (e^A)

@@ -51,6 +51,7 @@ export function getCanvasTheme(): CanvasTheme {
 // Canvas 2D API cannot resolve. Use the same ink for a trace and its legend.
 const seriesIndex: Record<string, number> = {
   'var(--accent)': 1, 'var(--accent-secondary, #e67e22)': 0, 'var(--text-muted)': 7,
+  '#ffffff': 0, 'cyan': 3,
   '#3b82f6': 0, '#ef4444': 1, '#f87171': 1, '#f97316': 1,
   '#f59e0b': 2, '#fbbf24': 2, '#facc15': 2,
   '#60a5fa': 3, '#22d3ee': 3, '#06b6d4': 3,

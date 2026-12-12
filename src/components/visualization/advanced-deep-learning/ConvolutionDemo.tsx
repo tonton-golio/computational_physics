@@ -329,7 +329,7 @@ export default function ConvolutionDemo({}: SimulationComponentProps) {
               style={{ width: '100%', height: '300px' }}
             />
             <div className="mt-2 text-center">
-              <table className="mx-auto text-xs text-[var(--text-muted)]">
+              <table className="mx-auto text-xs text-[var(--text-strong)]">
                 <tbody>
                   {kernel.map((row, i) => (
                     <tr key={i}>
@@ -340,9 +340,9 @@ export default function ConvolutionDemo({}: SimulationComponentProps) {
                           style={{
                             backgroundColor:
                               val > 0
-                                ? `rgba(233, 69, 96, ${Math.min(Math.abs(val) / 8, 0.6)})`
+                                ? `rgba(233, 69, 96, ${Math.min(Math.abs(val) / 8, 0.45)})`
                                 : val < 0
-                                ? `rgba(69, 183, 209, ${Math.min(Math.abs(val) / 8, 0.6)})`
+                                ? `rgba(69, 183, 209, ${Math.min(Math.abs(val) / 8, 0.45)})`
                                 : 'transparent',
                           }}
                         >
@@ -379,7 +379,7 @@ export default function ConvolutionDemo({}: SimulationComponentProps) {
             </p>
             <div className="flex flex-wrap gap-1">
               {breakdown.terms.map((t, i) => (
-                <span key={i} className={t.product !== 0 ? 'text-blue-300' : 'opacity-50'}>
+                <span key={i} className={t.product !== 0 ? 'text-blue-400' : 'opacity-50'}>
                   {i > 0 && '+ '}
                   {t.inputVal.toFixed(1)}*{t.kernelVal.toFixed(1)}
                 </span>

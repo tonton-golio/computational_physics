@@ -67,7 +67,7 @@ export default function EigenTransformation({}: SimulationComponentProps) {
 
     const data = [
       // Unit circle
-      { x: circleX, y: circleY, type: 'scatter' as const, mode: 'lines' as const, line: { color: '#444', width: 1 }, name: 'Unit circle', showlegend: false },
+      { x: circleX, y: circleY, type: 'scatter' as const, mode: 'lines' as const, line: { color: 'var(--text-muted)', width: 1 }, name: 'Unit circle', showlegend: false },
       // Transformed ellipse
       { x: ellipseX, y: ellipseY, type: 'scatter' as const, mode: 'lines' as const, line: { color: COLORS.primary, width: 2 }, name: 'Transformed', showlegend: false },
       // Eigenvector 1 (original)
@@ -79,9 +79,11 @@ export default function EigenTransformation({}: SimulationComponentProps) {
       { x: [0, tv2[0]], y: [0, tv2[1]], type: 'scatter' as const, mode: 'lines' as const, line: { color: COLORS.secondary, width: 2, dash: 'dot' }, showlegend: false },
     ];
 
+    const extent = Math.max(5, ...[...ellipseX, ...ellipseY, ...tv1, ...tv2]
+      .filter(Number.isFinite).map(v => 1.1 * Math.abs(v)));
     const layout = {
-      xaxis: { title: { text: 'x' }, range: [-5, 5] },
-      yaxis: { title: { text: 'y' }, range: [-5, 5] },
+      xaxis: { title: { text: 'x' }, range: [-extent, extent] },
+      yaxis: { title: { text: 'y' }, range: [-extent, extent], scaleanchor: 'x' },
       title: { text: 'Eigenvalue Transformation' },
     };
 

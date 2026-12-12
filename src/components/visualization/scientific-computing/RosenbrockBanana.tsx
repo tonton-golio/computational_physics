@@ -273,7 +273,7 @@ export default function RosenbrockBanana({}: SimulationComponentProps) {
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
           <div className="rounded-md border border-[var(--border)] bg-[var(--surface-2)]/50 p-2.5 text-center">
             <div className="text-xs text-[var(--text-muted)]">GD final f</div>
-            <div className="text-sm font-mono font-semibold text-[#3b82f6]">
+            <div className="text-sm font-mono font-semibold text-blue-400">
               {rosenbrock(gdFinal[0], gdFinal[1]).toExponential(2)}
             </div>
           </div>
@@ -285,7 +285,7 @@ export default function RosenbrockBanana({}: SimulationComponentProps) {
           </div>
           <div className="rounded-md border border-[var(--border)] bg-[var(--surface-2)]/50 p-2.5 text-center">
             <div className="text-xs text-[var(--text-muted)]">Newton final f</div>
-            <div className="text-sm font-mono font-semibold text-[#ef4444]">
+            <div className="text-sm font-mono font-semibold text-red-400">
               {rosenbrock(newtonFinal[0], newtonFinal[1]).toExponential(2)}
             </div>
           </div>

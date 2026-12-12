@@ -74,7 +74,7 @@ export default function GershgorinCircles({}: SimulationComponentProps) {
 
     const layout = {
       xaxis: { title: { text: 'Real axis' }, range: [-2, 8] },
-      yaxis: { title: { text: 'Imaginary axis' }, range: [-4, 4] },
+      yaxis: { title: { text: 'Imaginary axis' }, range: [-2, 2], scaleanchor: 'x' },
       title: { text: 'Gershgorin Circles' },
     };
 

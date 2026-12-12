@@ -81,7 +81,7 @@ export default function ValidationSplitDemo({}: SimulationComponentProps): React
           <div className="flex items-center justify-center bg-blue-600 text-white" style={{ width: `${trainPct}%` }}>
             Train
           </div>
-          <div className="flex items-center justify-center bg-amber-500 text-white" style={{ width: `${valPct}%` }}>
+          <div className="flex items-center justify-center bg-amber-500 text-black" style={{ width: `${valPct}%` }}>
             Val
           </div>
           <div className="flex items-center justify-center bg-emerald-600 text-white" style={{ width: `${testPct}%` }}>

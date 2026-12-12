@@ -1,5 +1,6 @@
 "use client";
 
+import { useCanvasTheme } from '@/lib/use-theme';
 import { useState, useMemo, useRef, useEffect } from 'react';
 import { Slider } from '@/components/ui/slider';
 import { CanvasChart, type ChartTrace } from '@/components/ui/canvas-chart';
@@ -38,6 +39,7 @@ function mse(a: number[][], b: number[][]) {
 }
 
 export default function FilterEvolution({}: SimulationComponentProps) {
+  const theme = useCanvasTheme();
   const [epoch, setEpoch] = useState(0);
   const [selFilter, setSelFilter] = useState(0);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -77,19 +79,19 @@ export default function FilterEvolution({}: SimulationComponentProps) {
           const x = ox + c * CELL, y = oy + r * CELL;
           ctx.fillStyle = val > 0 ? `rgb(${59 + (val * 200 | 0)},${130 + (val * 60 | 0)},246)` : `rgb(239,${68 + (-val * 60 | 0)},${68 + (-val * 200 | 0)})`;
           ctx.fillRect(x, y, CELL - 1, CELL - 1);
-          ctx.fillStyle = Math.abs(val) > 0.5 ? '#fff' : '#ccc';
-          ctx.font = '9px monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillStyle = '#080808';
+          ctx.font = '10px monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
           ctx.fillText(filter[r][c].toFixed(1), x + CELL / 2, y + CELL / 2);
         }
-        if (f === selFilter) { ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 2; ctx.strokeRect(ox - 1, oy - 1, fw + 2, fw + 2); }
-        ctx.fillStyle = '#a0aec0'; ctx.font = '10px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+        if (f === selFilter) { ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 2; ctx.strokeRect(ox + 1, oy + 1, fw - 2, fw - 2); }
+        ctx.fillStyle = theme.text; ctx.font = '10px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
         ctx.fillText(NAMES[f], ox + fw / 2, oy + fw + 2);
       }
     };
     redraw();
     const ro = new ResizeObserver(redraw); ro.observe(container);
     return () => ro.disconnect();
-  }, [filters, selFilter]);
+  }, [filters, selFilter, theme]);
 
   const chartTraces: ChartTrace[] = useMemo(() => {
     const eps: number[] = [];

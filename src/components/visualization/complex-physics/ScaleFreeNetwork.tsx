@@ -146,7 +146,7 @@ function layoutNetwork(nodes: NetworkNode[], links: NetworkLink[], iterations: n
 }
 
 const GROUP_COLORS = ['#ff3b00', '#ff8a00', '#8f8f88'];
-function NetworkNodes({ nodes }: { nodes: NetworkNode[] }) {
+function NetworkNodes({ nodes, isDark }: { nodes: NetworkNode[]; isDark: boolean }) {
   const meshRef = useRef<THREE.InstancedMesh>(null);
   const tempObject = useMemo(() => new THREE.Object3D(), []);
   const tempColor = useMemo(() => new THREE.Color(), []);
@@ -180,9 +180,8 @@ function NetworkNodes({ nodes }: { nodes: NetworkNode[] }) {
       <sphereGeometry args={[1, 16, 16]} />
       <meshStandardMaterial
         emissive="#ffffff"
-        emissiveIntensity={0.8}
+        emissiveIntensity={isDark ? 0.8 : 0}
         toneMapped={false}
-        vertexColors
       />
     </instancedMesh>
   );
@@ -214,7 +213,7 @@ function NetworkEdges({ nodes, links, isDark }: { nodes: NetworkNode[]; links: N
   return (
     <lineSegments>
       <bufferGeometry ref={geometryRef} />
-      <lineBasicMaterial color={isDark ? '#334455' : '#8a9bbf'} transparent opacity={isDark ? 0.35 : 0.5} />
+      <lineBasicMaterial color={isDark ? '#8a9bbf' : '#66768e'} transparent opacity={isDark ? 0.35 : 0.5} />
     </lineSegments>
   );
 }
@@ -238,7 +237,7 @@ function NetworkScene({ nodes, links, isDark }: { nodes: NetworkNode[]; links: N
 
       <group ref={groupRef}>
         <NetworkEdges nodes={nodes} links={links} isDark={isDark} />
-        <NetworkNodes nodes={nodes} />
+        <NetworkNodes nodes={nodes} isDark={isDark} />
       </group>
 
       <OrbitControls

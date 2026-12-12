@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from 'react';
+import { DARK_THEME, LIGHT_THEME } from './canvas-theme';
 
 export type Theme = 'light' | 'dark';
 
@@ -45,6 +46,10 @@ export function useTheme(): Theme {
   }, []);
 
   return theme;
+}
+
+export function useCanvasTheme() {
+  return useTheme() === 'light' ? LIGHT_THEME : DARK_THEME;
 }
 
 /** Counter that increments on every theme change — use as a useEffect dependency to trigger canvas redraws. */

@@ -1,5 +1,7 @@
 "use client";
 
+import { useCanvasTheme } from '@/lib/use-theme';
+import { plotColor } from '@/lib/canvas-theme';
 import { useState, useMemo } from 'react';
 import { CanvasChart } from '@/components/ui/canvas-chart';
 import { Slider } from '@/components/ui/slider';
@@ -77,6 +79,7 @@ function computeSchedule(type: ScheduleType, maxLR: number, totalEpochs: number,
 }
 
 export default function LRScheduleComparison({}: SimulationComponentProps) {
+  const theme = useCanvasTheme();
   const [selected, setSelected] = useState<Set<ScheduleType>>(
     new Set(['cosine', 'warmup-cosine', 'one-cycle'])
   );
@@ -121,14 +124,14 @@ export default function LRScheduleComparison({}: SimulationComponentProps) {
           {(['step-decay', 'cosine', 'warmup-cosine', 'one-cycle'] as ScheduleType[]).map(type => {
             const info = SCHEDULE_INFO[type];
             return (
-              <SimulationCheckbox key={type} checked={selected.has(type)} onChange={() => toggleSchedule(type)} label={info.label} style={{ color: selected.has(type) ? info.color : '#666' }} />
+              <SimulationCheckbox key={type} checked={selected.has(type)} onChange={() => toggleSchedule(type)} label={info.label} style={{ color: selected.has(type) ? plotColor(theme, info.color) : 'var(--text-soft)' }} />
             );
           })}
 
           <div className="mt-3 p-3 bg-[var(--surface-2)] rounded text-xs text-[var(--text-muted)] space-y-2">
             {(['step-decay', 'cosine', 'warmup-cosine', 'one-cycle'] as ScheduleType[]).filter(t => selected.has(t)).map(type => (
               <div key={type}>
-                <span className="font-semibold" style={{ color: SCHEDULE_INFO[type].color }}>
+                <span className="font-semibold" style={{ color: plotColor(theme, SCHEDULE_INFO[type].color) }}>
                   {SCHEDULE_INFO[type].label}:
                 </span>{' '}
                 {SCHEDULE_INFO[type].description}

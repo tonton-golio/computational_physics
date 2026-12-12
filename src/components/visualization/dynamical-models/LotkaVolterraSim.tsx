@@ -142,14 +142,14 @@ export default function LotkaVolterraSim({}: SimulationComponentProps) {
         y: baseSolution.x,
         mode: 'lines',
         name: 'Prey',
-        line: { color: 'blue' },
+        line: { color: '#60a5fa' },
       },
       {
         x: baseSolution.t,
         y: baseSolution.y,
         mode: 'lines',
         name: 'Predator',
-        line: { color: 'red' },
+        line: { color: '#ef4444' },
       },
     ];
   }, [baseSolution]);
@@ -161,7 +161,7 @@ export default function LotkaVolterraSim({}: SimulationComponentProps) {
         y: baseSolution.y,
         mode: 'lines',
         type: 'scatter',
-        line: { color: 'green' },
+        line: { color: '#22c55e' },
       },
     ];
   }, [baseSolution]);
@@ -178,7 +178,7 @@ export default function LotkaVolterraSim({}: SimulationComponentProps) {
         y: bif.minX,
         mode: 'lines',
         name: 'Min Prey',
-        line: { color: 'lightblue' },
+        line: { color: '#60a5fa', dash: 'dot', width: 1.5 },
         showlegend: false,
       },
       {
@@ -186,7 +186,7 @@ export default function LotkaVolterraSim({}: SimulationComponentProps) {
         y: bif.maxX,
         mode: 'lines',
         name: 'Max Prey',
-        line: { color: 'blue' },
+        line: { color: '#60a5fa' },
         fill: 'tonexty',
         fillcolor: 'rgba(0,0,255,0.1)',
       },
@@ -195,7 +195,7 @@ export default function LotkaVolterraSim({}: SimulationComponentProps) {
         y: bif.minY,
         mode: 'lines',
         name: 'Min Predator',
-        line: { color: 'pink' },
+        line: { color: '#ef4444', dash: 'dot', width: 1.5 },
         showlegend: false,
       },
       {
@@ -203,7 +203,7 @@ export default function LotkaVolterraSim({}: SimulationComponentProps) {
         y: bif.maxY,
         mode: 'lines',
         name: 'Max Predator',
-        line: { color: 'red' },
+        line: { color: '#ef4444' },
         fill: 'tonexty',
         fillcolor: 'rgba(255,0,0,0.1)',
       },

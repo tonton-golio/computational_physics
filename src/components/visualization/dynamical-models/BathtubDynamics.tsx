@@ -186,11 +186,11 @@ export default function BathtubDynamics({}: SimulationComponentProps) {
         <p className="font-medium text-[var(--text-strong)] mb-1">What to notice</p>
         <p>
           All three curves approach their respective steady states k/Gamma.
-          The <span style={{ color: '#22c55e' }}>fast degradation</span> curve (Gamma = {(gamma * 2).toFixed(2)}) reaches
+          The <span className="text-green-400">fast degradation</span> curve (Gamma = {(gamma * 2).toFixed(2)}) reaches
           a lower steady state of {ssFast.toFixed(1)} but gets there faster,
-          while the <span style={{ color: '#f97316' }}>slow degradation</span> curve (Gamma = {(gamma / 2).toFixed(2)}) climbs
+          while the <span className="text-orange-400">slow degradation</span> curve (Gamma = {(gamma / 2).toFixed(2)}) climbs
           to a higher steady state of {ssSlow.toFixed(1)} but takes longer.
-          The <span style={{ color: '#3b82f6' }}>default</span> curve sits in between at {ssDefault.toFixed(1)}.
+          The <span className="text-blue-400">default</span> curve sits in between at {ssDefault.toFixed(1)}.
           Faster degradation means a lower steady state but faster approach.
         </p>
       </div>

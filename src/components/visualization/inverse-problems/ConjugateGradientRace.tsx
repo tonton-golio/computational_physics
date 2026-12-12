@@ -223,16 +223,16 @@ export default function ConjugateGradientRace({}: SimulationComponentProps) {
       <SimulationResults>
       <div className="mt-3 grid grid-cols-2 lg:grid-cols-4 gap-4 text-sm">
         <div className="text-[var(--text-muted)]">
-          SD steps: <span className="text-[#22d3ee] font-mono">{sdSteps}</span>
+          SD steps: <span className="text-cyan-400 font-mono">{sdSteps}</span>
         </div>
         <div className="text-[var(--text-muted)]">
-          SD final cost: <span className="text-[#22d3ee] font-mono">{sdFinal.toExponential(2)}</span>
+          SD final cost: <span className="text-cyan-400 font-mono">{sdFinal.toExponential(2)}</span>
         </div>
         <div className="text-[var(--text-muted)]">
-          CG steps: <span className="text-[#4ade80] font-mono">{cgSteps}</span>
+          CG steps: <span className="text-green-400 font-mono">{cgSteps}</span>
         </div>
         <div className="text-[var(--text-muted)]">
-          CG final cost: <span className="text-[#4ade80] font-mono">{cgFinal.toExponential(2)}</span>
+          CG final cost: <span className="text-green-400 font-mono">{cgFinal.toExponential(2)}</span>
         </div>
       </div>
       </SimulationResults>

@@ -23,9 +23,10 @@ interface ArrowProps {
   label: string;
   lineWidth?: number;
   dashed?: boolean;
+  labelAlign?: 'left' | 'right';
 }
 
-function Arrow3D({ from, to, color, label, lineWidth = 2.5, dashed = false }: ArrowProps) {
+function Arrow3D({ from, to, color, label, lineWidth = 2.5, dashed = false, labelAlign }: ArrowProps) {
   const arrow = useMemo(() => {
     const fromV = new THREE.Vector3(...from);
     const toV = new THREE.Vector3(...to);
@@ -69,12 +70,14 @@ function Arrow3D({ from, to, color, label, lineWidth = 2.5, dashed = false }: Ar
       <Html position={arrow.labelPos} center style={{ pointerEvents: 'none' }}>
         <span
           style={{
-            color,
+            color: `color-mix(in srgb, ${color} 60%, var(--text-strong))`,
+            display: 'inline-block',
+            transform: labelAlign === 'left' ? 'translateX(-60%)' : labelAlign === 'right' ? 'translateX(60%)' : undefined,
             fontSize: 13,
             fontWeight: 'bold',
             fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace',
             whiteSpace: 'nowrap',
-            textShadow: '0 1px 4px rgba(0,0,0,0.4)',
+            textShadow: '0 0 3px var(--surface-1)',
           }}
         >
           {label}
@@ -120,9 +123,9 @@ function AxisLines({ isDark }: { isDark: boolean }) {
   return (
     <lineSegments geometry={geo}>
       <lineBasicMaterial
-        color={isDark ? '#334' : '#b0bdd4'}
+        color={isDark ? '#8f8f88' : '#85837c'}
         transparent
-        opacity={isDark ? 0.25 : 0.4}
+        opacity={0.55}
       />
     </lineSegments>
   );
@@ -222,7 +225,8 @@ function Scene({ result, isDark }: { result: ProjectionResult; isDark: boolean }
       <Html position={planeLabelPos} center style={{ pointerEvents: 'none' }}>
         <span
           style={{
-            color: 'rgba(59,130,246,0.55)',
+            color: 'var(--text-muted)',
+            whiteSpace: 'nowrap',
             fontSize: 12,
             fontStyle: 'italic',
             fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace',
@@ -237,13 +241,13 @@ function Scene({ result, isDark }: { result: ProjectionResult; isDark: boolean }
       <Arrow3D from={origin} to={a2Tip} color="#ec4899" label="a₂" />
 
       {/* Data vector b */}
-      <Arrow3D from={origin} to={bVec} color="#ef4444" label="b" lineWidth={3} />
+      <Arrow3D from={origin} to={bVec} color="#ef4444" label="b" labelAlign="right" lineWidth={3} />
 
       {/* Projection b_hat */}
-      <Arrow3D from={origin} to={bHatVec} color="#10b981" label="b̂ = Ax̂" lineWidth={3} />
+      <Arrow3D from={origin} to={bHatVec} color="#10b981" label="b̂ = Ax̂" labelAlign="right" lineWidth={3} />
 
       {/* Residual (dashed) */}
-      <Arrow3D from={bHatVec} to={bVec} color="#f59e0b" label="r = b − Ax̂" lineWidth={2} dashed />
+      <Arrow3D from={bHatVec} to={bVec} color="#f59e0b" label="r = b − Ax̂" labelAlign="left" lineWidth={2} dashed />
 
       {/* Right-angle mark */}
       {rightAngle && <Line points={rightAngle} color="#f59e0b" lineWidth={1.5} />}

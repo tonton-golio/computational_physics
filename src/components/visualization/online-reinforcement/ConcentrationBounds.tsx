@@ -162,7 +162,7 @@ export default function ConcentrationBounds({}: SimulationComponentProps) {
           },
           {
             x: [threshold, threshold],
-            y: [0, 1],
+            y: [1e-4, 1],
             type: 'scatter',
             mode: 'lines',
             name: 'Current t',
@@ -176,7 +176,7 @@ export default function ConcentrationBounds({}: SimulationComponentProps) {
           yaxis: {
             title: { text: 'Probability' },
             type: 'log',
-            range: [-4, 0],
+            range: [1e-4, 1],
           },
           height: 450,
           legend: { x: 0.6, y: 1 },

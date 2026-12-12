@@ -205,7 +205,7 @@ function AxisLines({ isDark }: { isDark: boolean }) {
 
   return (
     <lineSegments geometry={geometry}>
-      <lineBasicMaterial color={isDark ? '#333344' : '#b0bdd4'} transparent opacity={isDark ? 0.3 : 0.5} />
+      <lineBasicMaterial color={isDark ? '#8f8f88' : '#85837c'} transparent opacity={0.55} />
     </lineSegments>
   );
 }
@@ -250,7 +250,7 @@ function Scene({ sigma, rho, beta, trails, autoRotate, isDark }: SceneProps) {
   return (
     <>
       {/* Lighting */}
-      <ambientLight intensity={isDark ? 0.15 : 0.4} color="#f4f1ea" />
+      <ambientLight intensity={isDark ? 0.6 : 0.4} color="#f4f1ea" />
       <directionalLight position={[10, 20, 10]} intensity={isDark ? 0.6 : 1.0} color="#ffffff" />
       <directionalLight position={[-10, -5, -10]} intensity={isDark ? 0.2 : 0.4} color={isDark ? '#8f8f88' : '#f4f1ea'} />
       <pointLight position={[0, 2, 0]} intensity={isDark ? 0.5 : 0.3} color="#ff8844" distance={8} />

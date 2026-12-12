@@ -199,7 +199,7 @@ export default function ProductionDegradationCrossings({}: SimulationComponentPr
 
       <SimulationResults>
         <div className="text-sm font-medium">
-          <span className={isBistable ? 'text-[#f97316]' : 'text-[#22c55e]'}>
+          <span className={isBistable ? 'text-orange-400' : 'text-green-400'}>
             {numCrossings} crossing{numCrossings !== 1 ? 's' : ''} &mdash;{' '}
             {isBistable ? 'Bistable (two stable + one unstable)' :
              numCrossings === 1 ? 'Monostable (one stable steady state)' :

@@ -1,8 +1,8 @@
 "use client";
 
 import React from 'react';
-import { type CanvasTheme, LIGHT_THEME, DARK_THEME, getCanvasTheme, plotColor } from '@/lib/canvas-theme';
-import { useTheme } from '@/lib/use-theme';
+import { type CanvasTheme, getCanvasTheme, plotColor } from '@/lib/canvas-theme';
+import { useCanvasTheme } from '@/lib/use-theme';
 import { extractText, fmtNum } from '@/lib/canvas-utils';
 import { useSimulationFullscreen } from '@/lib/simulation-fullscreen-context';
 import { useIsInsideMain } from '@/components/ui/simulation-main';
@@ -331,7 +331,8 @@ function draw(
   if (xLog && xMax <= xMin) xMax = xMin * 10;
   if (yLog && yMax <= yMin) yMax = yMin * 10;
 
-  if (layout?.yaxis?.scaleanchor === 'x' && !xLog && !yLog) {
+  const equalScale = layout?.yaxis?.scaleanchor === 'x' || layout?.xaxis?.scaleanchor === 'y';
+  if (equalScale && !xLog && !yLog) {
     const unitsPerPixel = Math.max((xMax - xMin) / pw, (yMax - yMin) / ph);
     const xMid = (xMin + xMax) / 2;
     const yMid = (yMin + yMax) / 2;
@@ -531,20 +532,35 @@ function draw(
       ctx.restore();
     }
 
-    // Text labels
+    // Keep annotations inside the plot. Dense sweeps can have many markers
+    // only a few pixels apart, so only label points with room for the text.
     if (mode.includes('text') && trace.text) {
+      const placed: { left: number; right: number; y: number }[] = [];
+      const position = trace.textposition ?? 'top center';
+      const gap = mode.includes('markers') ? (trace.marker?.size ?? 4) / 2 + 3 : 4;
       ctx.fillStyle = THEME.textStrong;
       ctx.font = THEME.fontSmall;
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'bottom';
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
       for (let i = 0; i < xs.length; i++) {
-        if (trace.text[i]) {
-          const px = mapX(xs[i]);
-          const py = mapY(ys[i]);
-          if (isFinite(px) && isFinite(py)) {
-            ctx.fillText(trace.text[i], px, py - 4);
-          }
-        }
+        const label = trace.text[i];
+        const px = mapX(xs[i]);
+        const py = mapY(ys[i]);
+        if (!label || !(px >= mg.l && px <= mg.l + pw && py >= mg.t && py <= mg.t + ph)) continue;
+        const width = ctx.measureText(label).width;
+        const x = position.endsWith('right') ? px + gap
+          : position.endsWith('left') ? px - width - gap : px - width / 2;
+        const left = Math.max(mg.l + 3, Math.min(x, mg.l + pw - width - 3));
+        const right = left + width;
+        const below = position.startsWith('bottom') ? py + gap + 14 < mg.t + ph : py - gap - 14 < mg.t;
+        const y = py + (below ? 1 : -1) * (gap + 6);
+        if (placed.some(p => Math.abs(p.y - y) < 15 && left < p.right + 6 && right > p.left - 6)) continue;
+        placed.push({ left, right, y });
+        const maxWidth = Math.max(1, pw - 6);
+        ctx.strokeStyle = THEME.bg;
+        ctx.lineWidth = 3;
+        ctx.strokeText(label, left, y, maxWidth);
+        ctx.fillText(label, left, y, maxWidth);
       }
     }
   }
@@ -660,7 +676,7 @@ export function CanvasChart({ data, layout, style }: CanvasChartProps) {
     draw(ctx, width, height, data, layout);
   });
 
-  const theme = useTheme() === 'light' ? LIGHT_THEME : DARK_THEME;
+  const theme = useCanvasTheme();
   const legend =
     layout?.showlegend === false
       ? []

@@ -46,14 +46,15 @@ export default function LikelihoodSurface({}: SimulationComponentProps) {
     // Extract contour levels as scatter traces
     const levels = [0.5, 2, 4.5, 8];
     const traces: any[] = [];
-    const contourColors = ['#3b82f6', '#10b981', '#f59e0b', '#ef4444'];
+    const contourColors = ['#60a5fa', '#10b981', '#f59e0b', '#ef4444'];
     for (let li = 0; li < levels.length; li++) {
       const threshold = maxLL - levels[li];
       const xs: number[] = [];
       const ys: number[] = [];
       for (let j = 0; j <= nSig; j++) {
         for (let i = 0; i <= nMu; i++) {
-          if (grid[j][i] >= threshold) {
+          // Draw each sample only once so outer bands cannot cover the peak.
+          if (grid[j][i] >= threshold && (li === 0 || grid[j][i] < maxLL - levels[li - 1])) {
             xs.push(mus[i]);
             ys.push(sigs[j]);
           }
@@ -61,7 +62,7 @@ export default function LikelihoodSurface({}: SimulationComponentProps) {
       }
       traces.push({
         x: xs, y: ys, type: 'scatter', mode: 'markers',
-        marker: { color: contourColors[li], size: 3, opacity: 0.4 },
+        marker: { color: contourColors[li], size: 3, opacity: 0.8 },
         name: `-2DeltaLL < ${levels[li] * 2}`,
       });
     }

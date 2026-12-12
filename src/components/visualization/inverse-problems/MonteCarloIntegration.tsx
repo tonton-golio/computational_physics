@@ -128,7 +128,7 @@ export default function MonteCarloIntegration({}: SimulationComponentProps) {
               y: result.yInside,
               type: 'scatter' as const,
               mode: 'markers' as const,
-              marker: { color: 'rgba(34,197,94,0.4)', size: 3 },
+              marker: { color: '#22c55e', opacity: 0.65, size: 3 },
               name: 'Inside',
             },
             {
@@ -136,7 +136,7 @@ export default function MonteCarloIntegration({}: SimulationComponentProps) {
               y: result.yOutside,
               type: 'scatter' as const,
               mode: 'markers' as const,
-              marker: { color: 'rgba(250,204,21,0.4)', size: 3 },
+              marker: { color: '#f59e0b', opacity: 0.65, size: 3 },
               name: 'Outside',
             },
           ]}

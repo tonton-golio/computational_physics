@@ -49,8 +49,8 @@ export default function StressTensorDiagram({}: SimulationComponentProps) {
 
   const arrowColor = '#f59e0b';
   const shearColor = '#34d399';
-  const labelColor = '#e5e7eb';
-  const subLabelColor = '#9ca3af';
+  const labelColor = 'var(--text-strong)';
+  const subLabelColor = 'var(--text-muted)';
 
   // Mid-points of visible faces for arrow origins
   const rightFaceMid = {

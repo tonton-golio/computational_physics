@@ -128,7 +128,7 @@ export default function RaySmearingExplorer({}: SimulationComponentProps) {
             ...result.displayRays.map((ray, i) => ({
               x: ray.x, y: ray.y,
               type: 'scatter' as const, mode: 'lines' as const,
-              line: { color: 'rgba(59,130,246,0.25)', width: 1 },
+              line: { color: '#60a5fa', width: 1 },
               showlegend: i === 0,
               name: i === 0 ? `Rays (${result.totalRays} total)` : '',
             })),

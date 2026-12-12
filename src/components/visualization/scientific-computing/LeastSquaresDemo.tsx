@@ -297,30 +297,26 @@ export default function LeastSquaresDemo({}: SimulationComponentProps) {
         </div>
       </SimulationSettings>
       <SimulationConfig>
-        <div className="flex flex-wrap gap-4 items-center">
+        <div className="grid w-full gap-4 sm:grid-cols-2">
           <SimulationLabel>
-            Points:
+            Points: {nPoints}
             <Slider
               min={10}
               max={100}
               value={[nPoints]}
               onValueChange={([v]) => setNPoints(v)}
-              className="ml-2 w-24"
             />
-            <span className="ml-1 text-[var(--text-strong)]">{nPoints}</span>
           </SimulationLabel>
 
           <SimulationLabel>
-            Noise:
+            Noise: {noiseLevel.toFixed(1)}
             <Slider
               min={0}
               max={3}
               step={0.1}
               value={[noiseLevel]}
               onValueChange={([v]) => setNoiseLevel(v)}
-              className="ml-2 w-24"
             />
-            <span className="ml-1 text-[var(--text-strong)]">{noiseLevel.toFixed(1)}</span>
           </SimulationLabel>
         </div>
       </SimulationConfig>

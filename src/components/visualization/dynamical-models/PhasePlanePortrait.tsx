@@ -66,10 +66,37 @@ export default function PhasePlanePortrait({}: SimulationComponentProps) {
   const fpX = gamma / delta;
   const fpY = alpha / beta;
 
-  // Nullclines
-  const nullclineData = useMemo(() => {
+  // Trajectories from several initial conditions
+  const trajectories = useMemo(() => {
     const xMax = Math.max(fpX * 3, 10);
     const yMax = Math.max(fpY * 3, 10);
+    const ics = [
+      [fpX * 0.5, fpY * 0.5],
+      [fpX * 1.5, fpY * 1.5],
+      [fpX * 0.3, fpY * 1.8],
+      [fpX * 2.0, fpY * 0.3],
+    ];
+    const colors = ['#3b82f6', '#22c55e', '#f97316', '#a855f7'];
+    return ics.map(([x0, y0], idx) => {
+      const ic = integrateTrajectory(
+        Math.min(x0, xMax * 0.9),
+        Math.min(y0, yMax * 0.9),
+        alpha, beta, gamma, delta,
+        0.02, 3000,
+      );
+      return {
+        xs: ic.xs,
+        ys: ic.ys,
+        color: colors[idx],
+      };
+    });
+  }, [alpha, beta, gamma, delta, fpX, fpY]);
+
+  // Nullclines
+  const nullclineData = useMemo(() => {
+    // Leave room for complete orbits beyond the nominal field of view.
+    const xMax = Math.max(fpX * 3, 10, ...trajectories.map(t => 1.05 * Math.max(...t.xs)));
+    const yMax = Math.max(fpY * 3, 10, ...trajectories.map(t => 1.05 * Math.max(...t.ys)));
     const n = 200;
 
     // x-nullcline: dx/dt = 0 => y = alpha/beta (horizontal line) and x = 0 (y-axis)
@@ -89,7 +116,7 @@ export default function PhasePlanePortrait({}: SimulationComponentProps) {
     }
 
     return { xNullX, xNullY, yNullX, yNullY, xMax, yMax };
-  }, [fpX, fpY]);
+  }, [fpX, fpY, trajectories]);
 
   // Vector field as arrows (using short line segments)
   const vectorField = useMemo(() => {
@@ -122,31 +149,6 @@ export default function PhasePlanePortrait({}: SimulationComponentProps) {
 
     return { arrowX, arrowY };
   }, [alpha, beta, gamma, delta, nullclineData]);
-
-  // Trajectories from several initial conditions
-  const trajectories = useMemo(() => {
-    const { xMax, yMax } = nullclineData;
-    const ics = [
-      [fpX * 0.5, fpY * 0.5],
-      [fpX * 1.5, fpY * 1.5],
-      [fpX * 0.3, fpY * 1.8],
-      [fpX * 2.0, fpY * 0.3],
-    ];
-    const colors = ['#3b82f6', '#22c55e', '#f97316', '#a855f7'];
-    return ics.map(([x0, y0], idx) => {
-      const ic = integrateTrajectory(
-        Math.min(x0, xMax * 0.9),
-        Math.min(y0, yMax * 0.9),
-        alpha, beta, gamma, delta,
-        0.02, 3000,
-      );
-      return {
-        xs: ic.xs,
-        ys: ic.ys,
-        color: colors[idx],
-      };
-    });
-  }, [alpha, beta, gamma, delta, nullclineData, fpX, fpY]);
 
   const chartData = useMemo(() => {
     const traces: any[] = [];

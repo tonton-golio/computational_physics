@@ -1,5 +1,6 @@
 "use client";
 
+import { useCanvasTheme } from '@/lib/use-theme';
 import { useRef, useEffect, useCallback } from 'react';
 import { SimulationPanel } from '@/components/ui/simulation-panel';
 import { SimulationMain } from '@/components/ui/simulation-main';
@@ -60,6 +61,7 @@ const EDGES: Edge[] = [
 ];
 
 export default function UnifiedMap({}: SimulationComponentProps) {
+  const theme = useCanvasTheme();
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
 
@@ -69,8 +71,9 @@ export default function UnifiedMap({}: SimulationComponentProps) {
     if (!canvas || !container) return;
 
     const dpr = window.devicePixelRatio || 1;
-    const w = container.clientWidth;
-    const h = Math.min(560, w * 0.7);
+    // Keep room for the labels when the canvas scales down on narrow screens.
+    const w = Math.max(800, container.clientWidth);
+    const h = 560;
     canvas.width = w * dpr;
     canvas.height = h * dpr;
     canvas.style.width = `${w}px`;
@@ -81,6 +84,7 @@ export default function UnifiedMap({}: SimulationComponentProps) {
     ctx.scale(dpr, dpr);
     ctx.clearRect(0, 0, w, h);
 
+    const radius = 38;
     const pad = 50;
     const pw = w - 2 * pad;
     const ph = h - 2 * pad;
@@ -99,19 +103,22 @@ export default function UnifiedMap({}: SimulationComponentProps) {
       const x1 = pad + to.x * pw;
       const y1 = pad + to.y * ph;
 
-      ctx.strokeStyle = 'rgba(148,163,184,0.35)';
+      // Stop at the circle boundaries so lines never cross the node labels.
+      const angle = Math.atan2(y1 - y0, x1 - x0);
+      const dx = radius * Math.cos(angle);
+      const dy = radius * Math.sin(angle);
+      const headX = x1 - dx;
+      const headY = y1 - dy;
+      ctx.strokeStyle = theme.axis;
       ctx.lineWidth = 1.5;
       ctx.beginPath();
-      ctx.moveTo(x0, y0);
-      ctx.lineTo(x1, y1);
+      ctx.moveTo(x0 + dx, y0 + dy);
+      ctx.lineTo(headX, headY);
       ctx.stroke();
 
       // Arrowhead
-      const angle = Math.atan2(y1 - y0, x1 - x0);
       const arrowLen = 8;
-      const headX = x1 - 20 * Math.cos(angle);
-      const headY = y1 - 20 * Math.sin(angle);
-      ctx.fillStyle = 'rgba(148,163,184,0.5)';
+      ctx.fillStyle = theme.axis;
       ctx.beginPath();
       ctx.moveTo(headX, headY);
       ctx.lineTo(headX - arrowLen * Math.cos(angle - 0.4), headY - arrowLen * Math.sin(angle - 0.4));
@@ -123,11 +130,17 @@ export default function UnifiedMap({}: SimulationComponentProps) {
       if (e.label) {
         const mx = (x0 + x1) / 2;
         const my = (y0 + y1) / 2;
-        ctx.fillStyle = 'rgba(148,163,184,0.6)';
+        ctx.fillStyle = theme.text;
         ctx.font = '10px sans-serif';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.fillText(e.label, mx, my - 8);
+        const vertical = x0 === x1;
+        const tx = vertical ? mx + 26 : mx;
+        const ty = vertical ? my : my - 10;
+        ctx.strokeStyle = theme.bg;
+        ctx.lineWidth = 3;
+        ctx.strokeText(e.label, tx, ty);
+        ctx.fillText(e.label, tx, ty);
       }
     }
 
@@ -141,28 +154,28 @@ export default function UnifiedMap({}: SimulationComponentProps) {
       ctx.strokeStyle = n.color;
       ctx.lineWidth = 2;
       ctx.beginPath();
-      ctx.arc(x, y, 32, 0, Math.PI * 2);
+      ctx.arc(x, y, radius, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
 
       // Label
-      ctx.fillStyle = 'rgba(226,232,240,0.95)';
+      ctx.fillStyle = theme.textStrong;
       ctx.font = 'bold 10px sans-serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       const lines = n.label.split('\n');
       lines.forEach((line, i) => {
-        ctx.fillText(line, x, y + (i - (lines.length - 1) / 2) * 12);
+        ctx.fillText(line, x, y + (i - (lines.length - 1) / 2) * 12, 2 * radius - 6);
       });
 
       // Chapter tag
       if (n.chapter) {
-        ctx.fillStyle = 'rgba(148,163,184,0.5)';
+        ctx.fillStyle = theme.text;
         ctx.font = '9px sans-serif';
-        ctx.fillText(n.chapter, x, y + 28);
+        ctx.fillText(n.chapter, x, y + 21);
       }
     }
-  }, []);
+  }, [theme]);
 
   useEffect(() => {
     draw();

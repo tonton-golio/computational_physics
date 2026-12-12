@@ -199,7 +199,7 @@ export default function ProteomeAllocation({}: SimulationComponentProps) {
                     textAnchor="middle"
                     dominantBaseline="central"
                     className="text-[10px] font-semibold"
-                    fill="white"
+                    fill="black"
                   >
                     {slice.label} ({(slice.value * 100).toFixed(0)}%)
                   </text>
@@ -279,13 +279,13 @@ export default function ProteomeAllocation({}: SimulationComponentProps) {
       {/* Constraint display */}
       <div className="flex flex-wrap gap-4 text-sm font-mono">
         <span className="text-[var(--text-muted)]">
-          φ_R = <span className="text-[#3b82f6] font-semibold">{phiRClamped.toFixed(2)}</span>
+          φ_R = <span className="text-blue-400 font-semibold">{phiRClamped.toFixed(2)}</span>
         </span>
         <span className="text-[var(--text-muted)]">
-          φ_P = 1 &minus; φ_Q &minus; φ_R = <span className="text-[#22c55e] font-semibold">{phiP.toFixed(2)}</span>
+          φ_P = 1 &minus; φ_Q &minus; φ_R = <span className="text-green-400 font-semibold">{phiP.toFixed(2)}</span>
         </span>
         <span className="text-[var(--text-muted)]">
-          φ_Q = <span className="font-semibold" style={{ color: '#9ca3af' }}>{phiQ.toFixed(2)}</span>
+          φ_Q = <span className="font-semibold text-[var(--text-muted)]">{phiQ.toFixed(2)}</span>
         </span>
       </div>
       {/* Growth rate indicator */}

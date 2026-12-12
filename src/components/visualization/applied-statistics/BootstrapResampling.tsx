@@ -97,7 +97,7 @@ export default function AppliedStatsSim8({}: SimulationComponentProps) {
                 y: result.edgeWy,
                 type: 'scatter',
                 mode: 'markers',
-                marker: { color: 'rgba(250,204,21,0.25)', size: 3 },
+                marker: { color: '#facc15', opacity: 0.45, size: 3 },
                 name: 'Width edge',
               },
               {
@@ -105,7 +105,7 @@ export default function AppliedStatsSim8({}: SimulationComponentProps) {
                 y: result.edgeLy,
                 type: 'scatter',
                 mode: 'markers',
-                marker: { color: 'rgba(250,204,21,0.25)', size: 3 },
+                marker: { color: '#facc15', opacity: 0.45, size: 3 },
                 name: 'Length edge',
               },
               {
@@ -113,7 +113,7 @@ export default function AppliedStatsSim8({}: SimulationComponentProps) {
                 y: [0, 0, L, L, 0],
                 type: 'scatter',
                 mode: 'lines',
-                line: { color: '#fff', width: 1.5 },
+                line: { color: '#ffffff', width: 1.5 },
                 name: 'Nominal rect',
               },
             ]}
@@ -121,7 +121,7 @@ export default function AppliedStatsSim8({}: SimulationComponentProps) {
               title: { text: 'Rectangle with Uncertain Edges' },
               margin: { t: 40, r: 20, b: 50, l: 50 },
               xaxis: { title: { text: 'Width' } },
-              yaxis: { title: { text: 'Length' } },
+              yaxis: { title: { text: 'Length' }, scaleanchor: 'x' },
               legend: {},
             }}
             style={{ width: '100%', height: 400 }}

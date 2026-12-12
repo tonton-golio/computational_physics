@@ -1,5 +1,6 @@
 "use client";
 
+import { useCanvasTheme } from '@/lib/use-theme';
 import { useState, useRef, useEffect, useCallback } from 'react';
 import { Slider } from '@/components/ui/slider';
 import { SimulationPanel, SimulationSettings, SimulationConfig, SimulationLabel, SimulationPlayButton, SimulationButton } from '@/components/ui/simulation-panel';
@@ -17,6 +18,7 @@ const ROWS = 8;
 const COLS = 20;
 
 export default function PSWaveAnimation({}: SimulationComponentProps) {
+  const theme = useCanvasTheme();
   const [frequency, setFrequency] = useState(1.5);
   const [amplitude, setAmplitude] = useState(0.35);
   const [isPlaying, setIsPlaying] = useState(true);
@@ -55,7 +57,7 @@ export default function PSWaveAnimation({}: SimulationComponentProps) {
     const A = amplitude * spacingX * 0.8;
 
     // Labels
-    ctx.fillStyle = 'rgba(203,213,225,0.9)';
+    ctx.fillStyle = theme.text;
     ctx.font = 'bold 13px sans-serif';
     ctx.textAlign = 'left';
     ctx.fillText('P-wave (longitudinal)', pad, pad - 8);
@@ -119,7 +121,7 @@ export default function PSWaveAnimation({}: SimulationComponentProps) {
         ctx.fill();
       }
     }
-  }, [frequency, amplitude]);
+  }, [frequency, amplitude, theme]);
 
   const animate = useCallback((ts: number) => {
     if (lastTsRef.current === 0) lastTsRef.current = ts;

@@ -219,9 +219,9 @@ export default function ChemotaxisAdaptation({}: SimulationComponentProps) {
         <p>
           Bacterial chemotaxis achieves <strong className="text-[var(--text-muted)]">perfect adaptation</strong>:
           after a step change in ligand concentration (red dashed line at t = {tStep}),
-          the receptor activity <span className="text-[#3b82f6] font-medium">A(t)</span> transiently
+          the receptor activity <span className="text-blue-400 font-medium">A(t)</span> transiently
           drops but returns exactly to the pre-stimulus level A* = kR/kB.
-          This occurs because the methylation level <span className="text-[#f97316] font-medium">M(t)</span> acts
+          This occurs because the methylation level <span className="text-orange-400 font-medium">M(t)</span> acts
           as an integral-feedback controller, slowly adjusting until
           dM/dt = 0 forces A back to kR/kB regardless of the ligand concentration.
         </p>

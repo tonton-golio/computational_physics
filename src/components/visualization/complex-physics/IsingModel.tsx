@@ -260,13 +260,13 @@ export default function IsingModel({}: SimulationComponentProps) {
               className={`
                 px-3 py-1.5 rounded text-sm font-medium transition-colors
                 ${isActive
-                  ? 'bg-[var(--accent-strong)] text-white'
+                  ? 'bg-[var(--accent-strong)] text-[var(--accent-ink)]'
                   : 'bg-[var(--surface-1)] text-[var(--text-muted)] hover:bg-[var(--border-strong)] hover:text-[var(--text-strong)]'
                 }
               `}
             >
               {idx + 1}
-              <span className="ml-1 text-xs opacity-70">
+              <span className="ml-1 text-xs">
                 (t={snap.step})
               </span>
             </button>

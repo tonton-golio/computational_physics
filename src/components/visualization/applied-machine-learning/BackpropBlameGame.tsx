@@ -1,5 +1,6 @@
 "use client";
 
+import { useCanvasTheme } from '@/lib/use-theme';
 import { setupCanvasDpi } from '@/lib/canvas-utils';
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -64,6 +65,7 @@ function computeGradients(
 }
 
 export default function BackpropBlameGame({}: SimulationComponentProps): React.ReactElement {
+  const theme = useCanvasTheme();
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [loss, setLoss] = useState(1.0);
   const [layers, setLayers] = useState<LayerConfig[]>(LAYER_DEFAULTS.map((l) => ({ ...l })));
@@ -159,14 +161,14 @@ export default function BackpropBlameGame({}: SimulationComponentProps): React.R
       for (const src of positions[li]) {
         for (const dst of positions[li + 1]) {
           // Connection line
-          ctx.strokeStyle = showArrow
-            ? `rgba(34, 211, 238, ${alpha})`
-            : 'rgba(100, 116, 139, 0.2)';
+          ctx.strokeStyle = showArrow ? theme.series[3] : theme.axis;
+          ctx.globalAlpha = showArrow ? alpha : 0.45;
           ctx.lineWidth = width;
           ctx.beginPath();
           ctx.moveTo(src.x + neuronRadius, src.y);
           ctx.lineTo(dst.x - neuronRadius, dst.y);
           ctx.stroke();
+          ctx.globalAlpha = 1;
 
           // Backward arrow indicator
           if (showArrow && normalizedGrad > 0.05) {
@@ -220,7 +222,7 @@ export default function BackpropBlameGame({}: SimulationComponentProps): React.R
         ctx.fill();
 
         // Label
-        ctx.fillStyle = 'white';
+        ctx.fillStyle = layer.frozen ? 'white' : 'black';
         ctx.font = `bold ${Math.max(10, neuronRadius * 0.6)}px system-ui`;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
@@ -229,7 +231,7 @@ export default function BackpropBlameGame({}: SimulationComponentProps): React.R
       }
 
       // Layer label
-      ctx.fillStyle = 'rgba(148, 163, 184, 0.8)';
+      ctx.fillStyle = theme.text;
       ctx.font = '11px system-ui';
       ctx.textAlign = 'center';
       const layerLabels = ['Input', 'Hidden 1', 'Hidden 2', 'Output'];
@@ -237,12 +239,12 @@ export default function BackpropBlameGame({}: SimulationComponentProps): React.R
 
       // Gradient magnitude
       if (li < nLayers - 1) {
-        ctx.fillStyle = Math.abs(gradMag) < 0.05 ? '#ef4444' : 'rgba(148, 163, 184, 0.6)';
+        ctx.fillStyle = Math.abs(gradMag) < 0.05 ? theme.series[1] : theme.text;
         ctx.font = '10px system-ui';
         ctx.fillText(`|g|=${Math.abs(gradMag).toFixed(3)}`, positions[li][0].x, 14);
       }
     }
-  }, [layers, gradients, loss, animPhase]);
+  }, [layers, gradients, loss, animPhase, theme]);
 
   const allSigmoid = layers.slice(1, -1).every((l) => l.activation === 'sigmoid');
   const vanishing = gradients[0] !== undefined && Math.abs(gradients[0]) < 0.01;
@@ -297,7 +299,7 @@ export default function BackpropBlameGame({}: SimulationComponentProps): React.R
         </div>
 
         {vanishing && allSigmoid && (
-          <div className="mt-3 rounded bg-red-900/30 p-3 text-sm text-red-300">
+          <div className="mt-3 rounded bg-[var(--danger-surface)] p-3 text-sm text-[var(--accent-strong)]">
             Vanishing gradients detected. With all-sigmoid activations, each layer
             multiplies the gradient by at most 0.25 — after several layers, the
             gradient effectively disappears. Switch to ReLU to fix this.
@@ -305,7 +307,7 @@ export default function BackpropBlameGame({}: SimulationComponentProps): React.R
         )}
 
         {vanishing && !allSigmoid && layers.some((l) => l.frozen) && (
-          <div className="mt-3 rounded bg-amber-900/30 p-3 text-sm text-amber-300">
+          <div className="mt-3 rounded bg-amber-500/10 p-3 text-sm text-amber-400">
             Frozen layers block gradient flow. Earlier layers cannot learn because
             the chain rule cannot pass through a frozen layer.
           </div>

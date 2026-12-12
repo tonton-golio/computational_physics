@@ -301,13 +301,13 @@ export default function XorEnsembleArena({}: SimulationComponentProps): React.Re
       </div>
 
         {addNoise && method === 'single' && maxDepth > 8 && (
-          <div className="mt-3 rounded bg-red-900/30 p-3 text-sm text-red-300">
+          <div className="mt-3 rounded bg-[var(--danger-surface)] p-3 text-sm text-[var(--accent-strong)]">
             The single tree is overfitting to noise. Notice the jagged decision boundary.
             Switch to Random Forest to see how ensembles stay stable.
           </div>
         )}
         {method === 'rf' && accuracy > 0.9 && (
-          <div className="mt-3 rounded bg-emerald-900/30 p-3 text-sm text-emerald-300">
+          <div className="mt-3 rounded bg-emerald-500/10 p-3 text-sm text-emerald-400">
             The Random Forest handles the XOR pattern by combining many weak learners.
             Each tree sees a different bootstrap sample and feature subset.
           </div>

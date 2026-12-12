@@ -231,13 +231,12 @@ export default function TikhonovRegularization({}: SimulationComponentProps) {
             {
               x: result.residuals,
               y: result.modelNorms,
-              text: result.epsValues.map(e => `eps=${e.toExponential(2)}`),
+              text: result.epsValues.map(e => `ε=${e.toExponential(1)}`),
               type: 'scatter' as const,
               mode: 'text+lines+markers' as const,
-              textposition: 'top right',
-              textfont: { size: 8 },
+              textposition: 'bottom left',
               marker: { color: result.epsValues.map((_, i) => i), colorscale: 'Viridis', size: 8 },
-              line: { color: 'rgba(255,255,255,0.3)' },
+              line: { color: 'var(--text-muted)' },
               name: 'L-curve',
             },
           ]}

@@ -1,5 +1,6 @@
 "use client";
 
+import { useCanvasTheme } from '@/lib/use-theme';
 import { useState, useMemo, useRef, useEffect } from 'react';
 import { Slider } from '@/components/ui/slider';
 import { CanvasChart, type ChartTrace } from '@/components/ui/canvas-chart';
@@ -47,7 +48,7 @@ function confidence(_img: number[][], cls: number, eps: number): number[] {
   return exps.map(e => e / sum);
 }
 
-function drawImg(ctx: CanvasRenderingContext2D, img: number[][], ox: number, oy: number, label: string) {
+function drawImg(ctx: CanvasRenderingContext2D, img: number[][], ox: number, oy: number, label: string, ink: string) {
   let lo = Infinity, hi = -Infinity;
   for (const row of img) for (const v of row) { if (v < lo) lo = v; if (v > hi) hi = v; }
   const rng = Math.max(hi - lo, 0.01);
@@ -55,11 +56,12 @@ function drawImg(ctx: CanvasRenderingContext2D, img: number[][], ox: number, oy:
     const b = ((img[y][x] - lo) / rng * 220) | 0;
     ctx.fillStyle = `rgb(${b},${b},${b + 20})`; ctx.fillRect(ox + x * CELL, oy + y * CELL, CELL - 1, CELL - 1);
   }
-  ctx.fillStyle = '#a0aec0'; ctx.font = '11px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+  ctx.fillStyle = ink; ctx.font = '11px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
   ctx.fillText(label, ox + SZ * CELL / 2, oy + SZ * CELL + 4);
 }
 
 export default function AdversarialAttack({}: SimulationComponentProps) {
+  const theme = useCanvasTheme();
   const [epsilon, setEpsilon] = useState(0.1);
   const [patType, setPatType] = useState(0);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -76,24 +78,24 @@ export default function AdversarialAttack({}: SimulationComponentProps) {
     const canvas = canvasRef.current, container = containerRef.current;
     if (!canvas || !container) return;
     const redraw = () => {
-      const pw = SZ * CELL, gap = 20, plus = 28;
-      const w = pw * 3 + gap * 2 + plus * 2, h = pw + 28;
+      const pw = SZ * CELL, gap = 48;
+      const w = pw * 3 + gap * 2, h = pw + 28;
       const dpr = devicePixelRatio || 1;
       canvas.width = w * dpr; canvas.height = h * dpr;
       canvas.style.width = `${w}px`; canvas.style.height = `${h}px`;
       const ctx = canvas.getContext('2d'); if (!ctx) return;
       ctx.scale(dpr, dpr); ctx.clearRect(0, 0, w, h);
-      drawImg(ctx, original, 0, 0, 'Original');
-      ctx.fillStyle = '#a0aec0'; ctx.font = '18px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.fillText('+', pw + plus / 2, pw / 2);
-      drawImg(ctx, pert.map(r => r.map(v => v * 5 + 0.5)), pw + plus, 0, `Perturbation (eps=${epsilon.toFixed(2)})`);
-      ctx.fillText('=', pw * 2 + plus + gap + plus / 2, pw / 2);
-      drawImg(ctx, adv, pw * 2 + plus * 2 + gap, 0, 'Adversarial');
+      drawImg(ctx, original, 0, 0, 'Original', theme.text);
+      ctx.fillStyle = theme.text; ctx.font = '18px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText('+', pw + gap / 2, pw / 2);
+      ctx.fillText('=', pw * 2 + gap * 1.5, pw / 2);
+      drawImg(ctx, pert.map(r => r.map(v => v * 5 + 0.5)), pw + gap, 0, `Perturbation (eps=${epsilon.toFixed(2)})`, theme.text);
+      drawImg(ctx, adv, pw * 2 + gap * 2, 0, 'Adversarial', theme.text);
     };
     redraw();
     const ro = new ResizeObserver(redraw); ro.observe(container);
     return () => ro.disconnect();
-  }, [original, pert, adv, epsilon]);
+  }, [original, pert, adv, epsilon, theme]);
 
   const barTraces: ChartTrace[] = [
     { x: CNAMES, y: origConf, type: 'bar', marker: { color: CCOLS.map(c => c + '99') }, name: 'Original' },
@@ -141,7 +143,7 @@ export default function AdversarialAttack({}: SimulationComponentProps) {
       </SimulationAux>
       {pred !== patType && (
         <SimulationResults>
-          <div className="p-3 bg-red-900/20 border border-red-500/30 rounded text-sm text-red-300">
+          <div className="p-3 bg-[var(--danger-surface)] border border-red-500/30 rounded text-sm text-[var(--accent-strong)]">
             Classification flipped: {CNAMES[patType]} {'->'} {CNAMES[pred]} at ε = {epsilon.toFixed(2)}
           </div>
         </SimulationResults>

@@ -28,7 +28,7 @@ export default function UNetArchitecture({}: SimulationComponentProps) {
   const [hoveredLayer, setHoveredLayer] = useState<number | null>(null);
 
   const layerColor = (type: string, isHovered: boolean) => {
-    const alpha = isHovered ? 1 : 0.7;
+    const alpha = isHovered ? 0.75 : 0.6;
     switch (type) {
       case 'encoder': return `rgba(59, 130, 246, ${alpha})`;
       case 'bottleneck': return `rgba(139, 92, 246, ${alpha})`;
@@ -84,10 +84,10 @@ export default function UNetArchitecture({}: SimulationComponentProps) {
               key={`skip-${i}`}
               d={`M ${fromCx + from.w / 2} ${fromCy} C ${fromCx + 60} ${midY}, ${toCx - 60} ${midY}, ${toCx - to.w / 2} ${toCy}`}
               fill="none"
-              stroke={isHighlighted ? '#f59e0b' : '#f59e0b'}
+              stroke="var(--accent)"
               strokeWidth={isHighlighted ? 2.5 : 1.5}
               strokeDasharray="6,3"
-              opacity={isHighlighted ? 1 : 0.4}
+              opacity={isHighlighted ? 1 : 0.7}
             />
           );
         })}
@@ -97,9 +97,9 @@ export default function UNetArchitecture({}: SimulationComponentProps) {
           const from = positions[fromIdx];
           const to = positions[toIdx];
           const x1 = from.x + from.w / 2;
-          const y1 = from.y + from.h;
+          const y1 = to.y > from.y ? from.y + from.h : from.y;
           const x2 = to.x + to.w / 2;
-          const y2 = to.y;
+          const y2 = to.y > from.y ? to.y : to.y + to.h;
 
           // For horizontal connections
           const isDown = toIdx <= 4;
@@ -158,14 +158,14 @@ export default function UNetArchitecture({}: SimulationComponentProps) {
                 height={pos.h}
                 rx={6}
                 fill={layerColor(layer.type, isHovered)}
-                stroke={isHovered ? '#fff' : 'transparent'}
+                stroke={isHovered ? 'var(--text-strong)' : 'transparent'}
                 strokeWidth={isHovered ? 2 : 0}
               />
               <text
                 x={pos.x + pos.w / 2}
                 y={pos.y + pos.h / 2 - 4}
                 textAnchor="middle"
-                fill="#fff"
+                fill="var(--text-strong)"
                 fontSize={10}
                 fontWeight={600}
               >
@@ -175,7 +175,7 @@ export default function UNetArchitecture({}: SimulationComponentProps) {
                 x={pos.x + pos.w / 2}
                 y={pos.y + pos.h / 2 + 10}
                 textAnchor="middle"
-                fill="rgba(255,255,255,0.7)"
+                fill="var(--text-strong)"
                 fontSize={8}
               >
                 {layer.dims}
@@ -185,10 +185,10 @@ export default function UNetArchitecture({}: SimulationComponentProps) {
         })}
 
         {/* Labels */}
-        <text x="100" y="195" textAnchor="middle" fill="#3b82f6" fontSize={11} fontWeight={600}>Encoder</text>
-        <text x="390" y="195" textAnchor="middle" fill="#8b5cf6" fontSize={11} fontWeight={600}>Bottleneck</text>
-        <text x="630" y="195" textAnchor="middle" fill="#10b981" fontSize={11} fontWeight={600}>Decoder</text>
-        <text x="390" y="12" textAnchor="middle" fill="#f59e0b" fontSize={10}>Skip Connections (dashed)</text>
+        <text x="100" y="195" textAnchor="middle" fill="currentColor" className="text-blue-400" fontSize={11} fontWeight={600}>Encoder</text>
+        <text x="390" y="195" textAnchor="middle" fill="currentColor" className="text-purple-400" fontSize={11} fontWeight={600}>Bottleneck</text>
+        <text x="630" y="195" textAnchor="middle" fill="currentColor" className="text-green-400" fontSize={11} fontWeight={600}>Decoder</text>
+        <text x="390" y="12" textAnchor="middle" fill="currentColor" className="text-yellow-400" fontSize={10}>Skip Connections (dashed)</text>
       </svg>
       </SimulationMain>
 
@@ -197,7 +197,7 @@ export default function UNetArchitecture({}: SimulationComponentProps) {
         {hoveredLayer !== null ? (
           <div>
             <span className="font-semibold text-[var(--text-strong)]">{LAYERS[hoveredLayer].label}</span>
-            <span className="ml-2 text-blue-300">[{LAYERS[hoveredLayer].dims}]</span>
+            <span className="ml-2 text-blue-400">[{LAYERS[hoveredLayer].dims}]</span>
             <p className="mt-1">{LAYERS[hoveredLayer].description}</p>
           </div>
         ) : (

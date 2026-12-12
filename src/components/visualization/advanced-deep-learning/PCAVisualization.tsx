@@ -242,7 +242,7 @@ export default function PCAVisualization({}: SimulationComponentProps) {
           <div className="space-y-2">
             <div>
               <div className="flex justify-between text-xs mb-1">
-                <span style={{ color: '#f39c12' }}>PC1</span>
+                <span className="text-amber-800 dark:text-amber-400">PC1</span>
                 <span>{totalVar > 0 ? ((eigenvalues[0] / totalVar) * 100).toFixed(1) : 0}%</span>
               </div>
               <div className="h-3 bg-[var(--surface-1)] rounded overflow-hidden">
@@ -257,7 +257,7 @@ export default function PCAVisualization({}: SimulationComponentProps) {
             </div>
             <div>
               <div className="flex justify-between text-xs mb-1">
-                <span style={{ color: '#e74c3c' }}>PC2</span>
+                <span className="text-red-400">PC2</span>
                 <span>{totalVar > 0 ? ((eigenvalues[1] / totalVar) * 100).toFixed(1) : 0}%</span>
               </div>
               <div className="h-3 bg-[var(--surface-1)] rounded overflow-hidden">
@@ -272,7 +272,7 @@ export default function PCAVisualization({}: SimulationComponentProps) {
             </div>
           </div>
           {showProjection && (
-            <p className="mt-2 text-xs text-blue-400/70">
+            <p className="mt-2 text-xs text-blue-400">
               PC1 captures {totalVar > 0 ? ((eigenvalues[0] / totalVar) * 100).toFixed(1) : 0}% of total variance because the data varies most along this direction. Projecting onto PC1 preserves this information while reducing to 1D.
             </p>
           )}

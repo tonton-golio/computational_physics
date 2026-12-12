@@ -1,5 +1,6 @@
 "use client";
 
+import { useCanvasTheme } from '@/lib/use-theme';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Slider } from '@/components/ui/slider';
 import { SimulationPanel, SimulationSettings, SimulationConfig, SimulationResults, SimulationLabel, SimulationButton } from '@/components/ui/simulation-panel';
@@ -70,6 +71,7 @@ function computeNetwork(input: number[]): NetworkState {
 }
 
 export default function ForwardBackwardPass({}: SimulationComponentProps): React.ReactElement {
+  const theme = useCanvasTheme();
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const [x1, setX1] = useState(0.8);
@@ -226,7 +228,7 @@ export default function ForwardBackwardPass({}: SimulationComponentProps): React
         ctx.fill();
 
         // Value
-        ctx.fillStyle = 'white';
+        ctx.fillStyle = 'black';
         ctx.font = 'bold 12px system-ui';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
@@ -234,14 +236,14 @@ export default function ForwardBackwardPass({}: SimulationComponentProps): React
       }
 
       // Layer label
-      ctx.fillStyle = 'rgba(148, 163, 184, 0.8)';
+      ctx.fillStyle = theme.text;
       ctx.font = '11px system-ui';
       ctx.textAlign = 'center';
       ctx.fillText(layerLabels[li], layerX[li], H - 12);
     }
 
     // Loss display
-    ctx.fillStyle = '#ef4444';
+    ctx.fillStyle = theme.series[1];
     ctx.font = 'bold 13px system-ui';
     ctx.textAlign = 'left';
     ctx.fillText(
@@ -249,7 +251,7 @@ export default function ForwardBackwardPass({}: SimulationComponentProps): React
       W * 0.82,
       H / 2 - 10,
     );
-    ctx.fillStyle = 'rgba(148, 163, 184, 0.7)';
+    ctx.fillStyle = theme.text;
     ctx.font = '11px system-ui';
     ctx.fillText(
       `Target = ${TARGET}`,
@@ -258,8 +260,7 @@ export default function ForwardBackwardPass({}: SimulationComponentProps): React
     );
 
     // Phase label
-    ctx.fillStyle =
-      phase === 'forward' ? '#3b82f6' : '#ef4444';
+    ctx.fillStyle = phase === 'forward' ? theme.series[3] : theme.series[1];
     ctx.font = 'bold 13px system-ui';
     ctx.textAlign = 'center';
     ctx.fillText(
@@ -277,12 +278,12 @@ export default function ForwardBackwardPass({}: SimulationComponentProps): React
           const { x, y } = positions[li][ni];
           const g = layerGradMag[li][ni];
           ctx.fillStyle =
-            g > 0.3 ? '#10b981' : g > 0.1 ? '#f59e0b' : '#ef4444';
+            g > 0.3 ? theme.series[5] : g > 0.1 ? theme.series[2] : theme.series[1];
           ctx.fillText(`g=${g.toFixed(3)}`, x, y + nodeR + 14);
         }
       }
     }
-  }, [net, phase, animProgress]);
+  }, [net, phase, animProgress, theme]);
 
   return (
     <SimulationPanel title="Forward and Backward Pass">

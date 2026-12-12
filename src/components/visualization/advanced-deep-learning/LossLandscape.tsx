@@ -97,19 +97,6 @@ export default function LossLandscape({}: SimulationComponentProps) {
     showscale: true,
   };
 
-  // Overlay critical points as scatter markers
-  const markerTrace: any = {
-    type: 'scatter' as const,
-    x: data.criticalPoints.map(p => p.x),
-    y: data.criticalPoints.map(p => p.y),
-    mode: 'markers+text' as const,
-    marker: { size: 10, color: '#fbbf24', symbol: 'diamond' },
-    text: data.criticalPoints.map(p => p.type),
-    textposition: 'top center',
-    textfont: { color: '#fbbf24', size: 10 },
-    name: 'Critical points',
-  };
-
   return (
     <SimulationPanel title="Loss Landscape Visualization">
       <SimulationConfig>
@@ -127,15 +114,21 @@ export default function LossLandscape({}: SimulationComponentProps) {
             <Slider min={2} max={3} step={1} value={[numMinima]} onValueChange={([v]) => setNumMinima(v)} className="w-full" />
           </div>
           <p className="text-sm text-[var(--text-muted)]">
-            At a sharp minimum the loss rises rapidly with small parameter changes.
+            The diamond marks the lowest sampled loss. At a sharp minimum the loss rises rapidly with small parameter changes.
             At a saddle point it rises in some directions and falls in others.
           </p>
         </div>
       </SimulationConfig>
       <SimulationMain>
         <CanvasHeatmap
-          data={[heatmapTrace, markerTrace]}
+          data={[heatmapTrace]}
           layout={{
+            annotations: data.criticalPoints.map(point => ({
+              x: data.x.indexOf(point.x),
+              y: data.y.indexOf(point.y),
+              text: '◆',
+              font: { size: 14 },
+            })),
             xaxis: { title: { text: 'w1' } },
             yaxis: { title: { text: 'w2' } },
             margin: { t: 20, b: 50, l: 60, r: 20 },

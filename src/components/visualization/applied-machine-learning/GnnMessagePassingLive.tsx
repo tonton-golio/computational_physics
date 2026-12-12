@@ -97,11 +97,16 @@ function initialEmbedding(nodeId: string, idx: number): number[] {
   ];
 }
 
-function embeddingToColor(emb: number[]): string {
+function embeddingColors(emb: number[]) {
   const r = Math.round(emb[0] * 200 + 55);
   const g = Math.round(emb[1] * 200 + 55);
   const b = Math.round(emb[2] * 200 + 55);
-  return `rgb(${r}, ${g}, ${b})`;
+  const linear = (channel: number) => ((channel / 255 + 0.055) / 1.055) ** 2.4;
+  const luminance = 0.2126 * linear(r) + 0.7152 * linear(g) + 0.0722 * linear(b);
+  return {
+    fill: `rgb(${r}, ${g}, ${b})`,
+    ink: luminance > 0.179 ? 'black' : 'white',
+  };
 }
 
 function embeddingDistance(a: number[], b: number[]): number {
@@ -289,7 +294,7 @@ export default function GnnMessagePassingLive({}: SimulationComponentProps): Rea
     for (const node of nodes) {
       const x = node.x * scale;
       const y = node.y * scale;
-      const color = embeddingToColor(node.embedding);
+      const { fill, ink } = embeddingColors(node.embedding);
 
       // Selected highlight
       if (node.id === selectedNode) {
@@ -301,7 +306,7 @@ export default function GnnMessagePassingLive({}: SimulationComponentProps): Rea
       }
 
       // Node circle
-      ctx.fillStyle = color;
+      ctx.fillStyle = fill;
       ctx.beginPath();
       ctx.arc(x, y, nodeRadius, 0, Math.PI * 2);
       ctx.fill();
@@ -312,7 +317,7 @@ export default function GnnMessagePassingLive({}: SimulationComponentProps): Rea
       ctx.stroke();
 
       // Label
-      ctx.fillStyle = 'white';
+      ctx.fillStyle = ink;
       ctx.font = 'bold 13px system-ui';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
@@ -431,7 +436,7 @@ export default function GnnMessagePassingLive({}: SimulationComponentProps): Rea
                       <div key={nId} className="mt-1 flex items-center gap-2">
                         <div
                           className="h-3 w-3 rounded-full"
-                          style={{ backgroundColor: embeddingToColor(neighbor.embedding) }}
+                          style={{ backgroundColor: embeddingColors(neighbor.embedding).fill }}
                         />
                         <span className="text-xs text-[var(--text-muted)]">
                           {nId}: [{neighbor.embedding.map((v) => v.toFixed(2)).join(', ')}]
@@ -451,7 +456,7 @@ export default function GnnMessagePassingLive({}: SimulationComponentProps): Rea
               <div key={n.id} className="flex items-center gap-2 py-0.5">
                 <div
                   className="h-3 w-3 rounded-full"
-                  style={{ backgroundColor: embeddingToColor(n.embedding) }}
+                  style={{ backgroundColor: embeddingColors(n.embedding).fill }}
                 />
                 <span className="w-12 font-mono text-xs text-[var(--text-muted)]">{n.id}</span>
                 <span className="font-mono text-xs text-[var(--text-muted)]">
@@ -464,7 +469,7 @@ export default function GnnMessagePassingLive({}: SimulationComponentProps): Rea
       </div>
 
         {oversmoothingScore > 70 && (
-          <div className="mt-3 rounded bg-amber-900/30 p-3 text-sm text-amber-300">
+          <div className="mt-3 rounded bg-amber-500/10 p-3 text-sm text-amber-400">
             Oversmoothing detected ({oversmoothingScore}%). After many message-passing
             layers, all node embeddings converge to similar values — the graph loses its
             ability to distinguish between nodes. This is why most GNNs use 2-3 layers.

@@ -1,5 +1,7 @@
 "use client";
 
+import { useCanvasTheme } from '@/lib/use-theme';
+import { plotColor } from '@/lib/canvas-theme';
 import { useState, useMemo } from 'react';
 import { CanvasChart } from '@/components/ui/canvas-chart';
 import { SimulationPanel, SimulationSettings } from '@/components/ui/simulation-panel';
@@ -211,6 +213,7 @@ function simulateToggle(tMax: number, dt: number): { t: number[]; u: number[]; v
 }
 
 export default function MotifGallery({}: SimulationComponentProps) {
+  const theme = useCanvasTheme();
   const [selectedMotif, setSelectedMotif] = useState<MotifId>('negative-autoregulation');
 
   const selected = MOTIFS.find(m => m.id === selectedMotif)!;
@@ -322,7 +325,7 @@ export default function MotifGallery({}: SimulationComponentProps) {
                 backgroundColor: selectedMotif === motif.id ? 'var(--surface-2)' : 'transparent',
               }}
             >
-              <div className="text-sm font-semibold" style={{ color: motif.color }}>
+              <div className="text-sm font-semibold" style={{ color: plotColor(theme, motif.color) }}>
                 {motif.shortName}
               </div>
               <div className="text-xs text-[var(--text-muted)] mt-0.5">

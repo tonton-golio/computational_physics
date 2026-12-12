@@ -78,14 +78,14 @@ export default function BackpropFlow({}: SimulationComponentProps) {
   const nodeMap = Object.fromEntries(NODES.map(n => [n.id, n]));
 
   const nodeColor = (node: Node, isActive: boolean) => {
-    if (!isActive) return '#333';
+    if (!isActive) return 'var(--surface-3)';
     if (node.type === 'input') return '#3b82f6';
     if (node.type === 'output') return '#ef4444';
     return '#8b5cf6';
   };
 
   const edgeColor = (idx: number) => {
-    if (!activeEdges.has(idx)) return '#333';
+    if (!activeEdges.has(idx)) return 'var(--text-soft)';
     return phase === 'forward' ? '#3b82f6' : '#ef4444';
   };
 
@@ -132,7 +132,7 @@ export default function BackpropFlow({}: SimulationComponentProps) {
             <path d="M0,0 L0,6 L8,3 z" fill="#ef4444" />
           </marker>
           <marker id="arrow-dim" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
-            <path d="M0,0 L0,6 L8,3 z" fill="#333" />
+            <path d="M0,0 L0,6 L8,3 z" fill="var(--text-soft)" />
           </marker>
         </defs>
 
@@ -145,6 +145,7 @@ export default function BackpropFlow({}: SimulationComponentProps) {
           const isBackward = phase === 'backward' && active;
           const markerEnd = !active ? 'url(#arrow-dim)' : isBackward ? 'url(#arrow-bwd)' : 'url(#arrow-fwd)';
 
+          const offset = isBackward ? -30 : 30;
           const x1 = isBackward ? to.x : from.x;
           const y1 = isBackward ? to.y : from.y;
           const x2 = isBackward ? from.x : to.x;
@@ -153,14 +154,14 @@ export default function BackpropFlow({}: SimulationComponentProps) {
           return (
             <g key={i}>
               <line
-                x1={x1 + 30}
+                x1={x1 + offset}
                 y1={y1}
-                x2={x2 - 30}
+                x2={x2 - offset}
                 y2={y2}
                 stroke={color}
                 strokeWidth={active ? 2.5 : 1}
                 markerEnd={markerEnd}
-                opacity={active ? 1 : 0.3}
+                opacity={active ? 1 : 0.75}
               />
             </g>
           );
@@ -180,15 +181,14 @@ export default function BackpropFlow({}: SimulationComponentProps) {
                 height={36}
                 rx={8}
                 fill={fill}
-                opacity={isActive ? 0.9 : 0.2}
-                stroke={isActive ? '#fff' : '#555'}
+                stroke={isActive ? 'var(--text-strong)' : 'var(--text-soft)'}
                 strokeWidth={isActive ? 1.5 : 0.5}
               />
               <text
                 x={node.x}
                 y={node.y + 5}
                 textAnchor="middle"
-                fill={isActive ? '#fff' : '#666'}
+                fill={isActive ? '#000' : 'var(--text-muted)'}
                 fontSize={12}
                 fontWeight={isActive ? 600 : 400}
               >
@@ -202,9 +202,9 @@ export default function BackpropFlow({}: SimulationComponentProps) {
 
       <div className="mt-4 p-3 bg-[var(--surface-2)] rounded text-sm text-[var(--text-muted)]">
         {phase === 'forward' ? (
-          <p><strong className="text-blue-300">Forward pass:</strong> Data flows left to right through the computation graph. Each node computes its operation using incoming values, producing activations that feed into the next operation.</p>
+          <p><strong className="text-blue-400">Forward pass:</strong> Data flows left to right through the computation graph. Each node computes its operation using incoming values, producing activations that feed into the next operation.</p>
         ) : (
-          <p><strong className="text-red-300">Backward pass:</strong> Gradients flow right to left using the chain rule. Each node computes the local gradient and multiplies it by the upstream gradient, passing the result to its inputs.</p>
+          <p><strong className="text-red-400">Backward pass:</strong> Gradients flow right to left using the chain rule. Each node computes the local gradient and multiplies it by the upstream gradient, passing the result to its inputs.</p>
         )}
       </div>
     </SimulationPanel>

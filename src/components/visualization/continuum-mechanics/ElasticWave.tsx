@@ -171,17 +171,17 @@ export default function ElasticWave({}: SimulationComponentProps) {
           Reset
         </SimulationButton>
         {!isPlaying && (
-          <div className="flex items-center gap-2">
-            <SimulationLabel>Time (scaled):</SimulationLabel>
+          <div className="flex w-full max-w-sm items-center gap-2">
+            <SimulationLabel className="mb-0 shrink-0 whitespace-nowrap">Time (scaled):</SimulationLabel>
             <Slider
               min={0}
               max={10}
               step={0.05}
               value={[time]}
               onValueChange={([v]) => setTime(v)}
-              className="w-48"
+              className="flex-1"
             />
-            <span className="text-sm font-mono text-[var(--text-muted)]">
+            <span className="shrink-0 whitespace-nowrap text-sm font-mono text-[var(--text-muted)]">
               {time.toFixed(2)}
             </span>
           </div>

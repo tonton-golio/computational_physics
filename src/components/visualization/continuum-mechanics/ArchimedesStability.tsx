@@ -1,5 +1,6 @@
 "use client";
 
+import { useCanvasTheme } from '@/lib/use-theme';
 import { useState, useMemo, useRef, useEffect, useCallback } from 'react';
 import { Slider } from '@/components/ui/slider';
 import { SimulationPanel, SimulationConfig, SimulationLabel } from '@/components/ui/simulation-panel';
@@ -14,6 +15,7 @@ import type { SimulationComponentProps } from '@/shared/types/simulation';
  */
 
 export default function ArchimedesStability({}: SimulationComponentProps) {
+  const theme = useCanvasTheme();
   const [densityRatio, setDensityRatio] = useState(0.6); // rho_obj / rho_water
   const [tiltDeg, setTiltDeg] = useState(0);
   const [bodyWidth, setBodyWidth] = useState(2.0);
@@ -110,7 +112,7 @@ export default function ArchimedesStability({}: SimulationComponentProps) {
     ctx.beginPath();
     ctx.arc(gX, gY, 5, 0, Math.PI * 2);
     ctx.fill();
-    ctx.fillStyle = 'rgba(239,68,68,0.9)';
+    ctx.fillStyle = theme.series[1];
     ctx.font = 'bold 12px sans-serif';
     ctx.textAlign = 'left';
     ctx.fillText('G', gX + 8, gY + 4);
@@ -120,7 +122,7 @@ export default function ArchimedesStability({}: SimulationComponentProps) {
     ctx.beginPath();
     ctx.arc(bodyCX, bCenterY, 5, 0, Math.PI * 2);
     ctx.fill();
-    ctx.fillStyle = 'rgba(59,130,246,0.9)';
+    ctx.fillStyle = theme.series[3];
     ctx.fillText('B', bodyCX + 8, bCenterY + 4);
 
     // Draw M (metacentre) — BM above B
@@ -129,8 +131,8 @@ export default function ArchimedesStability({}: SimulationComponentProps) {
     ctx.beginPath();
     ctx.arc(bodyCX, mY, 5, 0, Math.PI * 2);
     ctx.fill();
-    ctx.fillStyle = 'rgba(16,185,129,0.9)';
-    ctx.fillText('M', bodyCX + 8, mY + 4);
+    ctx.fillStyle = theme.series[5];
+    ctx.fillText('M', bodyCX - 19, mY + 4);
 
     // Dashed line from B to M
     ctx.strokeStyle = 'rgba(148,163,184,0.4)';
@@ -143,7 +145,7 @@ export default function ArchimedesStability({}: SimulationComponentProps) {
     ctx.setLineDash([]);
 
     // Info
-    ctx.fillStyle = 'rgba(203,213,225,0.8)';
+    ctx.fillStyle = theme.text;
     ctx.font = '12px sans-serif';
     ctx.textAlign = 'left';
     const info = [
@@ -155,12 +157,12 @@ export default function ArchimedesStability({}: SimulationComponentProps) {
 
     // Stability indicator
     if (GM < 0) {
-      ctx.fillStyle = 'rgba(239,68,68,0.8)';
+      ctx.fillStyle = theme.series[1];
       ctx.font = 'bold 14px sans-serif';
       ctx.textAlign = 'center';
       ctx.fillText('UNSTABLE (G above M)', w / 2, h - 12);
     }
-  }, [densityRatio, tiltDeg, bodyWidth, bodyHeight]);
+  }, [densityRatio, tiltDeg, bodyWidth, bodyHeight, theme]);
 
   const deps = useMemo(() => ({ densityRatio, tiltDeg, bodyWidth }), [densityRatio, tiltDeg, bodyWidth]);
 

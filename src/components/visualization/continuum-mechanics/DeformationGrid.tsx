@@ -1,5 +1,6 @@
 "use client";
 
+import { useCanvasTheme } from '@/lib/use-theme';
 import { useState, useMemo, useRef, useEffect, useCallback } from 'react';
 import { Slider } from '@/components/ui/slider';
 import { SimulationPanel, SimulationSettings, SimulationConfig, SimulationLabel, SimulationToggle } from '@/components/ui/simulation-panel';
@@ -15,6 +16,7 @@ import type { SimulationComponentProps } from '@/shared/types/simulation';
 const GRID_N = 10;
 
 export default function DeformationGrid({}: SimulationComponentProps) {
+  const theme = useCanvasTheme();
   const [exx, setExx] = useState(0.0);
   const [eyy, setEyy] = useState(0.0);
   const [exy, setExy] = useState(0.0);
@@ -122,12 +124,12 @@ export default function DeformationGrid({}: SimulationComponentProps) {
     ctx.fill();
 
     // Axes labels
-    ctx.fillStyle = 'rgba(148,163,184,0.7)';
+    ctx.fillStyle = theme.text;
     ctx.font = '12px sans-serif';
     ctx.textAlign = 'center';
     ctx.fillText('x', cx + 0.55 * scale, cy + 16);
     ctx.fillText('y', cx - 16, cy - 0.55 * scale);
-  }, [deform]);
+  }, [deform, theme]);
 
   const deps = useMemo(() => ({ exx, eyy, exy }), [exx, eyy, exy]);
 

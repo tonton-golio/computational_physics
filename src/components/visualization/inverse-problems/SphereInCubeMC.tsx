@@ -119,7 +119,7 @@ export default function SphereInCubeMC({}: SimulationComponentProps) {
               type: 'scatter' as const,
               mode: 'markers' as const,
               name: 'accepted (inside)',
-              marker: { color: 'rgba(34,197,94,0.45)', size: 3 },
+              marker: { color: '#22c55e', opacity: 0.65, size: 3 },
             },
             {
               x: result.xOutside,
@@ -127,7 +127,7 @@ export default function SphereInCubeMC({}: SimulationComponentProps) {
               type: 'scatter' as const,
               mode: 'markers' as const,
               name: 'rejected (outside)',
-              marker: { color: 'rgba(248,113,113,0.35)', size: 3 },
+              marker: { color: '#ef4444', opacity: 0.65, size: 3 },
             },
           ]}
           layout={{

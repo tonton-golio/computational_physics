@@ -1,5 +1,6 @@
 "use client";
 
+import { useCanvasTheme } from '@/lib/use-theme';
 import { useState, useMemo, useRef, useEffect, useCallback } from 'react';
 import { Slider } from '@/components/ui/slider';
 import { CanvasChart } from '@/components/ui/canvas-chart';
@@ -14,6 +15,7 @@ import type { SimulationComponentProps } from '@/shared/types/simulation';
  */
 
 export default function StokesFlowDemo({}: SimulationComponentProps) {
+  const theme = useCanvasTheme();
   const [viscosity, setViscosity] = useState(1.0); // Pa.s
   const [radius, setRadius] = useState(0.01); // m
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -105,16 +107,16 @@ export default function StokesFlowDemo({}: SimulationComponentProps) {
     }
 
     // Flow direction arrow
-    ctx.fillStyle = 'rgba(148,163,184,0.6)';
+    ctx.fillStyle = theme.text;
     ctx.font = '12px sans-serif';
     ctx.textAlign = 'center';
     ctx.fillText('U \u2192', cx + 4 * scale, 16);
 
     // Symmetry label
-    ctx.fillStyle = 'rgba(148,163,184,0.5)';
+    ctx.fillStyle = theme.text;
     ctx.font = '11px sans-serif';
     ctx.fillText('Fore-aft symmetric (Stokes flow)', cx, h - 8);
-  }, []);
+  }, [theme]);
 
   useEffect(() => {
     drawStreamlines();

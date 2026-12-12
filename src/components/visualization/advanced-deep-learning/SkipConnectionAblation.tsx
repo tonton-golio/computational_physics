@@ -1,5 +1,7 @@
 "use client";
 
+import { useCanvasTheme } from '@/lib/use-theme';
+import { plotColor } from '@/lib/canvas-theme';
 import { useState, useMemo } from 'react';
 import { CanvasChart, type ChartTrace, type ChartLayout } from '@/components/ui/canvas-chart';
 import { Slider } from '@/components/ui/slider';
@@ -41,6 +43,7 @@ function simulate(depth: number, skip: boolean, lr: number) {
 }
 
 export default function SkipConnectionAblation({}: SimulationComponentProps) {
+  const theme = useCanvasTheme();
   const [depth, setDepth] = useState(30);
   const [lr, setLr] = useState(0.01);
   const [showSkip, setShowSkip] = useState(true);
@@ -79,8 +82,8 @@ export default function SkipConnectionAblation({}: SimulationComponentProps) {
     <SimulationPanel title="Skip Connection Ablation">
       <SimulationSettings>
         <div className="flex gap-4">
-          <SimulationCheckbox checked={showSkip} onChange={setShowSkip} label="With skip connections" style={{ color: showSkip ? '#3b82f6' : '#666' }} />
-          <SimulationCheckbox checked={showNoSkip} onChange={setShowNoSkip} label="Without skip connections" style={{ color: showNoSkip ? '#ef4444' : '#666' }} />
+          <SimulationCheckbox checked={showSkip} onChange={setShowSkip} label="With skip connections" style={{ color: showSkip ? plotColor(theme, '#3b82f6') : 'var(--text-soft)' }} />
+          <SimulationCheckbox checked={showNoSkip} onChange={setShowNoSkip} label="Without skip connections" style={{ color: showNoSkip ? plotColor(theme, '#ef4444') : 'var(--text-soft)' }} />
         </div>
       </SimulationSettings>
       <SimulationConfig>

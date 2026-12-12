@@ -104,8 +104,8 @@ export default function RnnMemoryHighway({}: SimulationComponentProps): React.Re
         ctx.lineWidth = 6;
         ctx.setLineDash([]);
         ctx.beginPath();
-        ctx.moveTo(startX, cellY + cellH / 2);
-        ctx.lineTo(startX + n * cellW, cellY + cellH / 2);
+        ctx.moveTo(startX, cellY + cellH - 6);
+        ctx.lineTo(startX + n * cellW, cellY + cellH - 6);
         ctx.stroke();
       }
 
@@ -127,19 +127,25 @@ export default function RnnMemoryHighway({}: SimulationComponentProps): React.Re
         ctx.setLineDash([]);
         ctx.strokeRect(x + 1, cellY, cellW - 2, cellH);
 
-        // Word label (rotated for narrow cells)
+        // Wrap long words below their cell
         if (cellW > 20 && i < words.length) {
           ctx.fillStyle = 'rgba(226, 232, 240, 0.8)';
           ctx.font = `${Math.min(10, cellW * 0.25)}px system-ui`;
           ctx.textAlign = 'center';
           ctx.textBaseline = 'top';
-          const word = words[i].length > 6 ? words[i].slice(0, 5) + '.' : words[i];
-          ctx.fillText(word, x + cellW / 2, cellY + cellH + 4);
+          let word = words[i];
+          for (let line = 0; word && line < 3; line++) {
+            let count = 1;
+            while (count < word.length && ctx.measureText(word.slice(0, count + 1)).width <= cellW - 2) count++;
+            const part = line === 2 && count < word.length ? word.slice(0, count - 1) + '…' : word.slice(0, count);
+            ctx.fillText(part, x + cellW / 2, cellY + cellH + 4 + line * 11, cellW - 2);
+            word = word.slice(count);
+          }
         }
 
         // Intensity value
         if (cellW > 25) {
-          ctx.fillStyle = intensity > 0.5 ? 'white' : 'rgba(226, 232, 240, 0.6)';
+          ctx.fillStyle = intensity > (showHighway ? 0.65 : 0.9) ? 'black' : 'white';
           ctx.font = `${Math.min(10, cellW * 0.3)}px system-ui`;
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';

@@ -1,5 +1,7 @@
 "use client";
 
+import { useCanvasTheme } from '@/lib/use-theme';
+import { plotColor } from '@/lib/canvas-theme';
 import { useMemo, useState } from 'react';
 import { Slider } from '@/components/ui/slider';
 import { CanvasChart } from '@/components/ui/canvas-chart';
@@ -154,6 +156,7 @@ const OPTIMIZER_COLORS: Record<OptimizerType, string> = {
 };
 
 export function OptimizerTrajectoryDemo() {
+  const theme = useCanvasTheme();
   const [lr, setLr] = useState(0.08);
   const [momentum, setMomentum] = useState(0.7);
   const [selectedOptimizers, setSelectedOptimizers] = useState<Set<OptimizerType>>(
@@ -249,7 +252,7 @@ export function OptimizerTrajectoryDemo() {
           {(['sgd', 'sgd-momentum', 'adam'] as OptimizerType[]).map(opt => {
             const label = opt === 'sgd' ? 'SGD' : opt === 'sgd-momentum' ? 'SGD + Momentum' : 'Adam';
             return (
-              <SimulationCheckbox key={opt} checked={selectedOptimizers.has(opt)} onChange={() => toggleOptimizer(opt)} label={label} style={{ color: selectedOptimizers.has(opt) ? OPTIMIZER_COLORS[opt] : '#666' }} />
+              <SimulationCheckbox key={opt} checked={selectedOptimizers.has(opt)} onChange={() => toggleOptimizer(opt)} label={label} style={{ color: selectedOptimizers.has(opt) ? plotColor(theme, OPTIMIZER_COLORS[opt]) : 'var(--text-soft)' }} />
             );
           })}
           <SimulationCheckbox checked={showContours} onChange={setShowContours} label="Show contours" />
