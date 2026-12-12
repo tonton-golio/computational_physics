@@ -14,19 +14,17 @@ $$
 
 The first sum is your cumulative loss -- every bad call you made. The second term is the cumulative loss of the single best action in hindsight. The difference is regret: how much worse you did than the best fixed strategy, looking back with perfect knowledge.
 
-If you plot two curves -- your loss growing over time and the best expert's loss growing over time -- the shaded area between them is your regret.
+On a graph of cumulative losses, $R_T$ is the signed vertical difference at round $T$. A learner that switches actions can outperform every fixed action, giving negative regret.
 
 [[simulation regret-growth-comparison]]
 
-## Sublinear regret: why it means you're winning
+## Sublinear regret
 
-**Sublinear regret** means $R_T = o(T)$. In plain English: your regret grows, but slower than the number of rounds. Play for a thousand rounds with regret 30? That's 3% per round. Play for a million rounds with regret 1000? That's 0.1% per round. The longer you play, the closer your average performance gets to the best expert.
+**Sublinear regret** means $R_T=o(T)$, so the average excess loss $R_T/T$ tends to zero.
 
-You don't need any i.i.d. assumption. The data doesn't have to come from a nice distribution. The losses can be chosen by an adversary who's actively trying to mess you up, and you can *still* guarantee sublinear regret. That's a remarkable guarantee.
+Adversarial guarantees can allow dependence on past rounds. The loss vector must be fixed before the learner reveals the current random draw.
 
 ## Variants of regret
-
-A few flavors worth knowing:
 
 **Expected regret**, $\mathbb{E}[R_T]$, averages over randomness in your algorithm. Most common in stochastic settings.
 
@@ -40,7 +38,7 @@ In **stochastic bandits**, losses come from fixed distributions. You're pulling 
 
 In **adversarial online learning**, the losses can be anything. An adversary picks them, possibly after seeing your strategy. No distributional assumptions at all. Harder setting, weaker guarantees -- but more robust.
 
-The minimax lower bounds tell you the price of feedback. With full information (you see every expert's loss each round), the best possible regret is $\Omega(\sqrt{T \log N})$ where $N$ is the number of experts. With bandit feedback (you only see the loss of the arm you pulled), it jumps to $\Omega(\sqrt{KT})$ where $K$ is the number of arms. That extra $\sqrt{K}$? That's the tax you pay for partial feedback. The square-root law is the best you can hope for -- no matter how clever you are.
+For $2\le K\le T$ actions with losses in $[0,1]$, minimax expected regret scales as $\sqrt{T\log K}$ with full feedback and $\sqrt{KT}$ with bandit feedback.
 
 ## Practical examples
 

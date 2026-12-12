@@ -70,7 +70,7 @@ The Metropolis algorithm turns this into a dead-simple recipe:
 3. **If** $\Delta E \leq 0$ (move lowers energy): accept. Always.
 4. **If** $\Delta E > 0$ (move raises energy): accept with probability $e^{-\beta \Delta E}$. Draw $r \in [0,1]$; if $r < e^{-\beta \Delta E}$, accept. Otherwise keep the old state.
 
-This simple accept/reject rule guarantees that after enough steps, the system samples states according to the Boltzmann distribution. You don't need $Z$. You don't need to enumerate all states. You just need energy differences, which are cheap.
+For symmetric proposals the acceptance rule satisfies detailed balance with the Boltzmann distribution. Convergence from arbitrary initial states also requires an irreducible, aperiodic chain on the finite state space.
 
 ## Watching the Simulation
 

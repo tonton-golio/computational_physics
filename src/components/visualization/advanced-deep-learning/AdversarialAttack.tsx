@@ -111,11 +111,11 @@ export default function AdversarialAttack({}: SimulationComponentProps) {
   const pred = advConf.indexOf(Math.max(...advConf));
 
   return (
-    <SimulationPanel title="Adversarial Attack (FGSM)">
+    <SimulationPanel title="Image perturbations and class scores">
       <SimulationConfig>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 w-full">
           <div>
-            <SimulationLabel className="block text-sm text-[var(--text-muted)] mb-1">Perturbation epsilon: {epsilon.toFixed(2)}</SimulationLabel>
+            <SimulationLabel className="block text-sm text-[var(--text-muted)] mb-1">Perturbation ε: {epsilon.toFixed(2)}</SimulationLabel>
             <Slider min={0} max={0.5} step={0.01} value={[epsilon]} onValueChange={([v]) => setEpsilon(v)} />
           </div>
           <div>
@@ -134,7 +134,7 @@ export default function AdversarialAttack({}: SimulationComponentProps) {
             barmode: 'group', bargap: 0.3 }} style={{ width: '100%', height: 320 }} />
           <CanvasChart data={[...sweepTraces, { x: [epsilon, epsilon], y: [0, 1], type: 'scatter', mode: 'lines',
             line: { color: '#f59e0b', width: 1.5, dash: 'dash' }, showlegend: false }]}
-            layout={{ title: { text: 'Confidence vs. epsilon' }, xaxis: { title: { text: 'Epsilon' } },
+            layout={{ title: { text: 'Confidence vs. ε' }, xaxis: { title: { text: 'ε' } },
               yaxis: { title: { text: 'Probability' }, range: [0, 1] }, margin: { t: 40, b: 50, l: 60, r: 20 } }}
             style={{ width: '100%', height: 320 }} />
         </div>
@@ -142,14 +142,13 @@ export default function AdversarialAttack({}: SimulationComponentProps) {
       {pred !== patType && (
         <SimulationResults>
           <div className="p-3 bg-red-900/20 border border-red-500/30 rounded text-sm text-red-300">
-            Classification flipped: {CNAMES[patType]} {'->'} {CNAMES[pred]} at epsilon = {epsilon.toFixed(2)}
+            Classification flipped: {CNAMES[patType]} {'->'} {CNAMES[pred]} at ε = {epsilon.toFixed(2)}
           </div>
         </SimulationResults>
       )}
       <div className="mt-4 p-3 bg-[var(--surface-2)] rounded text-sm text-[var(--text-muted)]">
-        FGSM adds a perturbation of magnitude epsilon in the direction that maximally increases the loss.
-        Even tiny epsilon values can flip the classifier prediction. The right panel shows how each class
-        probability changes as epsilon increases, revealing the decision boundary fragility.
+        The image perturbations and class probabilities are illustrative. The fast gradient
+        sign method (FGSM) uses the sign of a loss gradient computed from a trained model.
       </div>
     </SimulationPanel>
   );

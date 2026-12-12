@@ -95,24 +95,28 @@ export default function EigenTransformation({}: SimulationComponentProps) {
           <span className="text-sm text-[var(--text-soft)]">Matrix A:</span>
           <input
             type="number"
+            aria-label="Matrix A, row 1, column 1"
             value={matrix[0][0]}
             onChange={(e) => setMatrix([[parseFloat(e.target.value) || 0, matrix[0][1]], matrix[1]])}
             className="w-16 px-2 py-1 bg-[var(--surface-1)] rounded text-[var(--text-strong)] text-center"
           />
           <input
             type="number"
+            aria-label="Matrix A, row 1, column 2"
             value={matrix[0][1]}
             onChange={(e) => setMatrix([[matrix[0][0], parseFloat(e.target.value) || 0], matrix[1]])}
             className="w-16 px-2 py-1 bg-[var(--surface-1)] rounded text-[var(--text-strong)] text-center"
           />
           <input
             type="number"
+            aria-label="Matrix A, row 2, column 1"
             value={matrix[1][0]}
             onChange={(e) => setMatrix([matrix[0], [parseFloat(e.target.value) || 0, matrix[1][1]]])}
             className="w-16 px-2 py-1 bg-[var(--surface-1)] rounded text-[var(--text-strong)] text-center"
           />
           <input
             type="number"
+            aria-label="Matrix A, row 2, column 2"
             value={matrix[1][1]}
             onChange={(e) => setMatrix([matrix[0], [matrix[1][0], parseFloat(e.target.value) || 0]])}
             className="w-16 px-2 py-1 bg-[var(--surface-1)] rounded text-[var(--text-strong)] text-center"

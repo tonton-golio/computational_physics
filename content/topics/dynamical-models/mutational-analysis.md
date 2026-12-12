@@ -38,13 +38,13 @@ The Poisson's mean and variance are *both* equal to $m$. This gives us the **Fan
 
 Set $m = 3$ and compare the Poisson to the binomial with $N = 1000$, $p = 0.003$. Nearly identical -- the Poisson limit in action. Crank $m$ up to 20 and watch it become bell-shaped. Even the Poisson looks Gaussian when the mean is large enough.
 
-## The Luria-Delbruck experiment: jackpot cultures
+## The Luria-Delbrück experiment: jackpot cultures
 
-One of the most beautiful experiments in genetics. In 1943, Luria and Delbruck asked: do mutations arise *before* or *after* exposure to a selective agent?
+In 1943, Luria and Delbrück asked: do mutations arise *before* or *after* exposure to a selective agent?
 
 If mutations are *directed* (arising after exposure), every independent culture should have roughly the same number of resistant mutants -- a Poisson distribution with low variance. But if mutations are *spontaneous* (arising during normal growth), timing matters enormously. A mutation that happens early produces a **jackpot** of descendants. A mutation that happens late produces only a few. The result: enormous variation between cultures.
 
-Luria and Delbruck found the jackpot pattern -- variance far larger than the mean, ruling out directed mutation. Mutations are random, spontaneous events. Nobel Prize. Foundation of molecular biology.
+Luria and Delbrück found the jackpot pattern -- variance far larger than the mean, ruling out directed mutation. Mutations are random, spontaneous events. Nobel Prize. Foundation of molecular biology.
 
 > *The jackpot distribution has a Fano factor far greater than 1 -- the same statistical fingerprint that will tell us about transcriptional bursting in the noise lesson.*
 
@@ -59,10 +59,10 @@ Compare the two models side by side. Left: directed mutations (Poisson, low vari
 
 ## Challenge
 
-A gene is 1,200 bases long, mutation rate $10^{-9}$ per base per replication. You grow from one cell to $10^9$ cells (~30 generations). What's the expected number of mutants? Now: suppose one mutation happened in the very first generation. How many mutant descendants by the time the culture hits $10^9$? Compare to a mutation in the last generation. That's the Luria-Delbruck jackpot.
+A gene is 1,200 bases long, mutation rate $10^{-9}$ per base per replication. You grow from one cell to $10^9$ cells (~30 generations). What's the expected number of mutants? Now: suppose one mutation happened in the very first generation. How many mutant descendants by the time the culture hits $10^9$? Compare to a mutation in the last generation. That's the Luria-Delbrück jackpot.
 
 ## Key results
 
 * The Poisson distribution emerges when you count many rare, independent events -- it's nature's fingerprint for randomness.
 * Its Fano factor ($F = 1$) is the baseline; $F > 1$ signals bursts or correlations.
-* The Luria-Delbruck jackpot pattern proves mutations are spontaneous, and the same high-variance signature will reappear when we study transcriptional noise.
+* The Luria-Delbrück jackpot pattern proves mutations are spontaneous, and the same high-variance signature will reappear when we study transcriptional noise.

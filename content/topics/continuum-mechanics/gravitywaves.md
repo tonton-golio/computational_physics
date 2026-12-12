@@ -21,7 +21,7 @@ Here $\eta$ is surface elevation, $h$ is water depth, $f$ is the Coriolis parame
 
 ## The Shallow-Water Wave Speed
 
-For small-amplitude waves over constant depth $D$, the equations linearize to a wave equation. The wave speed:
+For small-amplitude, long waves in water of uniform depth $D$, neglect rotation ($f=0$). Linearization gives the wave speed
 $$
 c = \sqrt{g_0 D}
 $$
@@ -39,7 +39,7 @@ With Earth's rotation ($f \neq 0$), waves slower than one cycle per half-day get
 ## Key results
 
 * Gravity waves exist because gravity and inertia compete: gravity pulls displaced water back, inertia carries it past, and the oscillation propagates.
-* In shallow water, wave speed $c = \sqrt{g_0 D}$ depends only on depth -- all frequencies travel together and wave shapes are preserved.
+* Nonrotating linear shallow-water waves travel at $\sqrt{g_0 D}$ in uniform depth.
 * This dispersionless property makes tsunamis lethal: energy crosses oceans without spreading out.
 
 ## Questions

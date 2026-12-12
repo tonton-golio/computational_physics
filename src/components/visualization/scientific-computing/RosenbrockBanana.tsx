@@ -218,7 +218,11 @@ export default function RosenbrockBanana({}: SimulationComponentProps) {
               },
             ]}
             layout={{
-              title: { text: 'log10(f) Contour + Paths' },
+              title: { text: 'Paths on log₁₀ f' },
+              paths: [
+                { x: gdPath.map(p => p[0]), y: gdPath.map(p => p[1]), color: '#3b82f6' },
+                { x: newtonPath.map(p => p[0]), y: newtonPath.map(p => p[1]), color: '#ef4444', dashed: true },
+              ],
               xaxis: { title: { text: 'x' } },
               yaxis: { title: { text: 'y' } },
               margin: { t: 40, r: 60, b: 50, l: 60 },

@@ -4,7 +4,7 @@ How large are differences between group means compared with variation within gro
 
 ## The Idea Behind ANOVA
 
-The t-test compares two groups. But experiments often involve three, four, a dozen groups. You *could* run t-tests on every pair, but with enough comparisons, you'll find "significant" differences by sheer luck. With 10 pairwise comparisons at $\alpha = 0.05$, you have nearly a 40% chance of a false positive.
+Running many tests increases the chance of a false positive. For ten independent tests of true null hypotheses at $\alpha=0.05$, the probability of at least one rejection is $1-0.95^{10}\approx0.40$. Pairwise comparisons sharing groups are dependent.
 
 **ANOVA** solves this with a single test: do *any* group means differ? Despite its name, it works by comparing variability *between* groups to variability *within* groups. Think signal-to-noise ratio. The "signal" is how much group means spread out. The "noise" is how much individuals scatter within each group. Big signal relative to noise? Something real is going on.
 
@@ -67,7 +67,7 @@ All control the **family-wise error rate** -- the probability of *any* false dis
 
 ## What If Assumptions Fail? Kruskal-Wallis
 
-The **Kruskal-Wallis test** is the non-parametric alternative. Instead of comparing means, it compares *ranks*. Robust to outliers, skew, and unequal variances. The trade-off: less power when ANOVA's assumptions are actually met. If significant, follow up with the Dunn test for pairwise comparisons.
+The **Kruskal–Wallis test** compares ranks across independent groups. Its null hypothesis is that the distributions are identical. A location interpretation requires similarly shaped distributions. For unequal variances and a question about means, consider Welch’s ANOVA.
 
 Now you can compare groups. But what happens when data has natural grouping you can't eliminate -- students in classrooms, patients in hospitals? Ignoring that structure inflates your sample size and leads to false discoveries. Random effects models fix this next.
 

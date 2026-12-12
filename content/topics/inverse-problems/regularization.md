@@ -25,9 +25,9 @@ Suppose we try many different amounts of regularization — call it $\epsilon$ �
 1. **Data misfit**: how well does the model explain the data? (Residual norm $\|\mathbf{d} - \mathbf{Gm}\|$)
 2. **Model norm**: how wild is the model? ($\|\mathbf{m}\|$)
 
-Plot these against each other in log-log space. You get an L-shaped curve. On one arm, the misfit is small but the model is insane (fitting noise). On the other arm, the model is simple but the misfit is huge (ignoring data). The corner of the L — where the two forces reach a compromise — that's your sweet spot.
+Plot the data misfit and penalty norm on logarithmic axes. Weak regularization can fit noise. Strong regularization can suppress structure supported by the data.
 
-This is the **L-curve method**, and it's pure gold. The data is screaming "fit me!" and the model norm is whispering "don't get crazy." The corner is where they shake hands.
+The **L-curve method** uses a pronounced bend as a heuristic. Some problems have no clear corner.
 
 Sweep $\epsilon$ on a logarithmic grid. The corner of the L-curve is a candidate compromise. Check the residuals against the measurement uncertainties.
 

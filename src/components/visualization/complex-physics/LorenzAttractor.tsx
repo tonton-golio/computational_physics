@@ -250,9 +250,9 @@ function Scene({ sigma, rho, beta, trails, autoRotate, isDark }: SceneProps) {
   return (
     <>
       {/* Lighting */}
-      <ambientLight intensity={isDark ? 0.15 : 0.4} color="#aaccff" />
+      <ambientLight intensity={isDark ? 0.15 : 0.4} color="#f4f1ea" />
       <directionalLight position={[10, 20, 10]} intensity={isDark ? 0.6 : 1.0} color="#ffffff" />
-      <directionalLight position={[-10, -5, -10]} intensity={isDark ? 0.2 : 0.4} color={isDark ? '#6688cc' : '#aabbee'} />
+      <directionalLight position={[-10, -5, -10]} intensity={isDark ? 0.2 : 0.4} color={isDark ? '#8f8f88' : '#f4f1ea'} />
       <pointLight position={[0, 2, 0]} intensity={isDark ? 0.5 : 0.3} color="#ff8844" distance={8} />
 
       {/* Attractor group */}
@@ -311,7 +311,7 @@ export default function LorenzAttractor({}: SimulationComponentProps) {
       {/* 3D Canvas */}
       <SimulationMain
         className="w-full rounded-lg overflow-hidden"
-        style={{ height: "clamp(240px, 72cqi, 510px)", background: isDark ? '#050510' : '#f0f4ff' }}
+        style={{ height: "clamp(240px, 72cqi, 510px)", background: isDark ? '#181817' : '#fcfaf5' }}
         scaleMode="fill"
       >
         <Canvas
@@ -324,7 +324,7 @@ export default function LorenzAttractor({}: SimulationComponentProps) {
           dpr={[1, 2]}
           style={{ width: '100%', height: '100%' }}
         >
-          <color attach="background" args={[isDark ? '#050510' : '#f0f4ff']} />
+          <color attach="background" args={[isDark ? '#181817' : '#fcfaf5']} />
           <Scene
             sigma={sigma[0]}
             rho={rho[0]}

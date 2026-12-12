@@ -7,7 +7,7 @@ import { TopicSidebar } from "@/components/layout/TopicSidebar";
 import { SimulationHost } from "@/features/simulation/SimulationHost";
 import { TOPICS, type TopicId } from "@/lib/topic-config";
 import { getTopicLesson } from "@/features/content/content-gateway";
-import { resolveTopicRoute, topicHref, TOPIC_ROUTES } from "@/lib/topic-navigation";
+import { chapterNumber, resolveTopicRoute, topicHref, TOPIC_ROUTES } from "@/lib/topic-navigation";
 import {
   isLandingPage,
   getLandingPageSlug,
@@ -72,6 +72,9 @@ export default async function TopicPage({ params }: TopicPageProps) {
   const lesson = await getTopicLesson(route.topicId, landingSlug);
   if (!lesson) notFound();
 
+  const chapter = chapterNumber(route.topicId);
+  const section = String(chapter);
+
   return (
     <div className="page-shell reader-page">
       <CollapsibleTopicLayout
@@ -86,13 +89,14 @@ export default async function TopicPage({ params }: TopicPageProps) {
       >
         <article className="reader-article">
           <nav aria-label="Breadcrumb" className="breadcrumbs">
+            <span className="chapter">Chapter {chapter}</span>
             <Link href="/topics" className="text-xs text-[var(--accent)] hover:text-[var(--accent-strong)]">
               Topics
             </Link>
             <span className="text-xs text-[var(--text-soft)]">/</span>
             <span className="text-xs text-[var(--text-strong)]">{topicMeta.title}</span>
           </nav>
-          <MarkdownContent content={lesson.content} />
+          <MarkdownContent content={lesson.content} section={section} />
           {lessons.length > 0 && (
             <Link className="reading-link lesson-next" href={topicHref(route.routeSlug, lessons[0].slug)}>
               Start with {lessons[0].title} <span aria-hidden="true">→</span>

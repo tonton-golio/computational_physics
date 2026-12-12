@@ -67,19 +67,17 @@ where $M \equiv \sup_{|\theta - x| \leq h} \lvert f''(\theta) \rvert$.
 
 *Truncation error shrinks as h gets smaller. Good.*
 
-But rounding error grows! When we subtract $f(x+h) - f(x)$ in floating point, cancellation eats our digits, and dividing by tiny $h$ amplifies the damage:
+Assume each function evaluation has absolute error at most $\epsilon$ and ignore rounding in the remaining arithmetic. Subtraction and division by $h>0$ then give the following bound.
 $$ E_\text{round} \leq \frac{2\epsilon}{h} \quad \sim O\left(\frac{1}{h}\right) $$
-
-*The very thing that helps truncation error makes rounding error worse!*
 
 Two forces pulling in opposite directions. There's a sweet spot:
 
-$$ E_\text{comp} = \frac{M}{2} h + \frac{2\epsilon}{h} $$
+$$ |E_\text{comp}| \leq \frac{M}{2} h + \frac{2\epsilon}{h} $$
 
 Differentiate and set to zero:
 $$ h_\text{optimal} = 2 \sqrt{\frac{\epsilon}{M}} $$
 
-> **Challenge.** Try this in Python in 30 seconds. Compute the derivative of $\sin(x)$ at $x=1$ using $h = 10^{-1}, 10^{-2}, \dots, 10^{-16}$. Plot the error. You'll see it drop, hit a sweet spot, then climb back up. That's the truncation-rounding tug of war, right there on your screen.
+> **Challenge.** Estimate the derivative of $\sin x$ at $x=1$ for $h=10^{-1},\ldots,10^{-16}$. Plot the absolute error and locate its minimum.
 
 [[simulation error-vs-h]]
 

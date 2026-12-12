@@ -38,7 +38,7 @@ export function ProfileActions() {
   }
 
   return (
-    <div className="mt-12 flex items-center gap-3 border-t border-[var(--border-strong)] pt-8">
+    <div className="mt-12 flex flex-wrap items-center gap-3 border-t border-[var(--border-strong)] pt-8">
       <button
         type="button"
         onClick={handleSignOut}

@@ -31,7 +31,7 @@ export default function ConcentrationBounds({}: SimulationComponentProps) {
     // Then we compute P(|mean - 0.5| >= t) empirically and compare to bounds.
 
     const thresholds: number[] = [];
-    for (let t = 0.01; t <= 0.5; t += 0.01) {
+    for (let t = 0.01; t <= 0.501; t += 0.01) {
       thresholds.push(parseFloat(t.toFixed(3)));
     }
 
@@ -62,20 +62,8 @@ export default function ConcentrationBounds({}: SimulationComponentProps) {
       // For bounded [0,1] r.v.s: (b-a)=1
       hoeffding.push(Math.min(1, 2 * Math.exp(-2 * nSamples * t * t)));
 
-      // Markov bound: P(|X - mu| >= t) <= E[|X - mu|] / t
-      // E[|X_bar - mu|] <= sqrt(Var(X_bar)) = sqrt(variance/n)
-      // But Markov applies to non-negative r.v.: P(Y >= a) <= E[Y]/a
-      // Here Y = |X_bar - mu|, E[Y] approx sqrt(2*Var(X_bar)/pi) for normal-ish
-      // Simpler: use Markov on (X_bar - mu)^2: P((X_bar-mu)^2 >= t^2) <= E[(X_bar-mu)^2]/t^2 = Var/t^2
-      // That's Chebyshev. For pure Markov on the mean itself:
-      // P(X_bar >= a) <= E[X_bar]/a = mu/a, only for a > 0
-      // We'll use: P(|X_bar - mu| >= t) <= E[X_bar^2] / (mu + t)^2...
-      // Actually standard Markov: P(X >= a) <= E[X]/a for X >= 0, a > 0
-      // Apply to X_bar (which is non-negative): P(X_bar >= mu + t) <= mu / (mu + t)
-      // This only gives one-sided. For the illustration, we use:
-      // P(X_bar >= mu + t) <= mu / (mu + t), but this is quite loose
-      const markovBound = mu / (mu + t);
-      markov.push(Math.min(1, markovBound));
+      // Apply Markov to |X̄ − μ| and use E|X̄ − μ| ≤ SD(X̄).
+      markov.push(Math.min(1, Math.sqrt(variance / nSamples) / t));
 
       // Chebyshev bound: P(|X_bar - mu| >= t) <= Var(X_bar) / t^2 = (variance/n) / t^2
       chebyshev.push(Math.min(1, (variance / nSamples) / (t * t)));
@@ -145,7 +133,7 @@ export default function ConcentrationBounds({}: SimulationComponentProps) {
             y: plotData.empirical,
             type: 'scatter',
             mode: 'lines',
-            name: 'Empirical P(|X&#772;-&mu;|&ge;t)',
+            name: 'Empirical P(|X̄ − μ| ≥ t)',
             line: { color: '#60a5fa', width: 2 },
           },
           {
@@ -178,7 +166,7 @@ export default function ConcentrationBounds({}: SimulationComponentProps) {
             type: 'scatter',
             mode: 'lines',
             name: 'Current t',
-            line: { color: 'rgba(255,255,255,0.3)', width: 1, dash: 'dot' },
+            line: { color: 'var(--text-muted)', width: 1, dash: 'dot' },
             showlegend: false,
           },
         ]}

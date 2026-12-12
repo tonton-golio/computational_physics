@@ -31,7 +31,7 @@ $$
     = \frac{\Omega_\mathrm{s}(E_\mathrm{s}) \, \Omega_\mathrm{r}(E_\mathrm{r})}{\Omega(E_\mathrm{t})}.
 $$
 
-Maximize this (set the derivative to zero) and you get a beautiful result:
+At the maximum of the combined multiplicity, the two inverse temperatures agree.
 $$
     \frac{1}{T_\mathrm{s}} = \frac{1}{T_\mathrm{r}}.
 $$
@@ -131,7 +131,7 @@ $$
     (\Delta M)^2.
 $$
 
-This is a deep pattern: response functions (how much a system reacts to a small push) are always related to fluctuations (how much the system jiggles on its own). It's called the **fluctuation-dissipation theorem**, and it's one of the most beautiful results in all of physics.
+This equilibrium fluctuation–response relation connects the heat capacity to the variance of energy in the canonical ensemble.
 
 Computing $Z$ directly is expensive. For an Ising lattice, $Z$ sums over $2^N$ states. [Metropolis sampling](metropolisAlgorithm) uses ratios in which $Z$ cancels.
 

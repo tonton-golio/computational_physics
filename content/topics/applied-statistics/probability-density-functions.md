@@ -31,7 +31,7 @@ The binomial distribution counts the outcomes:
 $$
 \begin{aligned}
 f(n;N,p) &= \frac{N!}{n!(N-n)!}p^n(1-p)^{N-n}\\
-\langle f(n;N,p)\rangle &= Np \\
+\mathbb E[n] &= Np \\
 \sigma^2 &= Np(1-p)
 \end{aligned}
 $$
@@ -62,7 +62,7 @@ $$
 f(x) = \frac{1}{\sigma\sqrt{2\pi}}\exp\left[-\frac{1}{2}\left(\frac{x-\mu}{\sigma}\right)^2\right]
 $$
 
-Why does it appear everywhere? The central limit theorem (next section) gives the answer: average many independent contributions, and the result tends toward a Gaussian no matter what the individual contributions look like. Measurement errors -- sums of many small disturbances -- are almost always Gaussian. Nature's favorite trick.
+Sums of many independent contributions with finite variances can be approximately Gaussian when no single contribution dominates.
 
 [[simulation applied-stats-sim-2]]
 

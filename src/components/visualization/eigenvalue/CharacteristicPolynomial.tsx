@@ -94,7 +94,7 @@ export default function CharacteristicPolynomial({}: SimulationComponentProps) {
       <SimulationSettings>
         <div className="flex gap-4 items-center flex-wrap">
           <span className="text-sm text-[var(--text-soft)]">Matrix size:</span>
-          <select
+          <select aria-label="Matrix size"
             value={size}
             onChange={(e) => setSize(parseInt(e.target.value))}
             className="bg-[var(--surface-1)] text-[var(--text-strong)] rounded px-2 py-1"
@@ -107,6 +107,7 @@ export default function CharacteristicPolynomial({}: SimulationComponentProps) {
           {matrix.map((row, i) =>
             row.map((val, j) => (
               <input
+                aria-label={`Matrix A, row ${i + 1}, column ${j + 1}`}
                 key={`${i}-${j}`}
                 type="number"
                 step="0.1"

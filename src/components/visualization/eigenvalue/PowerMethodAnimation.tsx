@@ -45,7 +45,7 @@ function buildPowerMethodLayout(iterCount: number) {
   return {
     xaxis: { title: { text: 'x' }, range: [-1.5, 1.5] },
     yaxis: { title: { text: 'y' }, range: [-1.5, 1.5] },
-    title: { text: `Power Method \u2014 Iteration ${iterCount}` },
+    title: { text: `Power Method — Iteration ${iterCount}` },
   };
 }
 
@@ -127,8 +127,8 @@ export default function PowerMethodAnimation({}: SimulationComponentProps) {
       <SimulationResults>
         <div className="flex gap-6 text-sm">
           <span className="text-[var(--text-soft)]">Iteration: <span className="text-[var(--text-strong)]">{iteration}</span></span>
-          <span className="text-[var(--text-soft)]">Estimated \u03BB: <span className="text-blue-400">{eigenvalueEst.toFixed(4)}</span></span>
-          <span className="text-[var(--text-soft)]">True \u03BB\u2081: <span className="text-green-400">{trueEigenvalue.toFixed(4)}</span></span>
+          <span className="text-[var(--text-soft)]">Estimated λ: <span className="text-blue-400">{eigenvalueEst.toFixed(4)}</span></span>
+          <span className="text-[var(--text-soft)]">True λ₁: <span className="text-green-400">{trueEigenvalue.toFixed(4)}</span></span>
           <span className="text-[var(--text-soft)]">Error: <span className="text-red-400">{Math.abs(eigenvalueEst - trueEigenvalue).toExponential(2)}</span></span>
         </div>
       </SimulationResults>

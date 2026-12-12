@@ -104,6 +104,18 @@ const registryGroups: RegistryGroup[] = [
 
 // Use the lightweight caption index to target the right chunk on first load.
 export const simulationGroups = registryGroups.map(({ topic, title, ids }) => ({ topic, title, ids }));
+// Keep plate references stable when the gallery is filtered or a deep link is opened.
+export const galleryGroups = simulationGroups.map((group) => ({
+  ...group,
+  ids: group.ids.filter((id) => id !== "lu-decomposition"),
+}));
+export const plates = galleryGroups.flatMap(({ ids, topic }) => ids.map((id) => ({ id, topic })));
+
+export function plateNumber(id: string) {
+  const canonical = id === "lu-decomposition" ? "lu-decomp-demo" : id;
+  return String(plates.findIndex((plate) => plate.id === canonical) + 1).padStart(3, "0");
+}
+
 const idToGroupIndex = new Map(simulationGroups.flatMap((group, index) =>
   group.ids.map(id => [id, index] as const)
 ));

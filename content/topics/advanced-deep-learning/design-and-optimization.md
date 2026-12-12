@@ -120,7 +120,7 @@ scheduler = ONE_CYCLE(optimizer, max_lr=0.01, total_steps=1000)
 
 Deep networks have enormous capacity to memorize training data. Regularization forces them to find simpler patterns that generalize.
 
-**Dropout** randomly sets each hidden unit to zero with probability $p$ during training. Here's the beautiful intuition: if any single neuron might be randomly silenced, the network can't rely on any one neuron too heavily. It must spread the knowledge across many neurons, creating an implicit ensemble over exponentially many sub-networks.
+**Inverted dropout** sets each activation to zero with probability $p$ during training and scales surviving activations by $1/(1-p)$ to preserve their expectation. At inference the layer acts as the identity.
 
 **Batch normalization** normalizes activations within each mini-batch:
 
@@ -146,6 +146,6 @@ You've built a network, picked an optimizer, added regularization. Now the harde
 
 ## Key results
 
-* The learning rate is the single most important hyperparameter -- and changing it during training is almost always better than keeping it fixed.
+* The learning rate controls the step size. Decay schedules can reduce fluctuations near a minimum.
 * Dropout's real power is that it forces the network to distribute knowledge across many pathways, preventing any single neuron from becoming irreplaceable.
 * Residual connections reframe the problem: instead of learning a transformation, learn a correction to the identity, which turns out to be much easier.

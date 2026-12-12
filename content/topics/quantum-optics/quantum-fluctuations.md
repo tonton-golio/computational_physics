@@ -2,7 +2,7 @@
 
 ## Vacuum field variance
 
-The cavity vacuum has zero photons and zero mean electric field, yet the field variance is finite and positive.
+The cavity vacuum has zero photons and zero mean field. Away from the mode nodes, its electric field has finite variance.
 
 ## Field moments
 
@@ -12,13 +12,13 @@ $$
 \langle\hat{\vec{E}}\rangle = \Braket{n|\hat{\vec{E}}|n} = \sqrt{\frac{\hbar\omega}{\epsilon_0 V}}\sin(kz)\,\Braket{n|(\hat{a} + \hat{a}^\dag)|n} = 0
 $$
 
-Zero. The field averages to nothing. But now check the *variance*:
+The terms $\hat a^2$ and $(\hat a^\dag)^2$ have zero expectation in a number state. The remaining two terms give $n+1$ and $n$.
 
 $$
-\langle\hat{\vec{E}}^2\rangle = \frac{\hbar\omega}{\epsilon_0 V}\sin^2(kz)\left(n + \frac{1}{2}\right)
+\langle\hat{\vec{E}}^2\rangle = \frac{\hbar\omega}{\epsilon_0 V}\sin^2(kz)(2n+1)
 $$
 
-Even when $n = 0$ -- zero photons, total vacuum -- the field is fluctuating with variance $\frac{\hbar\omega}{2\epsilon_0 V}$. The vacuum is buzzing. These aren't instrument artifacts. They're structural features of quantum mechanics.
+In vacuum the variance is $\hbar\omega/(\epsilon_0 V)$ at an antinode. Averaging $\sin^2(kz)$ over the cavity halves this value.
 
 ## Quadrature operators
 
@@ -37,7 +37,7 @@ $$
 You can rewrite the electric field in terms of quadratures:
 
 $$
-\hat{E}_x = 2\mathcal{E}_0\sin(kz)\left[\hat{X}_1\cos\omega t + \hat{X}_2\sin\omega t\right]
+\hat{E}_x = 2\sqrt{\frac{\hbar\omega}{\epsilon_0 V}}\sin(kz)\left[\hat{X}_1\cos\omega t + \hat{X}_2\sin\omega t\right]
 $$
 
 Think of $\hat{X}_1$ and $\hat{X}_2$ as the two "directions" the field can wiggle. Measuring one necessarily fuzzes up the other.
@@ -52,7 +52,7 @@ $$
 
 This isn't a statement about your instruments being lousy. It's a structural feature of the quantum field. You *cannot* know both quadratures precisely, no matter how clever you are.
 
-States that *saturate* this bound -- where the product equals exactly $1/16$ -- are called **minimum-uncertainty states**. The vacuum is one of them, with equal noise in both directions: $\langle(\Delta\hat{X}_1)^2\rangle = \langle(\Delta\hat{X}_2)^2\rangle = 1/4$. A perfect, symmetric fuzzy blob in phase space.
+The vacuum saturates the bound. Each quadrature has variance $1/4$.
 
 ## Key results
 

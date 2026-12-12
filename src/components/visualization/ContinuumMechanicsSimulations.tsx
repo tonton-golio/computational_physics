@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useCallback, useMemo } from 'react';
+import { SimulationMain } from '@/components/ui/simulation-main';
 import { CanvasChart } from '@/components/ui/canvas-chart';
 import { Slider } from '@/components/ui/slider';
 import StressStrainCurve from './continuum-mechanics/StressStrainCurve';
@@ -143,11 +144,13 @@ function StressStrainSim({ }: SimulationComponentProps) {
           />
         </div>
       </div>
-      <CanvasChart
-        data={generateData.data}
-        layout={generateData.layout}
-        style={{ width: '100%', height: 500 }}
-      />
+      <SimulationMain>
+        <CanvasChart
+          data={generateData.data}
+          layout={generateData.layout}
+          style={{ width: '100%', height: 500 }}
+        />
+      </SimulationMain>
       <div className="mt-4 text-sm text-[var(--text-muted)]">
         <p>The linear curve follows Hooke&apos;s law: &sigma; = E&epsilon;</p>
         <p>The nonlinear curve uses the Ramberg-Osgood model: &epsilon; = &sigma;/E + &alpha;(&sigma;/E)^n</p>
@@ -298,14 +301,16 @@ function FEM1DBarSim({ }: SimulationComponentProps) {
           Show basis functions
         </label>
       </div>
-      <CanvasChart
-        data={data}
-        layout={{
-          xaxis: { title: { text: 'Position x' } },
-          yaxis: { title: { text: 'Displacement u(x)' } },
-        }}
-        style={{ width: '100%', height: 400 }}
-      />
+      <SimulationMain>
+        <CanvasChart
+          data={data}
+          layout={{
+            xaxis: { title: { text: 'Position x' } },
+            yaxis: { title: { text: 'Displacement u(x)' } },
+          }}
+          style={{ width: '100%', height: 400 }}
+        />
+      </SimulationMain>
     </div>
   );
 }

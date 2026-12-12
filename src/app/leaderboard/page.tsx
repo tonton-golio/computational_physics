@@ -19,6 +19,7 @@ export default async function LeaderboardPage() {
 
   return (
     <div className="mx-auto max-w-2xl px-4 py-12">
+      <p className="machine chapter">Koala Brain / Contributors</p>
       <h1 className="page-title">
         Leaderboard
       </h1>
@@ -31,11 +32,11 @@ export default async function LeaderboardPage() {
           Contributors appear here once a suggestion goes live.
         </p>
       ) : (
-        <ol className="mt-8 space-y-2">
+        <ol className="mt-8 border-t border-[var(--text-strong)]">
           {entries.map((entry, index) => (
             <li
               key={entry.user_id}
-              className="flex items-center gap-4 rounded-lg border border-[var(--border-strong)] bg-[var(--surface-1)] px-5 py-3"
+              className="flex items-center gap-4 border-b border-[var(--border-strong)] font-mono px-2 py-3"
             >
               <span className="w-8 text-center text-sm font-semibold text-[var(--text-muted)]">
                 {index + 1}
@@ -46,11 +47,11 @@ export default async function LeaderboardPage() {
                 <img
                   src={entry.avatar_url}
                   alt=""
-                  className="h-8 w-8 rounded-full object-cover"
+                  className="h-8 w-8 object-cover"
                   referrerPolicy="no-referrer"
                 />
               ) : (
-                <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[var(--accent)] text-sm font-bold text-[var(--accent-ink)]">
+                <span className="flex h-8 w-8 items-center justify-center bg-[var(--accent)] text-sm font-bold text-[var(--accent-ink)]">
                   {entry.display_name?.[0]?.toUpperCase() ?? "?"}
                 </span>
               )}

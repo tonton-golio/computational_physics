@@ -44,7 +44,7 @@ def bisection(f, a, b, tolerance):
     return m
 ```
 
-*Bisection gains exactly one bit of accuracy per step. Slow but sure — the tortoise of root-finding.*
+Each bisection halves the bracket width and the worst-case midpoint error bound.
 
 ## Conditioning
 
@@ -71,17 +71,15 @@ For a smooth scalar map $g$, the condition $|g'(x^*)| < 1$ ensures local converg
 
 The error analysis (1D): by the Mean Value Theorem, $|e_{k+1}| = |g'(\theta)||e_k|$ for some $\theta$ between $x_k$ and $x^*$. If $|g'|$ is bounded by $c < 1$ near the root, each step shrinks the error.
 
-If $g'(x^*) = 0$, Taylor expanding gives $|e_{k+1}| \leq |g''(\theta)||e_k|^2$ — quadratic convergence.
+If $g^{\prime}(x^*)=0$ and $g$ is twice continuously differentiable, Taylor’s theorem gives $|e_{k+1}|=\tfrac12|g^{\prime\prime}(\theta)|\,|e_k|^2$ for some $\theta$ between $x_k$ and $x^*$.
 
 ## Newton's Method
-
-Here's the trick that makes quadratic convergence happen automatically:
 
 $$ x_{k+1} = x_k - \frac{f(x_k)}{f'(x_k)} $$
 
 *At each step, replace the curve with its tangent line, and go where the tangent crosses zero. Repeat.*
 
-Watch the beautiful part: set $g(x) = x - f(x)/f'(x)$ and compute $g'(x)$. At the root where $f(x^*) = 0$, you get $g'(x^*) = 0$, which is exactly the condition for quadratic convergence. It happens automatically.
+For a simple root, the Newton map $g(x)=x-f(x)/f^{\prime}(x)$ has $g^{\prime}(x)=f(x)f^{\prime\prime}(x)/f^{\prime}(x)^2$. Thus $g^{\prime}(x^*)=0$.
 
 You have to start close enough, but once you do it converges like wildfire.
 

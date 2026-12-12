@@ -22,13 +22,11 @@ Trees are wonderfully interpretable -- you can draw them on a whiteboard and exp
 
 The key insight: combining many imperfect models can produce something much better than any individual.
 
-**Random forests (bagging)** take the "wisdom of crowds" approach. Imagine 100 people each given a slightly different, incomplete map of a city. Individually, each person gets lost sometimes. But ask all 100 for directions and go with the majority vote? You almost never get lost. Random forests train many trees, each on a random subset of the data and a random subset of features. The trees make independent errors, and averaging cancels those errors out. Bagging reduces variance -- predictions become more stable without significantly increasing bias.
+**Random forests** average trees trained on bootstrap samples, considering a random subset of features at each split. Less correlation between trees reduces the variance of their average.
 
-**Gradient boosting (AdaBoost, XGBoost, LightGBM)** takes the opposite approach. Instead of training trees in parallel, it trains them sequentially. Each new tree focuses specifically on the mistakes the previous trees made. Think of one very determined hiker who, after every wrong turn, studies exactly where they went wrong and adjusts their strategy. Boosting reduces bias -- the model becomes progressively better at capturing complex patterns, though you need to be careful not to overfit by boosting too many rounds.
+**Gradient boosting** adds trees sequentially. Each new tree approximates the negative gradient of the loss with respect to the current predictions. For squared error this amounts to fitting residuals.
 
 ## Bias-variance intuition
-
-Here is the core tradeoff in all of machine learning, and trees make it beautifully concrete.
 
 A very shallow tree (depth 2) is like a tourist with one simple rule: "If you are north of the river, go east." Too simple to capture the real layout -- that is **high bias**, underfitting. A very deep tree that memorizes every turn you have ever taken works perfectly on streets you have seen but fails on new ones -- **high variance**, overfitting.
 

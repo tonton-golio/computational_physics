@@ -201,7 +201,7 @@ const Himmelblau2D: React.FC<SimulationComponentProps> = () => {
       <SimulationSettings>
         <div>
           <SimulationLabel>Method:</SimulationLabel>
-          <select value={method} onChange={(e) => setMethod(e.target.value as 'gd' | 'newton')} className="ml-2">
+          <select aria-label="Method" value={method} onChange={(e) => setMethod(e.target.value as 'gd' | 'newton')} className="ml-2">
             <option value="gd">Gradient Descent</option>
             <option value="newton">Newton</option>
           </select>

@@ -78,27 +78,15 @@ ppGpp shuts down transcription of ribosomal RNA genes. Fewer rRNA transcripts = 
 
 > *In the default state, bacteria make ribosomes like crazy -- rRNA promoters are among the strongest in the cell. ppGpp is the brake. Plentiful nutrients = low ppGpp = full-speed ribosome production. Scarce nutrients = ppGpp surges = ribosome production halts. An elegant negative feedback loop.*
 
-## The beautiful growth law
+## Growth rate and units
 
-Combining our equations:
-
-> **Key Equation -- Growth Rate is Proportional to Ribosome Fraction**
-> $$
-> \lambda = k \cdot \phi_\mathrm{R}
-> $$
-> A bacterium's growth rate equals translation speed per ribosome times the fraction of its protein that is ribosomes.
+Let $m_R$ be the protein mass per ribosome, $f_A=N_R^A/N_R$ the active fraction and $\phi_R=m_R N_R/M$ the ribosomal protein fraction. For constant protein composition and negligible protein loss,
 
 $$
-\lambda = k \cdot \frac{N_R^A}{M} \approx k \cdot \phi_\mathrm{R}.
+\lambda=\frac{1}{M}\frac{\mathrm d M}{\mathrm d t}=\frac{k N_R^A}{M}=\frac{k}{m_R}f_A\phi_R.
 $$
 
-Wait till you see this: the growth rate of a bacterium is *directly proportional* to the fraction of its protein that is ribosomes. Faster-growing cells are literally "more ribosome." This is one of the most robust quantitative relationships in all of microbiology.
-
-## Why does nature do it this way?
-
-The ppGpp system is the culmination of every principle in this course: degradation for speed, negative feedback for homeostasis, adaptation for responding to changes. A single small molecule coordinates the entire proteome, letting a bacterium rapidly reallocate resources in a feast-or-famine world.
-
-And that's how a single cell turns physics into life.
+Here $k$ is protein mass synthesized per active ribosome per unit time. The factor $k/m_R$ has units of inverse time.
 
 ## Questions
 
@@ -114,4 +102,4 @@ $\phi_\mathrm{Q} = 0.4$ is fixed, so $\phi_\mathrm{P} + \phi_\mathrm{R} = 0.6$. 
 
 * Bacterial growth is a resource-allocation problem: ribosomes (growth machinery) vs. metabolic enzymes (nutrient acquisition), constrained by a fixed protein budget.
 * ppGpp senses nutrient scarcity through ribosome stalling and shuts down ribosome production -- the master regulator of the proteome.
-* Growth rate = $k \cdot \phi_R$ -- one of the most robust quantitative laws in microbiology.
+* At fixed translation rate and active fraction, growth rate is proportional to ribosomal protein fraction.

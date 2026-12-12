@@ -4,19 +4,19 @@ Returns can have heavy tails and periods of high volatility. The return distribu
 
 ## Key results
 
-* Real prices look like a random walk on the surface, but the volatility -- the size of the steps -- clusters like earthquakes. The market has memory in its nervousness, not in its direction.
-* The arithmetic-geometric inequality is the deepest insight here: variance isn't just "risk" in an abstract sense -- it's a literal drag on long-run growth, which is why diversification is mathematically optimal, not just psychologically comforting.
-* The fear-factor model captures market asymmetry in one parameter: crashes are fast and correlated, rallies are slow and diffuse, because collective panic synchronizes more easily than collective optimism.
+* Returns can have weak autocorrelation even when their magnitudes are strongly correlated.
+* Multiplicative growth depends on the mean log growth factor.
+* A shared negative shock can make aggregate returns asymmetric.
 
 ## Brownian Motion and Stock Prices
 
-The simplest model treats log-returns as a random walk. Let $S_t$ be the price and $x_t = \log(S_t)$. The variance at lag $\tau$:
+In the simplest model the log price $x_t=\ln S_t$ follows a random walk. Write $R_\tau=x_{t+\tau}-x_t$. The lag-dependent variance is
 
 $$
-\text{Var}(\tau) = \langle (x_{t+\tau} - x_t)^2 \rangle.
+\operatorname{Var}(R_\tau)=\langle R_\tau^2\rangle-\langle R_\tau\rangle^2.
 $$
 
-For **geometric Brownian motion** (foundation of Black-Scholes), $\text{Var}(\tau) \propto \tau$. Returns would be uncorrelated, Gaussian, well-behaved. Beautiful theory. Also wrong.
+For **geometric Brownian motion** with volatility $\sigma$, nonoverlapping log returns are independent Gaussian variables and $\operatorname{Var}(R_\tau)=\sigma^2\tau$.
 
 [[simulation stock-variance]]
 
@@ -34,11 +34,11 @@ $$
 * $H > 0.5$: **persistent** (trending). Up follows up.
 * $H < 0.5$: **anti-persistent** (mean-reverting). Up follows down.
 
-For self-similar series, $H$ connects to fractal dimension: $D = 2 - H$.
+For fractional Brownian motion the graph has dimension $D=2-H$. The simulation estimates $H$ from the scaling $\operatorname{SD}(R_\tau)\propto\tau^H$.
 
 [[simulation hurst-exponent]]
 
-Log-returns themselves are nearly uncorrelated ($H \approx 0.5$), but absolute returns show persistent long-range correlations ($H \approx 0.7$-$0.8$). The returns are unpredictable, but their *magnitude* has long memory. That's volatility clustering in one number.
+Estimated exponents depend on the sampling interval and lag range. An estimate near ½ alone does not establish independence.
 
 ## The Fear-Factor Model
 
@@ -50,28 +50,28 @@ $$
 (1-p)q = p + (1-p)(1-q) \implies q = \frac{1}{2(1-p)}.
 $$
 
-As fear $p$ increases, the required $q$ increases to compensate. This creates **negative skewness**: the market rises slowly most of the time but crashes quickly and dramatically when panic hits. The variance includes systematic risk -- risk that can't be diversified away because it hits everyone at once.
+A zero drift requires $p\le 1/2$. For one stock with unit up and down steps the resulting marginal distribution is symmetric. The common shock can generate negative skewness in an index of many stocks.
 
 ## Bet Hedging
 
-**Bet hedging** is the mathematical foundation of diversification. In a stochastic growth model with growth rate $r_t$, the long-run growth rate isn't the arithmetic mean but the **geometric mean**:
+Let $r_t>0$ denote a multiplicative growth factor and $\mu=\langle r_t\rangle$. For small fluctuations about $\mu$, the mean log growth is approximately
 
 $$
-\bar{r}_{\text{long-run}} = \langle \ln r_t \rangle = \langle r_t \rangle - \frac{1}{2} \text{Var}(r_t) + \cdots
+\langle\ln r_t\rangle\approx \ln\mu-\frac{\operatorname{Var}(r_t)}{2\mu^2}.
 $$
 
-This **arithmetic-geometric inequality** means variance *always* reduces long-run growth. An organism (or investor) that reduces variance by hedging across strategies can outperform a specialist that maximizes expected growth, especially when noise is large.
+Jensen’s inequality gives $\exp(\langle\ln r_t\rangle)\le\mu$. The left side is the geometric mean growth factor. Variance alone does not determine it.
 
 [[simulation bet-hedging]]
 
-Compare a "specialist" (high expected return, high variance) with a "diversifier" (lower expected return, lower variance). Run both for many steps. The specialist might win short-term, but the diversifier almost always wins long-term. Variance isn't just risk -- it's a *drag* on growth.
+Compare accumulated log growth across strategies and repeat the simulation to measure variability between runs.
 
 The math is the same whether you're a bacterium hedging against environmental shifts or a portfolio manager hedging against crashes. In a calm, predictable world, specialize. In a noisy, uncertain world, diversify.
 
 ## Questions
 
-1. Real stock returns have $H \approx 0.5$ (uncorrelated), but absolute returns have $H > 0.5$ (persistent). What does it mean that prices are unpredictable but volatility has memory?
-2. In bet hedging, variance reduces long-run growth by $\frac{1}{2}\text{Var}(r_t)$. If two strategies have the same arithmetic mean return but different variances, which wins long-term, and why?
+1. How can absolute returns remain correlated when signed returns have little autocorrelation?
+2. Under what assumptions does the second-order approximation favor the strategy with lower variance at fixed arithmetic mean?
 
 ## Challenge
 

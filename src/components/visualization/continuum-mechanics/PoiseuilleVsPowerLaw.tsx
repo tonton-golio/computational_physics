@@ -11,12 +11,12 @@ import type { SimulationComponentProps } from '@/shared/types/simulation';
  * Compare Newtonian (parabolic) vs power-law fluid velocity profiles in pipe
  * flow. The power-law index n controls the shape: n=1 is Newtonian, n<1 is
  * shear-thinning (blunted profile), n>1 is shear-thickening (pointed profile).
- * The glacier case (n~3) is highlighted.
+ * Glen’s exponent 3 relates strain rate to stress, so the pipe index is 1/3.
  */
 
 export default function PoiseuilleVsPowerLaw({}: SimulationComponentProps) {
-  const [n, setN] = useState(1.0);
-  const [showGlacier, setShowGlacier] = useState(false);
+  const [n, setN] = useState(0.5);
+  const [showGlacier, setShowGlacier] = useState(true);
 
   const data = useMemo(() => {
     const N = 200;
@@ -42,9 +42,9 @@ export default function PoiseuilleVsPowerLaw({}: SimulationComponentProps) {
       const exp = (n + 1) / n;
       vPowerArr.push(1 - (rAbs / a) ** exp);
 
-      // Glacier (n=3)
+      // Glen exponent 3
       if (showGlacier) {
-        const expG = (3 + 1) / 3;
+        const expG = 4;
         vGlacierArr.push(1 - (rAbs / a) ** expG);
       }
     }
@@ -68,13 +68,13 @@ export default function PoiseuilleVsPowerLaw({}: SimulationComponentProps) {
       },
     ];
 
-    if (showGlacier && Math.abs(n - 3) > 0.05) {
+    if (showGlacier && n !== 1 / 3) {
       traces.push({
         type: 'scatter',
         mode: 'lines',
         x: vGlacierArr,
         y: rArr,
-        name: 'Glen\'s law (n=3)',
+        name: 'Glen\'s law (n = ⅓)',
         line: { color: '#10b981', width: 2, dash: 'dot' },
       });
     }
@@ -83,17 +83,17 @@ export default function PoiseuilleVsPowerLaw({}: SimulationComponentProps) {
   }, [n, showGlacier]);
 
   const layout = useMemo(() => ({
-    xaxis: { title: { text: 'v / v_max' }, range: [0, 1.05] },
+    xaxis: { title: { text: 'v / vₘₐₓ' }, range: [0, 1.05] },
     yaxis: { title: { text: 'r / a' }, range: [-1.1, 1.1] },
   }), []);
 
   const regime = n < 1 ? 'shear-thinning (blunted)' : n > 1 ? 'shear-thickening (pointed)' : 'Newtonian (parabolic)';
 
   return (
-    <SimulationPanel title="Poiseuille Flow: Newtonian vs Power-Law Fluid" caption="The velocity profile across a pipe depends on the power-law index n. Shear-thinning fluids (n<1) have a blunted profile; shear-thickening fluids (n>1) have a more pointed profile. Glaciers use n\u22483.">
+    <SimulationPanel title="Poiseuille Flow: Newtonian vs Power-Law Fluid" caption="Here stress scales as shear rate to the power n. Glen’s law gives shear rate proportional to stress cubed, so ice corresponds to n = ⅓.">
       <SimulationSettings>
         <div className="flex items-end">
-          <SimulationCheckbox checked={showGlacier} onChange={setShowGlacier} label="Show Glen's flow law (n=3)" />
+          <SimulationCheckbox checked={showGlacier} onChange={setShowGlacier} label="Show Glen's flow law (n = ⅓)" />
         </div>
       </SimulationSettings>
       <SimulationConfig>
@@ -109,9 +109,7 @@ export default function PoiseuilleVsPowerLaw({}: SimulationComponentProps) {
         <CanvasChart data={data} layout={layout} style={{ width: '100%', height: 420 }} />
       </SimulationMain>
       <p className="mt-3 text-xs text-[var(--text-muted)]">
-        Dashed grey: Newtonian parabola. Blue: current power-law profile.
-        Green dotted: glacier ice (n=3). Notice how n&gt;1 makes the profile
-        flatter in the centre &mdash; most of the shearing happens near the walls.
+        For n &lt; 1, shear concentrates near the wall and the velocity profile flattens near the axis.
       </p>
     </SimulationPanel>
   );

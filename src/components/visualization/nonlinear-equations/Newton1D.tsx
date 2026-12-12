@@ -162,7 +162,7 @@ const Newton1D: React.FC<SimulationComponentProps> = () => {
       <SimulationSettings>
         <div>
           <SimulationLabel>Function:</SimulationLabel>
-          <select value={selectedFunc} onChange={(e) => setSelectedFunc(Number(e.target.value))} className="ml-2">
+          <select aria-label="Function" value={selectedFunc} onChange={(e) => setSelectedFunc(Number(e.target.value))} className="ml-2">
             {functions.map((func, idx) => (
               <option key={idx} value={idx}>{func.name}</option>
             ))}

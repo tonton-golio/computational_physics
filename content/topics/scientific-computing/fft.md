@@ -34,7 +34,7 @@ $$
 
 *One big DFT = two half-size DFTs + $N$ multiplications. Apply recursively: $N^2 \to N \log N$.*
 
-For $N = 10^6$, the FFT is roughly $50{,}000\times$ faster than the direct DFT. This makes real-time audio, MRI, radio astronomy, and modern telecommunications possible. Without it, your phone couldn't decode a WiFi signal fast enough.
+For $N=10^6$, the ratio $N^2/(N\log_2 N)$ is about $50{,}000$. This compares growth terms. Execution time also depends on implementation, memory access and transform length.
 
 ## The Convolution Theorem
 
@@ -44,7 +44,7 @@ $$
 
 *Instead of stirring the whole pot for hours (direct convolution), transform both recipes into ingredient lists, multiply them together, and transform back. Same result, fraction of the time.*
 
-Convolving two length-$N$ sequences via FFT costs $O(N \log N)$ vs. $O(N^2)$ directly. This powers polynomial multiplication, cross-correlation, and spectral PDE methods.
+The DFT product represents circular convolution. For linear convolution of two length-$N$ sequences, zero-pad both to at least $2N-1$ samples before transforming. The FFT method costs $O(N\log N)$ for a transform length of order $N$.
 
 ## Applications
 
@@ -57,9 +57,9 @@ Convolving two length-$N$ sequences via FFT costs $O(N \log N)$ vs. $O(N^2)$ dir
 
 If you don't sample fast enough, high frequencies disguise themselves as low frequencies. It's like a spinning wheel that looks like it's going backwards in a movie — the camera wasn't sampling fast enough.
 
-The **Nyquist frequency** $f_{\text{Nyq}} = f_s / 2$. The **sampling theorem** says you can perfectly reconstruct a bandlimited signal only if you sample above twice its highest frequency.
+The **Nyquist frequency** is $f_s/2$. Ideal uniform samples determine a bandlimited signal if $f_s>2f_{\max}$. At equality, a sinusoid can vanish at every sample.
 
-(Drag the slider yourself — watch the wheel suddenly spin the wrong way. That's aliasing in action.)
+At 20 samples per second, a 12 Hz sine produces the same samples as a phase-inverted 8 Hz sine. Compare both curves at the sample points.
 
 [[simulation aliasing-slider]]
 
@@ -74,7 +74,7 @@ Real signals are finite. Truncation introduces spectral **leakage** — energy s
 ## Questions
 
 1. A signal sampled at 1000 Hz. What's the highest frequency the DFT can represent without aliasing, and what happens to a 700 Hz component?
-2. For $N = 2^{20} \approx 10^6$, by what factor is the FFT faster than the naive DFT?
+2. For $N=2^{20}$, compare $N^2$ with $N\log_2N$. Why is this ratio only a rough guide to speedup?
 3. You want to convolve two length-$10^4$ signals via FFT. Describe the steps and state the operation count.
 
 ## Challenge

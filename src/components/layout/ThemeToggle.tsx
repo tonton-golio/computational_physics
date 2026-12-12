@@ -16,7 +16,7 @@ export function ThemeToggle() {
     if (theme) applyTheme(theme);
   }, [theme]);
 
-  if (!theme) return null;
+  if (!theme) return <span aria-hidden="true" className="size-11" />;
 
   return (
     <button

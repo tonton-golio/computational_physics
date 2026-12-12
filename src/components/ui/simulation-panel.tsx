@@ -29,7 +29,7 @@ function SimulationPanel({
       {...props}
     >
       {title && !isFullscreen && (
-        <h3 className="pr-12 text-lg font-semibold mb-3 text-[var(--text-strong)] tracking-tight">
+        <h3 className="pr-12 text-lg mb-3 text-[var(--text-strong)] tracking-tight">
           {title}
         </h3>
       )}
@@ -81,7 +81,7 @@ function SimulationToggle({
   return (
     <div
       className={cn(
-        "inline-flex max-w-full flex-wrap rounded-lg border border-[var(--border-strong)] bg-[var(--surface-2)] p-0.5",
+        "switch-group max-w-full",
         className,
       )}
     >
@@ -91,12 +91,6 @@ function SimulationToggle({
           aria-pressed={value === opt.value}
           key={opt.value}
           onClick={() => onChange(opt.value)}
-          className={cn(
-            "px-3 py-1.5 text-sm font-medium rounded-md transition-colors",
-            value === opt.value
-              ? "bg-[var(--accent)] text-[var(--accent-ink)] shadow-sm"
-              : "text-[var(--text-muted)] hover:text-[var(--text-strong)]",
-          )}
         >
           {opt.label}
         </button>
@@ -190,9 +184,9 @@ function SimulationAux({
 
 const BUTTON_VARIANTS = {
   primary:
-    "bg-[var(--accent)] hover:bg-[var(--accent-strong)] text-[var(--accent-ink)]",
+    "bg-flare hover:bg-lava text-black border-flare",
   secondary:
-    "bg-[var(--surface-3)] hover:bg-[var(--border-strong)] text-[var(--text-strong)]",
+    "bg-[var(--surface-1)] hover:bg-[var(--surface-2)] border-[var(--border-strong)] text-[var(--text-strong)]",
   danger:
     "bg-red-600 hover:bg-red-700 text-white",
 } as const
@@ -210,7 +204,7 @@ function SimulationButton({
   return (
     <button
       className={cn(
-        "px-4 py-2 rounded-md text-sm font-medium transition-colors disabled:opacity-40",
+        "border px-3 py-2 font-mono text-xs transition-colors disabled:opacity-40",
         BUTTON_VARIANTS[variant],
         className,
       )}
@@ -279,7 +273,7 @@ function SimulationCheckbox({
         type="checkbox"
         checked={checked}
         onChange={(e) => onChange(e.target.checked)}
-        className="accent-[var(--accent)]"
+        className="accent-flare size-4"
       />
       {label}
     </label>

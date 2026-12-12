@@ -58,12 +58,12 @@ Yielding marks the onset of permanent **plastic deformation**. The von Mises cri
 
 ## Work and Energy in a Deformed Material
 
-Deform a material and you do work on it, stored as elastic potential energy:
+For a linearly elastic material loaded from zero stress, integrating stress over strain gives the stored energy per unit volume.
 $$
-W = \sigma : \varepsilon = \sum_{ij} \sigma_{ij} \, \varepsilon_{ij}
+W = \tfrac12\sigma : \varepsilon = \tfrac12\sum_{ij}\sigma_{ij}\varepsilon_{ij}.
 $$
 
-The "$:$" is the **double contraction** -- multiply corresponding elements and sum. Units: $\text{Pa} = \text{J/m}^3$. Energy per unit volume, exactly what you'd expect.
+The colon denotes double contraction. Energy density has units $\mathrm{J/m^3}=\mathrm{Pa}$.
 
 ## Linear Elastostatics
 

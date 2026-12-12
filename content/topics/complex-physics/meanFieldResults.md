@@ -44,7 +44,7 @@ Now let's earn these results.
 
 * The self-consistency equation $m = \tanh(\beta J z m)$ is a fixed-point equation -- the magnetization is whatever value produces that same magnetization as an effective field.
 * The free energy landscape changes shape at $T_c$: a single bowl becomes a double well, forcing the system to spontaneously break symmetry.
-* Mean-field critical exponents ($\beta = 1/2$, $\gamma = 1$) are universal across all mean-field theories -- right above four dimensions, wrong below, because mean-field always ignores the correlations that matter most near the critical point.
+* For the short-range Ising model the mean-field powers $\beta=1/2$ and $\gamma=1$ apply above four dimensions. At four dimensions logarithmic corrections occur.
 
 ## MF: Z, m, Tc, F & critical exponents (derivation)
 

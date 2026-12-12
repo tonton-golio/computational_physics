@@ -1,3 +1,5 @@
+import localFont from "next/font/local";
+import { Brand } from "@/components/layout/Brand";
 import type { Metadata } from "next";
 
 import "katex/dist/katex.min.css";
@@ -9,6 +11,16 @@ import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { SuggestionBox } from "@/components/layout/SuggestionBox";
 
+const serif = localFont({
+  src: [
+    { path: "./fonts/source-serif-4-latin-standard-normal.woff2", style: "normal", weight: "200 900" },
+    { path: "./fonts/source-serif-4-latin-standard-italic.woff2", style: "italic", weight: "200 900" },
+  ],
+  variable: "--source-serif",
+  adjustFontFallback: "Times New Roman",
+  preload: false,
+});
+
 export const metadata: Metadata = {
   metadataBase: new URL("https://koalabrain.org"),
   title: { default: "Computational Physics · Koala Brain", template: "%s · Koala Brain" },
@@ -17,7 +29,7 @@ export const metadata: Metadata = {
   authors: [{ name: "Anton Golles" }],
   openGraph: {
     title: "Koala Brain",
-    description: "Explore Anton Golles’s computational physics notes from the University of Copenhagen through interactive simulations.",
+    description: "Computational physics lessons and interactive simulations by Anton Golles, University of Copenhagen.",
     type: "website",
   },
 };
@@ -28,7 +40,17 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
+    <html lang="en" className={serif.variable} suppressHydrationWarning>
+      <head>
+        {/* Match the stored reading theme before the first paint. */}
+        <script dangerouslySetInnerHTML={{ __html: `
+          try {
+            const saved = localStorage.getItem('theme');
+            document.documentElement.dataset.theme = saved === 'light' || saved === 'dark'
+              ? saved : matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+          } catch {}
+        ` }} />
+      </head>
       <body className="antialiased">
         <a
           href="#main"
@@ -44,7 +66,7 @@ export default function RootLayout({
           </main>
           <footer className="site-footer">
             <div className="page-shell flex flex-wrap items-center justify-between gap-4 py-6">
-              <span>Koala Brain · Anton Golles</span>
+              <div><Brand /><p className="machine">Anton Golles · Copenhagen</p></div>
               <a className="reading-link" href="https://github.com/tonton-golio/computational_physics">Source on GitHub ↗</a>
               <SuggestionBox />
             </div>

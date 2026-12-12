@@ -4,20 +4,18 @@ The [condition number](./bounding-errors) bounds how strongly perturbations can 
 
 ## Key results
 
-* In finite dimensions, every linear map *is* a matrix — the abstract and the concrete are secretly the same thing once you pick a basis.
-* LU decomposition works by recording the steps of Gaussian elimination; solving then costs almost nothing compared to the factorization itself.
-* Never compute $A^{-1}$ explicitly — it amplifies rounding errors. Factorize instead, and solve by substitution.
-* The condition number of the matrix is the multiplier that turns input uncertainty into output uncertainty; a large condition number means the answer is geometrically fragile.
+* Once bases are chosen, an $m\times n$ matrix represents a linear map from $n$ dimensions to $m$.
+* Dense LU factorization costs $O(n^3)$. Each subsequent solve costs $O(n^2)$.
+* To solve $Ax=b$, factor $A$ and use triangular solves. Forming the full inverse usually costs more.
+* The condition number bounds the amplification of relative data errors.
 
 ## Why Linear Systems Matter
 
-Linear systems are special: they're something we can solve really well, and they cover an enormous range of problems. Even when you've got a nonlinear system, you can isolate the linearity and solve that, treating the nonlinearity separately.
+Each step of Newton’s method for a nonlinear system requires a linear solve.
 
 ## From Abstract Linear Systems to Matrices
 
-A **linear function** is anything that behaves linearly. A mapping $F: X \rightarrow Y$ is linear if $F(ax + bx') = aF(x) + bF(x')$.
-
-*Linearity means "scaling and adding inputs does the same thing as scaling and adding outputs." It's the nicest property a function can have.*
+A map $F:X\to Y$ is **linear** if $F(ax+bx^{\prime})=aF(x)+bF(x^{\prime})$ for all vectors and scalars.
 
 Linear functions and matrices are the same thing (in finite dimensions, once bases are chosen):
 * Pick a basis $\{e_{1}, e_2, \dots e_n\}$ for $X$, so any $x \in X$ can be written uniquely as $x = a_1e_1 + \dots + a_n e_n$
@@ -27,9 +25,9 @@ Linear functions and matrices are the same thing (in finite dimensions, once bas
 	$$ F(x) = \sum_{i=1}^m f_i \left(\sum_{j=1}^n a_j b_{ij} \right) $$
 	That thing on the right is just a matrix product.
 
-The matrix entries? $b_{ij} = \left< f_i \vert F e_j \right>$.
+For an orthonormal output basis the entries are $b_{ij}=\langle f_i,F(e_j)\rangle$. For a general basis use the corresponding dual vectors.
 
-**Punch Line:** The actions of $F: X\rightarrow Y$ are exactly the same as $F: \mathbb{C}^m \rightarrow \mathbb{C}^n$.
+The coordinate map is $B:\mathbb C^n\to\mathbb C^m$.
 
 ### How to solve linear systems
 
@@ -37,7 +35,7 @@ Find all $x \in X$ such that $F(x) = y$:
 1. Pick basis sets for $X$ and $Y$
 2. Write down matrix $F$ and RHS $y$ in those bases
 3. Solve the matrix equation $Fx=y$
-4. Dot the result with the $e$ basis to get back to the problem domain
+4. Reconstruct the vector from its coordinates in the input basis.
 
 ## Existence of Solutions
 
@@ -55,9 +53,7 @@ Now the real question: even when exact solutions exist, are they *stable*?
 
 ## Sensitivity of a Linear System
 
-The more orthogonal the matrix rows, the lower the condition number. Nearly parallel rows? The condition number explodes.
-
-Picture two lines crossing at a sharp angle — the intersection is well-defined, even if the lines wiggle. Now picture two nearly parallel lines — a tiny wiggle moves the intersection wildly. That's what a high condition number looks like in 2D.
+Nearly parallel rows make a square system ill-conditioned. Row scaling matters too. Even the diagonal matrix $\operatorname{diag}(1,10^{-8})$ has $\kappa_2=10^8$.
 
 ## Interactive Gaussian Elimination and LU Decomposition
 
@@ -71,7 +67,7 @@ We want to transform $Ax = b$ into $x$ using operations that are linear, inverti
 
 **Fundamental Property:** if $M$ is invertible, then $MAx = Mb$ has the same solutions as $Ax=b$. Multiplying both sides by the same invertible matrix doesn't change the answer — like weighing something on a different scale.
 
-Why not just compute $A^{-1}$ directly? Because computing an inverse is like photocopying a photocopy — each generation loses quality. LU factorization avoids this by never forming the inverse explicitly.
+Partial pivoting permutes rows before elimination. For $PA=LU$, first solve $Ly=Pb$, then $Ux=y$. The example below omits pivoting and requires nonzero pivots.
 
 The strategy:
 1. Factor $A = LU$ (lower and upper triangular)
@@ -80,15 +76,15 @@ The strategy:
 
 ## lu_factorize
 
-Watch this little magician at work:
-
 ```python
+import numpy as np
+
 def lu_factorize(M):
     """
     Factorize M such that M = LU
     Split the matrix into a lower triangle and an upper triangle.
     """
-    m, U = M.shape[0], M.copy()
+    m, U = M.shape[0], M.astype(float)
     L = np.eye(M.shape[0])  # start with identity
     for j in range(m-1):
         if U[j, j] == 0:
@@ -98,6 +94,8 @@ def lu_factorize(M):
             U[i]     -= scalar * U[j]       # eliminate the entry below the pivot
             L[i, j]   = scalar              # remember the multiplier for later
 
+    if U[-1, -1] == 0:
+        raise ValueError("Singular matrix")
     return L, U
 ```
 
@@ -153,11 +151,11 @@ In 2D, two equations define two lines. The intersection is the solution. Now add
 
 $A(x+\Delta x) = (b+\Delta b)$ implies:
 
-$$\frac{||\Delta x||}{||\hat{x}||} \leq \text{COND}(A) \frac{||\Delta b||}{||\hat{b}||}$$
+$$\frac{||\Delta x||}{||x||} \leq \text{COND}(A) \frac{||\Delta b||}{||b||}$$
 
 *The relative error in your solution is at most COND(A) times the relative error in your data. If COND(A) = 1000 and your data has 0.1% error, your solution could have up to 100% error.*
 
-So how do you know if your answer is any good? Compute `np.linalg.cond(A)`. If it's near 1, relax. If it's $10^{10}$, panic.
+Use `np.linalg.cond(A)` for the 2-norm condition number. The actual error also depends on the perturbation direction.
 
 ---
 

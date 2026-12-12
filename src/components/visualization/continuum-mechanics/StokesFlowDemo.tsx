@@ -161,7 +161,7 @@ export default function StokesFlowDemo({}: SimulationComponentProps) {
   }, [viscosity, radius]);
 
   return (
-    <SimulationPanel title="Stokes (Creeping) Flow Around a Sphere" caption="At Re \u00ab 1, viscosity dominates and the flow is fore-aft symmetric. Drag scales linearly with velocity: D = 6\u03c0\u03b7aU (Stokes' law), unlike turbulent drag which scales as v\u00b2.">
+    <SimulationPanel title="Stokes (Creeping) Flow Around a Sphere" caption="At Re ≪ 1 the flow is nearly fore–aft symmetric. A sphere of radius a moving at speed U experiences drag D = 6πηaU.">
       <SimulationConfig>
         <div>
           <SimulationLabel>

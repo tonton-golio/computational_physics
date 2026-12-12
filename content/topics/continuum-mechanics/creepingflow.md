@@ -24,7 +24,7 @@ $$
 D = 6\pi \eta a U
 $$
 
-And the crazy part is it's *linear in velocity*. Not velocity squared like turbulent drag. Linear. This single result -- **Stokes' drag law** -- tells you:
+For a sphere in an unbounded Newtonian fluid at low Reynolds number, Stokes drag is proportional to the speed relative to the fluid.
 
 * Drag $\propto$ velocity (not $v^2$)
 * Drag $\propto$ radius (not $r^2$)
@@ -39,7 +39,7 @@ $$
 \eta_{\text{eff}} = K \dot{\gamma}^{n-1}
 $$
 
-For glaciers, $n \approx 3$ (Glen's flow law), making ice strongly shear-thinning at glacier scales -- it flows more easily where shear rates are high, near the base and valley walls.
+Glen’s law for ice gives $\dot\gamma\propto\tau^3$. In the convention above, $\tau=K\dot\gamma^n$, so $n=1/3$ and $\eta_{\rm eff}\propto\dot\gamma^{-2/3}$. Ice is shear-thinning.
 
 [[simulation stokes-flow-demo]]
 

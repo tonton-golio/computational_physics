@@ -61,11 +61,12 @@ function computeVarianceVsLag(timeSeries: number[]): { lags: number[]; vars: num
   for (let lag = 1; lag <= Math.min(30, Math.floor(timeSeries.length / 4)); lag++) {
     const diffs: number[] = [];
     for (let i = lag; i < timeSeries.length; i++) {
-      diffs.push((timeSeries[i] - timeSeries[i - lag]) ** 2);
+      diffs.push(timeSeries[i] - timeSeries[i - lag]);
     }
     if (diffs.length > 0) {
       lags.push(lag);
-      vars.push(diffs.reduce((s, v) => s + v, 0) / diffs.length);
+      const mean = diffs.reduce((s, v) => s + v, 0) / diffs.length;
+      vars.push(diffs.reduce((s, v) => s + (v - mean) ** 2, 0) / diffs.length);
     }
   }
 
@@ -82,16 +83,17 @@ export default function HurstExponent({}: SimulationComponentProps) {
     const ts = generateBrownianTimeSeries(seriesLength, drift, volatility);
 
     // Compute Hurst at various max lags
+    const logPrice = ts.map(Math.log);
     const lagValues = Array.from(
       { length: 10 },
       (_, i) => Math.floor(5 + (i * (seriesLength - 5)) / 10)
     );
     const hurstValues = lagValues.map(lag => ({
       lag,
-      H: computeHurstExponent(ts, lag),
+      H: computeHurstExponent(logPrice, lag),
     }));
 
-    const varData = computeVarianceVsLag(ts);
+    const varData = computeVarianceVsLag(logPrice);
 
     return { timeSeries: ts, hurstValues, varData };
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -101,7 +103,7 @@ export default function HurstExponent({}: SimulationComponentProps) {
     <SimulationPanel title="Hurst Exponent">
       <SimulationSettings>
         <SimulationButton variant="primary" onClick={() => setSeed(s => s + 1)}>
-          Re-generate
+          Resample
         </SimulationButton>
       </SimulationSettings>
       <SimulationConfig>
@@ -171,8 +173,8 @@ export default function HurstExponent({}: SimulationComponentProps) {
           ]}
           layout={{
             title: { text: 'Variance vs Lag', font: { size: 13 } },
-            xaxis: { title: { text: 'Lag (tau)' } },
-            yaxis: { title: { text: 'var(tau)' } },
+            xaxis: { title: { text: 'Lag τ (steps)' } },
+            yaxis: { title: { text: 'Var[Δ log price]' } },
             margin: { t: 40, r: 20, b: 50, l: 60 },
           }}
           style={{ width: '100%', height: 300 }}

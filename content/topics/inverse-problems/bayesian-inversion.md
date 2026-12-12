@@ -10,19 +10,15 @@ $$
 E_\epsilon(\mathbf{m}) = \|\mathbf{d} - \mathbf{Gm}\|^2 + \epsilon^2\|\mathbf{m}\|^2
 $$
 
-is equivalent to maximizing the posterior probability
+is equivalent to maximizing the following posterior density up to normalization.
 
 $$
-\sigma(\mathbf{m}) = \rho_m(\mathbf{m})\,L(\mathbf{m}), \qquad L(\mathbf{m}) = \rho_d(g(\mathbf{m}))
+p(\mathbf m\mid\mathbf d)\propto\rho_m(\mathbf m)L(\mathbf m),\qquad L(\mathbf m)=p(\mathbf d\mid\mathbf m).
 $$
 
-where the prior $\rho_m$ is a zero-mean Gaussian with covariance proportional to $\epsilon^{-2}\mathbf{I}$, and the likelihood $L$ assumes Gaussian noise on the data. (Important caveat: this equivalence holds specifically under Gaussian noise and a quadratic prior. Non-Gaussian noise or non-quadratic penalties lead to different posterior shapes — but the core insight that regularization encodes prior belief remains universal.)
+Assume independent Gaussian noise with covariance $\sigma_d^2 I$ and a zero-mean Gaussian prior with covariance $\sigma_m^2 I$. Multiplying the negative log posterior by $2\sigma_d^2$ and dropping constants gives the stated objective with $\epsilon=\sigma_d/\sigma_m$.
 
-> Minimizing the Tikhonov objective is mathematically identical to finding the mode of a Gaussian posterior. **Regularization is a prior in disguise.**
-
-What does that mean in plain language? The prior says: "I expect the model parameters to be small — close to zero — and I'm about $1/\epsilon$ uncertain about each one." Large $\epsilon$ means a tight prior (you're very confident the model is small). Small $\epsilon$ means a loose prior (you're letting the data do the talking).
-
-Each colored line in the prior distribution represents a possible model *before* seeing any data. The prior is telling the model: "I expect you to be smooth, like a gentle hillside, not like the Alps on a bad day." The spread of the lines shows your uncertainty. When you combine this prior with data, the posterior (shaded region) shrinks — the data has taught you something.
+Compare the prior and posterior widths. In one dimension, independent Gaussian precisions add.
 
 [[simulation prior-likelihood-posterior]]
 
@@ -54,11 +50,13 @@ Notice what we just did — we turned our beliefs about noise and about geology 
 
 ## The Linear-Gaussian Closed Form
 
-When both the prior and the noise are Gaussian and the forward model is linear, the posterior is also Gaussian — and we can write it down exactly. No sampling, no optimization, just algebra.
+For a linear forward model, a zero-mean Gaussian prior and independent Gaussian noise, the posterior is Gaussian. Its covariance $C$ and mean $\hat m$ satisfy
 
-When everything is Gaussian, the MAP estimate and the posterior mean are the same number, and the covariance has a beautiful closed form — but the real point is this: regularization is just a prior in disguise. Set $\mathbf{C}_M = \epsilon^{-2}\mathbf{I}$ and $\mathbf{C}_D = \mathbf{I}$, and you recover the Tikhonov formula from the [regularization lesson](./regularization). The "regularization parameter" $\epsilon$ was the ratio of noise standard deviation to prior standard deviation all along.
+$$
+C^{-1}=G^T C_D^{-1}G+C_M^{-1},\qquad \hat m=C G^T C_D^{-1}d.
+$$
 
-The posterior covariance depends on $\mathbf{G}$, $\mathbf{C}_M$, and $\mathbf{C}_D$, but **not on the data** $\mathbf{d}$. The data shifts the posterior mean but doesn't change its shape. This means you can compute how uncertain your answer will be *before you collect a single measurement* — which is the foundation of experimental design. If two survey configurations give different posterior covariances, you can pick the one with smaller uncertainty and know you're making an optimal investment.
+The mean is also the mode. With the measurement geometry and covariances fixed, the observed data shift the mean without changing $C$. This lets us compare uncertainty in a chosen model quantity before collecting the data.
 
 ---
 
@@ -77,8 +75,6 @@ This is exactly what [Monte Carlo methods](./monte-carlo-methods) give us: inste
 But before we sample — we need to scale up. When the model has millions of parameters, the Tikhonov formula is too expensive. [Iterative Methods](./tikhonov) shows how to find the MAP estimate without ever building the full matrix.
 
 ---
-
-So here's the takeaway: every regularization choice is secretly a prior — own that belief rather than hiding it in notation. Data covariance and model covariance encode everything you know before the inversion starts. And the MAP estimate is just one number extracted from a distribution. For linear-Gaussian problems, it's sufficient. For everything else, it's a starting point, not the answer.
 
 Large linear inverse problems can use products with $\mathbf{G}$ and $\mathbf{G}^T$ instead of storing a dense normal matrix.
 

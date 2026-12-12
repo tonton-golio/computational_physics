@@ -30,6 +30,7 @@ function orbit(rho: number) {
 export function LorenzPlate() {
   const ref = useRef<HTMLCanvasElement>(null);
   const elapsed = useRef(0);
+  const [resetKey, setResetKey] = useState(0);
   const [rho, setRho] = useState(28);
   const [playing, setPlaying] = useState(false);
 
@@ -67,34 +68,42 @@ export function LorenzPlate() {
       const layer = document.createElement("canvas");
       const ink = setupCanvasDpi(layer, w, h);
       if (!ink) return;
-      const gradient = ink.createLinearGradient(w * 0.15, 0, w * 0.85, h * 0.35);
-      gradient.addColorStop(0, "#32caba");
-      gradient.addColorStop(0.45, "#afffea");
-      gradient.addColorStop(0.7, "#ffda94");
-      gradient.addColorStop(1, "#ff8653");
-      ink.strokeStyle = gradient;
-      ink.globalAlpha = 0.52;
-      ink.lineWidth = w < 420 ? 0.65 : 0.9;
+      const style = getComputedStyle(canvas);
+      // Registration crosses stay on the cached layer with the trajectory.
+      ink.strokeStyle = style.getPropertyValue("--ash-dim");
+      ink.lineWidth = 1;
+      for (const x of [12, w - 12]) {
+        for (const y of [12, h - 12]) {
+          ink.beginPath();
+          ink.moveTo(x - 5, y);
+          ink.lineTo(x + 5, y);
+          ink.moveTo(x, y - 5);
+          ink.lineTo(x, y + 5);
+          ink.stroke();
+        }
+      }
+      ink.strokeStyle = style.getPropertyValue("--flare");
+      ink.globalAlpha = 0.81;
+      ink.lineWidth = w < 420 ? 0.7 : 1.05;
       for (let i = 0; i < path.length - 1; i += 60) {
         ink.beginPath();
         for (let j = i; j <= i + 60 && j < path.length; j++) ink.lineTo(path[j][0], path[j][1]);
         ink.stroke();
       }
-      let previous = performance.now();
+      // A frame timestamp can precede setup. Start the clock on the first frame.
+      let previous: number | undefined;
       function paint(now: number) {
         if (!ctx) return;
         ctx.clearRect(0, 0, w, h);
         ctx.drawImage(layer, 0, 0, w, h);
-        if (playing) elapsed.current += now - previous;
+        if (playing && previous !== undefined) elapsed.current += Math.max(0, now - previous);
         previous = now;
         const index = 40 + (Math.floor(elapsed.current / 12) % (path.length - 40));
         ctx.save();
         ctx.beginPath();
         for (let i = index - 40; i <= index; i++) ctx.lineTo(path[i][0], path[i][1]);
-        ctx.strokeStyle = "#fffce7";
+        ctx.strokeStyle = "#fff";
         ctx.lineWidth = 2;
-        ctx.shadowBlur = 10;
-        ctx.shadowColor = "#fff5bd";
         ctx.stroke();
         ctx.beginPath();
         ctx.arc(path[index][0], path[index][1], 3.5, 0, 2 * Math.PI);
@@ -103,7 +112,7 @@ export function LorenzPlate() {
         ctx.restore();
         if (playing) frame = requestAnimationFrame(paint);
       }
-      paint(previous);
+      frame = requestAnimationFrame(paint);
     }
     const size = new ResizeObserver(render);
     const view = new IntersectionObserver(([entry]) => {
@@ -117,16 +126,18 @@ export function LorenzPlate() {
       view.disconnect();
       cancelAnimationFrame(frame);
     };
-  }, [rho, playing]);
+  }, [rho, playing, resetKey]);
 
   return (
     <figure className="orbit">
       <figcaption>
+        <span className="machine">Fig. 00</span>
         <Link href="/simulations?id=lorenz-attractor">Lorenz attractor ↗</Link>
-        <span>σ = 10 · β = 8/3</span>
+        <span className="machine live" data-playing={playing}>{playing ? "Live" : "Paused"}</span>
       </figcaption>
       <canvas ref={ref} role="img" aria-label="Projected trajectory of the Lorenz system" />
       <div className="orbit-controls">
+        <span className="fixed-params">σ = 10 · β = 8/3</span>
         <button
           type="button"
           onClick={() => setPlaying(!playing)}
@@ -148,6 +159,7 @@ export function LorenzPlate() {
           onClick={() => {
             elapsed.current = 0;
             setRho(28);
+            setResetKey((key) => key + 1);
           }}
         >
           Reset

@@ -58,15 +58,15 @@ $$
 d = -2\ln\frac{\mathcal{L}_\text{null}}{\mathcal{L}_\text{alt}} = -2\ln(\mathcal{L}_\text{null}) + 2\ln(\mathcal{L}_\text{alt})
 $$
 
-Under $H_0$, this follows a $\chi^2$ distribution with degrees of freedom equal to the difference in parameters. More parameters *always* fit better, so the test asks: is the improvement worth the added complexity?
+For nested models under $H_0$, the likelihood-ratio statistic is asymptotically $\chi^2$ with degrees of freedom equal to the difference in parameter counts, assuming regularity and an interior null parameter.
 
 ## Confidence Intervals
 
-A p-value gives binary: reject or not. A **confidence interval** gives something richer -- a range of plausible values.
+A p-value measures incompatibility with a specified model. An interval also indicates effect size and precision.
 
-A 95% confidence interval means: if you repeated the entire experiment many times, 95% of the intervals would contain the true value. It's *not* the probability that the truth lies in this particular interval -- that's the Bayesian interpretation (coming in [Bayesian statistics](./bayesian-statistics)).
+A procedure with 95% coverage produces intervals containing the true parameter in 95% of repeated experiments under its assumptions.
 
-The interval connects to testing: if a hypothesized value falls outside the 95% CI, you'd reject it at the 5% level.
+A two-sided 5% test rejects values outside the corresponding 95% confidence interval obtained by inverting that test.
 
 ## A Warning: Simpson's Paradox
 
@@ -77,8 +77,8 @@ The lesson: aggregated data can reverse the true trend. Whenever you test a hypo
 ## Key results
 
 * A p-value is the probability of data this extreme if $H_0$ were true -- not the probability $H_0$ is true. Confusing them is one of the most common errors in published science.
-* The t-test honestly admits you estimated $\sigma$ from the data; the z-test pretends you knew it.
-* A confidence interval and a hypothesis test are the same thing in disguise.
+* For independent normal observations, estimating the unknown population standard deviation leads to a t statistic for the sample mean.
+* Inverting a family of tests gives a confidence set.
 * Simpson's paradox is a warning: aggregated data can reverse the real trend.
 
 ## Questions

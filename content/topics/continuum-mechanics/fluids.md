@@ -47,7 +47,7 @@ $$
 
 Less dense than the fluid? It floats. Denser? It sinks.
 
-A beautiful way to think about it: imagine replacing the object with an equal volume of fluid. That "fluid object" would be in perfect equilibrium. Now swap in the real object. If it's lighter, net upward force. If heavier, net downward force.
+The pressure forces on a submerged object equal those on the fluid it displaces. At hydrostatic equilibrium these forces balance the displaced fluid’s weight.
 
 ## Stability
 
@@ -64,14 +64,14 @@ $$
 \mathbf{M}_{\text{total}} = (\mathbf{x}_G - \mathbf{x}_B) \times M \, \mathbf{g}_0
 $$
 
-For stability, tilting the body must create a *restoring* moment. This is why ships have heavy keels (lower $\mathbf{x}_G$) and wide hulls (raise $\mathbf{x}_B$ when tilted).
+A small tilt must produce a restoring moment. The metacentre is where the tilted line of buoyancy intersects the original vertical centreline in the limit of small tilt.
 
 ## Key results
 
 * A fluid can't resist shear. At rest, the only allowed stress is isotropic pressure.
 * The hydrostatic equation $\nabla p = \rho\mathbf{g}$ is Cauchy's equation with all velocities set to zero.
 * Archimedes' principle: a floating body displaces its own weight of fluid. You don't need to know the shape -- just the mass and the fluid's density.
-* Stability comes down to geometry: the center of buoyancy must shift outward faster than the center of gravity when the body tilts.
+* For a floating body, positive metacentric height gives a restoring moment for small tilts.
 
 ## Questions
 

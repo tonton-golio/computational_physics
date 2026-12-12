@@ -58,7 +58,7 @@ export default function VacuumRabiOscillation({}: SimulationComponentProps) {
       type: 'scatter',
       mode: 'lines',
       line: { color: 'var(--accent)', width: 1.5 },
-      name: 'P_e(t)',
+      name: 'Excited',
     },
     {
       x: times,
@@ -66,13 +66,13 @@ export default function VacuumRabiOscillation({}: SimulationComponentProps) {
       type: 'scatter',
       mode: 'lines',
       line: { color: 'var(--accent-secondary, #e67e22)', width: 1.5 },
-      name: 'P_g(t)',
+      name: 'Ground',
     },
   ];
 
   const layout: ChartLayout = {
     title: { text: 'Vacuum Rabi Oscillation' },
-    xaxis: { title: { text: 'Time t' } },
+    xaxis: { title: { text: 'Time t (s)' } },
     yaxis: { title: { text: 'Probability' }, range: [-0.05, 1.1] },
     height: 400,
     margin: { t: 35, r: 15, b: 45, l: 50 },
@@ -80,11 +80,11 @@ export default function VacuumRabiOscillation({}: SimulationComponentProps) {
   };
 
   return (
-    <SimulationPanel title="Vacuum Rabi Oscillation" caption="Excited- and ground-state populations for a two-level atom coupled to a single cavity photon. Detuning reduces the oscillation amplitude and increases the frequency.">
+    <SimulationPanel title="Vacuum Rabi Oscillation" caption="An initially excited atom exchanges one excitation with a cavity initially in the vacuum state.">
       <SimulationConfig>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
-            <SimulationLabel>Coupling g: {coupling.toFixed(3)}</SimulationLabel>
+            <SimulationLabel>Coupling g (rad/s): {coupling.toFixed(3)}</SimulationLabel>
             <Slider
               value={[coupling]}
               onValueChange={(v) => setCoupling(v[0])}
@@ -95,7 +95,7 @@ export default function VacuumRabiOscillation({}: SimulationComponentProps) {
             />
           </div>
           <div>
-            <SimulationLabel>Detuning Delta: {detuning.toFixed(2)}</SimulationLabel>
+            <SimulationLabel>Detuning Δ (rad/s): {detuning.toFixed(2)}</SimulationLabel>
             <Slider
               value={[detuning]}
               onValueChange={(v) => setDetuning(v[0])}
@@ -119,13 +119,13 @@ export default function VacuumRabiOscillation({}: SimulationComponentProps) {
       <SimulationResults>
         <div className="grid grid-cols-3 gap-3">
           <div className="rounded-md border border-[var(--border)] bg-[var(--surface-2)]/50 p-2.5 text-center">
-            <div className="text-xs text-[var(--text-muted)]">Rabi freq. Omega</div>
+            <div className="text-xs text-[var(--text-muted)]">Angular frequency Ω (rad/s)</div>
             <div className="text-base font-mono font-semibold text-[var(--text-strong)]">
               {omega.toFixed(4)}
             </div>
           </div>
           <div className="rounded-md border border-[var(--border)] bg-[var(--surface-2)]/50 p-2.5 text-center">
-            <div className="text-xs text-[var(--text-muted)]">Period T</div>
+            <div className="text-xs text-[var(--text-muted)]">Period T (s)</div>
             <div className="text-base font-mono font-semibold text-[var(--text-strong)]">
               {isFinite(period) ? period.toFixed(1) : '-'}
             </div>

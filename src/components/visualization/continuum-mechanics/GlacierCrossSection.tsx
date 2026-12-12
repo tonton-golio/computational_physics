@@ -93,7 +93,7 @@ export default function GlacierCrossSection({}: SimulationComponentProps) {
   }, [slopeDeg, thickness, nGlen]);
 
   return (
-    <SimulationPanel title="Glacier Cross-Section: Velocity and Shear Stress" caption="A glacier of uniform thickness on a slope. Glen's flow law (n\u22483) produces a \u201cplug-like\u201d profile: most shearing happens near the bed, while the upper ice moves as a nearly rigid block. Compare with the parabolic Newtonian profile.">
+    <SimulationPanel title="Glacier Cross-Section: Velocity and Shear Stress" caption="For a uniform slab on a slope, Glen’s flow law concentrates the shear near the bed. The upper ice moves almost as a rigid block.">
       <SimulationConfig>
         <div>
           <SimulationLabel>
@@ -138,7 +138,7 @@ export default function GlacierCrossSection({}: SimulationComponentProps) {
         </div>
       </SimulationMain>
       <p className="mt-3 text-xs text-[var(--text-muted)]">
-        Left: velocity profile (blue = Glen, dashed = Newtonian). The non-linear
+        Velocity profile (solid for Glen, dashed for Newtonian). The non-linear
         rheology concentrates shear near the bed. Right: shear stress increases
         linearly from zero at the surface to &tau;<sub>b</sub> = &rho;gH sin&theta; at the bed.
       </p>

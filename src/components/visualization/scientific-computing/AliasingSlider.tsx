@@ -12,20 +12,18 @@ import type { SimulationComponentProps } from '@/shared/types/simulation';
  * different rates. When below Nyquist, the aliased low-frequency wave appears.
  */
 export default function AliasingSlider({}: SimulationComponentProps) {
-  const [signalFreq, setSignalFreq] = useState(8);    // Hz
+  const [signalFreq, setSignalFreq] = useState(12);    // Hz
   const [sampleRate, setSampleRate] = useState(20);     // Hz
   const [duration] = useState(1.0);                     // seconds
 
   const nyquistFreq = sampleRate / 2;
   const isAliased = signalFreq > nyquistFreq;
 
-  // The apparent (aliased) frequency
-  const apparentFreq = useMemo(() => {
-    if (!isAliased) return signalFreq;
-    // Aliased frequency = |signalFreq - round(signalFreq/sampleRate)*sampleRate|
-    const k = Math.round(signalFreq / sampleRate);
-    return Math.abs(signalFreq - k * sampleRate);
-  }, [signalFreq, sampleRate, isAliased]);
+  // Folding a sine about Nyquist reverses its phase. Discarding the sign
+  // would put the dashed trace on the opposite side of the sample points.
+  const folded = signalFreq - Math.round(signalFreq / sampleRate) * sampleRate;
+  const zeroSamples = folded === 0 || Math.abs(folded) === nyquistFreq;
+  const apparentFreq = Math.abs(folded);
 
   const data = useMemo(() => {
     // True continuous signal (dense samples for smooth curve)
@@ -46,50 +44,43 @@ export default function AliasingSlider({}: SimulationComponentProps) {
       const t = i / sampleRate;
       if (t > duration) break;
       tSamp.push(t);
-      ySamp.push(Math.sin(2 * Math.PI * signalFreq * t));
+      ySamp.push(zeroSamples ? 0 : Math.sin(2 * Math.PI * signalFreq * t));
     }
 
-    // Reconstructed signal from samples (sinc interpolation approximation:
-    // just show the apparent frequency sine wave)
+    // A baseband sinusoid consistent with the samples.
     const tRecon: number[] = [];
     const yRecon: number[] = [];
     for (let i = 0; i < nContinuous; i++) {
       const t = (duration * i) / (nContinuous - 1);
       tRecon.push(t);
-      yRecon.push(Math.sin(2 * Math.PI * apparentFreq * t));
+      yRecon.push(zeroSamples ? 0 : Math.sin(2 * Math.PI * folded * t));
     }
 
     return { tCont, yCont, tSamp, ySamp, tRecon, yRecon };
-  }, [signalFreq, sampleRate, duration, apparentFreq]);
+  }, [signalFreq, sampleRate, duration, folded, zeroSamples]);
 
-  // Power spectrum visualization
+  // Two seconds place every selectable half-hertz tone on a DFT bin.
+  // Show periodic replicas to make the folding about Nyquist visible.
   const spectrumData = useMemo(() => {
-    const maxFreq = 50;
-    const nFreqs = 500;
-    const freqs: number[] = [];
-    const power: number[] = [];
-    const nyqLine: number[] = [];
-
-    for (let i = 0; i < nFreqs; i++) {
-      const f = (maxFreq * i) / (nFreqs - 1);
-      freqs.push(f);
-
-      // Simple peak at signal frequency and its aliases
-      let p = 0;
-      for (let k = -3; k <= 3; k++) {
-        const aliasF = Math.abs(signalFreq - k * sampleRate);
-        const dist = f - aliasF;
-        p += Math.exp(-(dist * dist) / 0.3);
-      }
-      power.push(p);
-      nyqLine.push(0);
-    }
-
-    return { freqs, power, nyqLine };
-  }, [signalFreq, sampleRate]);
+    const n = 2 * sampleRate;
+    const samples = Array.from({ length: n }, (_, j) =>
+      zeroSamples ? 0 : Math.sin(2 * Math.PI * signalFreq * j / sampleRate)
+    );
+    const freqs = Array.from({ length: 101 }, (_, k) => k / 2);
+    const power = freqs.map((_, k) => {
+      let re = 0, im = 0;
+      samples.forEach((v, j) => {
+        const angle = 2 * Math.PI * k * j / n;
+        re += v * Math.cos(angle);
+        im -= v * Math.sin(angle);
+      });
+      return (re * re + im * im) / (n * n);
+    });
+    return { freqs, power };
+  }, [signalFreq, sampleRate, zeroSamples]);
 
   return (
-    <SimulationPanel title="Aliasing and the Nyquist Frequency" caption="When the sampling rate is too low, high frequencies masquerade as low ones. Increase the signal frequency past the Nyquist limit and watch the aliased wave appear.">
+    <SimulationPanel title="Aliasing and the Nyquist Frequency" caption="The spectrum uses two seconds of samples and repeats every sampling frequency. The vertical line marks the Nyquist frequency.">
       <SimulationConfig>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
@@ -116,9 +107,11 @@ export default function AliasingSlider({}: SimulationComponentProps) {
           </div>
         </div>
 
-        {isAliased && (
+        {zeroSamples ? (
+          <p>Every sample lands on a zero crossing. These samples cannot distinguish the sine from zero.</p>
+        ) : isAliased && (
           <div className="rounded-md border border-red-500/30 bg-red-500/10 p-3 text-sm text-red-400">
-            Aliasing detected! Signal at {signalFreq.toFixed(1)} Hz exceeds Nyquist frequency of{' '}
+            The signal at {signalFreq.toFixed(1)} Hz exceeds the Nyquist frequency of{' '}
             {nyquistFreq.toFixed(1)} Hz. The apparent frequency is {apparentFreq.toFixed(1)} Hz.
           </div>
         )}
@@ -136,7 +129,7 @@ export default function AliasingSlider({}: SimulationComponentProps) {
                 line: { color: '#3b82f6', width: 1.5 },
                 name: `True signal (${signalFreq} Hz)`,
               },
-              ...(isAliased
+              ...(isAliased || zeroSamples
                 ? [
                     {
                       x: data.tRecon,
@@ -144,7 +137,7 @@ export default function AliasingSlider({}: SimulationComponentProps) {
                       type: 'scatter' as const,
                       mode: 'lines' as const,
                       line: { color: '#ef4444', width: 2, dash: 'dash' as const },
-                      name: `Aliased (${apparentFreq.toFixed(1)} Hz)`,
+                      name: zeroSamples ? 'Zero samples' : `Aliased (${apparentFreq.toFixed(1)} Hz)`,
                     },
                   ]
                 : []),
@@ -177,20 +170,20 @@ export default function AliasingSlider({}: SimulationComponentProps) {
                 line: { color: '#f59e0b', width: 2 },
                 fill: 'tozeroy',
                 fillcolor: 'rgba(245,158,11,0.15)',
-                name: 'Spectrum',
+                name: 'Periodic spectrum',
               },
             ]}
             layout={{
-              title: { text: 'Frequency Domain (with aliases)' },
+              title: { text: 'Sampled spectrum' },
               xaxis: { title: { text: 'Frequency (Hz)' } },
-              yaxis: { title: { text: 'Power' } },
+              yaxis: { title: { text: '|DFT / N|²' }, range: [0, 0.3] },
               shapes: [
                 {
                   type: 'line',
                   x0: nyquistFreq,
                   x1: nyquistFreq,
-                  y0: 'min' as unknown as number,
-                  y1: 'max' as unknown as number,
+                  y0: 'min',
+                  y1: 'max',
                   line: { color: '#ef4444', width: 2, dash: 'dash' },
                 },
               ],
@@ -205,21 +198,21 @@ export default function AliasingSlider({}: SimulationComponentProps) {
       <SimulationResults>
         <div className="grid grid-cols-3 gap-3">
           <div className="rounded-md border border-[var(--border)] bg-[var(--surface-2)]/50 p-2.5 text-center">
-            <div className="text-xs text-[var(--text-muted)]">Signal Freq</div>
-            <div className="text-sm font-mono font-semibold text-[#3b82f6]">
+            <div className="text-xs text-[var(--text-muted)]">Signal</div>
+            <div className="text-sm font-mono font-semibold text-[var(--text-strong)]">
               {signalFreq.toFixed(1)} Hz
             </div>
           </div>
           <div className="rounded-md border border-[var(--border)] bg-[var(--surface-2)]/50 p-2.5 text-center">
-            <div className="text-xs text-[var(--text-muted)]">Nyquist Freq</div>
+            <div className="text-xs text-[var(--text-muted)]">Nyquist</div>
             <div className="text-sm font-mono font-semibold text-[var(--text-strong)]">
               {nyquistFreq.toFixed(1)} Hz
             </div>
           </div>
           <div className={`rounded-md border p-2.5 text-center ${isAliased ? 'border-red-500/50 bg-red-500/10' : 'border-[var(--border)] bg-[var(--surface-2)]/50'}`}>
-            <div className="text-xs text-[var(--text-muted)]">Apparent Freq</div>
+            <div className="text-xs text-[var(--text-muted)]">Apparent</div>
             <div className={`text-sm font-mono font-semibold ${isAliased ? 'text-red-400' : 'text-[var(--accent)]'}`}>
-              {apparentFreq.toFixed(1)} Hz
+              {zeroSamples ? 'Undetermined' : `${apparentFreq.toFixed(1)} Hz`}
             </div>
           </div>
         </div>

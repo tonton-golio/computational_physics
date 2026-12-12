@@ -34,7 +34,7 @@ where we've defined $p(t) = \dot{q}(t)$. The reason for these symbols is about t
 
 [[simulation wigner-number-state]]
 
-Now compute the total electromagnetic energy. With the volume $V = \sigma \cdot L$ and the identity $\int_0^L \sin^2(m\pi z/L)\,dz = L/2$, the energy simplifies beautifully:
+For a cavity of volume $V = \sigma L$, use $\int_0^L \sin^2(m\pi z/L)\,dz = L/2$ to obtain the total field energy.
 
 $$
 H = \frac{1}{2}\omega^2 q^2(t) + \frac{1}{2}p^2(t)
@@ -74,7 +74,7 @@ $$
 \hat{a}\Ket{0} = 0
 $$
 
-You can't annihilate what isn't there. But even $\Ket{0}$ carries energy -- the vacuum energy $\frac{1}{2}\hbar\omega$. The vacuum is not empty.
+The vacuum carries the zero-point energy $\hbar\omega/2$.
 
 ## The quantized fields
 
@@ -85,7 +85,7 @@ $$
 $$
 
 $$
-\hat{\vec{B}}(z, t) = -i\frac{\mu_0}{k}\sqrt{\frac{\epsilon_0\hbar\omega^2}{V}}\,(\hat{a} - \hat{a}^\dag)\,\cos(kz)\,\vec{e_y}
+\hat{\vec{B}}(z, t) = -i\frac{1}{c}\sqrt{\frac{\hbar\omega}{\epsilon_0 V}}\,(\hat{a} - \hat{a}^\dag)\,\cos(kz)\,\vec{e_y}
 $$
 
 And the time evolution is simple exponential rotation:
@@ -109,4 +109,4 @@ $$
 
 ## Challenge
 
-Write a Python script that constructs the matrix representations of $\hat{a}$, $\hat{a}^\dag$, and $\hat{n}$ in a truncated Fock space of dimension $N_{\max}$, and verify numerically that $[\hat{a}, \hat{a}^\dag] = \hat{I}$ (up to truncation errors), that $\hat{H} = \hbar\omega(\hat{n} + \frac{1}{2})$, and that the eigenvalues are $E_n = \hbar\omega(n + \frac{1}{2})$. Explore how the commutation relation breaks down as $n$ approaches $N_{\max}$.
+Construct the ladder operators in a basis of $N$ number states. Verify that $[\hat a,\hat a^\dag]=I-N\Ket{N-1}\Bra{N-1}$ in this truncated basis. Why must the commutator have zero trace? Compare the eigenvalues of $\hbar\omega(\hat a^\dag\hat a+I/2)$ with the exact energies.

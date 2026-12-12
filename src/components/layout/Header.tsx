@@ -1,3 +1,4 @@
+import { Brand } from "./Brand";
 import Link from "next/link";
 import { ThemeToggle } from "@/components/layout/ThemeToggle";
 import { LeaderboardButton } from "@/components/layout/LeaderboardButton";
@@ -7,7 +8,7 @@ export function Header() {
   return (
     <header className="site-header">
       <div className="page-shell header-inner">
-        <Link href="/" className="wordmark">Koala Brain</Link>
+        <Link href="/" className="brand-link"><Brand /></Link>
         <nav className="main-nav" aria-label="Main">
           <Link href="/topics" className="header-link">Topics</Link>
           <Link href="/simulations" className="header-link">Simulations</Link>

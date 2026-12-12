@@ -36,8 +36,6 @@ Start with ReLU for hidden layers unless you have a specific reason to choose ot
 
 Here is the key question: the network has thousands (or millions) of parameters, and the loss is a single number. How do we figure out which parameters to adjust, and by how much?
 
-Think of it as a telephone game of blame. The loss is angry at the output and starts shouting "who did this?!" The blame passes backward through every layer, getting multiplied at each step by how sensitive that layer was. Layer 5 says "it was mostly layer 4's fault," and layer 4 says "blame layer 3," and so on until every parameter knows exactly how much it contributed to the screw-up.
-
 $$
 \frac{\partial\mathcal{L}}{\partial W^{(1)}}=\frac{\partial\mathcal{L}}{\partial\mathbf{h}^{(2)}}\cdot\frac{\partial\mathbf{h}^{(2)}}{\partial\mathbf{h}^{(1)}}\cdot\frac{\partial\mathbf{h}^{(1)}}{\partial W^{(1)}}
 $$

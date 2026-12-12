@@ -45,7 +45,7 @@ $$
 y_{n+1} = y_n + h f(t_{n+1}, y_{n+1})
 $$
 
-This is **implicit** — $y_{n+1}$ appears on both sides, so you need [Newton's method](./nonlinear-equations) at each step. The payoff: much better stability for stiff systems. Forward Euler might need *billions* of tiny steps to stay stable; backward Euler solves one nonlinear equation per large step. Bargain.
+Backward Euler is **implicit**. A linear system requires a linear solve. For nonlinear systems one can use Newton’s method. Stiff decay modes can permit much larger stable steps than forward Euler, though accuracy still limits the step.
 
 ## Runge-Kutta Methods
 
@@ -79,7 +79,7 @@ $$
 
 *Use slopes from the last two steps to predict where to go. No extra function evaluations needed.*
 
-**Adams-Moulton** (implicit) plus Adams-Bashforth (explicit) gives **predictor-corrector** schemes: efficiency of explicit, stability of implicit.
+An explicit Adams–Bashforth predictor can initialize an implicit Adams–Moulton corrector. A fixed number of corrections need not reproduce the stability region of the fully solved implicit method.
 
 ## Stability Analysis
 
@@ -97,7 +97,7 @@ A problem is **stiff** when it has both fast-decaying and slow-varying component
 
 *It's like driving behind a car that brakes suddenly, then cruises steadily for hours. An explicit method is a nervous driver who keeps braking long after the car ahead has settled. An implicit method relaxes and matches the cruise speed.*
 
-The Lorenz system is a perfect example. Here's the magic — watch chaos emerge:
+The Lorenz system illustrates sensitivity to initial conditions.
 
 For stiff problems, use **implicit methods**: backward Euler, implicit Runge-Kutta, or BDF methods (the backbone of production codes like LSODA and SUNDIALS).
 
@@ -144,7 +144,7 @@ For Hamiltonian systems, **symplectic integrators** (Stormer-Verlet) preserve ph
 
 1. RK4 has global error $O(h^4)$. If you halve $h$, by what factor does the error decrease, and how many more evaluations per unit time?
 2. A problem has Jacobian eigenvalues from $-1$ to $-10^6$. Is it stiff? Which solver would you choose?
-3. Forward Euler is unstable for $y' = -100y$ unless $h < 0.02$. Backward Euler is stable for any $h$. Why is paying the implicit cost worthwhile?
+3. For $y'=-100y$, forward Euler damps errors for $0<h<0.02$. What happens at equality? Compare with backward Euler.
 
 ## Challenge
 

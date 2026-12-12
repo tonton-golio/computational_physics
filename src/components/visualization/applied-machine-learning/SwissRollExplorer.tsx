@@ -6,86 +6,56 @@ import { CanvasChart } from '@/components/ui/canvas-chart';
 import { SimulationPanel, SimulationConfig, SimulationLabel } from '@/components/ui/simulation-panel';
 import { SimulationMain } from '@/components/ui/simulation-main';
 import type { SimulationComponentProps } from '@/shared/types/simulation';
-import { generateSwissRoll, pca2d, tsne } from './ml-utils';
+import { generateSwissRoll, pca2d } from './ml-utils';
 
-function normalizeRange(arr: number[]): number[] {
-  let min = Infinity, max = -Infinity;
-  for (const v of arr) { if (v < min) min = v; if (v > max) max = v; }
-  const range = max - min || 1;
-  return arr.map((v) => (v - min) / range);
-}
+type Projection = number[][] | 'error' | null;
 
-function labelToColor(labels: number[]): string[] {
-  const norm = normalizeRange(labels);
-  return norm.map((t) => {
-    const h = Math.round(t * 270); // violet-to-red through hue
-    return `hsl(${h}, 85%, 55%)`;
-  });
+// Each projection has an independent lifetime. Moving one slider cancels only
+// the obsolete computation, including when a long t-SNE iteration is in flight.
+function useProjection(data: number[][], neighbors: number, iterations?: number) {
+  const [result, setResult] = useState<Projection>(null);
+  useEffect(() => {
+    setResult(null);
+    let worker: Worker | undefined;
+    const timer = setTimeout(() => {
+      try {
+        worker = new Worker(new URL('../../../workers/simulation/swiss-roll.worker.ts', import.meta.url));
+        worker.onmessage = ({ data }: MessageEvent<Projection>) => {
+          worker?.terminate();
+          setResult(data);
+        };
+        worker.onerror = () => {
+          worker?.terminate();
+          setResult('error');
+        };
+        worker.postMessage({ data, neighbors, iterations });
+      } catch {
+        worker?.terminate();
+        setResult('error');
+      }
+    }, 120);
+    return () => {
+      clearTimeout(timer);
+      worker?.terminate();
+    };
+  }, [data, neighbors, iterations]);
+  return result;
 }
 
 export default function SwissRollExplorer({}: SimulationComponentProps): React.ReactElement {
   const [nPoints, setNPoints] = useState(800);
   const [perplexity, setPerplexity] = useState(30);
   const [tsneIter, setTsneIter] = useState(300);
-  const [computing, setComputing] = useState(false);
 
   // Generate Swiss Roll data
   const { data, labels } = useMemo(() => generateSwissRoll(nPoints, 42), [nPoints]);
-  const colors = useMemo(() => labelToColor(labels), [labels]);
 
   // PCA projection (instant)
   const pcaResult = useMemo(() => pca2d(data), [data]);
 
-  // t-SNE projection (computed async to avoid blocking UI)
-  const [tsneResult, setTsneResult] = useState<number[][] | null>(null);
-
-  // UMAP projection
-  const [umapResult, setUmapResult] = useState<number[][] | null>(null);
   const [nNeighbors, setNNeighbors] = useState(15);
-
-  // Run t-SNE when parameters change
-  useEffect(() => {
-    setComputing(true);
-    setTsneResult(null);
-
-    const timeout = setTimeout(() => {
-      const result = tsne(data, { perplexity, iterations: tsneIter, seed: 42 });
-      setTsneResult(result);
-      setComputing(false);
-    }, 50);
-
-    return () => clearTimeout(timeout);
-  }, [data, perplexity, tsneIter]);
-
-  // Run UMAP when parameters change
-  useEffect(() => {
-    setUmapResult(null);
-    let cancelled = false;
-
-    const timeout = setTimeout(async () => {
-      try {
-        const { UMAP } = await import('umap-js');
-        const umap = new UMAP({
-          nNeighbors,
-          nComponents: 2,
-          minDist: 0.1,
-          nEpochs: 200,
-        });
-        const embedding = umap.fit(data);
-        if (!cancelled) {
-          setUmapResult(embedding as number[][]);
-        }
-      } catch {
-        // UMAP unavailable – show placeholder
-        if (!cancelled) setUmapResult(null);
-      }
-    }, 50);
-
-    return () => {
-      cancelled = true;
-      clearTimeout(timeout);
-    };
-  }, [data, nNeighbors]);
+  const tsneResult = useProjection(data, perplexity, tsneIter);
+  const umapResult = useProjection(data, nNeighbors);
 
   const commonLayout = {
     margin: { t: 20, r: 20, b: 40, l: 40 },
@@ -97,18 +67,18 @@ export default function SwissRollExplorer({}: SimulationComponentProps): React.R
     y: coords.map((p) => p[1]),
     type: 'scatter' as const,
     mode: 'markers' as const,
-    marker: { size: 4, color: colors, opacity: 0.7 },
+    marker: { size: 4, color: labels, opacity: 0.8 },
     name: '',
   });
 
-  const loadingPlaceholder = (
-    <div className="flex h-[280px] items-center justify-center text-sm text-[var(--text-muted)]">
-      Computing...
-    </div>
-  );
+  const projections = [
+    { name: 'PCA', result: pcaResult },
+    { name: 't-SNE', result: tsneResult },
+    { name: 'UMAP', result: umapResult },
+  ];
 
   return (
-    <SimulationPanel title="Swiss Roll Manifold Explorer">
+    <SimulationPanel title="Swiss roll projections">
       <SimulationConfig>
         <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
           <div>
@@ -120,7 +90,7 @@ export default function SwissRollExplorer({}: SimulationComponentProps): React.R
             <Slider min={5} max={100} step={5} value={[perplexity]} onValueChange={([v]) => setPerplexity(v)} />
           </div>
           <div>
-            <SimulationLabel>n_neighbors (UMAP): {nNeighbors}</SimulationLabel>
+            <SimulationLabel>Neighbors (UMAP): {nNeighbors}</SimulationLabel>
             <Slider min={5} max={50} step={5} value={[nNeighbors]} onValueChange={([v]) => setNNeighbors(v)} />
           </div>
           <div>
@@ -132,50 +102,31 @@ export default function SwissRollExplorer({}: SimulationComponentProps): React.R
 
       <SimulationMain>
         <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-        <div>
-          <p className="mb-1 text-center text-sm font-medium text-[var(--text-muted)]">PCA</p>
-          <CanvasChart
-            data={[makeTrace(pcaResult)]}
-            layout={commonLayout}
-            style={{ width: '100%', height: 280 }}
-          />
+          {projections.map(({ name, result }) => (
+            <div key={name}>
+              {Array.isArray(result) ? (
+                <CanvasChart
+                  data={[makeTrace(result)]}
+                  layout={{
+                    ...commonLayout,
+                    title: name,
+                    xaxis: { title: 'Coordinate 1' },
+                    yaxis: { title: 'Coordinate 2', scaleanchor: 'x' },
+                  }}
+                  style={{ width: '100%', height: 280 }}
+                />
+              ) : (
+                <p role="status" className="flex h-[280px] items-center justify-center text-sm text-[var(--text-muted)]">
+                  {result === 'error' ? name + ' could not run. Change a parameter to retry.' : 'Computing ' + name + '…'}
+                </p>
+              )}
+            </div>
+          ))}
         </div>
-        <div>
-          <p className="mb-1 text-center text-sm font-medium text-[var(--text-muted)]">
-            t-SNE {computing && '(computing...)'}
-          </p>
-          {tsneResult ? (
-            <CanvasChart
-              data={[makeTrace(tsneResult)]}
-              layout={commonLayout}
-              style={{ width: '100%', height: 280 }}
-            />
-          ) : (
-            loadingPlaceholder
-          )}
-        </div>
-        <div>
-          <p className="mb-1 text-center text-sm font-medium text-[var(--text-muted)]">
-            UMAP {!umapResult && '(computing...)'}
-          </p>
-          {umapResult ? (
-            <CanvasChart
-              data={[makeTrace(umapResult)]}
-              layout={commonLayout}
-              style={{ width: '100%', height: 280 }}
-            />
-          ) : (
-            loadingPlaceholder
-          )}
-        </div>
-      </div>
-
-        <div className="mt-3 rounded bg-[var(--surface-2,#27272a)] p-3 text-sm text-[var(--text-muted)]">
-          The Swiss Roll is a 2D manifold embedded in 3D space. PCA projects linearly and
-          fails to unroll the manifold — notice how colors (position along the roll) are
-          mixed. t-SNE and UMAP preserve local neighborhoods and successfully unroll the
-          structure.
-        </div>
+        <p className="mt-3 text-sm text-[var(--text-muted)]">
+          Color marks position along the roll. PCA projects the surface linearly.
+          Compare how well t-SNE and UMAP keep nearby points together as the neighborhood size changes.
+        </p>
       </SimulationMain>
     </SimulationPanel>
   );

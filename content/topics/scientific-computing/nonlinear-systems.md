@@ -11,7 +11,7 @@ Each Newton step solves a [linear system](./linear-equations) with the current J
 
 ## Fixed Point Iteration (Recap)
 
-From the previous lesson: transform $f(x)=0$ to $g(x)=x$ and iterate $x_{k+1} = g(x_k)$. If $|g'(x^*)| < 1$, linear convergence. If $g'(x^*) = 0$, quadratic. This generalizes directly to higher dimensions, replacing $|g'|$ with $\|g'\|$ (the Jacobian norm).
+For a smooth fixed-point map, $\|g^{\prime}(x^*)\|<1$ suffices for local convergence. A vanishing Jacobian gives at least quadratic convergence for a twice continuously differentiable map.
 
 ## Newton's Method
 
@@ -47,7 +47,7 @@ Compare Gradient Descent and Newton's method on the Himmelblau function (four mi
 
 ## Going to Higher Dimensions
 
-Imagine you're a blind mountain climber feeling the slope under your boots. In one dimension, you only feel "uphill" or "downhill." In $n$ dimensions, the slope is a vector (the gradient), and the Jacobian matrix collects all the directional sensitivities into one object.
+For $F:\mathbb R^n\to\mathbb R^n$, entry $(i,j)$ of the Jacobian is $\partial F_i/\partial x_j$.
 
 n-dimensional Newton:
 $$F'(x_k) \Delta x_{k+1} = - F(x_k)$$
@@ -58,28 +58,19 @@ How expensive is computing the Jacobian? For $n$ unknowns, the Jacobian has $n^2
 
 ## Broyden's Secant Method
 
-The secant equation: $\hat{F}'_{k+1} \Delta x_k = \Delta F_k$
+Write $s_k=x_{k+1}-x_k$ and $y_k=F(x_{k+1})-F(x_k)$. A Jacobian approximation $B_{k+1}$ should satisfy the secant equation $B_{k+1}s_k=y_k$. For $s_k\ne0$, Broyden’s rank-one update is
 
-We know $\Delta x_k$ and $\Delta F_k$ from step $k$. Problem: $n^2$ unknowns but only $n$ equations. What do we do?
+$$
+B_{k+1}=B_k+\frac{(y_k-B_k s_k)s_k^T}{s_k^T s_k}.
+$$
 
-Here's Broyden's beautiful idea — put the update picture right next to the secant equation so you can see the "why":
+The correction vanishes on vectors perpendicular to $s_k$. Among matrices satisfying the secant equation, this one minimizes $\|B_{k+1}-B_k\|_F$.
 
-Build $B_{k+1}$ that:
-1. **Absorbs** $\Delta x_k$ and **produces** $\Delta y_k$:
-   $$\left( \Delta y_k \frac{\Delta x_k^T}{\Vert\Delta x_k \Vert^2}\right)\Delta x = \Delta y_k$$
+### Working with the inverse
 
-2. **Acts on everything else the same as before** (Broyden's choice — minimal change):
-   $$ B_{k+1} = B_k + \frac{(\Delta y_k - B_k \Delta x_k)\Delta x_k^T}{\Delta x_k^T \Delta x_k}$$
+If $B_{k+1}$ is invertible, its inverse satisfies $B_{k+1}^{-1}y_k=s_k$. A minimum-change update applied directly to the inverse generally gives a different iteration.
 
-*Update the Jacobian approximation along the direction you just stepped in (because you have new info there), and leave it unchanged in every other direction (because you don't know anything new there). Minimal change, maximum information.*
-
-### Working with the inverse instead
-
-$$ B_{k+1}\Delta x_k = \Delta y_k \implies \Delta x_k = B^{-1}_{k+1}\Delta y_k$$
-
-Build $\tilde{B}_{k+1}$ (the inverse effect) by swapping the roles of $\Delta x$ and $\Delta y$.
-
-Why start with $B_0 = I$? Because it works! The identity gives you a gradient-descent-like first step. After a few iterations, Broyden's update learns enough about the curvature that it starts looking like the real Jacobian. It's like learning to drive — you start cautiously and get bolder as you learn the road.
+Starting with $B_0=I$ gives the step $-F(x_0)$. For the objective $\|F(x)\|^2/2$, the negative gradient is $-F^{\prime}(x)^T F(x)$, which can point in a different direction.
 
 ## n-D to 1-D: Constrained Equations on a Curve
 
@@ -98,7 +89,7 @@ Root finding solves for a zero of $F(x)$. Smooth unconstrained optimization seek
 
 1. Newton's method in $n$ dimensions solves $F'(x_k)\Delta x = -F(x_k)$ at every step. Why solve instead of computing $[F'(x_k)]^{-1}$?
 2. Broyden's update satisfies the secant equation but changes $B_k$ minimally. In what sense is "minimally"?
-3. Starting with $B_0 = I$, the first Broyden step looks like gradient descent. Why?
+3. When would the first Broyden step with $B_0=I$ coincide with a gradient descent step?
 
 ## Challenge
 

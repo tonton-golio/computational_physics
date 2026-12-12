@@ -123,7 +123,7 @@ export default function HookesLawDiagram({}: SimulationComponentProps) {
   }, []);
 
   return (
-    <SimulationPanel title="Hooke's Law & the Stress-Strain Curve" caption="In the linear elastic region (shaded blue) stress is proportional to strain: \u03c3 = E\u03b5. Beyond the yield point the material deforms plastically and the relationship becomes nonlinear.">
+    <SimulationPanel title="Hooke's Law & the Stress-Strain Curve" caption="In the linear regime σ = Eε. Beyond yield, unloading leaves a permanent strain.">
       <SimulationMain>
         <CanvasChart
           data={plotData.data}

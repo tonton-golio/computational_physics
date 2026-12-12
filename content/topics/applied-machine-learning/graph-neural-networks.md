@@ -56,7 +56,7 @@ This is **oversmoothing**: node representations converge to indistinguishable ve
 
 The central insight of GNNs is that structure is information. Two molecules with the same atoms but different connectivity are different molecules -- any model that ignores the connectivity is throwing away the most important part of the data.
 
-Message passing is a beautifully general operation: it subsumes convolution (message passing on a grid), diffusion (message passing on a manifold), and social influence (message passing on a social graph).
+Message passing combines information from neighboring nodes using an aggregation rule shared across the graph.
 
 Permutation invariance is not optional -- it is a hard constraint. The correct answer must not change because you listed node A before node B in your input file.
 

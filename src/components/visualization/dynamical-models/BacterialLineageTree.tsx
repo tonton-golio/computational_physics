@@ -145,7 +145,7 @@ export default function BacterialLineageTree({}: SimulationComponentProps) {
         <svg
           viewBox={`0 0 ${svgW} ${svgH}`}
           className="w-full"
-          style={{ maxHeight: 500, minWidth: 400 }}
+          style={{ maxHeight: 500, maxWidth: '100%' }}
         >
           {/* Edges */}
           {allEdges.map((edge, i) => (

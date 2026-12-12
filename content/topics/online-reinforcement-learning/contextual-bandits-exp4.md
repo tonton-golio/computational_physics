@@ -6,24 +6,25 @@ A contextual bandit observes features before choosing an action and receives fee
 
 ## How EXP4 works
 
-EXP4 stands for Exponential-weight algorithm for Exploration and Exploitation using Expert advice. It's EXP3's big sibling, built for the contextual setting.
+At round $t$, expert $i$ gives a distribution $q_{t,i}$ over $K$ actions for the observed context. Start with equal weights. Mix the weighted advice with uniform exploration at rate $\gamma>0$.
 
-You have a pool of experts (or policies), and each one has an opinion about what to do in any given context. When context $x_t$ arrives, each expert proposes a distribution over actions -- "for this patient, I'd prescribe Treatment A with 70% probability and Treatment B with 30%." You mix these expert opinions, weighted by past performance.
+$$
+p_t(a)=(1-\gamma)\frac{\sum_i w_{t,i}q_{t,i}(a)}{\sum_i w_{t,i}}+\frac{\gamma}{K}.
+$$
 
-Context $x_t$ arrives. Each expert proposes an action distribution. You form a mixture over experts, weighted by performance. You sample an action from the induced distribution. You observe only the loss of the action you chose. You build an importance-weighted loss estimate (same trick as EXP3), and you update expert weights exponentially.
+Draw $A_t$ from $p_t$ and observe $\ell_t(A_t)$. The importance-weighted loss estimate for expert $i$ and the weight update are
 
-The importance weighting corrects for the fact that you only saw one action's loss. This lets you update *all* expert weights, even though you got feedback for just one action.
+$$
+\widehat L_{t,i}=\frac{q_{t,i}(A_t)\ell_t(A_t)}{p_t(A_t)},\qquad
+w_{t+1,i}=w_{t,i}\exp(-\eta\widehat L_{t,i}).
+$$
 
-## Why the regret bound is magical
+Averaging over $A_t$ recovers the expert’s expected loss. For losses in $[0,1]$ fixed in advance and suitable learning and exploration rates, expected regret against the best fixed expert in a finite class $\mathcal E$ is $O(\sqrt{KT\log|\mathcal E|})$.
 
-EXP4 achieves regret scaling roughly as $\sqrt{T \log |\mathcal{E}|}$, where $\mathcal{E}$ is the expert class (up to constants and the bandit feedback penalty).
-
-Here's why that's remarkable. Got a million experts -- a million possible policies, each mapping contexts to actions differently? The $\log$ term is only about 14. Whether you compete against ten policies or a million, the penalty is gentle. That's the power of exponential weights: logarithmic dependence on the number of experts means you can afford a huge, rich policy class without blowing up the regret.
-
-Compare to trying each expert one at a time. With a million experts, you'd need a million rounds just to try each once. EXP4 finds the best expert in far fewer rounds because it updates all of them in parallel using the importance-weighted feedback trick.
+The example compares four policies. Two always choose the same action, one follows the binary context and one inverts it. Matching the context earns one point.
 
 [[simulation contextual-bandit-exp4]]
 
 ## Challenge
 
-EXP4 requires computing the mixture distribution over actions induced by the expert weights. When the expert class $\mathcal{E}$ is a large function class (e.g., all linear classifiers over a $d$-dimensional context), this gets expensive. Describe the computational bottleneck precisely, then propose an approximation scheme (epsilon-greedy on the highest-weighted expert, or sampling a single expert to follow) and analyze how it changes the regret bound.
+Dense advice costs $O(K|\mathcal E|)$ per round. How does the cost change if each expert recommends a single action? Which terms must still be computed to update the weights?

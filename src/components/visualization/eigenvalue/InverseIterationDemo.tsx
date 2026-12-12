@@ -87,7 +87,7 @@ export default function InverseIterationDemo({}: SimulationComponentProps) {
         type: 'scatter' as const,
         mode: 'lines' as const,
         line: { color: COLORS.secondary, width: 2, dash: 'dot' },
-        name: 'Shift \u03C3',
+        name: 'Shift σ',
       },
     ];
 
@@ -104,7 +104,7 @@ export default function InverseIterationDemo({}: SimulationComponentProps) {
     <SimulationPanel title="Inverse Iteration (Shift-and-Invert)" caption="The iteration converges to the eigenvalue nearest the chosen shift, making interior eigenvalues tractable.">
       <SimulationConfig>
         <div className="space-y-2">
-          <SimulationLabel>Shift \u03C3: {sigma.toFixed(2)}</SimulationLabel>
+          <SimulationLabel>Shift σ: {sigma.toFixed(2)}</SimulationLabel>
           <Slider
             min={0.5}
             max={4.5}

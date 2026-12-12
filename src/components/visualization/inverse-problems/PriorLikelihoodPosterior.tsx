@@ -51,7 +51,7 @@ export default function PriorLikelihoodPosterior({}: SimulationComponentProps) {
   }, [priorMean, priorStd, dataValue, noiseStd]);
 
   return (
-    <SimulationPanel title="Prior-Likelihood-Posterior Update" caption="1D Gaussian conjugate update. The posterior (green) is the product of the prior (blue) and likelihood (red), renormalized. The MAP estimate (yellow line) is the posterior peak.">
+    <SimulationPanel title="Prior-Likelihood-Posterior Update" caption="The normalized product of the Gaussian prior and likelihood gives the posterior. Its peak marks the MAP estimate.">
       <SimulationConfig>
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
           <div>

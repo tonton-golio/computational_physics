@@ -237,7 +237,7 @@ export const LESSON_SUMMARIES: Record<string, Record<string, string>> = {
     "coherent-states": "Coherent states: definition, photon statistics, displacement operator, and algebraic properties",
     "phase-space-representations": "Q, P, and Wigner quasi-probability distributions for visualizing quantum light",
     "coherence-functions": "First-order correlation and optical coherence",
-    "higher-order-coherence": "Photon bunching, antibunching, and g(2) functions",
+    "higher-order-coherence": "Photon bunching, antibunching, and second-order coherence g⁽²⁾",
     interferometry: "Single-photon experiments, beam splitters, HOM effect, and quantum-enhanced interferometry",
     "squeezed-states": "Quadrature squeezing, displaced squeezed states, and two-mode entanglement",
     "atom-field-interaction": "Dipole coupling and the rotating wave approximation",

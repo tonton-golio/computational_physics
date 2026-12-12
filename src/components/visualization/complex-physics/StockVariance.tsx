@@ -41,11 +41,12 @@ function varianceVsLag(logSeries: number[], maxLag: number): { lags: number[]; v
   for (let lag = 1; lag <= maxLag; lag++) {
     const vals: number[] = [];
     for (let i = lag; i < logSeries.length; i++) {
-      vals.push((logSeries[i] - logSeries[i - lag]) ** 2);
+      vals.push(logSeries[i] - logSeries[i - lag]);
     }
     if (vals.length > 0) {
       lags.push(lag);
-      variances.push(vals.reduce((s, v) => s + v, 0) / vals.length);
+      const mean = vals.reduce((s, v) => s + v, 0) / vals.length;
+      variances.push(vals.reduce((s, v) => s + (v - mean) ** 2, 0) / vals.length);
     }
   }
   return { lags, variances };
@@ -71,7 +72,7 @@ export default function StockVariance({}: SimulationComponentProps) {
       <SimulationSettings>
         <div>
           <SimulationLabel>Ticker</SimulationLabel>
-          <select value={ticker} onChange={e => setTicker(e.target.value as 'GOOGL' | 'AAPL' | 'TSLA')} className="bg-[var(--surface-1)] border border-[var(--border-strong)] rounded px-3 py-2 text-sm text-[var(--text-muted)]">
+          <select aria-label="Ticker" value={ticker} onChange={e => setTicker(e.target.value as 'GOOGL' | 'AAPL' | 'TSLA')} className="bg-[var(--surface-1)] border border-[var(--border-strong)] rounded px-3 py-2 text-sm text-[var(--text-muted)]">
             <option value="GOOGL">GOOGL</option>
             <option value="AAPL">AAPL</option>
             <option value="TSLA">TSLA</option>
@@ -108,9 +109,9 @@ export default function StockVariance({}: SimulationComponentProps) {
         <CanvasChart
           data={[{ x: varData.lags, y: varData.variances, type: 'scatter', mode: 'lines+markers', line: { color: '#34d399', width: 2 }, marker: { size: 5 } }]}
           layout={{
-            title: { text: 'var(tau) of log-price increments', font: { size: 13 } },
-            xaxis: { title: { text: 'tau' } },
-            yaxis: { title: { text: 'var(tau)' } },
+            title: { text: 'Variance of log-price increments', font: { size: 13 } },
+            xaxis: { title: { text: 'Lag τ (steps)' } },
+            yaxis: { title: { text: 'Variance' } },
             showlegend: false,
             margin: { t: 40, r: 20, b: 50, l: 60 },
           }}

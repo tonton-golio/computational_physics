@@ -19,13 +19,13 @@ Use PCA when you need a fast, interpretable, linear embedding. It is the right f
 
 ## t-SNE: seeing your clusters
 
-t-SNE is a nonlinear method designed for one thing: producing beautiful 2D visualizations where similar points cluster together. Think of it as placing your data points on a rubber sheet, then stretching and compressing the sheet so that nearby points in high-dimensional space stay close, while distant points get pushed further apart.
+t-SNE fits a low-dimensional embedding by matching neighborhood probabilities.
 
-The result is often stunning -- you can *see* clusters that were hidden in 100 dimensions. But there is a loud warning you must internalize: **the distances on a t-SNE plot are not meaningful**. Two clusters that appear far apart might actually be close in the original space, and cluster sizes can be misleading. Use t-SNE for visual exploration, never for quantitative distance comparisons.
+Cluster area, density and distances between separated clusters can be misleading. Check whether neighborhoods persist across seeds and perplexities.
 
-## UMAP: t-SNE's faster cousin
+## UMAP
 
-UMAP achieves similar goals -- preserving local neighborhoods to reveal cluster structure -- but it scales better to large datasets and often preserves more of the global organization. If t-SNE gives you beautiful clusters but you cannot tell how they relate to each other, UMAP may give you a more faithful big-picture layout. Same warnings about interpreting distances apply.
+UMAP builds a weighted neighborhood graph and optimizes a low-dimensional layout to approximate its connectivity.
 
 ## Autoencoders: learned compression
 
@@ -48,11 +48,9 @@ If the bottleneck has dimension $d$ and reconstruction quality is high, the data
 
 ## So what did we really learn?
 
-High-dimensional data is almost always much lower-dimensional in practice -- the interesting structure lives on a curved surface embedded in the full space. Dimensionality reduction is the act of finding that surface.
-
 PCA is linear, deterministic, and interpretable, which makes it the right first move. When PCA's explained-variance curve has a sharp elbow, pay attention -- that is the data telling you its intrinsic dimension.
 
-t-SNE and UMAP are visualization tools, not measurement tools. They will show you clusters, but you cannot trust the distances between them. Beautiful pictures can be deeply misleading if you forget this.
+t-SNE and UMAP emphasize local neighborhoods. Neither guarantees preservation of global distances.
 
 And autoencoders close the loop between dimensionality reduction and representation learning: the same compression idea, but now the embedding can be trained end-to-end with any downstream task. That latent-space idea -- compressing a complex object into a compact code -- is the conceptual bridge to everything neural networks do.
 

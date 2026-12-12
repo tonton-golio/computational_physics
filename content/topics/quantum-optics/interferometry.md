@@ -26,10 +26,10 @@ For a coherent state input? The outputs are uncorrelated product states -- perfe
 
 ## Hong-Ou-Mandel: photons that refuse to part
 
-Now send **two indistinguishable single photons** into a 50:50 beam splitter from opposite sides:
+Send one indistinguishable photon into each input of the same symmetric beam splitter, with $t=t^{\prime}=1/\sqrt2$ and $r=r^{\prime}=i/\sqrt2$. Up to a global phase, the output is
 
 $$
-\Ket{1}_a\Ket{1}_b \xrightarrow{\text{BS}} \frac{1}{\sqrt{2}}\left(\Ket{2}_c\Ket{0}_d - \Ket{0}_c\Ket{2}_d\right)
+\Ket{1}_a\Ket{1}_b \xrightarrow{\text{BS}} \frac{1}{\sqrt{2}}\left(\Ket{2}_c\Ket{0}_d + \Ket{0}_c\Ket{2}_d\right)
 $$
 
 Both photons always exit through the *same* port. The coincidence rate at the two outputs drops to zero -- the famous **Hong-Ou-Mandel dip**. No classical wave theory can explain this. The photons are bosons, and when they're perfectly indistinguishable, destructive interference kills the "one each way" outcome.
@@ -41,7 +41,7 @@ Any difference in frequency, polarization, or arrival time restores some coincid
 **Homodyne detection** measures a single field quadrature by interfering the signal with a strong local oscillator (LO). Subtract the photocurrents from two detectors:
 
 $$
-\hat{I}_- \propto \hat{X}_\theta = \hat{a}e^{-i\theta} + \hat{a}^\dag e^{i\theta}
+\hat{I}_- \propto \hat{X}_\theta = (\hat{a}e^{-i\theta} + \hat{a}^\dag e^{i\theta})/2
 $$
 
 Rotate the LO phase $\theta$ and you sample different quadratures. Collect enough quadrature histograms at different angles and you can reconstruct the entire quantum state via **tomography** -- the same inverse Radon transform used in medical CT scanning.
@@ -88,4 +88,4 @@ Double your photons, *double* your precision. Strategies include:
 
 ## Challenge
 
-Write a Python script that propagates a coherent state $\Ket{\alpha}$ through a Mach-Zehnder interferometer (two beam splitters + phase shift $\phi$) using matrix representations. Compute $\langle\hat{n}_c - \hat{n}_d\rangle$ and its variance at the output, and extract the phase sensitivity via error propagation. Verify $\Delta\phi = 1/\sqrt{\bar{n}}$ (shot-noise limit). Then inject squeezed vacuum into the unused port and show the sensitivity improves to $\Delta\phi = e^{-r}/\sqrt{\bar{n}}$.
+Write a Python script that propagates a coherent state $\Ket{\alpha}$ through a Mach-Zehnder interferometer (two beam splitters + phase shift $\phi$) using matrix representations. Compute $\langle\hat{n}_c - \hat{n}_d\rangle$ and its variance at the output, and extract the phase sensitivity via error propagation. Verify $\Delta\phi = 1/\sqrt{\bar{n}}$ (shot-noise limit). At the balanced operating point, inject phase-matched squeezed vacuum into the unused port. In the bright coherent beam limit, test the approximation $\Delta\phi = e^{-r}/\sqrt{\bar{n}}$.

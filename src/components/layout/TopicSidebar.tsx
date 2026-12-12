@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ExportPdfButton } from "@/components/content/ExportPdfButton";
-import { topicHref } from "@/lib/topic-navigation";
+import { chapterNumber, topicHref } from "@/lib/topic-navigation";
 
 interface TopicSidebarProps {
   routeSlug: string;
@@ -12,15 +12,15 @@ interface TopicSidebarProps {
 
 export function TopicSidebar({ routeSlug, topicMeta, topicId, lessons, activeSlug }: TopicSidebarProps) {
   return (
-    <aside className="h-fit p-3">
+    <aside className="contents-rail h-fit">
       <div className="border-b border-[var(--border-strong)] pb-3">
-        <div className="text-[11px] uppercase tracking-[0.18em] text-[var(--accent)]">{lessons.length} lessons</div>
-        <Link href={topicHref(routeSlug)} className="mt-1 block text-lg font-semibold text-[var(--text-strong)] hover:text-[var(--accent)] transition">{topicMeta.title}</Link>
-        <p className="mt-2 text-xs text-[var(--text-muted)]">{topicMeta.description}</p>
+        <div className="machine chapter">Ch. {chapterNumber(topicId)} / {lessons.length} lessons</div>
+        <Link href={topicHref(routeSlug)} className="mt-2 block font-serif text-2xl text-[var(--text-strong)] hover:text-[var(--accent)] transition">{topicMeta.title}</Link>
+        <p className="mt-2 text-sm text-[var(--text-muted)]">{topicMeta.description}</p>
         <ExportPdfButton topicId={topicId} topicTitle={topicMeta.title} />
       </div>
 
-      <nav aria-label="Lessons in this topic" className="mt-4 space-y-1 text-sm">
+      <nav aria-label="Lessons in this topic" className="mt-4 text-sm">
         {lessons.map((entry, index) => {
           const active = entry.slug === activeSlug;
           return (
@@ -29,9 +29,9 @@ export function TopicSidebar({ routeSlug, topicMeta, topicId, lessons, activeSlu
               href={topicHref(routeSlug, entry.slug)}
               aria-current={active ? "page" : undefined}
               title={entry.summary}
-              className={`flex gap-2 rounded-md border px-2 py-2 transition ${
+              className={`flex items-baseline gap-2 border-l-2 px-2 py-2 transition ${
                 active
-                  ? "border-[var(--accent)] bg-[var(--surface-3)] text-[var(--accent-strong)]"
+                  ? "border-[var(--flare)] bg-[var(--surface-2)] text-[var(--accent-strong)]"
                   : "border-transparent text-[var(--text-muted)] hover:border-[var(--border-strong)] hover:bg-[var(--surface-2)] hover:text-[var(--text-strong)]"
               }`}
             >

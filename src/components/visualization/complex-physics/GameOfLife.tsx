@@ -309,7 +309,7 @@ export default function GameOfLife({}: SimulationComponentProps) {
         <SimulationButton variant="secondary" onClick={reset}>Reset</SimulationButton>
         <div>
           <SimulationLabel>Initial Pattern:</SimulationLabel>
-          <select
+          <select aria-label="Initial pattern"
             value={selectedPattern}
             onChange={(e) => selectPattern(e.target.value)}
             className="bg-[var(--surface-3)] text-[var(--text-strong)] p-2 rounded border border-[var(--border-strong)]"

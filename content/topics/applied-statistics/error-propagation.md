@@ -18,20 +18,18 @@ A dominant term can spoil the approximation. A Cauchy sample mean remains Cauchy
 
 You've measured some inputs $x_i$ with uncertainties $\sigma(x_i)$ and you compute a derived quantity $y(x_i)$. What's the uncertainty on $y$?
 
-Imagine walking on a hill. A small wobble in your position causes a wobble in your altitude. On a **steep** hill, a tiny wobble produces a big altitude change. On a **flat** hill, the same wobble barely matters. Error propagation is the same idea -- the steeper $y$ changes with $x$, the more the input error gets amplified.
-
 Measure the radius of a circle with some uncertainty, and you want the area $A = \pi r^2$. The derivative $dA/dr = 2\pi r$ says a 1% error in $r$ becomes roughly a 2% error in $A$. For a sphere's volume ($V = \frac{4}{3}\pi r^3$), that same 1% becomes 3%. The steeper the function, the bigger the amplification.
 
 Formally, for one variable:
 
 $$
-\sigma(y) = \frac{\partial y}{\partial x}\sigma(x_i)
+\sigma_y \approx \left|\frac{dy}{dx}\right|\sigma_x.
 $$
 
 For multiple variables with correlations, using the covariance matrix $V_{ij}$ (from [introduction and concepts](./introduction-concepts)):
 
 $$
-\sigma_y^2 = \sum_{i,j}^n \frac{\partial y}{\partial x_i} \frac{\partial y}{\partial x_j} V_{ij}
+\sigma_y^2 \approx \sum_{i,j=1}^n \frac{\partial y}{\partial x_i} \frac{\partial y}{\partial x_j} V_{ij}
 $$
 
 If inputs are uncorrelated, only diagonal terms survive. This tells you which measurement dominates the error budget -- improve *that* one.
@@ -42,19 +40,19 @@ $$
 y = x_1 + x_2 \implies \sigma_y^2 = \sigma_{x_1}^2 + \sigma_{x_2}^2 + 2V_{x_1, x_2}
 $$
 
-Errors add in quadrature when uncorrelated. Combining independent measurements always improves precision.
+For a sum or difference of uncorrelated inputs, the variances add.
 
 ### Multiplication
 
 $$
-y = x_1 x_2 \implies \sigma_y^2 = (x_2\sigma_{x_1})^2 + (x_1\sigma_{x_2})^2 + 2x_1 x_2 V_{x_1, x_2}
+y = x_1 x_2 \implies \sigma_y^2 \approx (x_2\sigma_{x_1})^2 + (x_1\sigma_{x_2})^2 + 2x_1 x_2 V_{x_1, x_2}
 $$
 
 In a gridiron pendulum, brass and steel rods expand together as temperature rises. Their contributions to the effective length have opposite signs, so the common temperature fluctuation partly cancels.
 
 ### When Analytical Propagation Fails
 
-The formulas assume $y(x)$ is smooth and roughly linear over the uncertainty range. When that breaks down -- thresholds, discontinuities, wild nonlinearity -- you simulate instead. Draw random inputs from their error distributions, compute $y$ for each draw, and look at the spread. This Monte Carlo approach (next section) handles anything.
+Linearization works when the derivatives change little over the uncertainty range. For strong curvature, sample from the joint input distribution and compute the output for each draw. Preserve correlations between inputs.
 
 [[simulation applied-stats-sim-8]]
 
@@ -62,9 +60,9 @@ The formulas assume $y(x)$ is smooth and roughly linear over the uncertainty ran
 
 ## Key results
 
-* The CLT is why Gaussian error analysis works: averages of random quantities converge to bell curves, no matter what the individuals look like.
+* For independent, identically distributed measurements with finite, nonzero variance, the standardized sample mean approaches a standard Gaussian.
 * Error propagation asks "how steeply does my answer change when I wiggle each input?" Steep functions amplify errors; shallow ones suppress them.
-* Negative covariance is an opportunity, not a problem. Harrison exploited it to cancel thermal drift two centuries early.
+* Negative covariance reduces the variance of a sum and increases that of a difference.
 * When the function isn't smooth, the derivative formula fails -- simulation is the honest alternative.
 
 ## Questions

@@ -139,7 +139,7 @@ export default function DensityFluctuations({}: SimulationComponentProps) {
   }, [seed]);
 
   return (
-    <SimulationPanel title="The Continuum Approximation" caption="The same particle field viewed at three different coarsening scales. At fine resolution density fluctuates from cell to cell; as the averaging window grows the fluctuations vanish and a smooth density field emerges \u2014 the continuum limit.">
+    <SimulationPanel title="The Continuum Approximation" caption="Each panel averages the same particle field over cells of a different size.">
       <SimulationMain scaleMode="contain">
         <div className="flex flex-wrap justify-center gap-6">
           <DensityPanel particles={particles} gridN={20} label="Fine scale" subtitle="Large fluctuations" />

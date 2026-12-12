@@ -56,7 +56,7 @@ The **transformer** replaces recurrence entirely with attention. It changed ever
 3. Position-wise feedforward network.
 4. Add & layer normalization at each step.
 
-**Positional encoding** injects sequence order since attention is permutation-invariant. Without it, "dog bites man" and "man bites dog" would look identical:
+**Positional encoding** supplies order information. Without positions or an order-dependent mask, self-attention is permutation equivariant. Permuting the input tokens permutes the corresponding outputs. One sinusoidal encoding is
 
 $$
 \text{PE}_{(pos, 2i)} = \sin(pos / 10000^{2i/d}), \qquad \text{PE}_{(pos, 2i+1)} = \cos(pos / 10000^{2i/d}).
@@ -74,7 +74,7 @@ $$
 
 ## Scaling laws and emergent abilities
 
-Wait till you see this. Double the size, double the data, and the machine suddenly invents arithmetic it never saw before. Loss scales as a power law in model parameters, dataset size, and compute -- predictably, boringly, like clockwork. But then certain capabilities (chain-of-thought reasoning, translation) appear only above a threshold model size. Small models can't do them at all; large models suddenly can. That's still one of the most startling things anyone has watched.
+Scaling laws describe empirical trends over measured ranges. Extrapolation depends on the training data, model family and compute budget.
 
 ## Beyond transformers
 
@@ -85,4 +85,4 @@ Wait till you see this. Double the size, double the data, and the machine sudden
 
 * Attention replaces the sequential telephone chain with a direct connection between every pair of positions -- constant-depth path between any two tokens, regardless of distance.
 * The query-key-value abstraction is a soft database lookup: retrieve a weighted blend of all records, where the weights are learned from context.
-* Positional encodings are a confession that attention is permutation-invariant -- without them, word order vanishes entirely.
+* Positional encodings distinguish token order in otherwise permutation-equivariant self-attention.

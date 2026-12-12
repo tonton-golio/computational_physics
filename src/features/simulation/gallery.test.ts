@@ -1,8 +1,9 @@
 import { describe, expect, it, vi } from "vitest";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { resolveSimulationDefinition, simulationGroups } from "./simulation-manifest";
+import { resolveSimulationDefinition, simulationGroups, plates, plateNumber } from "./simulation-manifest";
 
+import { simulationTitle, SIMULATION_DESCRIPTIONS } from "@/lib/simulation-descriptions";
 import type { SimulationComponent } from "@/shared/types/simulation";
 
 // Resolve client-only Next chunks in Node so the same check covers every registry.
@@ -30,9 +31,19 @@ vi.mock("@/lib/use-canvas-plot", () => ({
 }));
 
 describe("simulation gallery", () => {
+  it("numbers every distinct gallery entry once, including the LU alias", () => {
+    const ids = simulationGroups.flatMap((group) => group.ids);
+    expect(plates).toHaveLength(ids.length - 1);
+    expect(new Set(ids.map(plateNumber)).size).toBe(plates.length);
+    expect(ids.map(plateNumber)).not.toContain("000");
+    expect(plateNumber("lu-decomposition")).toBe(plateNumber("lu-decomp-demo"));
+  });
+
   for (const { title, ids, topic } of simulationGroups) {
     it(`renders the initial controls for ${title}`, async () => {
       for (const id of ids) {
+        expect(SIMULATION_DESCRIPTIONS[id], id).toBeTruthy();
+        expect(simulationTitle(id), id).not.toEqual(SIMULATION_DESCRIPTIONS[id]);
         const definition = await resolveSimulationDefinition(id);
         expect(definition?.topic, id).toBe(topic);
         const entry = (await definition?.load()) as SimulationComponent | Lazy | null;
@@ -45,7 +56,9 @@ describe("simulation gallery", () => {
           throw new Error(`Failed to render ${id}`, { cause: error });
         }
         expect(html, id).not.toContain("NaN");
-        expect(html.length, id).toBeGreaterThan(0);
+        expect(html, id).toContain("<h3");
+        expect(html, id).toContain('data-sim-slot="main"');
+        expect(html, id).not.toMatch(/coming soon|\\u[0-9a-f]{4}/i);
       }
     }, 20000);
   }

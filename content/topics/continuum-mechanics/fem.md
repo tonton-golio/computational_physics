@@ -58,7 +58,7 @@ The simulation below solves a 1D bar fixed at one end under a uniform load. Watc
 
 * FEM approximates the solution itself (as local basis functions), not the derivatives -- this gives it flexibility with irregular geometries that finite differences can't match.
 * Galerkin's method: require the residual to be orthogonal to every basis function. $N$ equations for $N$ unknowns.
-* Sparsity is the killer feature: each basis function is local, so the stiffness matrix is almost all zeros and huge systems stay tractable.
+* Local basis functions give sparse stiffness matrices because functions with disjoint support do not couple in the local bilinear form.
 * Nature minimizes energy; FEM finds the best approximation within the element space -- a projection onto a finite-dimensional subspace.
 
 ## Questions

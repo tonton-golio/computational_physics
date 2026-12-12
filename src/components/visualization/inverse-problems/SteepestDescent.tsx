@@ -85,7 +85,7 @@ export default function SteepestDescent({}: SimulationComponentProps) {
       <SimulationSettings>
         <div>
           <SimulationLabel className="text-[var(--text-muted)] text-sm">Learning rate: {lr}</SimulationLabel>
-          <select
+          <select aria-label="Learning rate"
             value={lr}
             onChange={(e) => setLr(parseFloat(e.target.value))}
             className="w-full bg-[var(--surface-2)] text-[var(--text-strong)] border border-[var(--border-strong)] rounded p-1 text-sm mt-1"
@@ -129,7 +129,8 @@ export default function SteepestDescent({}: SimulationComponentProps) {
               colorscale: 'Inferno',
             }]}
             layout={{
-              title: { text: 'Contour Plot with Descent Path' },
+              title: { text: 'Cost and descent path' },
+              paths: [{ x: result.pathX, y: result.pathY, color: '#22d3ee' }],
               xaxis: { title: { text: 'x' } },
               yaxis: { title: { text: 'y' } },
               height: 450,
@@ -137,46 +138,6 @@ export default function SteepestDescent({}: SimulationComponentProps) {
               margin: { t: 40, b: 50, l: 50, r: 20 },
             }}
             style={{ width: '100%' }}
-          />
-          <CanvasChart
-            data={[
-              {
-                x: result.pathX,
-                y: result.pathY,
-                type: 'scatter' as const,
-                mode: 'lines+markers' as const,
-                marker: { color: '#22d3ee', size: 4 },
-                line: { color: '#22d3ee', width: 2 },
-                name: 'Descent path',
-              },
-              {
-                x: [result.x0],
-                y: [result.pathY[0]],
-                type: 'scatter' as const,
-                mode: 'markers' as const,
-                marker: { color: '#fbbf24', size: 10, symbol: 'star' },
-                name: 'Start',
-              },
-              {
-                x: [result.pathX[result.pathX.length - 1]],
-                y: [result.pathY[result.pathY.length - 1]],
-                type: 'scatter' as const,
-                mode: 'markers' as const,
-                marker: { color: '#34d399', size: 10, symbol: 'diamond' },
-                name: 'End',
-              },
-            ]}
-            layout={{
-              xaxis: { range: [-4, 4] },
-              yaxis: { range: [-4, 4] },
-              height: 450,
-              paper_bgcolor: 'rgba(0,0,0,0)',
-              plot_bgcolor: 'rgba(0,0,0,0)',
-              showlegend: true,
-              legend: { x: 0.02, y: 0.98 },
-              margin: { t: 40, b: 50, l: 50, r: 20 },
-            }}
-            style={{ width: '100%', position: 'absolute', top: 0, left: 0 }}
           />
         </div>
         <CanvasChart

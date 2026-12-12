@@ -44,7 +44,8 @@ function runIsing(size: number, nsteps: number, beta: number, nsnapshots: number
   }
 
   const energyHistory: number[] = [E];
-  const magnetizationHistory: number[] = [grid.flat().reduce((s, v) => s + v, 0)];
+  let magnetization = grid.flat().reduce((s, v) => s + v, 0);
+  const magnetizationHistory: number[] = [magnetization];
   const snapshots: { step: number; grid: number[][] }[] = [];
   const snapshotSteps = Array.from({ length: nsnapshots }, (_, i) => Math.floor(i * nsteps / nsnapshots));
 
@@ -63,10 +64,11 @@ function runIsing(size: number, nsteps: number, beta: number, nsnapshots: number
     if (Math.random() < Math.exp(-beta * dE)) {
       grid[i][j] *= -1;
       E += dE;
+      magnetization += 2 * grid[i][j];
     }
 
     energyHistory.push(E);
-    magnetizationHistory.push(grid.flat().reduce((s, v) => s + v, 0));
+    magnetizationHistory.push(magnetization);
 
     if (snapshotSteps.includes(step)) {
       snapshots.push({ step, grid: grid.map(r => [...r]) });
@@ -81,8 +83,8 @@ function runIsing(size: number, nsteps: number, beta: number, nsnapshots: number
 
 // ---------- R3F instanced spin grid ----------
 
-const colorUp = new THREE.Color('#ff4444');
-const colorDown = new THREE.Color('#4444ff');
+const colorUp = new THREE.Color('#ff3b00');
+const colorDown = new THREE.Color('#70706b');
 const dummy = new THREE.Object3D();
 
 function SpinGrid({ grid }: { grid: number[][] }) {
@@ -211,7 +213,7 @@ export default function IsingModel({}: SimulationComponentProps) {
       </SimulationConfig>
 
       {/* 3D Spin Grid */}
-      <SimulationMain className="w-full rounded-lg overflow-hidden" style={{ height: "min(82cqi, 450px)", background: isDark ? '#0a0a0f' : '#f0f4ff' }}>
+      <SimulationMain className="w-full rounded-lg overflow-hidden" style={{ height: "min(82cqi, 450px)", background: isDark ? '#181817' : '#fcfaf5' }}>
         <Canvas
           camera={{
             position: [cameraDistance * 0.6, cameraDistance * 0.7, cameraDistance * 0.6],
@@ -221,10 +223,10 @@ export default function IsingModel({}: SimulationComponentProps) {
           }}
           gl={{ antialias: true, toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.2 }}
         >
-          <color attach="background" args={[isDark ? '#0a0a0f' : '#f0f4ff']} />
+          <color attach="background" args={[isDark ? '#181817' : '#fcfaf5']} />
           <ambientLight intensity={isDark ? 0.3 : 0.6} />
           <directionalLight position={[10, 20, 10]} intensity={isDark ? 1.0 : 1.4} />
-          <directionalLight position={[-10, 15, -10]} intensity={isDark ? 0.4 : 0.6} color={isDark ? '#ffffff' : '#aabbee'} />
+          <directionalLight position={[-10, 15, -10]} intensity={isDark ? 0.4 : 0.6} color={isDark ? '#ffffff' : '#f4f1ea'} />
           <SpinGrid grid={activeGrid} />
           {isDark && (
             <EffectComposer>

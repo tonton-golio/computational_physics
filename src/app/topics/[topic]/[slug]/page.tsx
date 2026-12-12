@@ -6,7 +6,7 @@ import { CollapsibleTopicLayout } from "@/components/layout/CollapsibleTopicLayo
 import { TopicSidebar } from "@/components/layout/TopicSidebar";
 import { TOPICS } from "@/lib/topic-config";
 import { getTopicLesson } from "@/features/content/content-gateway";
-import { resolveTopicRoute, topicHref, TOPIC_ROUTES } from "@/lib/topic-navigation";
+import { chapterNumber, resolveTopicRoute, topicHref, TOPIC_ROUTES } from "@/lib/topic-navigation";
 import { isLandingPage, getLessonsForTopic, getLessonSummary } from "@/features/content/topic-lessons";
 
 interface LessonPageProps {
@@ -57,6 +57,9 @@ export default async function LessonPage({ params }: LessonPageProps) {
   const previous = lessons[position - 1];
   const next = lessons[position + 1];
 
+  const chapter = chapterNumber(route.topicId);
+  const section = position >= 0 ? `${chapter}.${position + 1}` : String(chapter);
+
   return (
     <div className="page-shell reader-page">
       <CollapsibleTopicLayout
@@ -72,6 +75,7 @@ export default async function LessonPage({ params }: LessonPageProps) {
       >
         <article className="reader-article">
           <nav aria-label="Breadcrumb" className="breadcrumbs">
+            <span className="chapter">§ {section}</span>
             <Link href="/topics" className="text-xs text-[var(--accent)] hover:text-[var(--accent-strong)]">
               Topics
             </Link>
@@ -79,10 +83,10 @@ export default async function LessonPage({ params }: LessonPageProps) {
             <Link href={topicHref(route.routeSlug)} className="text-xs text-[var(--accent)] hover:text-[var(--accent-strong)]">
               {topicMeta.title}
             </Link>
-            <span className="text-xs text-[var(--text-soft)]">/</span>
-            <span className="text-xs text-[var(--text-strong)]">{position >= 0 ? `Lesson ${position + 1} of ${lessons.length}` : "Overview"}</span>
+            <span className="position-divider text-xs text-[var(--text-soft)]">/</span>
+            <span className="lesson-position text-xs text-[var(--text-strong)]">{position >= 0 ? `Lesson ${position + 1} of ${lessons.length}` : "Overview"}</span>
           </nav>
-          <MarkdownContent content={lesson.content} />
+          <MarkdownContent content={lesson.content} section={section} summary={getLessonSummary(route.topicId, slug)} />
           <nav className="lesson-next" aria-label="Lesson navigation">
             <Link className="reading-link" href={topicHref(route.routeSlug, previous?.slug)}>
               <small>← {previous ? "Previous" : "Overview"}</small>

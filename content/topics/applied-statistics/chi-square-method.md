@@ -32,7 +32,7 @@ $$
 
 ### Interpreting the Fit
 
-A good fit has $\chi^2$ roughly equal to $N_\text{dof}$. That's it -- the reduced chi-squared $\chi^2_\nu = \chi^2/N_\text{dof}$ should be around 1.
+For a correct full-rank linear model with independent Gaussian errors of known variance, the minimized statistic has a $\chi^2_\nu$ distribution with $\nu=N-p$ degrees of freedom. The reduced statistic has mean 1 and standard deviation $\sqrt{2/\nu}$.
 
 Large values can signal model error or underestimated uncertainty. Small values can reflect overestimated uncertainty or correlations.
 
@@ -84,8 +84,8 @@ $$
 
 ## Key results
 
-* Minimizing $\chi^2$ and maximizing likelihood are the same operation when errors are Gaussian.
-* $\chi^2 \approx N_\text{dof}$ means good fit. Much larger means wrong model or underestimated errors.
+* For Gaussian errors with fixed covariance, minimizing the covariance-weighted $\chi^2$ maximizes likelihood.
+* A reduced statistic near one is compatible with the assumed errors. Inspect the residuals for structure.
 * Precise measurements don't just give better answers -- they demand better models.
 * Residuals are not a formality: patterns tell you the model is missing something, even when overall $\chi^2$ looks fine.
 

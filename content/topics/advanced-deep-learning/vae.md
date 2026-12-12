@@ -10,7 +10,7 @@ $$
 
 Training minimizes reconstruction loss: $\mathcal{L} = \|\mathbf{x} - \hat{\mathbf{x}}\|^2$.
 
-The problem? The latent space of a standard autoencoder is a mess. It's **discontinuous and unstructured** -- nearby points may decode to wildly different outputs, and large regions correspond to nothing meaningful at all. Pick a random point and try to decode it: you'll get garbage. The autoencoder learned to compress and decompress, but it didn't learn a *map* of all possible outputs.
+Reconstruction loss alone places no constraint on the distribution of latent codes. A continuous decoder can still produce implausible outputs in regions rarely visited during training.
 
 ## The VAE idea
 
@@ -45,8 +45,6 @@ $$
 $\beta > 1$ forces more disentangled latent representations at the cost of blurrier reconstructions. $\beta < 1$ gives better reconstruction but a messier latent space. You can't have perfect fidelity and perfect organization at the same time -- that tension is baked into the architecture.
 
 ## The reparameterization trick
-
-This is the single most clever trick in the course. Give it room, because it's beautiful.
 
 Here's the problem: the encoder outputs a distribution, and the decoder needs a sample from it. But backprop can flow through addition and multiplication -- not through "sample from $\mathcal{N}(\mu, \sigma)$." The gradient of "pick a random number" with respect to the distribution parameters is undefined.
 
@@ -145,7 +143,7 @@ FUNCTION vae_loss(recon_x, x, mu, logvar):
 
 ## The latent space
 
-Walk through the latent space and the digits melt smoothly into one another -- a 3 becomes a 5 becomes an 8 in a continuous morphing that never passes through garbage. That smoothness is the whole point. Every point sampled from the prior decodes to something plausible. There are no dead zones. And individual latent dimensions may correspond to interpretable factors -- digit identity, slant, thickness. Twist one knob and only one thing changes.
+Interpolating between latent codes can produce gradual changes in the decoded image. Plausible intermediate images are not guaranteed.
 
 ## Key results
 

@@ -98,7 +98,7 @@ function addGrains(sim: SimState, count: number) {
   }
 }
 
-const grainColors = ['#152e32', '#376b6c', '#9ec5a7', '#f4c27e'];
+const grainColors = ['#181817', '#8f8f88', '#ff3b00', '#ffb348'];
 
 function SandpileMap({ sim, playing, speed, onStep }: {
   sim: SimState; playing: boolean; speed: number;
@@ -321,7 +321,7 @@ export default function SandpileModel({}: SimulationComponentProps) {
       {/* 3D Height-Field Visualization */}
       <SimulationMain
         className="w-full rounded-lg overflow-hidden"
-        style={{ height: 'clamp(250px, 38vw, 420px)', background: isDark ? '#08080c' : '#f0f4ff' }}
+        style={{ height: 'clamp(250px, 38vw, 420px)', background: isDark ? '#181817' : '#fcfaf5' }}
       >
         {view3D ? <Canvas
           key={`${size}-${rerun}-${theme}`}
@@ -333,7 +333,7 @@ export default function SandpileModel({}: SimulationComponentProps) {
           }}
           gl={{ antialias: true, toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: isDark ? 1.2 : 1.0 }}
         >
-          <color attach="background" args={[isDark ? '#08080c' : '#f0f4ff']} />
+          <color attach="background" args={[isDark ? '#181817' : '#fcfaf5']} />
           <ambientLight intensity={isDark ? 0.35 : 0.6} />
           <directionalLight
             position={[camDist * 0.8, camDist * 1.2, camDist * 0.4]}
@@ -342,7 +342,7 @@ export default function SandpileModel({}: SimulationComponentProps) {
           <directionalLight
             position={[-camDist * 0.5, camDist * 0.6, -camDist * 0.7]}
             intensity={isDark ? 0.4 : 0.6}
-            color={isDark ? '#6688cc' : '#aabbee'}
+            color={isDark ? '#8f8f88' : '#f4f1ea'}
           />
 
           <GroundPlane size={size} theme={theme} />

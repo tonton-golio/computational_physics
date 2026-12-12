@@ -30,13 +30,13 @@ $$
 
 [[simulation profile-likelihood]]
 
-A confidence region at level $\alpha$:
+Under the regularity conditions for Wilks’ theorem, an approximate $100(1-\alpha)\%$ confidence region for $k$ parameters uses the $1-\alpha$ quantile.
 
 $$
--2 \ln \frac{L_p(\boldsymbol{\psi})}{L_p(\hat{\boldsymbol{\psi}})} \leq \chi^2_{k, \alpha}
+-2 \ln \frac{L_p(\boldsymbol{\psi})}{L_p(\hat{\boldsymbol{\psi}})} \leq \chi^2_{k,1-\alpha}
 $$
 
-This correctly propagates parameter correlations into the uncertainty -- reading off the diagonal of a covariance matrix would miss correlated parameters entirely.
+Profiling refits nuisance parameters at each trial value. Marginalization integrates over them. In the Gaussian approximation, the diagonal of the full covariance matrix already gives the marginal variances.
 
 ## Goodness of Fit
 
@@ -44,9 +44,9 @@ After fitting, ask: does the model actually describe the data? The reduced chi-s
 
 ## Model Comparison
 
-Multiple models could fit. More parameters *always* fit better, so you penalize complexity:
+Adding parameters to a nested model cannot decrease the maximized likelihood. To compare models on the same data, penalize the parameter count.
 
-The **likelihood ratio test** compares nested models: $\Lambda = -2\ln(L_0/L_1)$ follows $\chi^2$ with degrees of freedom = difference in parameters.
+The **likelihood-ratio test** compares nested models. Under a regular interior null, $-2\ln(L_0/L_1)$ is asymptotically chi-squared with degrees of freedom equal to the difference in dimensions.
 
 For non-nested models, **information criteria**:
 
@@ -92,7 +92,7 @@ Those constraint terms $(\lambda_k - \hat{\lambda}_k)^2/\sigma_{\lambda_k}^2$ ar
 ## Key results
 
 * The profile likelihood honestly reports uncertainty after letting everything else float -- the covariance diagonal misses parameter correlations.
-* AIC and BIC penalize complexity to prevent the trivial truth that more parameters always fit better.
+* AIC and BIC trade fitted likelihood against the number of free parameters.
 * Constraint terms on nuisance parameters are Gaussian priors in disguise -- frequentist and Bayesian converge here.
 * Control channels pin down the background using signal-free data. Not optional in serious analysis.
 

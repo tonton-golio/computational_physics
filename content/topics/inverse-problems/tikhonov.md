@@ -30,7 +30,7 @@ Sounds simple. And it is — but the devil is in the details.
 
 Watch what happens: step size too large and the iterates overshoot and bounce off the walls of a narrow valley. Too small, and you're tiptoeing toward the answer for an eternity. Just right — smooth convergence to the same answer the closed-form gives, but obtained without ever building the full matrix.
 
-The beautiful thing is that each iteration only requires *matrix-vector products* $\mathbf{G}\mathbf{v}$ and $\mathbf{G}^T\mathbf{v}$ — not the full matrix $\mathbf{G}^T\mathbf{G}$. For large sparse systems, this is the difference between feasible and impossible.
+The operator $v\mapsto G^T(Gv)+\epsilon^2v$ needs only forward and adjoint products. No dense normal matrix is required.
 
 ---
 
@@ -79,8 +79,6 @@ Use the closed-form solution when you can. Use iterative methods when you must �
 * You want to monitor convergence and stop early as an implicit regularization strategy
 
 ---
-
-So here's the thread: the bottleneck in large-scale inversion is never the physics — it's the cost of building and inverting a dense matrix. Iterative methods dissolve that bottleneck by working only with matrix-vector products. The choice of penalty is a scientific statement, not a numerical decision. And early stopping is regularization by another name — fit the big features first, stop before the noise creeps in, and walk away with a better model than you'd get by running to convergence.
 
 ## Questions
 1. Why does the steepest descent algorithm tend to zigzag in narrow, elongated valleys, and how do conjugate gradients avoid this behavior?

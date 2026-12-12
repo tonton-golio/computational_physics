@@ -37,11 +37,11 @@ $$
 
 ## The Stress Deviator
 
-Sometimes you don't care about total stress -- you care about how it *deviates* from uniform pressure. Think about building a house. The materials were tested at atmospheric pressure. The house stands at atmospheric pressure. You want to know: how much *extra* stress does the structure experience?
+With tensile stress positive, a hydrostatic pressure $p$ contributes $-pI$ to the stress.
 
 The **stress deviator** strips away the uniform pressure:
 $$
-s = \sigma - p\,\mathbf{I} \qquad \text{where} \qquad p = \frac{1}{3}\text{tr}(\sigma)
+s = \sigma + p\,\mathbf{I} \qquad \text{where} \qquad p = -\frac{1}{3}\text{tr}(\sigma)
 $$
 
 Written out:
@@ -53,13 +53,13 @@ s_{31} & s_{32} & s_{33}\\
 \end{pmatrix}
 =
 \begin{pmatrix}
-\sigma_{11} - p & \sigma_{12} & \sigma_{13}\\
-\sigma_{21} & \sigma_{22} - p & \sigma_{23}\\
-\sigma_{31} & \sigma_{32} & \sigma_{33} - p\\
+\sigma_{11} + p & \sigma_{12} & \sigma_{13}\\
+\sigma_{21} & \sigma_{22} + p & \sigma_{23}\\
+\sigma_{31} & \sigma_{32} & \sigma_{33} + p\\
 \end{pmatrix}
 $$
 
-The deviator is what matters for predicting *shape change* and *failure*. Uniform pressure changes volume but doesn't change shape -- it's the deviator that warps, bends, and eventually breaks things.
+In isotropic linear elasticity, hydrostatic stress changes volume while deviatoric stress changes shape.
 
 ## Invariants
 
@@ -81,7 +81,7 @@ $J_2 = \frac{1}{2}\text{tr}(s^2) = \frac{1}{2}\left(\text{tr}(\sigma^2) - \frac{
 
 $J_3 = \det(s) = \frac{1}{3}\left(\text{tr}(\sigma^3) - \text{tr}(\sigma^2)\text{tr}(\sigma) + \frac{2}{9}\text{tr}(\sigma)^3\right)$
 
-$J_2$ is the star. It connects to the **von Mises yield criterion**: a practical rule for predicting when a metal will permanently deform. The ratio of shear yield stress to tensile yield stress is:
+For isotropic von Mises yielding, the shear yield stress divided by the uniaxial yield stress is
 $$
 \frac{\sigma_{\text{shear,yield}}}{\sigma_{\text{tensile,yield}}} = \frac{1}{\sqrt{3}} \approx 0.577
 $$
@@ -92,29 +92,27 @@ $$
 $$
 exceeds the yield strength. Works regardless of your coordinates -- that's the power of invariants.
 
-## The Cauchy Strain Tensor
-
-We've described the *forces*. What about the *deformation*? Push on Rosie the Rubber Band -- how much does she actually stretch?
+## Strain rate
 
 Consider a velocity field:
 $$
 \mathbf{v}(x,y,z) = \begin{pmatrix} v_x(x,y,z)\\ v_y(x,y,z)\\ v_z(x,y,z) \end{pmatrix}
 $$
 
-The **Cauchy strain tensor** captures how the material deforms:
+The symmetric part of the velocity gradient is the **strain-rate tensor**.
 $$
-\epsilon = \begin{pmatrix}
+\dot\varepsilon = \begin{pmatrix}
 \frac{\partial v_x}{\partial x} & \frac{1}{2}\left(\frac{\partial v_x}{\partial y}+\frac{\partial v_y}{\partial x}\right) & \frac{1}{2}\left(\frac{\partial v_x}{\partial z}+\frac{\partial v_z}{\partial x}\right)\\
 \frac{1}{2}\left(\frac{\partial v_x}{\partial y}+\frac{\partial v_y}{\partial x}\right) & \frac{\partial v_y}{\partial y} & \frac{1}{2}\left(\frac{\partial v_y}{\partial z}+\frac{\partial v_z}{\partial y}\right)\\
 \frac{1}{2}\left(\frac{\partial v_x}{\partial z}+\frac{\partial v_z}{\partial x}\right) & \frac{1}{2}\left(\frac{\partial v_y}{\partial z}+\frac{\partial v_z}{\partial y}\right) & \frac{\partial v_z}{\partial z}
 \end{pmatrix}
 $$
 
-The pattern: diagonal entries measure *stretching* along each axis, off-diagonal entries measure *shearing*. The tensor is unitless. Its eigenvectors point in the directions of principal strain, and the eigenvalues tell you the rate of stretching in those directions.
+Diagonal entries give extension rates. Off-diagonal entries give half the corresponding engineering shear rates. All entries have units $\mathrm{s}^{-1}$. The eigenvalues are principal strain rates.
 
 ## The Velocity Gradient and Spin Tensor
 
-The strain tensor only captures *half* of what the velocity gradient is doing. The full **velocity gradient tensor** is:
+The full velocity gradient also includes rotation.
 $$
 \nabla\mathbf{v} = \begin{pmatrix}
 \frac{\partial v_x}{\partial x} & \frac{\partial v_x}{\partial y} & \frac{\partial v_x}{\partial z}\\
@@ -123,19 +121,19 @@ $$
 \end{pmatrix}
 $$
 
-This is just the Jacobian. It decomposes into symmetric (strain) and antisymmetric (spin) parts:
+Split this Jacobian into its symmetric and antisymmetric parts.
 $$
-\nabla\mathbf{v} = \underbrace{\frac{1}{2}\left(\nabla\mathbf{v} + \nabla\mathbf{v}^T\right)}_{\epsilon \text{ (strain)}} + \underbrace{\frac{1}{2}\left(\nabla\mathbf{v} - \nabla\mathbf{v}^T\right)}_{\omega \text{ (spin)}}
+\nabla\mathbf{v} = \underbrace{\frac{1}{2}\left(\nabla\mathbf{v} + \nabla\mathbf{v}^T\right)}_{\dot\varepsilon \text{ (strain rate)}} + \underbrace{\frac{1}{2}\left(\nabla\mathbf{v} - \nabla\mathbf{v}^T\right)}_{\omega \text{ (spin)}}
 $$
 
-Strain tells you how the material *deforms*. Spin tells you how it *rotates*. Together, they give the complete first-order picture of motion. And here's the punchline: only the strain part does mechanical work.
+For symmetric stress, $\sigma:\nabla\mathbf v=\sigma:\dot\varepsilon$. The antisymmetric spin makes no contribution to stress power.
 
 ## Key results
 
 * A tensor is a machine that converts one vector (a surface normal) into another (the force on that surface) -- and it works correctly in any coordinate system.
 * The stress tensor has only six independent components because angular momentum conservation forces symmetry.
 * The stress deviator isolates what actually changes shape; invariants like $J_2$ let you predict failure regardless of your coordinates.
-* Every velocity field splits cleanly into strain (deformation) and spin (rotation) -- only strain does work.
+* The velocity gradient splits into strain rate and spin.
 
 ## Questions
 
@@ -145,4 +143,4 @@ Strain tells you how the material *deforms*. Spin tells you how it *rotates*. To
 
 ## Challenge
 
-For a 2D velocity field $v_x = Ay$, $v_y = 0$ (simple shear at rate $A$), compute the strain tensor $\varepsilon$ and the spin tensor $\omega$. Find the principal strains and the angle of the principal axes. Now imagine you double the shear rate. How do the principal strains change, and how does the principal axis orientation change? What does this tell you about the relationship between shear rate and the direction of maximum extension?
+For a 2D velocity field $v_x = Ay$, $v_y = 0$ (simple shear at rate $A$), compute the strain-rate tensor $\dot\varepsilon$ and the spin tensor $\omega$. Find the principal strain rates and the angle of the principal axes. Now imagine you double the shear rate. How do the principal strain rates change, and how does the principal axis orientation change? What does this tell you about the relationship between shear rate and the direction of maximum extension?

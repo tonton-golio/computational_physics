@@ -22,7 +22,7 @@ $$
 \frac{\partial v_x}{\partial t} = \nu \frac{\partial^2 v_x}{\partial y^2}
 $$
 
-That's a **diffusion equation** -- the same form as heat diffusion. Viscosity *diffuses* momentum the way thermal conductivity diffuses heat. The viscous layer spreads at a rate $\sim \sqrt{\nu t}$. That's the boundary-layer thickness scaling, and it's beautiful: the layer grows like the square root of time, not linearly.
+Viscosity diffuses momentum. After a sudden change in wall speed, the thickness of the affected layer scales as $\sqrt{\nu t}$.
 
 ## The Viscous Stress Tensor
 

@@ -4,8 +4,8 @@
 
 ## Key results
 
-* Preferential attachment -- new nodes connect to well-connected nodes -- is all you need to generate a power-law degree distribution. The rich get richer, and the math takes care of the rest.
-* On a scale-free network the epidemic threshold drops to zero. A few super-spreaders are enough to infect the whole world. Suddenly vaccination strategy changes completely -- target the hubs!
+* Linear preferential attachment in a growing network produces a heavy-tailed degree distribution.
+* For an uncorrelated configuration model, the bond-percolation threshold tends to zero if $\langle k^2\rangle$ diverges while $\langle k\rangle$ remains finite.
 * Small-world networks are the best of both worlds: high local clustering plus short global paths, achieved by just a few long-range shortcuts.
 * Scale-free networks are nearly immune to random failure but catastrophically fragile to targeted hub removal.
 
@@ -60,7 +60,7 @@ This produces $\gamma = 3$. The rich-get-richer mechanism is all you need.
 
 ## Dynamics on Networks
 
-* **Epidemic spreading** (SIR/SIS): on a scale-free network the epidemic threshold vanishes in the thermodynamic limit. Even weakly infectious diseases can spread through hubs. This is why super-spreaders matter -- and why vaccination strategy must change completely. Target the hubs!
+* **Spreading on a network.** In a locally tree-like random graph, the expected number of further edges reached along a random edge sets the branching threshold. Finite size and degree correlations can change this prediction.
 * **Diffusion and synchronization**: random walks explore hubs quickly; coupled oscillators synchronize more easily on well-connected networks.
 * **Information cascades**: one viral post can reach millions through hub structure.
 

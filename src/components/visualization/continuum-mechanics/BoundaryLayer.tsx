@@ -99,7 +99,7 @@ export default function BoundaryLayer({}: SimulationComponentProps) {
   }), []);
 
   return (
-    <SimulationPanel title="Boundary Layer Velocity Profiles (Blasius Solution)" caption="Velocity profiles at different stations along a flat plate. The boundary layer thickens as \u03b4 ~ x/\u221aRe_x. All profiles collapse to the same Blasius curve when plotted in similarity coordinates.">
+    <SimulationPanel title="Boundary Layer Velocity Profiles (Blasius Solution)" caption="For laminar flow over a flat plate, the boundary layer thickness scales as δ ∝ x/√Reₓ.">
       <SimulationConfig>
         <div className="max-w-xs">
           <SimulationLabel>

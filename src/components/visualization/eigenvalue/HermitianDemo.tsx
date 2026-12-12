@@ -71,7 +71,7 @@ export default function HermitianDemo({}: SimulationComponentProps) {
   }, [offDiag]);
 
   return (
-    <SimulationPanel title="Hermitian Matrix: Real Eigenstructure" caption="Hermitian matrices have real eigenvalues and orthogonal eigenvectors, yielding numerically stable eigendecompositions.">
+    <SimulationPanel title="Hermitian Matrix: Real Eigenstructure" caption="A Hermitian matrix has real eigenvalues and admits an orthonormal eigenbasis.">
       <SimulationConfig>
         <div className="space-y-2">
           <SimulationLabel>Symmetric off-diagonal coupling: {offDiag.toFixed(2)}</SimulationLabel>

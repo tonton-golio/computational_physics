@@ -1,7 +1,8 @@
 "use client";
 
 import React from 'react';
-import { type CanvasTheme, DARK_THEME, getCanvasTheme } from '@/lib/canvas-theme';
+import { type CanvasTheme, LIGHT_THEME, DARK_THEME, getCanvasTheme, plotColor } from '@/lib/canvas-theme';
+import { useTheme } from '@/lib/use-theme';
 import { extractText, fmtNum } from '@/lib/canvas-utils';
 import { useSimulationFullscreen } from '@/lib/simulation-fullscreen-context';
 import { useIsInsideMain } from '@/components/ui/simulation-main';
@@ -96,13 +97,9 @@ export interface CanvasChartProps {
 
 // ── Theme ──────────────────────────────────────────────────────────────
 
-// Keep a mutable reference so draw() always uses the current theme
-let THEME: CanvasTheme = DARK_THEME;
-
-const PALETTE = [
-  '#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6',
-  '#ec4899', '#06b6d4', '#84cc16', '#f97316', '#6366f1',
-];
+function traceColor(theme: CanvasTheme, trace: ChartTrace, index: number) {
+  return plotColor(theme, typeof trace.marker?.color === 'string' ? trace.marker.color : trace.line?.color, index);
+}
 
 // ── Utility ────────────────────────────────────────────────────────────
 
@@ -216,6 +213,7 @@ function draw(
   data: ChartTrace[],
   layout?: ChartLayout,
 ) {
+  const THEME = getCanvasTheme();
   const mg = {
     t: Math.max(layout?.title ? 30 : 10, layout?.margin?.t ?? 36),
     r: Math.max(18, layout?.margin?.r ?? 22),
@@ -241,6 +239,8 @@ function draw(
     isBar: boolean;
   }> = [];
 
+  // Categorical bars share positions even when a series omits a category.
+  const categories = new Map<string, number>();
   for (const trace of data) {
     const isHist = trace.type === 'histogram';
     const isBar = trace.type === 'bar';
@@ -265,7 +265,11 @@ function draw(
       processedTraces.push({ trace, xs, ys, isHist: true, histData: hd, isBar: false });
     } else if (isBar) {
       const ys = trace.y || [];
-      const xs = (trace.x as number[]) || ys.map((_, i) => i);
+      const xs = trace.x?.map(x => {
+        if (typeof x === 'number') return x;
+        if (!categories.has(x)) categories.set(x, categories.size);
+        return categories.get(x)!;
+      }) ?? ys.map((_, i) => i);
       allX.push(...xs);
       if (xs.length > 1 && !xLog) {
         const halfBin = Math.abs(xs[1] - xs[0]) / 2;
@@ -324,8 +328,8 @@ function draw(
 
   if (xLog && xMin <= 0) xMin = arrMin(allX);
   if (yLog && yMin <= 0) yMin = arrMin(allY);
-  if (xLog) { xMax = Math.max(xMax, xMin * 10); }
-  if (yLog) { yMax = Math.max(yMax, yMin * 10); }
+  if (xLog && xMax <= xMin) xMax = xMin * 10;
+  if (yLog && yMax <= yMin) yMax = yMin * 10;
 
   if (layout?.yaxis?.scaleanchor === 'x' && !xLog && !yLog) {
     const unitsPerPixel = Math.max((xMax - xMin) / pw, (yMax - yMin) / ph);
@@ -339,11 +343,11 @@ function draw(
 
   // ── Mapping functions ────────────────────────────────────────────
   const mapX = (v: number) => {
-    if (xLog) return mg.l + ((Math.log10(Math.max(v, xMin)) - Math.log10(xMin)) / (Math.log10(xMax) - Math.log10(xMin))) * pw;
+    if (xLog) return mg.l + ((Math.log10(v) - Math.log10(xMin)) / (Math.log10(xMax) - Math.log10(xMin))) * pw;
     return mg.l + ((v - xMin) / (xMax - xMin)) * pw;
   };
   const mapY = (v: number) => {
-    if (yLog) return mg.t + ph - ((Math.log10(Math.max(v, yMin)) - Math.log10(yMin)) / (Math.log10(yMax) - Math.log10(yMin))) * ph;
+    if (yLog) return mg.t + ph - ((Math.log10(v) - Math.log10(yMin)) / (Math.log10(yMax) - Math.log10(yMin))) * ph;
     return mg.t + ph - ((v - yMin) / (yMax - yMin)) * ph;
   };
 
@@ -353,7 +357,9 @@ function draw(
 
   // ── Grid ─────────────────────────────────────────────────────────
   const xTickCount = Math.max(3, Math.min(7, Math.floor(pw / 58)));
-  const xTicks = layout?.xaxis?.tickvals ?? (xLog ? genLogTicks(xMin, xMax) : genTicks(xMin, xMax, xTickCount));
+  const categoryLabels = Array.from(categories.keys());
+  const xTicks = layout?.xaxis?.tickvals ?? (categories.size ? Array.from(categories.values())
+    : xLog ? genLogTicks(xMin, xMax) : genTicks(xMin, xMax, xTickCount));
   const yTicks = layout?.yaxis?.tickvals ?? (yLog ? genLogTicks(yMin, yMax) : genTicks(yMin, yMax));
 
   ctx.strokeStyle = THEME.grid;
@@ -361,13 +367,13 @@ function draw(
   ctx.setLineDash([]);
   for (const t of xTicks) {
     const px = mapX(t);
-    if (px >= mg.l && px <= mg.l + pw) {
+    if (layout?.xaxis?.showgrid !== false && px >= mg.l && px <= mg.l + pw) {
       ctx.beginPath(); ctx.moveTo(px, mg.t); ctx.lineTo(px, mg.t + ph); ctx.stroke();
     }
   }
   for (const t of yTicks) {
     const py = mapY(t);
-    if (py >= mg.t && py <= mg.t + ph) {
+    if (layout?.yaxis?.showgrid !== false && py >= mg.t && py <= mg.t + ph) {
       ctx.beginPath(); ctx.moveTo(mg.l, py); ctx.lineTo(mg.l + pw, py); ctx.stroke();
     }
   }
@@ -385,7 +391,7 @@ function draw(
 
   for (let ti = 0; ti < processedTraces.length; ti++) {
     const { trace, xs, ys, isHist, histData, isBar } = processedTraces[ti];
-    const color = (typeof trace.marker?.color === 'string' ? trace.marker.color : trace.line?.color) || PALETTE[ti % PALETTE.length];
+    const color = traceColor(THEME, trace, ti);
     const lineWidth = trace.line?.width ?? 2;
     const mode = trace.mode || (isHist || isBar ? '' : 'lines');
 
@@ -400,6 +406,7 @@ function draw(
         const right = mapX(histData.edges[i + 1]);
         const top = mapY(histData.counts[i]);
         const bottom = mapY(yLog ? yMin : 0);
+        if (![left, right, top, bottom].every(Number.isFinite)) continue;
         const gapPx = (right - left) * gap;
         ctx.fillRect(left + gapPx, top, right - left - 2 * gapPx, bottom - top);
         ctx.strokeRect(left + gapPx, top, right - left - 2 * gapPx, bottom - top);
@@ -410,21 +417,32 @@ function draw(
 
     // Bar chart
     if (isBar) {
-      ctx.fillStyle = hexToRgba(color, trace.opacity ?? 0.75);
-      ctx.strokeStyle = hexToRgba(color, 0.9);
       ctx.lineWidth = 1;
       const totalBarWidth = pw / Math.max(xs.length, 1) * 0.7;
       const singleBarWidth = barMode === 'group' ? totalBarWidth / Math.max(barCount, 1) : totalBarWidth;
       const offset = barMode === 'group' ? (barGroupIdx - (barCount - 1) / 2) * singleBarWidth : 0;
       for (let i = 0; i < xs.length; i++) {
+        const swatch = Array.isArray(trace.marker?.color) ? trace.marker.color[i] : undefined;
+        const ink = typeof swatch === 'string' ? plotColor(THEME, swatch) : color;
+        ctx.fillStyle = hexToRgba(ink, trace.opacity ?? 0.75);
+        ctx.strokeStyle = hexToRgba(ink, 0.9);
         const cx = mapX(xs[i]);
         const top = mapY(ys[i]);
         const bottom = mapY(yLog ? yMin : 0);
+        if (![cx, top, bottom].every(Number.isFinite)) continue;
         ctx.fillRect(cx - singleBarWidth / 2 + offset, top, singleBarWidth * 0.9, bottom - top);
         ctx.strokeRect(cx - singleBarWidth / 2 + offset, top, singleBarWidth * 0.9, bottom - top);
       }
       barGroupIdx++;
       continue;
+    }
+
+    if (trace.fill === 'toself' && xs.length) {
+      ctx.fillStyle = trace.fillcolor || hexToRgba(color, 0.15);
+      ctx.beginPath();
+      xs.forEach((x, i) => ctx.lineTo(mapX(x), mapY(ys[i])));
+      ctx.closePath();
+      ctx.fill();
     }
 
     // Fill under curve
@@ -463,8 +481,9 @@ function draw(
 
     // Lines
     if (mode.includes('lines')) {
-      ctx.strokeStyle = color;
+      ctx.strokeStyle = trace.line?.color ? plotColor(THEME, trace.line.color) : color;
       ctx.lineWidth = lineWidth;
+      ctx.lineJoin = 'round';
       setDash(ctx, trace.line?.dash);
       ctx.beginPath();
       let started = false;
@@ -483,16 +502,33 @@ function draw(
     if (mode.includes('markers')) {
       const mSize = trace.marker?.size ?? 4;
       const mColors = Array.isArray(trace.marker?.color) ? trace.marker.color : null;
+      const numeric = typeof mColors?.[0] === 'number' ? mColors as number[] : [];
+      const ramp = numeric.length ? THEME.series.slice(0, 3).map(ink =>
+        [1, 3, 5].map(offset => parseInt(ink.slice(offset, offset + 2), 16))
+      ) : [];
+      const lo = arrMin(numeric);
+      const span = arrMax(numeric) - lo || 1;
+      ctx.save();
+      ctx.globalAlpha = trace.marker?.opacity ?? trace.opacity ?? 1;
       for (let i = 0; i < xs.length; i++) {
         const px = mapX(xs[i]);
         const py = mapY(ys[i]);
         if (!isFinite(px) || !isFinite(py)) continue;
         const mc = mColors ? mColors[i] : null;
-        ctx.fillStyle = (mc != null && typeof mc === 'string') ? mc : color;
+        if (typeof mc === 'number' && Number.isFinite(mc)) {
+          const t = 2 * (mc - lo) / span;
+          const i = t < 1 ? 0 : 1;
+          const rgb = ramp[i].map((v, j) => Math.round(v + (ramp[i + 1][j] - v) * (t - i)));
+          ctx.fillStyle = 'rgb(' + rgb.join(',') + ')';
+        } else {
+          ctx.fillStyle = typeof mc === 'string' ? plotColor(THEME, mc) : color;
+        }
         ctx.beginPath();
-        ctx.arc(px, py, mSize / 2, 0, Math.PI * 2);
+        if (trace.marker?.symbol === 'square') ctx.rect(px - mSize / 2, py - mSize / 2, mSize, mSize);
+        else ctx.arc(px, py, mSize / 2, 0, Math.PI * 2);
         ctx.fill();
       }
+      ctx.restore();
     }
 
     // Text labels
@@ -523,7 +559,7 @@ function draw(
           (sh.y0 === 'min' ? mg.t + ph : sh.y0 === 'max' ? mg.t : mapY(sh.y0 as number));
         const sy1 = sh.yref === 'paper' ? mg.t + (1 - (sh.y1 as number)) * ph :
           (sh.y1 === 'min' ? mg.t + ph : sh.y1 === 'max' ? mg.t : mapY(sh.y1 as number));
-        ctx.strokeStyle = sh.line?.color || THEME.axis;
+        ctx.strokeStyle = sh.line?.color ? plotColor(THEME, sh.line.color) : THEME.axis;
         ctx.lineWidth = sh.line?.width || 1;
         setDash(ctx, sh.line?.dash);
         ctx.beginPath(); ctx.moveTo(sx0, sy0); ctx.lineTo(sx1, sy1); ctx.stroke();
@@ -550,7 +586,7 @@ function draw(
     const px = mapX(t);
     if (px >= mg.l - 1 && px <= mg.l + pw + 1) {
       const label = layout?.xaxis?.tickvals && layout.xaxis.ticktext?.[layout.xaxis.tickvals.indexOf(t)];
-      const text = String(label ?? (xLog ? fmtLogNum(t) : fmtNum(t)));
+      const text = String(label ?? categoryLabels[t] ?? (xLog ? fmtLogNum(t) : fmtNum(t)));
       const half = Math.min(ctx.measureText(text).width, pw) / 2;
       const center = Math.max(half + 3, Math.min(px, w - half - 3));
       if (center - half < labelEnd) continue;
@@ -560,9 +596,12 @@ function draw(
   }
   ctx.textAlign = 'right';
   ctx.textBaseline = 'middle';
+  let lastY = -Infinity;
   for (const t of yTicks) {
     const py = mapY(t);
+    if (Math.abs(lastY - py) < 15) continue;
     if (py >= mg.t - 1 && py <= mg.t + ph + 1) {
+      lastY = py;
       const label = layout?.yaxis?.tickvals && layout.yaxis.ticktext?.[layout.yaxis.tickvals.indexOf(t)];
       ctx.fillText(String(label ?? (yLog ? fmtLogNum(t) : fmtNum(t))), mg.l - 6, py, mg.l - (layout?.yaxis?.title ? 25 : 8));
     }
@@ -618,18 +657,16 @@ export function CanvasChart({ data, layout, style }: CanvasChartProps) {
   const isFullscreen = useSimulationFullscreen();
   const insideMain = useIsInsideMain();
   const { containerRef, canvasRef } = useCanvasPlot((ctx, width, height) => {
-    THEME = getCanvasTheme();
     draw(ctx, width, height, data, layout);
   });
 
+  const theme = useTheme() === 'light' ? LIGHT_THEME : DARK_THEME;
   const legend =
     layout?.showlegend === false
       ? []
       : data.flatMap((trace, index) => {
           if (!trace.name || trace.showlegend === false) return [];
-          const color =
-            (typeof trace.marker?.color === 'string' ? trace.marker.color : trace.line?.color) ||
-            PALETTE[index % PALETTE.length];
+          const color = traceColor(theme, trace, index);
           return [
             <span key={index} className="inline-flex items-center gap-1.5">
               <i

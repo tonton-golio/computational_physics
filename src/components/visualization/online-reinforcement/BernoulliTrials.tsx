@@ -65,21 +65,10 @@ export default function BernoulliTrials({}: SimulationComponentProps) {
         markovBound.push(1);
       }
 
-      // Chebyshev bound: P(|X - mu| >= k*sigma) <= 1/k^2
-      // Here P(X >= alpha) <= P(|X - mu| >= alpha - mu) if alpha > mu
-      // P(|X - mu| >= t) <= Var(X)/t^2
-      if (alpha > 0) {
-        chebyshevBound.push(Math.min(1, varMean / (alpha * alpha)));
-      } else {
-        chebyshevBound.push(1);
-      }
-
-      // Hoeffding bound for mean of n Bernoulli r.v.s in [0,1]:
-      // P(X_bar >= alpha) <= exp(-2*n*alpha^2) [one-sided for deviation from 0]
-      // More precisely for P(X_bar >= alpha):
-      // P(X_bar - mu >= alpha - mu) <= exp(-2*n*(alpha - mu)^2) if alpha > mu
-      // We use: P(X_bar >= alpha) <= 2*exp(-2*n*alpha^2) as in the original code
-      hoeffdingBound.push(Math.min(1, 2 * Math.exp(-2 * nDraws * alpha * alpha)));
+      // Both inequalities bound deviations from the population mean.
+      const deviation = alpha - expectation;
+      chebyshevBound.push(deviation > 0 ? Math.min(1, varMean / deviation ** 2) : 1);
+      hoeffdingBound.push(deviation > 0 ? Math.exp(-2 * nDraws * deviation ** 2) : 1);
     }
 
     return { alphas, empirical, markovBound, chebyshevBound, hoeffdingBound };
@@ -137,7 +126,7 @@ export default function BernoulliTrials({}: SimulationComponentProps) {
             y: plotData.empirical,
             type: 'scatter',
             mode: 'lines+markers',
-            name: 'Empirical P(X&#772; >= &alpha;)',
+            name: 'Empirical P(X̄ ≥ α)',
             line: { color: '#60a5fa', width: 2 },
             marker: { size: 4 },
           },
@@ -170,7 +159,7 @@ export default function BernoulliTrials({}: SimulationComponentProps) {
           title: {
             text: `Bernoulli Bounds (p=${pHeads.toFixed(2)}, n=${nDraws})`,
           },
-          xaxis: { title: { text: '&alpha;' } },
+          xaxis: { title: { text: 'Threshold α' } },
           yaxis: {
             title: { text: 'Probability' },
             range: [0, 1.1],

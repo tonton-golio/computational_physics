@@ -9,8 +9,6 @@ The sign of a direct interaction describes the local response.
 * **Positive**: $A \rightarrow B$. More A means more B.
 * **Negative**: $A \dashv B$. More A means less B.
 
-That's the entire alphabet. The magic is in the combinations.
-
 ## The multiplication rule
 
 Given a closed loop, assign $+1$ to each activation arrow and $-1$ to each repression arrow, then multiply around the loop:

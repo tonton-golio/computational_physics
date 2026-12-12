@@ -12,11 +12,11 @@ $$
 
 What does this mean? Think of it as the average surprise. If one outcome is nearly certain ($p_1 \approx 1$), there's almost no surprise when it happens — entropy is low. If all outcomes are equally likely, every observation is maximally surprising — entropy is high.
 
-A fair die: $H = \log 6 \approx 1.79$ nats — every face is equally surprising. A loaded die that lands on 4 ninety percent of the time: $H \approx 0.47$ nats — boring, you almost always know what's coming. The loaded die has less entropy because there's less to learn from watching it.
+A fair die has entropy $\ln 6\approx1.79$ nats. If one face has probability 0.9 and each of the others has probability 0.02, the entropy is about 0.486 nats.
 
 [[simulation entropy-demo]]
 
-Drag the probability slider and watch entropy change. The maximum is at uniform distribution (maximum ignorance). The minimum is at a spike (you know the answer). Every inverse problem starts somewhere on this curve — and data moves you toward the minimum.
+For a fixed finite set of outcomes, the uniform distribution maximizes entropy. A point mass has entropy zero.
 
 ---
 
@@ -36,7 +36,7 @@ Three things to remember:
 
 * $D_{\mathrm{KL}} = 0$ *only* when the distributions match exactly
 * It's always non-negative (you can't be *less* surprised by using the wrong model)
-* It's **asymmetric**: $D_{\mathrm{KL}}(P \| Q) \neq D_{\mathrm{KL}}(Q \| P)$. The asymmetry has a sharp intuition: if you believe a narrow distribution $Q$ but the truth $P$ is broad, you are only mildly surprised — most of $P$'s mass still overlaps $Q$. But if you believe a broad $Q$ when the truth is narrow, your model wastes probability on events that never happen, and every observation quietly penalizes you. Being confidently wrong about likely events costs far more than being vaguely wrong about rare ones.
+* KL divergence is generally **asymmetric**. For discrete distributions, $D_{\mathrm{KL}}(P\Vert Q)$ is infinite if any outcome has $P(x)>0$ and $Q(x)=0$. An outcome with $P(x)=0$ contributes zero.
 
 [[simulation kl-divergence]]
 
@@ -62,9 +62,9 @@ $$
 
 Regularization is about controlling how much information you extract from the data.
 
-**Overfitting** ($\epsilon \approx 0$): you're extracting *everything* from the data — including the noise. The inferred model has low entropy relative to the prior (you've committed to very specific parameter values), but much of that "information" is actually noise. You've fooled yourself into thinking you know more than you do.
+**Weak regularization** can let a fit track measurement noise. Low posterior entropy alone does not establish that the fit is accurate.
 
-**Underfitting** ($\epsilon$ huge): you're ignoring the data entirely. The posterior is basically the prior. Entropy stays high — you haven't learned anything.
+**Strong regularization** can suppress real structure. A tight prior may have low entropy even when the data contribute little information.
 
 Assess regularization against known synthetic models or held-out measurements. Information gain alone cannot diagnose overfitting.
 

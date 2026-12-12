@@ -115,7 +115,7 @@ export default function DispersionRelation({}: SimulationComponentProps) {
   }, [depth, showCapillary]);
 
   return (
-    <SimulationPanel title="Gravity-Capillary Wave Dispersion Relation" caption="The dispersion relation \u03c9\u00b2 = (gk + (\u03c3/\u03c1)k\u00b3)tanh(kD) determines how wave frequency depends on wavenumber. At low k, gravity dominates; at high k, surface tension takes over. In shallow water (small D), waves become non-dispersive.">
+    <SimulationPanel title="Gravity-Capillary Wave Dispersion Relation" caption="Gravity dominates at low k and surface tension at high k. Long gravity waves with kD ≪ 1 travel at approximately √(gD).">
       <SimulationSettings>
         <SimulationCheckbox checked={showCapillary} onChange={setShowCapillary} label="Include capillary waves" />
       </SimulationSettings>

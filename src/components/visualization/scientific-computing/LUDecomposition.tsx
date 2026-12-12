@@ -205,6 +205,7 @@ export default function LUDecomposition({}: SimulationComponentProps) {
               {matrixInput.map((row, i) =>
                 row.map((val, j) => (
                   <input
+                    aria-label={`Matrix A, row ${i + 1}, column ${j + 1}`}
                     key={`${i}-${j}`}
                     type="number"
                     step="1"
@@ -227,6 +228,7 @@ export default function LUDecomposition({}: SimulationComponentProps) {
             <div className="grid grid-cols-1 gap-1">
               {rhsInput.map((val, i) => (
                 <input
+                  aria-label={`Right-hand side, row ${i + 1}`}
                   key={i}
                   type="number"
                   step="1"

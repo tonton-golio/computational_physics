@@ -20,10 +20,10 @@ export function FigureLightbox({
   onClose,
 }: FigureLightboxProps) {
   return (
-    <Modal onClose={onClose} className="bg-black/80" aria-label={caption ?? "Figure preview"} data-figure-lightbox>
+    <Modal onClose={onClose} className="bg-black" aria-label={caption ?? "Figure preview"} data-figure-lightbox>
       {/* Caption — top-left frosted glass (matches sim-fs-title) */}
       {caption && (
-        <div className="pointer-events-none absolute top-12 left-12 z-10 max-w-[min(420px,60vw)] rounded-md border border-white/10 bg-black/40 px-3 py-1.5 text-xs leading-snug text-white/90 backdrop-blur-md">
+        <div className="pointer-events-none absolute top-12 left-12 z-10 max-w-[min(420px,60vw)] rounded-md border border-white/10 bg-black px-3 py-1.5 text-xs leading-snug text-white/90">
           {caption}
         </div>
       )}
@@ -32,7 +32,7 @@ export function FigureLightbox({
         type="button"
         onClick={onClose}
         aria-label="Close lightbox"
-        className="absolute top-4 right-4 flex h-10 w-10 items-center justify-center rounded-full bg-white/10 text-white hover:bg-white/20 transition-colors cursor-pointer"
+        className="absolute top-4 right-4 flex h-10 w-10 items-center justify-center bg-white/10 text-white hover:bg-white/20 transition-colors cursor-pointer"
       >
         <XIcon size={20} />
       </button>

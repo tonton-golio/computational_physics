@@ -166,6 +166,7 @@ export default function RnnMemoryHighway({}: SimulationComponentProps): React.Re
       <SimulationSettings>
         <div>
           <input
+            aria-label="Input sentence"
             type="text"
             value={sentence}
             onChange={(e) => setSentence(e.target.value)}

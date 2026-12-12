@@ -174,7 +174,7 @@ export default function ArchimedesStability({}: SimulationComponentProps) {
   }, [draw, deps]);
 
   return (
-    <SimulationPanel title="Archimedes' Principle and Floating Stability" caption="A rectangular body floats according to its density ratio \u03c1_obj/\u03c1_water. The metacentre M must lie above the centre of gravity G for the body to be stable. Tall, narrow bodies can become top-heavy and capsize.">
+    <SimulationPanel title="Archimedes' Principle and Floating Stability" caption="The submerged volume fraction equals the density ratio ρbody/ρwater. For small tilts the body is stable if its metacentre lies above its centre of gravity.">
       <SimulationConfig>
         <div>
           <SimulationLabel>

@@ -14,13 +14,13 @@ $$
 
 where $\xi = re^{i\theta}$ is the complex squeezing parameter. Apply it to the vacuum and you get the squeezed vacuum $\Ket{\xi} = \hat{S}(\xi)\Ket{0}$.
 
-The quadrature variances become:
+Define $X_\phi=(\hat a e^{-i\phi}+\hat a^\dag e^{i\phi})/2$. The squeezed axis lies at half the phase of $\xi$.
 
 $$
-(\Delta X_\theta)^2 = \frac{1}{4}e^{-2r}, \qquad (\Delta X_{\theta+\pi/2})^2 = \frac{1}{4}e^{+2r}
+(\Delta X_{\theta/2})^2 = \frac{1}{4}e^{-2r}, \qquad (\Delta X_{\theta/2+\pi/2})^2 = \frac{1}{4}e^{+2r}
 $$
 
-One direction gets quieter, the other gets louder. In decibels: squeezing of $r$ corresponds to roughly $8.7r$ dB of noise reduction. Current experiments exceed 15 dB -- that's a factor of about 30 below the vacuum noise floor.
+The variance falls by $20r/\ln 10\approx 8.69r$ dB along the squeezed axis. A reduction of 15 dB corresponds to a variance ratio of about $1/32$.
 
 ## Photon statistics: only even numbers
 
@@ -73,10 +73,10 @@ $$
 \Ket{\text{TMSV}} = \frac{1}{\cosh r}\sum_{n=0}^\infty(-e^{i\theta}\tanh r)^n\Ket{n}_a\Ket{n}_b
 $$
 
-Each mode individually looks thermal. But look at both together and they're perfectly correlated in photon number -- and their joint quadratures satisfy:
+Each mode has thermal photon statistics, but their photon numbers agree exactly. With the convention above, choose $\theta=\pi$ for squeezing in the following joint quadratures.
 
 $$
-\Delta(X_a - X_b)^2 = \frac{1}{2}e^{-2r}, \qquad \Delta(P_a + P_b)^2 = \frac{1}{2}e^{-2r}
+\operatorname{Var}(X_a-X_b) = \frac{1}{2}e^{-2r}, \qquad \operatorname{Var}(P_a+P_b) = \frac{1}{2}e^{-2r}
 $$
 
 Both vanish as $r \to \infty$ -- that's the original EPR state. The Duan criterion confirms entanglement whenever $e^{-2r} < 1$, which holds for any $r > 0$. Any amount of two-mode squeezing produces entanglement.
@@ -93,7 +93,7 @@ Both vanish as $r \to \infty$ -- that's the original EPR state. The Duan criteri
 ## Questions
 
 1. Use the Bogoliubov transformation $\hat{S}^\dag\hat{a}\hat{S} = \hat{a}\cosh r - \hat{a}^\dag e^{i\theta}\sinh r$ to show that $\langle\hat{n}\rangle = \sinh^2 r$ for squeezed vacuum. Why does the vacuum acquire photons after squeezing?
-2. Reducing intensity noise necessarily inflates phase variance and vice versa. Why?
+2. How does rotating the squeezing phase by $\pi$ change which quadrature has reduced noise?
 
 ## Challenge
 

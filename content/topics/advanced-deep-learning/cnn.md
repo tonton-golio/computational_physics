@@ -14,24 +14,22 @@ Convolutional layers exploit three properties of image data.
 * **Parameter sharing**: The same kernel weights apply at every spatial location, dramatically slashing the parameter count.
 * **Locality**: Each output depends only on a small region, capturing local patterns before combining them into global features.
 
-A fully connected layer connecting two 28x28 feature maps needs $784^2 \approx 600{,}000$ parameters. A 3x3 convolutional layer needs only 9.
+Ignoring biases, a dense map between two $28\times28$ arrays has $784^2=614{,}656$ weights. A single $3\times3$ filter on a single input channel has nine.
 
 ## The convolution operation
 
-Imagine sliding a tiny magnifying glass over a picture, asking at every spot: "How much does this 3x3 window look like the pattern I'm searching for?" That sliding multiplication is convolution. Formally:
+A filter takes an inner product with each local image patch. Deep learning libraries usually call this convolution, although the unflipped kernel gives cross-correlation.
 
 $$
-(I * K)[i, j] = \sum_{m=0}^{k-1} \sum_{n=0}^{k-1} I[i + m, j + n] \cdot K[m, n].
+(I \star K)[i, j] = \sum_{m=0}^{k-1} \sum_{n=0}^{k-1} I[i + m, j + n] \cdot K[m, n].
 $$
 
 Key parameters:
-* **Stride**: The step size when sliding. Stride 2 halves the spatial dimensions.
-* **Padding**: Adding zeros around the border to preserve dimensions.
+* **Stride** $s$ is the step between patches. For input length $N$, padding $p$ on each side, kernel length $k$ and unit dilation, the output length is $\lfloor(N+2p-k)/s\rfloor+1$.
+* **Padding** extends the input boundary. With stride one and an odd kernel, zero padding of $(k-1)/2$ on each side preserves length.
 * **Dilation**: Inserting gaps between kernel elements to increase the receptive field without adding parameters.
 
 ## Feature hierarchies
-
-Evolution spent millions of years wiring V1 to IT in the visual cortex. A modern CNN rediscovers the same strategy in a few hours of training:
 
 * **Early layers** learn edges and color gradients -- much like V1.
 * **Middle layers** combine these into textures, object parts, and shapes.
@@ -89,8 +87,6 @@ CLASS ConvolutionalNetwork:
 ```
 
 ## Modern architectures
-
-LeNet proved the idea. AlexNet made the world notice. ResNet showed that depth plus skip connections is unstoppable. That's the whole arc in three sentences.
 
 ## Receptive field
 

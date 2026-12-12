@@ -4,8 +4,6 @@
 
 In a Markov decision process, each action affects both the immediate reward and the distribution of the next state.
 
-Picture a robot navigating a warehouse. Turn left at the first aisle, and you're in a different part of the building than if you turned right. Your position depends on your previous action. And the reward -- finding the package vs hitting a wall -- depends on that position. This is a **Markov Decision Process**: a world where your actions have consequences that ripple forward in time.
-
 ## The MDP tuple
 
 An MDP is five things:
@@ -14,7 +12,7 @@ $$
 \langle \mathcal{S}, \mathcal{A}, P, R, \gamma \rangle
 $$
 
-$\mathcal{S}$ is all the places the world can be. $\mathcal{A}$ is all the moves you can make. $P$ is the transition kernel -- for every state and action, it tells you the probability of landing in each next state. $R$ is the reward function. And $\gamma$ is the discount factor, a number between 0 and 1 saying how much you care about future rewards versus immediate ones.
+$\mathcal S$ and $\mathcal A$ are the state and action spaces. $P(s^\prime\mid s,a)$ gives the transition probability and $R$ specifies rewards. Write $r_t$ for the reward on the transition from $s_t$ to $s_{t+1}$ and $r(s,a)$ for its conditional mean. The discount factor is $\gamma$.
 
 A **policy** $\pi$ tells you what to do in each state. The goal: find the policy that maximizes cumulative discounted reward.
 
@@ -32,45 +30,29 @@ $$
 Q^\pi(s,a)=\mathbb{E}^\pi\left[\sum_{t=0}^{\infty}\gamma^t r_t \mid s_0=s,a_0=a\right].
 $$
 
-Think of $V^\pi(s)$ as the "worth" of being somewhere. A state near the goal with a good policy? High value. A state far from the goal with a bad policy? Low value.
-
 ## The Bellman equation
 
-Here's the most important equation in reinforcement learning. It says: the value of a state is the immediate reward plus the discounted value of wherever you end up next.
+The optimal value satisfies the Bellman optimality equation.
 
 $$
 V^*(s)=\max_a\left[r(s,a)+\gamma\sum_{s'}P(s'|s,a)V^*(s')\right].
 $$
 
-Read it aloud: the optimal value of state $s$ is the best you can do by choosing the action that maximizes your immediate reward plus $\gamma$ times the expected value of the next state. That's the whole idea.
+For bounded rewards in a finite MDP with $0\le\gamma<1$, the Bellman optimality operator is a contraction in the maximum norm with factor $\gamma$. It has a unique fixed point $V^*$.
 
-This equation has a **fixed point** -- a unique solution $V^*$ that doesn't budge when you apply the Bellman operator. If you start with any guess for $V$ and keep applying the operator, you converge to $V^*$. The operator is a **contraction**: every application brings you closer. That guarantees convergence and uniqueness.
+Discounting weights a reward $t$ steps ahead by $\gamma^t$. Undiscounted returns can be finite in terminating tasks. In continuing tasks the sum can diverge, and average reward is a separate objective.
 
-## Why the discount factor is weird
+## Dynamic programming
 
-The discount factor $\gamma$ deserves a closer look, because it carries a philosophical assumption that isn't always justified.
-
-Why $\gamma < 1$? Mathematically, without discounting, the infinite sum $\sum_{t=0}^{\infty} r_t$ can diverge. Discounting forces convergence and makes the Bellman operator a contraction. Good.
-
-But $\gamma$ also says tomorrow's reward is worth less than today's -- not because of anything in the environment, but by convention. Small $\gamma$ makes a myopic agent that grabs whatever's nearby. $\gamma$ close to 1 makes a far-sighted agent, but the optimization gets harder (contraction weakens, convergence slows).
-
-For **episodic tasks** -- games that end, mazes with exits -- discounting is fine. The episode ends, so the sum is finite anyway. $\gamma$ just softly prefers sooner rewards.
-
-For **continuing tasks** -- a server running 24/7, a robot that never shuts down -- the discount factor gets awkward. There's no natural reason the ten-thousandth step should matter less than the first. Here, $\gamma$ is a mathematical convenience pretending to be a modeling choice. The [final lesson](./average-reward-online-rl) resolves this with the average-reward formulation, which removes $\gamma$ entirely.
-
-For now, keep using $\gamma$. But remember it's a choice, not a law.
-
-## Dynamic programming: planning with a perfect map
-
-When you know the transition probabilities and rewards -- when you have a perfect map of the world -- you can solve the MDP with dynamic programming. Dynamic programming is just "guess and check" done in the smartest possible order.
+Given the transition probabilities and expected rewards, compute values by repeated Bellman updates.
 
 **Value iteration** repeatedly applies the Bellman optimality operator, combining evaluation and improvement into one step. Start with any guess, keep sweeping, and converge to $V^*$.
 
-**Policy iteration** alternates two steps: evaluate the current policy (compute $V^\pi$), then improve it greedily (pick the action that looks best given current values). Repeat. Converges in finitely many steps because there are only finitely many deterministic policies.
+**Policy iteration** alternates exact policy evaluation and greedy improvement. In a finite discounted MDP, keeping the current action on ties ensures that each policy change improves at least one state. Only finitely many deterministic policies exist.
 
 **Policy evaluation** computes $V^\pi$ for a fixed policy by iterating the Bellman backup, or by solving the linear system $V^\pi = r^\pi + \gamma P^\pi V^\pi$ directly for small problems.
 
-These methods are elegant and exact, but they need the model. No model, no dynamic programming. The next lessons are about learning without a map.
+These updates require the reward and transition model.
 
 [[simulation gridworld-mdp]]
 [[simulation dp-convergence]]

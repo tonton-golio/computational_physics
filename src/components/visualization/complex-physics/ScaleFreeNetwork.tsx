@@ -145,7 +145,7 @@ function layoutNetwork(nodes: NetworkNode[], links: NetworkLink[], iterations: n
   return positioned;
 }
 
-const GROUP_COLORS = ['#3b82f6', '#ec4899', '#10b981'];
+const GROUP_COLORS = ['#ff3b00', '#ff8a00', '#8f8f88'];
 function NetworkNodes({ nodes }: { nodes: NetworkNode[] }) {
   const meshRef = useRef<THREE.InstancedMesh>(null);
   const tempObject = useMemo(() => new THREE.Object3D(), []);
@@ -230,11 +230,11 @@ function NetworkScene({ nodes, links, isDark }: { nodes: NetworkNode[]; links: N
 
   return (
     <>
-      <color attach="background" args={[isDark ? '#0a0a0f' : '#f0f4ff']} />
+      <color attach="background" args={[isDark ? '#181817' : '#fcfaf5']} />
 
       <ambientLight intensity={isDark ? 0.25 : 0.6} />
       <directionalLight position={[10, 20, 10]} intensity={isDark ? 0.9 : 1.3} />
-      <directionalLight position={[-10, 15, -10]} intensity={isDark ? 0.35 : 0.5} color={isDark ? '#6688cc' : '#aabbee'} />
+      <directionalLight position={[-10, 15, -10]} intensity={isDark ? 0.35 : 0.5} color={isDark ? '#8f8f88' : '#f4f1ea'} />
 
       <group ref={groupRef}>
         <NetworkEdges nodes={nodes} links={links} isDark={isDark} />
@@ -310,7 +310,7 @@ export default function ScaleFreeNetwork({}: SimulationComponentProps) {
       {/* 3D Network Graph */}
       <SimulationMain
         className="w-full rounded-lg overflow-hidden"
-        style={{ height: 500, background: isDark ? '#0a0a0f' : '#f0f4ff' }}
+        style={{ height: 500, background: isDark ? '#181817' : '#fcfaf5' }}
       >
         <Canvas
           camera={{ position: [cameraDistance * 0.6, cameraDistance * 0.4, cameraDistance * 0.8], fov: 50 }}

@@ -32,7 +32,7 @@ export function SuggestionBox({ variant = "default" }: SuggestionBoxProps) {
     }>
       <div className="flex items-center gap-2">
         <div
-          className="min-w-0 rounded-full border border-[var(--border-strong)] bg-[var(--surface-1)] transition-all duration-300 ease-in-out"
+          className="min-w-0 border border-[var(--border-strong)] bg-[var(--surface-1)] transition-all duration-300 ease-in-out"
           style={{ width: isOpen ? `min(${inline ? 320 : 340}px, calc(100vw - ${inline ? "6rem" : "5rem"}))` : "auto" }}
         >
           {!isOpen ? (
@@ -86,7 +86,7 @@ export function SuggestionBox({ variant = "default" }: SuggestionBoxProps) {
           <button
             onClick={handleSubmit}
             disabled={status === "sending"}
-            className={`shrink-0 rounded-full border border-[var(--border-strong)] bg-[var(--surface-1)]/30 ${inline ? "px-3 py-2 text-xs" : "px-4 py-2.5 text-sm"} text-[var(--text-muted)] shadow-lg backdrop-blur-lg transition-colors hover:text-[var(--text-strong)] disabled:cursor-not-allowed disabled:opacity-40`}
+            className={`shrink-0 border border-[var(--border-strong)] bg-[var(--surface-1)] ${inline ? "px-3 py-2 text-xs" : "px-4 py-2.5 text-sm"} text-[var(--text-muted)] transition-colors hover:text-[var(--text-strong)] disabled:cursor-not-allowed disabled:opacity-40`}
           >
             {status === "sending" ? "..." : "Submit"}
           </button>

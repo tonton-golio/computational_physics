@@ -8,7 +8,7 @@ Multiply the momentum equation by a test function and integrate by parts. The we
 
 Start with steady Stokes flow:
 $$
--\nabla \cdot \sigma + \nabla p = \mathbf{f}, \qquad \nabla \cdot \mathbf{v} = 0
+-\nabla\cdot(2\eta\dot{\varepsilon}(\mathbf v))+\nabla p=\mathbf f,\qquad \nabla\cdot\mathbf v=0.
 $$
 
 Multiply by a test function $\mathbf{w}$ (vanishes on Dirichlet boundaries), integrate over $\Omega$, and integrate by parts:
@@ -21,7 +21,7 @@ $$
 \int_\Omega q \, (\nabla \cdot \mathbf{v}) \, dV = 0
 $$
 
-Notice what happened: second derivatives got distributed between $\mathbf{v}$ and $\mathbf{w}$ via integration by parts. We no longer need $\mathbf{v}$ to be twice differentiable -- once is enough. This is the technical payoff: we can use simple $C^0$ piecewise-polynomial elements (triangles with linear or quadratic polynomials) instead of the painful $C^1$ elements the strong form would require.
+The weak form requires square-integrable first derivatives of velocity and test functions. Continuous piecewise polynomials meet this requirement even when their gradients jump across element boundaries.
 
 ## From Weak Form to Linear System
 
@@ -32,15 +32,15 @@ $$
 
 This is a **saddle-point system**: $\mathbf{K}$ handles viscosity, $\mathbf{G}$ enforces incompressibility, and the zero block means pressure has no self-coupling -- it's determined entirely through its interaction with velocity.
 
-Pick the wrong finite element spaces and your pressure goes haywire -- spurious oscillations everywhere. This is the **inf-sup condition** (LBB condition). It's not bureaucratic pedantry. It's the difference between a working simulation and numerical garbage.
+For an unstabilized mixed method, the discrete inf-sup condition controls spurious pressure modes. A common choice uses quadratic velocity and linear pressure on suitable triangular meshes.
 
 [[simulation fem-convergence]]
 
 ## Key results
 
-* The strong form demands pointwise perfection; the weak form demands the right average. For well-posed problems, they're equivalent, but the weak form is what computers can actually solve.
-* Integration by parts is the magic trick: it halves the smoothness required of the solution, enabling simple piecewise-polynomial elements.
-* The inf-sup condition is non-negotiable: wrong element pairs produce pressure oscillations that ruin your solution.
+* A sufficiently regular weak solution satisfies the strong equations.
+* Integration by parts moves one derivative onto the test function and exposes the boundary traction.
+* Stability depends on the pairing of velocity and pressure spaces.
 
 ## Questions
 
@@ -49,4 +49,4 @@ Pick the wrong finite element spaces and your pressure goes haywire -- spurious 
 
 ## Challenge
 
-**Challenge.** Apply what you have learned here to build a finite-element solver -- you will do exactly this in the next lesson on the Finite Element Method, where you derive the weak form of a 1D Poisson problem, assemble the stiffness matrix with hat functions, and compare numerical and exact solutions.
+Derive the weak form of the one-dimensional Poisson equation with homogeneous Dirichlet conditions. Assemble the stiffness matrix for linear hat functions on a uniform mesh.

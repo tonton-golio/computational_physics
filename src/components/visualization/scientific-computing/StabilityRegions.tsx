@@ -93,7 +93,7 @@ export default function StabilityRegions({}: SimulationComponentProps) {
   const [resolution, setResolution] = useState(200);
   const [zoom, setZoom] = useState(4.0);
   const [showEigenvalues, setShowEigenvalues] = useState(true);
-  const [stiffnessRatio, setStiffnessRatio] = useState(50);
+  const [stiffnessRatio, setStiffnessRatio] = useState(4);
 
   // Compute stability region heatmap
   const heatmapData = useMemo(() => {
@@ -109,7 +109,7 @@ export default function StabilityRegions({}: SimulationComponentProps) {
     const z: number[][] = [];
 
     if (showAll) {
-      // Overlay: value encodes which methods are stable (bit mask -> sum)
+      // Overlay: value encodes which methods are stable (count)
       for (let iy = 0; iy < n; iy++) {
         const row: number[] = [];
         for (let ix = 0; ix < n; ix++) {
@@ -118,7 +118,7 @@ export default function StabilityRegions({}: SimulationComponentProps) {
           let val = 0;
           for (let m = 0; m < METHODS.length; m++) {
             const amp = amplificationFactor(METHODS[m].key, re, im);
-            if (amp <= 1.0) val += (m + 1);
+            if (amp <= 1.0) val++;
           }
           row.push(val);
         }
@@ -156,12 +156,12 @@ export default function StabilityRegions({}: SimulationComponentProps) {
   const methodInfo = METHODS.find((m) => m.key === selectedMethod)!;
 
   return (
-    <SimulationPanel title="Stability Regions of Time-Stepping Methods" caption="The stability region is where |amplification factor| \u2264 1 in the complex h\u03BB plane. Explicit methods have bounded regions; implicit methods cover the left half-plane.">
+    <SimulationPanel title="Stability Regions of Time-Stepping Methods" caption="The stable region satisfies |R(hλ)| ≤ 1. Backward Euler and Crank–Nicolson are A-stable. Both include the entire left half-plane.">
       <SimulationSettings>
         <div>
           <SimulationLabel>Method</SimulationLabel>
           <SimulationToggle
-            options={METHODS.map((m) => ({ label: m.label.split(' ').pop()!, value: m.key }))}
+            options={METHODS.map((m) => ({ label: m.label, value: m.key }))}
             value={selectedMethod}
             onChange={(v) => { setSelectedMethod(v as MethodKey); setShowAll(false); }}
           />
@@ -171,7 +171,7 @@ export default function StabilityRegions({}: SimulationComponentProps) {
             variant="secondary"
             onClick={() => setShowAll(!showAll)}
           >
-            Show All
+            {showAll ? 'Single method' : 'Count stable methods'}
           </SimulationButton>
           <SimulationButton
             variant="secondary"
@@ -181,7 +181,7 @@ export default function StabilityRegions({}: SimulationComponentProps) {
           </SimulationButton>
           {showEigenvalues && (
             <span className="text-xs text-[var(--text-muted)]">
-              Stiff system: {'\u03BB'} = -1, -{stiffnessRatio}, -{stiffnessRatio / 4} &plusmn; {(stiffnessRatio / 3).toFixed(0)}i
+              Test system (h = 1): {'\u03BB'} = -1, -{stiffnessRatio}, -{stiffnessRatio / 4} &plusmn; {(stiffnessRatio / 3).toFixed(2)}i
             </span>
           )}
         </div>
@@ -231,27 +231,27 @@ export default function StabilityRegions({}: SimulationComponentProps) {
               z: heatmapData.z,
               x: heatmapData.xGrid,
               y: heatmapData.yGrid,
-              colorscale: showAll ? 'Portland' : 'RdBu',
+              colorscale: showAll ? 'Flare' : 'RdBu',
               showscale: true,
               reversescale: !showAll,
-              zmin: showAll ? 0 : 0,
-              zmax: showAll ? 10 : 2,
+              zmin: 0,
+              zmax: showAll ? METHODS.length : 2,
             },
           ]}
           layout={{
             title: {
               text: showAll
-                ? 'Stability Regions (all methods overlaid)'
+                ? 'Number of stable methods'
                 : `|g(h\u03BB)| for ${methodInfo.label} (blue = stable)`,
             },
             xaxis: { title: { text: 'Re(h\u03BB)' } },
-            yaxis: { title: { text: 'Im(h\u03BB)' } },
+            yaxis: { title: { text: 'Im(hλ)' }, scaleanchor: 'x' },
             margin: { t: 40, r: 60, b: 50, l: 60 },
             ...(showEigenvalues
               ? {
                   annotations: eigenvalueInfo.map((ev) => ({
-                    x: ev.re,
-                    y: ev.im,
+                    x: Math.round((ev.re - heatmapData.xGrid[0]) * (resolution - 1) / (2 * zoom)),
+                    y: Math.round((ev.im + zoom) * (resolution - 1) / (2 * zoom)),
                     text: '\u2716',
                     showarrow: false,
                     font: { size: 14, color: '#ffffff' },
@@ -266,8 +266,8 @@ export default function StabilityRegions({}: SimulationComponentProps) {
       <SimulationResults>
         <div className="text-xs text-[var(--text-muted)]">
           <strong>Key insight:</strong> For the selected stiffness ratio of {stiffnessRatio},
-          Forward Euler needs h &lt; {(2 / stiffnessRatio).toFixed(4)} to be stable,
-          while Backward Euler and Crank-Nicolson are stable for any h.
+          Forward Euler damps every mode for 0 &lt; h &lt; {(2 / stiffnessRatio).toFixed(4)} to be stable,
+          while Backward Euler and Crank-Nicolson are stable for any positive h here.
           RK4 has a larger but still bounded stability region.
         </div>
       </SimulationResults>

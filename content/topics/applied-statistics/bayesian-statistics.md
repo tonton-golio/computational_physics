@@ -33,13 +33,13 @@ $$
 P(D|\theta) = \binom{10}{7} \theta^7 (1-\theta)^3
 $$
 
-Posterior: $P(\theta|D) \propto \theta^7 (1-\theta)^3$. That's a Beta(8, 4) distribution. Its peak is at $\theta = 0.7$ -- same as the MLE. But you get *more*: the full shape tells you how uncertain you are. The 95% credible interval runs roughly from 0.40 to 0.93. Still wide -- 10 flips haven't pinned it down.
+The posterior is $\mathrm{Beta}(8,4)$ with mode $0.7$ and equal-tailed 95% credible interval $[0.390,0.891]$.
 
-**Flips 1-110**: 70 heads out of 110. The posterior tightens dramatically. Now the 95% credible interval is roughly 0.55 to 0.73. More data means more certainty.
+**After 110 flips**, 70 heads give $\mathrm{Beta}(71,41)$ and a 95% interval of $[0.543,0.720]$.
 
-**Flips 1-1000**: say 680 heads. The posterior is now razor-sharp, clustered tightly around 0.68. Whatever prior you started with barely matters anymore. This is the beautiful part: with enough data, reasonable people with different priors converge to the same conclusion. The data overwhelm the prior.
+**After 1,000 flips**, 680 heads give $\mathrm{Beta}(681,321)$ and a 95% interval of approximately $[0.650,0.708]$.
 
-> **Challenge.** Grab a coin. Write your prior for $P(\text{heads})$ before flipping. Flip 10 times. After each flip, mentally update. Notice your confidence growing or shifting. That's Bayesian updating -- your brain does this naturally.
+> **Challenge.** Repeat the calculation with a $\mathrm{Beta}(2,2)$ prior. How does the difference between the two posterior means change with sample size?
 
 [[simulation prior-influence]]
 

@@ -91,7 +91,7 @@ Look at both examples one more time. In neither case did we produce "the answer.
 
 This is the payoff of the entire course. [Regularization](./regularization) stabilized the inversion. The [Bayesian framework](./bayesian-inversion) gave it probabilistic meaning. [Iterative methods](./tikhonov) scaled it up. [Tomography](./linear-tomography) showed the complete linear workflow. And [Monte Carlo](./monte-carlo-methods) gave us the computational machinery to explore nonlinear posteriors.
 
-The answer to an inverse problem is never a single number. The answer is always a distribution. That distribution is where the science lives.
+A posterior distribution describes parameter uncertainty and trade-offs that a single fitted model can hide.
 
 ---
 

@@ -30,22 +30,22 @@ Each treatment appears once per block. The signal stays the same but the noise g
 
 [[simulation randomization-vs-blocking]]
 
-**When in doubt, block.** If the blocking variable turns out unimportant, you lose one degree of freedom per block -- almost nothing. If it matters and you didn't block, you may have run an entire experiment that can't answer your question.
+In an additive complete block design with $b$ blocks, block effects use $b-1$ degrees of freedom. Blocking improves precision when it explains enough variation to offset that cost.
 
 ## Power and Sample Size
 
 Before starting, answer the most practical question: *how many observations do I need?*
 
-Alex is designing a clinical trial. The drug should lower blood pressure by about 5 mmHg, and past studies show $\sigma \approx 12$ mmHg. How many patients per group?
+Consider two independent groups with equal variance. How many observations per group give 80% power to detect a difference of 5 units if $\sigma=12$?
 
-Four quantities form a connected system -- fix any three and the fourth is determined:
+For a two-sided test with equal group sizes, specify the following quantities.
 
-* **Effect size** ($\delta = 5$ mmHg): what you want to detect.
+* **Effect size** ($\delta = 5$ units): what you want to detect.
 * **Sample size** ($n$): what you want to find.
 * **Significance level** ($\alpha = 0.05$): your false-positive tolerance.
-* **Variability** ($\sigma = 12$ mmHg): the noise level.
+* **Variability** ($\sigma = 12$ units): the noise level.
 
-You need roughly **90 patients per group**. That's the number Alex takes to the funding agency. The reasoning: the effect is small compared to the noise ($d = 5/12 \approx 0.4$, a smallish effect size), so you need many patients to see it reliably above the scatter. Shrink the noise (better instruments, blocking) and you need fewer patients. Bigger effect? Fewer patients. No free lunch.
+The normal approximation gives $n\approx2(1.96+0.84)^2(12/5)^2=90.32$. Round up to **91 observations per group**. A calculation using the two-sample t distribution can require a slightly larger sample.
 
 **Cohen's conventions** for $d = \delta/\sigma$: small ($0.2$), medium ($0.5$), large ($0.8$). These are rough benchmarks -- always think about what's scientifically meaningful in your context.
 
@@ -55,8 +55,6 @@ You need roughly **90 patients per group**. That's the number Alex takes to the 
 * Use pilot studies (even 10-20 observations) to estimate $\sigma$.
 * **Pre-register** your analysis plan to avoid p-hacking -- trying many analyses and reporting only the significant ones.
 
-Think of it like a fishing trip. If you keep fishing until you catch something, you'll always catch something -- even in an empty lake. Pre-registration is saying beforehand: "I'm going to fish for exactly two hours in this specific spot." Now your catch means something.
-
 [[simulation interaction-surface]]
 
 ## Simpson's Paradox Revisited
@@ -65,13 +63,11 @@ We met Simpson's paradox in [hypothesis testing](./hypothesis-testing), but it's
 
 Randomization prevents this. If patients were randomly assigned, severity would be balanced, and the paradox couldn't arise. When you can't randomize (observational studies), you must identify and adjust for confounders -- which often means recognizing hierarchical structure. That's where [mixed models](./random-effects) come in.
 
-> **Challenge.** Explain why you need to decide sample size *before* running the experiment. Use the fishing-trip analogy: if you keep fishing until you catch something, you'll always catch something -- even in an empty lake. One minute.
-
 ## Key results
 
 * Blocking costs almost nothing if the variable is unimportant; failing to block when it matters can ruin an entire experiment.
-* Power, sample size, effect size, and significance are linked -- fix three, the fourth is determined. No free lunch.
-* Running until significance guarantees you'll find something, even in an empty lake. Pre-registration is the defense.
+* For a specified test and standardized effect, the desired power and significance level determine the required sample size.
+* Repeatedly testing at a fixed nominal level can inflate the false-positive rate. Plan interim analyses and adjust the stopping rule.
 * Simpson's paradox is a design problem: randomization prevents it by balancing confounders.
 
 ## Questions

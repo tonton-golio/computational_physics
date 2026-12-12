@@ -39,7 +39,7 @@ $$A^T(b-Ax)=0 \implies A^TAx = A^Tb$$
 
 $A^TA$ is a nice small square matrix. But here's the catch: $\text{COND}(A^TA) = \text{COND}(A)^2$.
 
-*QR is better because it never squares the condition number.* If $\text{COND}(A) \approx 10^8$, the normal equations square that to $10^{16}$, and **all sixteen digits of double precision disappear** — the answer is pure noise.
+For full column rank, $\kappa_2(A^TA)=\kappa_2(A)^2$. If $\kappa_2(A)\approx10^8$, forming the normal equations can lose all the meaningful digits in double precision. QR avoids forming this product.
 
 Why does multiplying by $Q^T$ not mess up the condition number, but multiplying by $A^T$ does? Because $Q$ is orthogonal — it's a pure rotation that doesn't stretch anything. Multiplying by $Q^T$ is like turning your head to look at the problem from a different angle. Multiplying by $A^T$ is like squishing the problem through a funnel.
 
@@ -47,65 +47,50 @@ Why does multiplying by $Q^T$ not mess up the condition number, but multiplying 
 
 **Goal:** Construct the effect of $Q^T$ such that $Q^T A = R$, where $R$ has zeros below the diagonal.
 
-### The Householder reflection: bouncing light off a mirror
+### Householder reflection
 
-Here's the beautiful part. Imagine you're holding a flashlight (that's your column vector $a$) and you want all the light pointing along the first axis $e_1$. **Place a mirror at exactly the right angle and bounce the light off it.** That's what a Householder reflection does — zeros out everything below the diagonal in one bounce.
+A Householder reflection maps the active column $a$ to a multiple of the first coordinate vector. It preserves lengths and inner products.
 
 **Building blocks:** We need _unitary_ operations that don't change vector lengths: rotations, reflections.
 
 **The construction:**
-1. **Set up the mirror.** Reflect column $a$ onto $\alpha e_1$, where $\alpha = -\text{sign}(a_1)\|a\|$ for numerical stability.
+1. **Set up the mirror.** Reflect column $a$ onto $\alpha e_1$, where $\alpha = -\operatorname{copysign}(1,a_1)\|a\|$ for numerical stability.
 2. **Bounce the light.** $Ha = a - 2P_v a$, where $H = I - 2P_v$
 3. **Find the mirror's orientation.** The projection operator is $P_v = \frac{vv^T}{v^Tv}$, and $v \propto a - \alpha e_1$.
 
-Why not use Givens rotations instead? You can! But Householder zeros out an entire column in one shot (one mirror bounce), while Givens zeros out one entry at a time. Householder is the sledgehammer; Givens is the scalpel.
+A Householder reflection eliminates a column below the diagonal in one operation. A Givens rotation eliminates one entry at a time.
 
 ## Code
 
-Watch this little magician at work:
+For a real matrix with full column rank and a vector right-hand side, apply each reflection to both the matrix and the data. The trailing entries of the transformed data give the residual norm.
 
 ```python
-def HouseholderQR(A, b):
-	m, n = A.shape
-	R = A.astype(float)
-	b_tilde = b.astype(float)
-	for k in range(n):
-		a = R[k:m, k]
-		if (np.dot(a[1:], a[1:]) == 0):
-			continue                        # already zeroed out, skip
-		v = reflection_vector(a)            # find the mirror orientation
-		reflect_columns(v, R[k:m, k:n])    # bounce the matrix off the mirror
-		reflect_columns(v, b_tilde[k:m])   # bounce b too
-	return R, b_tilde
+import numpy as np
 
-def reflect_columns(v, A):
-	"""Apply Householder reflection in-place — like a mirror reflection, zap!"""
-	S = -2 * np.dot(v, A) / np.dot(v, v)
-	A += v[:, np.newaxis] * S[np.newaxis, :]
-```
+def householder_qr(A, b):
+    R = np.array(A, dtype=float, copy=True)
+    y = np.array(b, dtype=float, copy=True)
+    for k in range(R.shape[1]):
+        v = R[k:, k].copy()
+        if not np.any(v[1:]):
+            continue
+        v[0] += np.copysign(np.linalg.norm(v), v[0])
+        v /= np.linalg.norm(v)
+        block = R[k:, k:]
+        block -= 2 * np.outer(v, v @ block)
+        y[k:] -= 2 * v * (v @ y[k:])
+    return R, y
 
-## least_squares
-
-```python
 def least_squares(A, b):
-    """
-    Solve min ||Ax - b||_2 using QR factorization.
-    Project b onto the column space of A without squaring the condition number.
-    """
-    Q, R = householder_QR_slow(A)
-    v = Q.T @ b                        # rotate b into Q's frame
-    size = np.shape(A)[1]
-    R_cropped = R[:size, :size]         # keep the upper triangular part
-    v_cropped = v[:size]                # keep the part in the column space
-    x = backward_substitute(R_cropped, v_cropped)  # unwrap the present
-
-    # The residual: entries of Q^T b below the first 'size' rows
-    # are the component of b orthogonal to Im(A) — the part we can't fix
-    residual = np.linalg.norm(v[size:])
-    return x, residual
+    R, y = householder_qr(A, b)
+    n = R.shape[1]
+    x = np.empty(n)
+    for i in reversed(range(n)):
+        x[i] = (y[i] - R[i, i+1:n] @ x[i+1:]) / R[i, i]
+    return x, np.linalg.norm(y[n:])
 ```
 
-> **Challenge.** Generate 20 noisy data points from $y = 2x + 3 + \text{noise}$. Fit a line using your `least_squares` function and compare with `np.polyfit`. Plot both. They should agree — but now you understand what's happening under the hood.
+> **Challenge.** Generate 20 noisy data points from $y = 2x + 3 + \text{noise}$. Compare the coefficients and residual norm from your solver with those from NumPy.
 
 ---
 
@@ -117,4 +102,4 @@ def least_squares(A, b):
 
 ## Challenge
 
-Fit a degree-10 polynomial to 12 evenly spaced data points from $\sin(x)$ on $[0, \pi]$ using normal equations vs Householder QR. Watch the condition number explode in one case and stay tame in the other. Then repeat with Chebyshev nodes and see what changes.
+Fit a degree-10 polynomial to 12 evenly spaced samples of $\sin x$ on $[0,\pi]$. Compare residuals from the normal equations and Householder QR. Compute the condition numbers of $A$ and $A^TA$, then repeat with Chebyshev nodes.

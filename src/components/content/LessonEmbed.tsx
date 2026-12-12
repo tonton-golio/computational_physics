@@ -20,12 +20,14 @@ function SimulationError({ id, type }: { id: string; type: string }) {
 
 // Reusable figure wrapper with lightbox expand support
 function FigureBlock({
+  number,
   src,
   alt,
   caption,
   isVideo,
   children,
 }: {
+  number?: string;
   src: string;
   alt: string;
   caption: string;
@@ -36,21 +38,21 @@ function FigureBlock({
 
   return (
     <>
-      <div className="group relative w-full rounded-xl border border-[var(--border-strong)] bg-[var(--surface-2)] p-4">
+      <figure className="static-plate relative">
         <div
           className={isVideo ? undefined : "cursor-zoom-in"}
           onClick={isVideo ? undefined : () => setLightboxOpen(true)}
         >
           {children}
         </div>
-        <div className="mt-2 text-xs text-[var(--text-soft)]">{caption}</div>
+
 
         {!isVideo && (
           <button
             type="button"
             onClick={() => setLightboxOpen(true)}
             aria-label="View full size"
-            className="absolute top-6 right-6 flex h-8 w-8 items-center justify-center rounded-md bg-[var(--surface-2)]/70 backdrop-blur-sm border border-[var(--border-strong)] text-[var(--text-soft)] hover:text-[var(--text-strong)] hover:bg-[var(--surface-3)]/80 transition-all opacity-0 group-hover:opacity-100 focus-visible:opacity-100 cursor-pointer"
+            className="absolute top-6 right-6 flex h-8 w-8 items-center justify-center rounded-md bg-[var(--surface-2)] border border-[var(--border-strong)] text-[var(--text-soft)] hover:text-[var(--text-strong)] hover:bg-[var(--surface-3)]/80 transition-all cursor-pointer"
           >
             <svg
               width="16"
@@ -69,7 +71,10 @@ function FigureBlock({
             </svg>
           </button>
         )}
-      </div>
+        <figcaption className="sim-caption">
+          <span className="plate-label">Fig. {number}</span>{caption}
+        </figcaption>
+      </figure>
 
       {lightboxOpen && (
         <FigureLightbox
@@ -85,16 +90,16 @@ function FigureBlock({
 }
 
 // Render simulation based on type and id
-export function LessonEmbed({ type, id }: { type: string; id: string }): React.ReactNode {
+export function LessonEmbed({ type, id, number }: { type: string; id: string; number?: string }): React.ReactNode {
   if (type === "simulation") {
-    return <SimulationHost id={id} />;
+    return <SimulationHost id={id} number={number} />;
   }
 
   if (type === "figure") {
     const knownFigure = FIGURE_DEFS[id];
     if (knownFigure) {
       return (
-        <FigureBlock src={knownFigure.src} alt={knownFigure.caption} caption={knownFigure.caption}>
+        <FigureBlock number={number} src={knownFigure.src} alt={knownFigure.caption} caption={knownFigure.caption}>
           <Image
             src={knownFigure.src}
             alt={knownFigure.caption}
@@ -113,7 +118,7 @@ export function LessonEmbed({ type, id }: { type: string; id: string }): React.R
 
     if (isVideo) {
       return (
-        <FigureBlock src={src} alt={`Figure ${id}`} caption={`Figure: ${id}`} isVideo>
+        <FigureBlock number={number} src={src} alt={`Figure ${id}`} caption={`Figure: ${id}`} isVideo>
           <video controls className="w-full rounded" src={src}>
             Your browser does not support embedded video.
           </video>
@@ -122,7 +127,7 @@ export function LessonEmbed({ type, id }: { type: string; id: string }): React.R
     }
 
     return (
-      <FigureBlock src={src} alt={`Figure ${id}`} caption={`Figure: ${id}`}>
+      <FigureBlock number={number} src={src} alt={`Figure ${id}`} caption={`Figure: ${id}`}>
         <Image
           src={src}
           alt={`Figure ${id}`}

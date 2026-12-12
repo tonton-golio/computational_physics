@@ -1,8 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { resolveTopicRoute, topicHref, TOPIC_ROUTES } from "./topic-navigation";
+import { chapterNumber, resolveTopicRoute, topicHref, TOPIC_ROUTES } from "./topic-navigation";
 
 describe("topic-navigation", () => {
   describe("TOPIC_ROUTES", () => {
+    it("assigns each route a distinct chapter in contents order", () => {
+      const numbers = TOPIC_ROUTES.map(({ topicId }) => chapterNumber(topicId));
+      expect(numbers.sort((a, b) => a - b)).toEqual(TOPIC_ROUTES.map((_, i) => i + 1));
+    });
+
     it("contains all 10 topics", () => {
       expect(TOPIC_ROUTES).toHaveLength(10);
     });

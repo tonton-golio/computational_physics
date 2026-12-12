@@ -96,17 +96,17 @@ CLASS MultilayerPerceptron:
 
 How do we tell the network it messed up? We need a single number that measures how wrong the predictions are. That number is the **loss function**.
 
-**Cross-entropy loss** is the standard for classification. The intuition is beautiful: if the model is 99% confident in the right answer, the loss is tiny ($-\log 0.99 \approx 0.01$). If it's only 1% confident, the loss is enormous ($-\log 0.01 \approx 4.6$). Cross-entropy *punishes confident wrong answers severely*:
+For one-hot labels, **cross-entropy loss** is $-\log p_y$, where $p_y$ is the probability assigned to the true class. Probabilities of 0.99 and 0.01 give losses of about 0.010 and 4.605 nats.
 
 $$
 \mathcal{L}_{\text{CE}} = -\sum_{c=1}^{C} y_c \log \hat{p}_c.
 $$
 
-**Mean squared error** is used for regression. It's not ideal for classification because its gradients become very small when the prediction is confident but wrong -- exactly when you need the strongest learning signal.
+**Mean squared error** is common in regression. Applied to sigmoid probabilities, its gradient with respect to the logit contains an extra factor $p(1-p)$ compared with binary cross-entropy, which slows correction of confident errors.
 
 ## Backpropagation
 
-Here's the trick that made everything possible. Imagine the error is a hot potato passed backward through a chain of friends. Each friend only needs to know how much to adjust their own throw. That's **backpropagation** -- the chain rule applied systematically through the computational graph.
+**Backpropagation** applies the chain rule in reverse through the computational graph.
 
 For a single weight $w_{jk}^{(l)}$ in layer $l$:
 
@@ -120,7 +120,7 @@ $$
 \delta_j^{(l)} = \sigma'(a_j^{(l)}) \sum_i w_{ij}^{(l+1)} \delta_i^{(l+1)}.
 $$
 
-Why is this such a big deal? Without backprop, training a million-parameter network would require roughly a million separate forward passes per update -- just to estimate each gradient by wiggling one weight at a time. Backprop does the same job with **one** forward pass and **one** backward pass. It's the difference between "possible in theory" and "runs on my laptop tonight."
+One-sided finite differences require a baseline evaluation and one additional forward pass per parameter. Reverse-mode differentiation computes the gradient of a scalar loss in one forward and one backward pass.
 
 ## The full training loop
 
@@ -145,5 +145,5 @@ Training iterates over the dataset in **epochs**, processing **mini-batches** at
 ## Key results
 
 * Without nonlinearity, a million-layer network is still just a straight line -- activations are what make depth matter.
-* Backprop is the chain rule applied cleverly: one backward pass computes every gradient simultaneously.
+* Backpropagation reuses intermediate derivatives across all parameters.
 * The universal approximation theorem promises width is enough, but depth is what makes fitting *efficient*.

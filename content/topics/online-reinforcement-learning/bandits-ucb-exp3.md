@@ -4,11 +4,7 @@ Select one of $K$ actions in each of $T$ rounds. Only the chosen reward is obser
 
 ## UCB1: optimism in the face of uncertainty
 
-Suppose you just moved to a new city and you're hunting for the best restaurant. You've tried the Thai place ten times -- solid 4.5 stars. The Italian place, decent at 3.8. But the sushi place? You went once, it was okay -- 3.5 on that one visit.
-
-Should you go back to Thai? Maybe. But you've been there ten times, so you know what to expect. The sushi place, you've visited once. Maybe that was a bad night. Maybe sushi is actually a 4.8 if you gave it another shot. You don't know because you haven't given it enough chances.
-
-UCB1 handles this with a beautiful principle: **be optimistic about what you don't know**. For each arm $a$, compute an upper confidence bound -- your best estimate plus a bonus for uncertainty:
+Assume each arm produces independent, identically distributed rewards in $[0,1]$. Pull each arm once. Then select the arm with the largest upper confidence index.
 
 $$
 a_t \in \arg\max_a \left[\widehat{\mu}_a(t) + \sqrt{\frac{2\log t}{n_a(t)}}\right].
@@ -16,35 +12,25 @@ $$
 
 Here $\widehat{\mu}_a(t)$ is arm $a$'s empirical mean reward, and $n_a(t)$ is how many times you've pulled it. The square root term is the "optimism bonus" -- big when $n_a(t)$ is small (you haven't tried this arm much) and shrinking as you pull more and get better estimates.
 
-So UCB1 is like the restaurant reviewer who keeps going back to favorites but *also* keeps trying underexplored places, just in case there's a hidden gem. Over time, the bonuses shrink and you naturally settle on the best arm.
-
 The regret depends on the gaps between arms. If arm $a$ has suboptimality gap $\Delta_a$ (how much worse it is than the best), then
 
 $$
-R_T = O\!\left(\sum_{a:\Delta_a>0}\frac{\log T}{\Delta_a}\right).
+\mathbb E[R_T] = O\!\left(\sum_{a:\Delta_a>0}\frac{\log T}{\Delta_a}\right).
 $$
 
-Arms that are almost as good as the best get pulled more before you can distinguish them. Arms that are clearly worse get eliminated fast. The gap-free version gives $O(\sqrt{KT\log T})$.
+UCB1 typically samples arms with small gaps more often. A gap-independent bound on expected regret is $O(\sqrt{KT\log T})$.
 
 ## EXP3: when the world is adversarial
 
-UCB1 assumes rewards come from fixed distributions. But what if the adversary rewrites the payout tables every night? UCB1 falls apart. You need EXP3.
+EXP3 samples from a mixture of normalized arm weights and uniform exploration. Given a loss vector fixed before sampling arm $A_t$ from $p_t$, the estimate $\mathbf 1\{A_t=i\}\ell_t(A_t)/p_t(i)$ has expectation $\ell_t(i)$. Small sampling probabilities increase the variance.
 
-EXP3 is Hedge's cousin, adapted for bandits. It's like betting on horses, but you only ever see the result of the horse you actually bet on -- so you have to guess how the others would've done.
-
-You maintain weights $w_t(i)$ on each arm, just like Hedge. You build a sampling distribution mixing exploration (trying everything) with exploitation (favoring high-weight arms). Then you pull an arm, observe the loss, and here's the clever part -- you construct an **importance-weighted loss estimate**.
-
-You only saw one arm's loss, but you pretend you can estimate every arm's loss. For the arm you pulled, you take the observed loss and divide by how likely you were to pull it. If you measured a kid you were very likely to pick, the correction is small. If you measured one you almost never pick, the correction is large -- that one measurement carries a lot of weight.
-
-This importance-weighted estimate is unbiased -- on average it gets the right answer -- but it has high variance. The exploration mixing controls that variance by ensuring every arm gets pulled with at least some minimum probability.
-
-The regret of EXP3:
+Multiply each arm’s weight by the exponential of its estimated loss times $-\eta$. With suitable parameters and losses in $[0,1]$ fixed in advance, the expected regret satisfies
 
 $$
-R_T = O(\sqrt{KT\log K}).
+\mathbb E[R_T] = O(\sqrt{KT\log K}).
 $$
 
-The lower bound for adversarial bandits is $\Omega(\sqrt{KT})$, so EXP3 is near-optimal, off by just a $\sqrt{\log K}$ factor. Beautifully tight.
+For $2\le K\le T$, the minimax lower bound is $\Omega(\sqrt{KT})$. EXP3 is within a factor of order $\sqrt{\log K}$.
 
 [[simulation multi-armed-bandit]]
 [[simulation bandit-regret-comparison]]

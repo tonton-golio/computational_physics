@@ -2,7 +2,7 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import type { SimulationComponent } from "@/shared/types/simulation";
-import { prefetchSimulationDefinition, resolveSimulationDefinition } from "./simulation-manifest";
+import { plateNumber, prefetchSimulationDefinition, resolveSimulationDefinition } from "./simulation-manifest";
 import { useFullscreen } from "@/lib/use-fullscreen";
 import { FullscreenButton } from "@/components/ui/fullscreen-button";
 import { SimulationFullscreenProvider } from "@/lib/simulation-fullscreen-context";
@@ -65,13 +65,6 @@ function SimulationLoading() {
       <div className="flex h-full w-full items-center justify-center">
         <div className="font-mono text-sm text-[var(--text-soft)] animate-pulse">Loading simulation…</div>
       </div>
-      <div
-        className="pointer-events-none absolute inset-0 -translate-x-full animate-[shimmer_1.8s_ease-in-out_infinite]"
-        style={{
-          background:
-            "linear-gradient(90deg, transparent 0%, var(--surface-3) 50%, transparent 100%)",
-        }}
-      />
     </div>
   );
 }
@@ -99,7 +92,7 @@ class SimulationErrorBoundary extends React.Component<
   }
 }
 
-export function SimulationHost({ id, variant }: { id: string; variant?: "embedded" }) {
+export function SimulationHost({ id, variant, number }: { id: string; variant?: "embedded"; number?: string }) {
   const [Simulation, setSimulation] = useState<SimulationComponent | null>(null);
   const [Graph, setGraph] = useState<GraphComponent | null>(null);
   const [isVisible, setIsVisible] = useState(false);
@@ -313,6 +306,8 @@ export function SimulationHost({ id, variant }: { id: string; variant?: "embedde
   return (
     <div
       ref={containerRef}
+      role="figure"
+      aria-label={simulationTitle(id)}
       data-simulation={id}
       className={(isFallback ? "sim-fake-fullscreen " : "") + (
         useFullscreenLayout
@@ -334,6 +329,7 @@ export function SimulationHost({ id, variant }: { id: string; variant?: "embedde
       {/* Inline caption (normal mode only) */}
       {!useFullscreenLayout && SIMULATION_DESCRIPTIONS[id] && (
         <div className="sim-caption">
+          <span className="plate-label">{number ? `Fig. ${number}` : `Plate ${plateNumber(id)}`}</span>
           {SIMULATION_DESCRIPTIONS[id]}
         </div>
       )}

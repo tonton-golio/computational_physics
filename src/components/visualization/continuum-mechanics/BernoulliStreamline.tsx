@@ -93,7 +93,7 @@ export default function BernoulliStreamline({}: SimulationComponentProps) {
   ], [areaData]);
 
   return (
-    <SimulationPanel title="Bernoulli's Equation in a Converging-Diverging Channel" caption="Continuity requires A\u00b7v = const along a streamtube. Where the channel narrows, velocity increases and pressure drops (Bernoulli). Adjust the constriction ratio and inlet velocity.">
+    <SimulationPanel title="Bernoulli's Equation in a Converging-Diverging Channel" caption="For steady incompressible flow, Av is constant along the tube. With negligible losses, pressure falls where speed increases.">
       <SimulationConfig>
         <div>
           <SimulationLabel>

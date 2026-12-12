@@ -82,9 +82,9 @@ export default function ProteomeAllocation({}: SimulationComponentProps) {
   // SVG pie chart data
   const pieData = useMemo(() => {
     const fractions = [
-      { label: '\u03C6_R', value: phiRClamped, color: '#3b82f6' },
-      { label: '\u03C6_P', value: phiP, color: '#22c55e' },
-      { label: '\u03C6_Q', value: phiQ, color: '#9ca3af' },
+      { label: 'φ_R', value: phiRClamped, color: '#3b82f6' },
+      { label: 'φ_P', value: phiP, color: '#22c55e' },
+      { label: 'φ_Q', value: phiQ, color: '#9ca3af' },
     ];
     const cx = 100;
     const cy = 100;
@@ -125,7 +125,7 @@ export default function ProteomeAllocation({}: SimulationComponentProps) {
       <SimulationConfig>
         <div>
           <SimulationLabel>
-            Ribosome fraction \u03C6_R: {phiRClamped.toFixed(2)}
+            Ribosome fraction φ_R: {phiRClamped.toFixed(2)}
           </SimulationLabel>
           <Slider
             value={[phiRClamped]}
@@ -137,7 +137,7 @@ export default function ProteomeAllocation({}: SimulationComponentProps) {
         </div>
         <div>
           <SimulationLabel>
-            Housekeeping fraction \u03C6_Q: {phiQ.toFixed(2)}
+            Housekeeping fraction φ_Q: {phiQ.toFixed(2)}
           </SimulationLabel>
           <Slider
             value={[phiQ]}
@@ -153,7 +153,7 @@ export default function ProteomeAllocation({}: SimulationComponentProps) {
         </div>
         <div>
           <SimulationLabel>
-            Nutrient quality \u03BD: {nu.toFixed(1)}
+            Nutrient quality ν: {nu.toFixed(1)}
           </SimulationLabel>
           <Slider
             value={[nu]}
@@ -231,17 +231,17 @@ export default function ProteomeAllocation({}: SimulationComponentProps) {
               {
                 x: xVals, y: yRibosome, type: 'scatter', mode: 'lines',
                 line: { color: '#3b82f6', width: 1.5, dash: 'dash' },
-                name: 'k\u00B7\u03C6_R (ribosome)',
+                name: 'k·φ_R (ribosome)',
               },
               {
                 x: xVals, y: yNutrient, type: 'scatter', mode: 'lines',
                 line: { color: '#22c55e', width: 1.5, dash: 'dash' },
-                name: '\u03BD\u00B7\u03C6_P (nutrient)',
+                name: 'ν·φ_P (nutrient)',
               },
               {
                 x: xVals, y: yVals, type: 'scatter', mode: 'lines',
                 line: { color: '#f59e0b', width: 2.5 },
-                name: '\u03BB = min(k\u03C6_R, \u03BD\u03C6_P)',
+                name: 'λ = min(kφ_R, νφ_P)',
               },
               // Current operating point
               {
@@ -258,13 +258,13 @@ export default function ProteomeAllocation({}: SimulationComponentProps) {
             ] as any}
             layout={{
               margin: { t: 40, b: 55, l: 55, r: 20 },
-              title: { text: '\u03BB vs \u03C6_R', font: { size: 14 } },
+              title: { text: 'λ vs φ_R', font: { size: 14 } },
               xaxis: {
-                title: { text: '\u03C6_R (ribosome fraction)' },
+                title: { text: 'φ_R (ribosome fraction)' },
                 range: [0, 1 - phiQ],
               },
               yaxis: {
-                title: { text: 'Growth rate \u03BB' },
+                title: { text: 'Growth rate λ' },
                 range: [0, Math.max(k * (1 - phiQ), nu * (1 - phiQ)) * 1.05],
               },
               showlegend: true,
@@ -279,23 +279,23 @@ export default function ProteomeAllocation({}: SimulationComponentProps) {
       {/* Constraint display */}
       <div className="flex flex-wrap gap-4 text-sm font-mono">
         <span className="text-[var(--text-muted)]">
-          \u03C6_R = <span className="text-[#3b82f6] font-semibold">{phiRClamped.toFixed(2)}</span>
+          φ_R = <span className="text-[#3b82f6] font-semibold">{phiRClamped.toFixed(2)}</span>
         </span>
         <span className="text-[var(--text-muted)]">
-          \u03C6_P = 1 &minus; \u03C6_Q &minus; \u03C6_R = <span className="text-[#22c55e] font-semibold">{phiP.toFixed(2)}</span>
+          φ_P = 1 &minus; φ_Q &minus; φ_R = <span className="text-[#22c55e] font-semibold">{phiP.toFixed(2)}</span>
         </span>
         <span className="text-[var(--text-muted)]">
-          \u03C6_Q = <span className="font-semibold" style={{ color: '#9ca3af' }}>{phiQ.toFixed(2)}</span>
+          φ_Q = <span className="font-semibold" style={{ color: '#9ca3af' }}>{phiQ.toFixed(2)}</span>
         </span>
       </div>
       {/* Growth rate indicator */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-2 text-sm">
         <div className="bg-[var(--surface-1)] border border-[var(--border-strong)] rounded p-3">
-          <div className="text-[var(--text-soft)]">Growth rate \u03BB</div>
+          <div className="text-[var(--text-soft)]">Growth rate λ</div>
           <div className="text-[var(--text-strong)] font-mono text-lg">{lambda.toFixed(3)}</div>
         </div>
         <div className="bg-[var(--surface-1)] border border-[var(--border-strong)] rounded p-3">
-          <div className="text-[var(--text-soft)]">Optimal \u03BB*</div>
+          <div className="text-[var(--text-soft)]">Optimal λ*</div>
           <div className="text-[var(--text-strong)] font-mono text-lg">{lambdaOpt.toFixed(3)}</div>
         </div>
         <div className="bg-[var(--surface-1)] border border-[var(--border-strong)] rounded p-3">
@@ -305,7 +305,7 @@ export default function ProteomeAllocation({}: SimulationComponentProps) {
           </div>
         </div>
         <div className="bg-[var(--surface-1)] border border-[var(--border-strong)] rounded p-3">
-          <div className="text-[var(--text-soft)]">Optimal \u03C6_R*</div>
+          <div className="text-[var(--text-soft)]">Optimal φ_R*</div>
           <div className="text-[var(--text-strong)] font-mono text-lg">{phiROpt.toFixed(3)}</div>
         </div>
       </div>
@@ -317,9 +317,9 @@ export default function ProteomeAllocation({}: SimulationComponentProps) {
           against metabolic enzymes (which supply nutrients). More ribosomes means faster
           translation, but the cell also needs enough metabolic enzymes to keep the
           ribosomes fed. The growth rate is limited by whichever capacity is smaller:
-          ribosome translation (<strong className="text-[var(--text-muted)]">k &middot; \u03C6_R</strong>)
-          or nutrient influx (<strong className="text-[var(--text-muted)]">\u03BD &middot; \u03C6_P</strong>).
-          The optimum occurs where both are equal, at \u03C6_R* = \u03BD(1&minus;\u03C6_Q)/(k+\u03BD).
+          ribosome translation (<strong className="text-[var(--text-muted)]">k &middot; φ_R</strong>)
+          or nutrient influx (<strong className="text-[var(--text-muted)]">ν &middot; φ_P</strong>).
+          The optimum occurs where both are equal, at φ_R* = ν(1&minus;φ_Q)/(k+ν).
         </p>
       </div>
     </SimulationPanel>

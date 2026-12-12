@@ -6,8 +6,8 @@ Spatial discretization gives an [ODE system](./initial-value-problems). For time
 
 * PDEs come in three flavors — elliptic (equilibrium), parabolic (diffusion), hyperbolic (waves) — and each demands a different numerical strategy.
 * The CFL condition is not a numerical artifact but a physical constraint: the scheme must keep up with information propagating through the domain.
-* Consistency plus stability equals convergence — the Lax equivalence theorem reduces "is my answer right?" to "is my scheme stable?"
-* Spectral methods are exponentially accurate for smooth problems because they use a global basis (Fourier modes), while finite differences accumulate polynomial errors from local Taylor truncations.
+* For a consistent linear finite difference approximation to a well-posed linear initial-value problem, stability and convergence are equivalent.
+* Fourier spectral differentiation can converge exponentially for analytic periodic data.
 
 ## Classification
 
@@ -47,7 +47,7 @@ $$
 u_i^{n+1} = u_i^n + r(u_{i+1}^n - 2u_i^n + u_{i-1}^n), \qquad r = \alpha \Delta t / \Delta x^2.
 $$
 
-**Conditionally stable**: blows up unless $r \leq 1/2$. Make the time step too big and the solution explodes — a direct echo of the truncation-rounding tradeoff from [bounding errors](./bounding-errors).
+The one-dimensional FTCS scheme is stable for $0\le r\le1/2$. On a square two-dimensional mesh with equal spacings the upper limit is $1/4$.
 
 **Backward Euler** (implicit): unconditionally stable, but requires solving a tridiagonal system each step.
 
@@ -85,7 +85,7 @@ $$\frac{\partial u}{\partial x} \longleftrightarrow ik\hat{u}_k$$
 
 *Transform, multiply by $ik$, transform back. The [FFT](./fft) makes this $O(N\log N)$.*
 
-Spectral methods achieve **exponential convergence** for smooth solutions, far outperforming finite differences. For non-periodic domains, Chebyshev spectral methods use Chebyshev polynomials with grid clustering near boundaries.
+Fourier coefficients of analytic periodic functions decay exponentially. Finite smoothness or jumps can slow convergence. Chebyshev methods are an option on nonperiodic intervals.
 
 [[simulation reaction-diffusion]]
 
@@ -93,15 +93,13 @@ Spectral methods achieve **exponential convergence** for smooth solutions, far o
 
 ## Stability and Convergence
 
-Here's a beautiful theorem: if your scheme is consistent and stable, you're guaranteed to get the right answer. If you follow the recipe (consistency) and don't burn the house down (stability), dinner will taste right (convergence).
+The **Lax equivalence theorem** applies to a consistent linear finite difference scheme for a well-posed linear initial-value problem. Under these assumptions stability is equivalent to convergence.
 
-The **Lax equivalence theorem**: for a consistent finite difference scheme on a well-posed **linear** PDE, stability is equivalent to convergence. You only need to verify stability.
-
-**Important caveat:** Lax's theorem is a luxury of linearity. Nonlinear PDEs (Navier-Stokes, reaction-diffusion with nonlinear sources) can develop shocks and blow-up where additional conditions are needed.
+Nonlinear conservation laws need additional analysis. For example, an entropy condition selects the physical solution after a shock forms.
 
 **Von Neumann analysis**: substitute a Fourier mode $u_j^n = g^n e^{ij\theta}$ and require $|g| \leq 1$ for all wave numbers. The standard tool for CFL-type restrictions.
 
-> **Challenge.** Implement FTCS for the 1D heat equation with $u(x,0) = \sin(\pi x)$ on $[0,1]$. Run with $r = 0.4$ (stable) and $r = 0.6$ (unstable). Watch the stable one smoothly decay while the unstable one explodes. The CFL condition $r \leq 0.5$ is the thin line between success and chaos.
+> **Challenge.** Set $u(x,0)=\sin(\pi x)$ on $[0,1]$ with zero boundary values. Add a small alternating perturbation to the interior grid values. Compare its evolution at $r=0.4$ and $r=0.6$. Why might the instability take longer to appear without the perturbation?
 
 ## Summary
 
@@ -112,12 +110,6 @@ The **Lax equivalence theorem**: for a consistent finite difference scheme on a 
 | Elliptic | Laplace equation | N/A (no time) | Direct solve or SOR |
 
 ---
-
-## Wrapping Up
-
-Every tool in this course was built for this moment. Error analysis taught you to distrust your computer just enough to use it wisely. LU decomposition and least squares gave you the machinery for the large linear systems that arise when you discretize a PDE. Eigenvalue analysis determines stability. The FFT powers spectral methods. ODE integrators time-march parabolic and hyperbolic PDEs.
-
-PDEs are the language in which physics writes its deepest laws: heat, sound, light, quantum wavefunctions, fluid flow, electromagnetic fields. The numerical methods here are not approximations to that language — they are the tools that let you speak it on a finite machine. You now have everything you need to simulate the physical world at whatever resolution your computer can sustain. The rest is physics, imagination, and compute time.
 
 ## Questions
 

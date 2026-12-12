@@ -233,17 +233,17 @@ function Scene({ result, isDark }: { result: ProjectionResult; isDark: boolean }
       </Html>
 
       {/* Column vectors */}
-      <Arrow3D from={origin} to={a1Tip} color="#8b5cf6" label="a\u2081" />
-      <Arrow3D from={origin} to={a2Tip} color="#ec4899" label="a\u2082" />
+      <Arrow3D from={origin} to={a1Tip} color="#8b5cf6" label="a₁" />
+      <Arrow3D from={origin} to={a2Tip} color="#ec4899" label="a₂" />
 
       {/* Data vector b */}
       <Arrow3D from={origin} to={bVec} color="#ef4444" label="b" lineWidth={3} />
 
       {/* Projection b_hat */}
-      <Arrow3D from={origin} to={bHatVec} color="#10b981" label="b\u0302 = Ax\u0302" lineWidth={3} />
+      <Arrow3D from={origin} to={bHatVec} color="#10b981" label="b̂ = Ax̂" lineWidth={3} />
 
       {/* Residual (dashed) */}
-      <Arrow3D from={bHatVec} to={bVec} color="#f59e0b" label="r = b \u2212 Ax\u0302" lineWidth={2} dashed />
+      <Arrow3D from={bHatVec} to={bVec} color="#f59e0b" label="r = b − Ax̂" lineWidth={2} dashed />
 
       {/* Right-angle mark */}
       {rightAngle && <Line points={rightAngle} color="#f59e0b" lineWidth={1.5} />}
@@ -313,7 +313,7 @@ export default function GeometricProjection({}: SimulationComponentProps) {
   }, [theta, bAngle]);
 
   return (
-    <SimulationPanel title="Least Squares as Geometric Projection" caption="The least-squares solution projects b onto the column space of A. The residual r = b \u2212 Ax\u0302 is perpendicular to Col(A). Drag to rotate the 3D view.">
+    <SimulationPanel title="Least Squares as Geometric Projection" caption="The least-squares solution projects b onto the column space of A. The residual r = b − Ax̂ is perpendicular to Col(A). Drag to rotate the 3D view.">
       <SimulationConfig>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
@@ -343,7 +343,7 @@ export default function GeometricProjection({}: SimulationComponentProps) {
 
       <SimulationMain
         className="w-full rounded-md border border-[var(--border)] overflow-hidden"
-        style={{ height: 420, background: isDark ? '#0a0a14' : '#f8fafc' }}
+        style={{ height: 420, background: isDark ? '#181817' : '#fcfaf5' }}
         scaleMode="fill"
       >
         <Canvas
@@ -351,7 +351,7 @@ export default function GeometricProjection({}: SimulationComponentProps) {
           dpr={[1, 2]}
           style={{ width: '100%', height: '100%' }}
         >
-          <color attach="background" args={[isDark ? '#0a0a14' : '#f8fafc']} />
+          <color attach="background" args={[isDark ? '#181817' : '#fcfaf5']} />
           <Scene result={result} isDark={isDark} />
         </Canvas>
       </SimulationMain>

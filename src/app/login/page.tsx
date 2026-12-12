@@ -81,8 +81,9 @@ function LoginForm() {
 
   return (
     <div className="flex min-h-[70vh] items-center justify-center px-4 py-10">
-      <div className="w-full max-w-sm rounded-xl border border-[var(--border-strong)] bg-[var(--surface-1)] p-6">
-        <h1 className="utility-title mb-6 text-center">
+      <div className="utility-sheet login-sheet">
+        <p className="machine chapter">Koala Brain / Account</p>
+        <h1 className="utility-title mb-6">
           {mode === "signin" ? "Sign in" : "Create account"}
         </h1>
 
@@ -142,7 +143,7 @@ function LoginForm() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full rounded-lg bg-[var(--accent)] px-4 py-2 text-sm font-medium text-[var(--accent-ink)] transition hover:opacity-90 disabled:opacity-50"
+            className="w-full bg-flare px-4 py-2 text-black hover:bg-lava transition hover:opacity-90 disabled:opacity-50"
           >
             {loading
               ? "..."

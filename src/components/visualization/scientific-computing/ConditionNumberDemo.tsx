@@ -286,7 +286,7 @@ export default function ConditionNumberDemo({}: SimulationComponentProps) {
   }, [draw]);
 
   return (
-    <SimulationPanel title="Condition Number Amplifier" caption="A small perturbation in the right-hand side b is amplified in the solution x. The amplification factor is bounded by cond(A). Narrow the angle between column vectors to see the condition number explode.">
+    <SimulationPanel title="Condition Number Amplifier" caption="With A fixed, κ(A) bounds the ratio of relative change in x to relative change in b. Reduce the angle between the columns to increase κ(A).">
       <SimulationConfig>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>

@@ -14,7 +14,7 @@ Suppose a transcription factor $X$ represses its own promoter:
 
 > *When $X$ is low, repression is weak and production runs full blast. As $X$ builds up, it sits on its own promoter and slows itself down. The system self-corrects.*
 
-This self-correction gives negative autoregulation three beautiful properties:
+Negative autoregulation can have three effects.
 
 * **Faster response**: production starts at full blast when $X$ is low, then self-limits. Gets to steady state faster than a gene without feedback.
 * **Reduced noise**: fluctuations above the mean get pushed back down. Fluctuations below get a boost. It's a thermostat.
@@ -36,7 +36,7 @@ Start with low $\gamma$ and watch the curves cross at one stable point. Increase
 
 [[simulation production-degradation-crossings]]
 
-The blue S-curve is production for positive feedback; the red line is degradation. Adjust Hill coefficient and $\gamma$ to watch crossings change from one (monostable) to three (bistable). Green dots = stable; grey = unstable.
+Equilibria occur where production equals degradation. Vary the Hill coefficient and $\gamma$ to change the number of crossings. An equilibrium is stable if net production changes from positive to negative as concentration increases.
 
 ## Positive feedback and bistability
 

@@ -39,7 +39,7 @@ $$
 \langle(\Delta n)^2\rangle_\alpha = |\alpha|^2 = \bar{n}
 $$
 
-Mean equals variance -- that's the hallmark of Poisson statistics. The probability of finding $n$ photons is:
+The number distribution is Poisson with mean $\bar n$.
 
 $$
 P_n = e^{-\bar{n}}\frac{\bar{n}^n}{n!}
@@ -54,10 +54,10 @@ The expectation value of the electric field in a coherent state is a perfect sin
 The field variance is independent of $\alpha$.
 
 $$
-\langle(\Delta E_x)^2\rangle_\alpha = \frac{\hbar\omega}{2\epsilon_0 V}
+\langle(\Delta E_x)^2\rangle_\alpha = \frac{\hbar\omega}{\epsilon_0 V}\sin^2(kz)
 $$
 
-Same noise as the vacuum. A coherent state with a million photons has exactly the same noise floor as a coherent state with zero photons. The signal gets bigger but the noise stays fixed -- that's what makes coherent states "as classical as possible."
+Displacing the vacuum changes the mean field but leaves its variance unchanged.
 
 The quadrature variances confirm it:
 

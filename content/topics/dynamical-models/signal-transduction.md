@@ -26,7 +26,7 @@ A run lasts about 1 second, then you tumble and pick a new direction. On average
 * **CheA** is a kinase associated with the receptor. Less attractant makes CheA more active.
 * **CheY** gets phosphorylated by CheA. CheY-P binds the flagellar motor and triggers tumbling.
 
-> *Less food -> more CheA -> more CheY-P -> more tumbling. More food -> less CheA -> less CheY-P -> longer runs toward the food. Simple and beautiful.*
+> *Less food -> more CheA -> more CheY-P -> more tumbling. More food -> less CheA -> less CheY-P -> longer runs toward the food.*
 
 ### The problem of saturation
 

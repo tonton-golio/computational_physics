@@ -34,7 +34,7 @@ $$
 
 Monte Carlo has **low bias**. The return targets come from actual rewards, not estimated values. No bootstrapping, no approximation. What you see is what you get.
 
-But it has **high variance**, especially with long episodes. A single episode can wander through states and collect wildly different rewards depending on random actions. Averaging over episodes tames the variance, but it takes a lot of episodes.
+Returns can have high variance, especially in long episodes. For independent episodes with finite variance, the standard error of their mean decreases as the inverse square root of the episode count.
 
 Monte Carlo is also **naturally episodic**. You have to wait until the episode ends to compute returns. Fine for games that terminate (chess, poker), but a problem for continuing tasks that never end. For those, you need temporal-difference methods -- which is exactly where we're headed.
 

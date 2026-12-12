@@ -18,7 +18,7 @@ export function FullscreenButton({
       aria-label={isFullscreen ? "Exit fullscreen" : "Enter fullscreen"}
       className={cn(
         "flex h-8 w-8 items-center justify-center rounded-md",
-        "bg-[var(--surface-2)]/70 backdrop-blur-sm",
+        "bg-[var(--surface-2)]",
         "border border-[var(--border-strong)]",
         "text-[var(--text-soft)] hover:text-[var(--text-strong)]",
         "hover:bg-[var(--surface-3)]/80",

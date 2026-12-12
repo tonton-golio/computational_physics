@@ -127,7 +127,7 @@ export default function ConjugateGradientRace({}: SimulationComponentProps) {
   const iterAxis = Array.from({ length: maxIter }, (_, i) => i);
 
   return (
-    <SimulationPanel title="Conjugate Gradient vs Steepest Descent" caption="Both methods minimize a 2D elliptical quadratic with adjustable condition number. CG (green) converges in at most 2 steps for a 2D quadratic; SD (cyan) zigzags in narrow valleys.">
+    <SimulationPanel title="Conjugate Gradient vs Steepest Descent" caption="Steepest descent (solid) can zigzag across the valley. In exact arithmetic, conjugate gradients (dashed) needs at most two steps here.">
       <SimulationConfig>
         <div className="grid grid-cols-3 gap-4">
           <div>
@@ -169,62 +169,17 @@ export default function ConjugateGradientRace({}: SimulationComponentProps) {
               colorscale: 'Inferno',
             }]}
             layout={{
-              title: { text: 'Contour with Optimization Paths' },
+              title: { text: 'Cost and descent paths' },
+              paths: [
+                { x: result.sdX, y: result.sdY, color: '#22d3ee' },
+                { x: result.cgX, y: result.cgY, color: '#4ade80', dashed: true },
+              ],
               xaxis: { title: { text: 'x' } },
               yaxis: { title: { text: 'y' } },
               height: 450,
               margin: { t: 40, b: 50, l: 50, r: 20 },
             }}
             style={{ width: '100%' }}
-          />
-          <CanvasChart
-            data={[
-              {
-                x: result.sdX,
-                y: result.sdY,
-                type: 'scatter' as const,
-                mode: 'lines+markers' as const,
-                marker: { color: '#22d3ee', size: 4 },
-                line: { color: '#22d3ee', width: 2 },
-                name: 'Steepest Descent',
-              },
-              {
-                x: result.cgX,
-                y: result.cgY,
-                type: 'scatter' as const,
-                mode: 'lines+markers' as const,
-                marker: { color: '#4ade80', size: 5 },
-                line: { color: '#4ade80', width: 2.5 },
-                name: 'Conjugate Gradients',
-              },
-              {
-                x: [startX],
-                y: [startY],
-                type: 'scatter' as const,
-                mode: 'markers' as const,
-                marker: { color: '#fbbf24', size: 10, symbol: 'star' },
-                name: 'Start',
-              },
-              {
-                x: [0],
-                y: [0],
-                type: 'scatter' as const,
-                mode: 'markers' as const,
-                marker: { color: '#f472b6', size: 8, symbol: 'diamond' },
-                name: 'Minimum',
-              },
-            ]}
-            layout={{
-              xaxis: { range: [-5, 5] },
-              yaxis: { range: [-5, 5] },
-              height: 450,
-              paper_bgcolor: 'rgba(0,0,0,0)',
-              plot_bgcolor: 'rgba(0,0,0,0)',
-              showlegend: true,
-              legend: { x: 0.02, y: 0.98 },
-              margin: { t: 40, b: 50, l: 50, r: 20 },
-            }}
-            style={{ width: '100%', position: 'absolute', top: 0, left: 0 }}
           />
         </div>
 

@@ -6,7 +6,7 @@ A matrix scales each eigenvector by its eigenvalue. A real matrix can lack real 
 
 * An eigenvector is a direction the matrix refuses to rotate — it only stretches. Every stable physical system whispers its eigenvectors to you through its natural modes.
 * The power method is the laziest eigenvalue finder: multiply and normalize until the biggest voice drowns out the rest. Convergence rate = ratio of the two largest eigenvalues.
-* Rayleigh quotient iteration achieves cubic convergence through a virtuous feedback loop: better eigenvector gives a better shift gives a better eigenvector...
+* Rayleigh quotient iteration converges locally at least cubically near a simple eigenpair of a Hermitian matrix.
 * The QR algorithm finds *all* eigenvalues simultaneously via repeated similarity transformations that preserve the spectrum while driving off-diagonal entries to zero.
 
 $$
@@ -49,7 +49,7 @@ Key: geometric $\leq$ algebraic.
 
 ### Defective vs Non-Defective
 
-* **Non-defective**: complete eigenbasis exists. You can diagonalize: $A = T\Lambda T^{-1}$. Computing $A^{100}$? Just compute $\lambda_i^{100}$. Beautiful.
+* **Non-defective**: complete eigenbasis exists. You can diagonalize: $A = T\Lambda T^{-1}$. Computing $A^{100}$? Just compute $\lambda_i^{100}$.
 * **Defective**: not enough eigenvectors. Life is harder.
 
 Non-defectiveness is guaranteed if $A$ is normal ($A^H A = AA^H$), or all eigenvalues are distinct, or $A$ is Hermitian ($A=A^H$, best case — orthonormal eigenbasis).
@@ -62,7 +62,7 @@ Non-defectiveness is guaranteed if $A$ is normal ($A^H A = AA^H$), or all eigenv
 
 ### The Power Method — the laziest eigenvalue finder
 
-Take any vector and multiply it by $A$ over and over. The dominant eigenvalue's eigenvector gradually takes over, like the loudest voice drowning out everyone else.
+Assume $A$ is diagonalizable with $|\lambda_1|>|\lambda_2|\ge\cdots$ and the initial vector has nonzero coefficient along the first eigenvector.
 
 Order eigenvalues by magnitude: $|\lambda_1| \geq |\lambda_2| \geq \dots$
 
@@ -131,13 +131,13 @@ def inverse_iterate(A, sigma, x0, tol=1e-10, max_iter=1000):
 
 ### Rayleigh Quotient Iteration — cubic convergence
 
-The **Rayleigh quotient** $\lambda_R(x) = \frac{x^T A x}{x^T x}$ is the optimal eigenvalue estimate for a given direction $x$.
+The **Rayleigh quotient** $\lambda_R(x)=x^H A x/(x^H x)$ minimizes $\|Ax-\lambda x\|_2$ over $\lambda$ for fixed nonzero $x$.
 
 *Project $A$ onto the direction of $x$ to get your best guess for the eigenvalue.*
 
-Update the shift at each step and watch the magic: **cubic convergence** for Hermitian matrices.
+Use the Rayleigh quotient of the current iterate as the next shift.
 
-Here's the feedback loop that makes it happen. The Rayleigh quotient error is quadratic in the eigenvector error: $|\lambda_R - \lambda^*| = O(\|x - x^*\|^2)$. So: (1) better eigenvector gives quadratically better shift, (2) better shift makes inverse iteration converge faster, (3) faster convergence gives even better eigenvector. Composing these gains yields cubic convergence. Explosive.
+Near a simple eigenpair of a Hermitian matrix the eigenvalue error is quadratic in the angle error. The shifted inverse step multiplies the angle error by a factor of that same quadratic order.
 
 ```python
 def rayleigh_quotient_iteration(A, x0, tol=1e-12, max_iter=100):

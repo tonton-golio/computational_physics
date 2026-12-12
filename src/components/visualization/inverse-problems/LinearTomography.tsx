@@ -219,7 +219,7 @@ export default function LinearTomography({}: SimulationComponentProps) {
 
   return (
     <SimulationPanel
-      title="Tomography: Seeing Inside"
+      title="Linear tomography"
       caption="Rays from two sources (blue/orange) cross the grid. Can you reconstruct the hidden anomaly (red) from ray travel times? Move the anomaly to see how ray coverage affects resolution."
     >
       <SimulationConfig>
@@ -258,10 +258,13 @@ export default function LinearTomography({}: SimulationComponentProps) {
           <div className="flex flex-col items-center">
             <h4 className="text-sm font-medium mb-2 text-[var(--text)]">True Model</h4>
             <CanvasHeatmap
+              ariaLabel="Original model"
               data={[{
                 z: result.mTrueGrid,
                 type: 'heatmap',
-                colorscale: [[0, '#1e293b'], [1, '#ef4444']],
+                colorscale: 'Flare',
+                zmin: 0,
+                zmax: 0.5,
                 showscale: false,
               }]}
               layout={{
@@ -277,10 +280,13 @@ export default function LinearTomography({}: SimulationComponentProps) {
           <div className="flex flex-col items-center">
             <h4 className="text-sm font-medium mb-2 text-[var(--text)]">Reconstructed</h4>
             <CanvasHeatmap
+              ariaLabel="Reconstructed model"
               data={[{
                 z: result.mPredGrid,
                 type: 'heatmap',
-                colorscale: [[0, '#1e293b'], [1, '#22c55e']],
+                colorscale: 'Flare',
+                zmin: 0,
+                zmax: 0.5,
                 showscale: false,
               }]}
               layout={{
@@ -295,8 +301,8 @@ export default function LinearTomography({}: SimulationComponentProps) {
 
         <div className="mt-4 p-3 bg-[var(--surface-alt)] rounded-lg">
           <p className="text-xs text-[var(--text-soft)]">
-            <strong className="text-[var(--text)]">Key insight:</strong> Areas crossed by many rays (center) are well-resolved.
-            Edges with few rays remain uncertain. Move the anomaly to the corners to see resolution degrade.
+            Both images use the same color range from 0 to 0.5. Values outside this range saturate.
+            Compare the reconstruction where rays cross at several angles with regions sampled by few rays.
           </p>
         </div>
       </SimulationMain>

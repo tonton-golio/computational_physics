@@ -358,7 +358,7 @@ export default function GnnMessagePassingLive({}: SimulationComponentProps): Rea
         <div className="grid grid-cols-2 gap-4 md:grid-cols-3">
           <div>
             <SimulationLabel>Preset</SimulationLabel>
-            <select
+            <select aria-label="Preset"
               value={preset}
               onChange={(e) => setPreset(e.target.value)}
               className="mt-1 w-full rounded bg-[var(--surface-2,#27272a)] px-3 py-1.5 text-sm text-[var(--text-strong)]"
@@ -370,7 +370,7 @@ export default function GnnMessagePassingLive({}: SimulationComponentProps): Rea
           </div>
           <div>
             <SimulationLabel>Aggregation</SimulationLabel>
-            <select
+            <select aria-label="Aggregation"
               value={aggregation}
               onChange={(e) => setAggregation(e.target.value as Aggregation)}
               className="mt-1 w-full rounded bg-[var(--surface-2,#27272a)] px-3 py-1.5 text-sm text-[var(--text-strong)]"

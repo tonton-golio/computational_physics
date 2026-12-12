@@ -40,9 +40,9 @@ The first term: atom excited, $n$ photons. The second: atom in the ground state,
 
 ## The rotating wave approximation
 
-The full interaction Hamiltonian contains four terms. Two of them -- $\hat{a}^\dag\hat{\sigma}_+$ (atom absorbs while the field *also* creates a photon) and $\hat{a}\hat{\sigma}_-$ (atom emits while the field *also* destroys a photon) -- are the **counter-rotating terms**. They describe the atom trying to create a photon while already emitting one, or absorbing while already being de-excited. Ridiculous at ordinary light intensities.
+The **counter-rotating terms** $\hat a^\dag\hat\sigma_+$ and $\hat a\hat\sigma_-$ respectively create and annihilate an atomic excitation and a photon together.
 
-These terms oscillate at $2\omega$ and average to nearly zero when $g \ll \omega$. Dropping them is the **rotating wave approximation** (RWA), and it makes the problem exactly solvable. The counter-rotating terms only matter in the ultrastrong coupling regime -- interesting physics, but a story for another day.
+In the interaction picture these terms oscillate at $\omega_a+\omega_c$. Near resonance, when $g\sqrt{n+1}\ll\omega_a+\omega_c$ for the populated states, the **rotating-wave approximation** neglects them. The retained terms exchange excitations and oscillate at the detuning.
 
 ## Key results
 

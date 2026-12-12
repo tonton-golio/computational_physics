@@ -30,6 +30,7 @@ export default async function ProfilePage() {
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-12">
+      <p className="machine chapter">Koala Brain / Account</p>
       <h1 className="page-title">Profile</h1>
       <div className="flex items-center gap-4">
         {avatarUrl ? (
@@ -37,11 +38,11 @@ export default async function ProfilePage() {
           <img
             src={avatarUrl}
             alt=""
-            className="h-14 w-14 rounded-full object-cover"
+            className="h-14 w-14 object-cover"
             referrerPolicy="no-referrer"
           />
         ) : (
-          <span className="flex h-14 w-14 items-center justify-center rounded-full bg-[var(--accent)] text-xl font-bold text-[var(--accent-ink)]">
+          <span className="flex h-14 w-14 items-center justify-center bg-[var(--accent)] text-xl font-bold text-[var(--accent-ink)]">
             {initial}
           </span>
         )}
@@ -56,12 +57,12 @@ export default async function ProfilePage() {
       </div>
 
       {/* Stats */}
-      <div className="mt-8 flex gap-6">
-        <div className="rounded-lg border border-[var(--border-strong)] bg-[var(--surface-1)] px-5 py-3">
+      <div className="mt-8 flex flex-wrap gap-3 font-mono">
+        <div className="border-y border-[var(--border-strong)] px-4 py-3">
           <p className="text-2xl font-semibold text-[var(--text-strong)]">{allSuggestions.length}</p>
           <p className="text-xs text-[var(--text-muted)]">Suggestions</p>
         </div>
-        <div className="rounded-lg border border-[var(--border-strong)] bg-[var(--surface-1)] px-5 py-3">
+        <div className="border-y border-[var(--border-strong)] px-4 py-3">
           <p className="text-2xl font-semibold text-[var(--text-strong)]">{implemented}</p>
           <p className="text-xs text-[var(--text-muted)]">Implemented</p>
         </div>

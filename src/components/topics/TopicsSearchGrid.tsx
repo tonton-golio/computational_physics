@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useRef, useState, useCallback } from "react";
-import { topicHref } from "@/lib/topic-navigation";
+import { chapterNumber, topicHref, topicSections } from "@/lib/topic-navigation";
 import { useTheme } from "@/lib/use-theme";
 import { ExportPdfButton } from "@/components/content/ExportPdfButton";
 
@@ -25,41 +25,27 @@ interface TopicsSearchGridProps {
   entries: TopicsSearchEntry[];
 }
 
-const sections = [
-  {
-    title: "Physical systems",
-    topics: ["complex-physics", "quantum-optics", "continuum-mechanics", "dynamical-models"],
-  },
-  {
-    title: "Numerical methods and inference",
-    topics: ["scientific-computing", "applied-statistics", "inverse-problems"],
-  },
-  {
-    title: "Machine learning",
-    topics: ["applied-machine-learning", "advanced-deep-learning", "online-reinforcement-learning"],
-  },
-];
-
 export function TopicCards({ entries, expand = false }: TopicsSearchGridProps & { expand?: boolean }) {
   return (
     <div className="mt-5">
-      {sections.map((section) => {
+      {topicSections.map((section) => {
         const matches = section.topics.flatMap((id) => entries.filter((entry) => entry.topicId === id));
         if (!matches.length) return null;
         return (
           <section key={section.title} className="catalog-section">
             <h2>{section.title}</h2>
-            <div className="grid gap-4 md:grid-cols-2">
+            <div className="chapter-list">
               {matches.map((entry) => (
                 <div key={entry.routeSlug} className="catalog-card">
                   <div className="flex items-start justify-between gap-3">
                     <div>
+                      <p className="machine chapter">Chapter {String(chapterNumber(entry.topicId)).padStart(2, "0")}</p>
                       <h3>
                         <Link href={topicHref(entry.routeSlug)} className="topic-title">
                           {entry.meta.title}
                         </Link>
                       </h3>
-                      <p className="mt-3 text-sm text-[var(--text-muted)]">{entry.meta.description}</p>
+                      <p className="mt-2 text-[var(--text-muted)]">{entry.meta.description}</p>
                     </div>
                     <ExportPdfButton topicId={entry.topicId} topicTitle={entry.meta.title} variant="compact" />
                   </div>
@@ -538,7 +524,7 @@ export function TopicsSearchGrid({ entries }: TopicsSearchGridProps) {
                     style={{
                       left: `${centroid.cx * 100}%`,
                       top: `${centroid.cy * 100}%`,
-                      backgroundColor: `${topicColor(centroid.topicId, theme)}22`,
+                      backgroundColor: "var(--surface-1)",
                       color: topicColor(centroid.topicId, theme),
                       border: `1px solid ${topicColor(centroid.topicId, theme)}44`,
                       zIndex: nearestTopicId === centroid.topicId ? 1 : 10,
@@ -560,22 +546,19 @@ export function TopicsSearchGrid({ entries }: TopicsSearchGridProps) {
                       onMouseEnter={(event) => showTooltip(event, point)}
                       onMouseMove={(event) => showTooltip(event, point)}
                       onMouseLeave={() => setHoveredPoint(null)}
-                      className="absolute -translate-x-1/2 -translate-y-1/2 rounded-full border border-white/20 focus-visible:scale-110"
+                      className="absolute -translate-x-1/2 -translate-y-1/2 map-point"
                       style={{
                         left: `${point.tx * 100}%`,
                         top: `${point.ty * 100}%`,
-                        backgroundColor: topicColor(point.topicId, theme),
-                        width: isHighlighted ? "13px" : "10px",
-                        height: isHighlighted ? "13px" : "10px",
+                        color: topicColor(point.topicId, theme),
+                        width: "44px",
+                        height: "44px",
                         opacity: isDimmed ? 0.25 : 1,
                         zIndex: isHighlighted ? 15 : 5,
-                        boxShadow: isHighlighted
-                          ? `0 0 10px ${topicColor(point.topicId, theme)}, 0 0 4px ${topicColor(point.topicId, theme)}`
-                          : "0 1px 8px rgba(0,0,0,0.25)",
-                        transition: "width 0.15s ease, height 0.15s ease, opacity 0.15s ease, box-shadow 0.15s ease",
+                        transition: "opacity 0.15s ease",
                       }}
                       aria-label={`${point.topicTitle}: ${point.lessonTitle}`}
-                    />
+                    ><span style={{ width: isHighlighted ? 13 : 10 }} /></Link>
                   );
                 })}
                 {hoveredPoint ? (

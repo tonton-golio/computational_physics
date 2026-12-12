@@ -7,10 +7,10 @@ Photon coincidences distinguish bunching from antibunching even when sources sha
 ## $g^{(2)}(0)$: photon correlations at zero delay
 
 $$
-g^{(2)}(\tau) = \frac{\langle\hat{a}^\dag\hat{a}^\dag\hat{a}\hat{a}\rangle}{\langle\hat{a}^\dag\hat{a}\rangle^2}
+g^{(2)}(0) = \frac{\langle\hat{a}^\dag\hat{a}^\dag\hat{a}\hat{a}\rangle}{\langle\hat{a}^\dag\hat{a}\rangle^2}
 $$
 
-At zero delay, $g^{(2)}(0)$ tells you the whole story:
+For a single mode with nonzero mean intensity, the zero-delay correlation measures the relative rate of coincidences.
 
 | Source | $g^{(2)}(0)$ | Character |
 |---|---|---|
@@ -19,11 +19,11 @@ At zero delay, $g^{(2)}(0)$ tells you the whole story:
 | Number state $\Ket{n}$ | $1 - 1/n$ | Sub-Poissonian |
 | Single photon $\Ket{1}$ | $0$ | Perfectly anti-bunched |
 
-The classical Cauchy-Schwarz inequality demands $g^{(2)}(0) \ge 1$. Any measurement giving $g^{(2)}(0) < 1$ is direct proof that the light is non-classical. Full stop. No classical wave theory can produce it.
+For a classical random intensity, $\langle I^2\rangle\ge\langle I\rangle^2$. A value $g^{(2)}(0)<1$ rules out that model.
 
 ## The Hanbury Brown-Twiss experiment
 
-In 1956, Hanbury Brown and Twiss split starlight onto two detectors and measured coincidence rates. They found **photon bunching**: thermal photons arrive in pairs, with $g^{(2)}(0) = 2$ dropping to $g^{(2)} = 1$ for delays beyond the coherence time:
+A Hanbury Brown–Twiss measurement records coincidences as a function of delay. For stationary, polarized thermal light with Gaussian field statistics, the Siegert relation gives
 
 $$
 g^{(2)}(\tau) = 1 + |g^{(1)}(\tau)|^2
@@ -33,9 +33,9 @@ This initially seemed to imply photons "attract" each other. They don't. Bunchin
 
 ## Antibunching: the quantum star
 
-**Photon antibunching** -- $g^{(2)}(0) < 1$ -- has no classical explanation. It means photons actively avoid arriving together. First observed by Kimble, Dagenais, and Mandel (1977) in the fluorescence of a **single atom**.
+**Antibunching** means that coincidences are less likely at zero delay than at some finite delay. Single-emitter fluorescence provides an example.
 
-Why does a single atom antibunch? Because after it emits one photon, it's in the ground state. It physically *cannot* emit a second photon until it's re-excited. So photons come one at a time, with $g^{(2)}(0) = 0$. That's a genuinely quantum effect.
+After emitting a photon, a two-level atom must be excited again before it can emit another. An ideal single emitter therefore has $g^{(2)}(0)=0$.
 
 ## The Mandel Q parameter
 
@@ -55,11 +55,11 @@ $$
 g^{(n)}(0) = \frac{\langle(\hat{a}^\dag)^n\hat{a}^n\rangle}{\langle\hat{a}^\dag\hat{a}\rangle^n}
 $$
 
-For thermal light, $g^{(n)}(0) = n!$, while for coherent light, $g^{(n)}(0) = 1$ for all $n$. These provide increasingly stringent tests of non-classicality.
+For a single thermal mode, $g^{(n)}(0) = n!$, while for coherent light, $g^{(n)}(0) = 1$ for all $n$. These provide increasingly stringent tests of non-classicality.
 
 ## Key results
 
-* $g^{(2)}(0)$ is the single most powerful number for classifying light: $= 1$ coherent, $= 2$ thermal, $< 1$ non-classical, $= 0$ single photon.
+* Coherent light has $g^{(2)}(0)=1$ and a single thermal mode has $g^{(2)}(0)=2$. Neither value uniquely identifies the state.
 * Any measurement giving $g^{(2)}(0) < 1$ is direct proof that quantum mechanics is needed.
 * Bunching is bosonic statistics, not photon-photon attraction. Antibunching is a single emitter that can't fire twice in a row.
 

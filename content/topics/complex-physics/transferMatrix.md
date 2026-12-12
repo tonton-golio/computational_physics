@@ -6,8 +6,8 @@ For a nearest-neighbor Ising chain, a transfer matrix collects the Boltzmann wei
 
 * The transfer matrix converts a statistical mechanics sum over $2^N$ configurations into a linear algebra problem -- the partition function is just $\mathrm{Tr}(T^N)$.
 * In the thermodynamic limit, only the largest eigenvalue $\lambda_+$ survives: all thermodynamics comes from a single number.
-* A phase transition requires a singularity in the free energy, which requires a singularity in $\lambda_+$. In 1D, $\lambda_+$ is always smooth -- so no phase transition exists at any finite temperature, ever.
-* This isn't a failure of the model but a deep truth: in 1D, the entropy of domain walls always beats the energy cost of making them.
+* The leading eigenvalue determines the free energy per spin in the thermodynamic limit.
+* At zero field a domain wall costs finite energy. At any positive temperature there is a nonzero density of walls in the infinite chain.
 
 ## Hamiltonian
 
@@ -57,7 +57,7 @@ $$
     \end{bmatrix}.
 $$
 
-Now here's where the magic happens. Summing over intermediate spin values is exactly matrix multiplication! Summing over $s_2$ gives $(T^2)_{s_1, s_3}$, then over $s_3$ gives $(T^3)_{s_1, s_4}$, and so on:
+Summing over $s_2$ gives $(T^2)_{s_1,s_3}$. Each further spin sum contributes another matrix factor.
 $$
     Z
     =
@@ -98,9 +98,7 @@ $$
     \lambda_- = 2\sinh(\beta J).
 $$
 
-Both eigenvalues are positive and smooth functions of temperature for all $T > 0$. Since the free energy $f = -(1/\beta)\ln\lambda_+$ is smooth, there's no singularity. No singularity means no phase transition.
-
-Both eigenvalues are always positive and smooth -- no place for a sudden jump. That single fact tells you there is no phase transition in one dimension. Nature refuses to freeze in a line.
+At $T>0$ the entries of $T$ are strictly positive. Its largest eigenvalue is simple, positive and analytic. The free energy per spin of this nearest-neighbor chain therefore has no finite-temperature singularity.
 
 Why? A single domain wall costs energy $2J$ but gains entropy $k_\mathrm{B} \ln N$ (it can sit at any of $N$ bonds). For large enough $N$, entropy always wins, and domain walls proliferate, destroying any long-range order.
 

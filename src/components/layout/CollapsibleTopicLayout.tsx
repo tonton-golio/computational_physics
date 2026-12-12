@@ -47,7 +47,7 @@ export function CollapsibleTopicLayout({ sidebar, children }: CollapsibleTopicLa
       <button
         type="button"
         onClick={() => setCollapsed(false)}
-        className={`fixed left-3 top-[100px] z-50 hidden lg:flex h-7 w-7 items-center justify-center rounded-full border border-[var(--border-strong)] bg-[var(--surface-2)] text-[var(--text-muted)] shadow-md transition-all duration-300 hover:border-[var(--accent)] hover:text-[var(--accent)] ${
+        className={`fixed left-0 top-[100px] z-50 hidden lg:flex size-11 items-center justify-center border border-[var(--border-strong)] bg-[var(--surface-2)] text-[var(--text-muted)] transition-all duration-300 hover:border-[var(--accent)] hover:text-[var(--accent)] ${
           collapsed ? "opacity-100 scale-100" : "opacity-0 scale-75 pointer-events-none"
         }`}
         disabled={!collapsed}
@@ -65,7 +65,7 @@ export function CollapsibleTopicLayout({ sidebar, children }: CollapsibleTopicLa
               <button
                 type="button"
                 onClick={() => setCollapsed(true)}
-                className={`absolute -right-3 top-3 z-10 hidden lg:flex h-7 w-7 items-center justify-center rounded-full border border-[var(--border-strong)] bg-[var(--surface-2)] text-[var(--text-muted)] shadow-md transition-all duration-300 hover:border-[var(--accent)] hover:text-[var(--accent)] ${
+                className={`absolute right-0 top-0 z-10 hidden lg:flex size-11 items-center justify-center border border-[var(--border-strong)] bg-[var(--surface-2)] text-[var(--text-muted)] transition-all duration-300 hover:border-[var(--accent)] hover:text-[var(--accent)] ${
                   collapsed ? "opacity-0 pointer-events-none" : "opacity-100"
                 }`}
                 aria-label="Collapse sidebar"

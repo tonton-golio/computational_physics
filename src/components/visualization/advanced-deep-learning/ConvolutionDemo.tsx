@@ -3,7 +3,6 @@
 import { useState, useMemo } from 'react';
 import { CanvasHeatmap } from '@/components/ui/canvas-heatmap';
 import { Slider } from '@/components/ui/slider';
-import { useTheme } from '@/lib/use-theme';
 import { SimulationPanel, SimulationSettings, SimulationConfig, SimulationResults, SimulationLabel, SimulationCheckbox } from '@/components/ui/simulation-panel';
 import { SimulationMain } from '@/components/ui/simulation-main';
 import type { SimulationComponentProps } from '@/shared/types/simulation';
@@ -126,8 +125,6 @@ function convolve2d(image: number[][], kernel: number[][]): number[][] {
 }
 
 export default function ConvolutionDemo({}: SimulationComponentProps) {
-  const theme = useTheme();
-  const isDark = theme === 'dark';
   const [kernelType, setKernelType] = useState<KernelType>('edge-detect');
   const [pattern, setPattern] = useState('cross');
   const [imageSize, setImageSize] = useState(10);
@@ -173,73 +170,13 @@ export default function ConvolutionDemo({}: SimulationComponentProps) {
     return { terms, sum, outputVal: outputImage[r]?.[c] ?? 0 };
   }, [stepMode, highlightRow, highlightCol, kernel, inputImage, outputImage, imageSize]);
 
-  // Build traces
-  const inputTrace: any = {
-    type: 'heatmap' as const,
-    z: [...inputImage].reverse(),
-    colorscale: 'Greys',
-    showscale: false,
-    hovertemplate: 'row: %{y}<br>col: %{x}<br>value: %{z:.2f}<extra>Input</extra>',
-  };
-
-  const kernelTrace: any = {
-    type: 'heatmap' as const,
-    z: [...kernel].reverse(),
-    colorscale: isDark
-      ? [
-          [0, '#1a1a2e'],
-          [0.5, '#16213e'],
-          [1, '#e94560'],
-        ]
-      : [
-          [0, '#dfe8fb'],
-          [0.5, '#b0bdd4'],
-          [1, '#e94560'],
-        ],
-    showscale: false,
-    hovertemplate: 'row: %{y}<br>col: %{x}<br>weight: %{z:.3f}<extra>Kernel</extra>',
-  };
-
-  const outputTrace: any = {
-    type: 'heatmap' as const,
-    z: [...outputImage].reverse(),
-    colorscale: 'Viridis',
-    showscale: true,
-    hovertemplate: 'row: %{y}<br>col: %{x}<br>value: %{z:.2f}<extra>Output</extra>',
-  };
-
-  // Add highlight shapes for step mode
-  const inputShapes: any[] = [];
-  const outputShapes: any[] = [];
-  if (stepMode) {
-    const kH = kernel.length;
-    const padH = Math.floor(kH / 2);
-    // Highlight receptive field on input
-    const rStart = highlightRow - padH;
-    const rEnd = highlightRow + padH;
-    const cStart = highlightCol - padH;
-    const cEnd = highlightCol + padH;
-    inputShapes.push({
-      type: 'rect',
-      x0: cStart - 0.5,
-      x1: cEnd + 0.5,
-      y0: (imageSize - 1 - rEnd) - 0.5,
-      y1: (imageSize - 1 - rStart) + 0.5,
-      line: { color: '#f39c12', width: 3 },
-    });
-    // Highlight output pixel
-    outputShapes.push({
-      type: 'rect',
-      x0: highlightCol - 0.5,
-      x1: highlightCol + 0.5,
-      y0: (imageSize - 1 - highlightRow) - 0.5,
-      y1: (imageSize - 1 - highlightRow) + 0.5,
-      line: { color: '#e74c3c', width: 3 },
-    });
-  }
+  const inputTrace = { z: inputImage, colorscale: 'Greys', showscale: false };
+  const kernelTrace = { z: kernel, colorscale: 'Flare', showscale: false };
+  const outputTrace = { z: outputImage, colorscale: 'Flare', showscale: true };
+  const pixel = { row: highlightRow, col: highlightCol, radius: 0 };
 
   const commonLayout = {
-    margin: { t: 35, b: 30, l: 30, r: 30 },
+    margin: { t: 8, b: 8, l: 8, r: 8 },
     xaxis: { showticklabels: false, showgrid: false },
     yaxis: { showticklabels: false, showgrid: false, scaleanchor: 'x' as const },
   };
@@ -253,12 +190,12 @@ export default function ConvolutionDemo({}: SimulationComponentProps) {
   const kernelDesc = kernelType !== 'custom' ? PRESET_KERNELS[kernelType as Exclude<KernelType, 'custom'>].description : 'Your custom kernel.';
 
   return (
-    <SimulationPanel title="2D Convolution Visualization">
+    <SimulationPanel title="2D convolution in neural networks">
       <SimulationSettings>
         <div className="flex flex-wrap gap-4">
           <div>
             <SimulationLabel className="block text-sm text-[var(--text-muted)] mb-1">Kernel</SimulationLabel>
-            <select
+            <select aria-label="Kernel"
               value={kernelType}
               onChange={(e) => setKernelType(e.target.value as KernelType)}
               className="bg-[var(--surface-2)] text-[var(--text-strong)] border border-[var(--border-strong)] rounded px-3 py-1.5 text-sm"
@@ -273,7 +210,7 @@ export default function ConvolutionDemo({}: SimulationComponentProps) {
           </div>
           <div>
             <SimulationLabel className="block text-sm text-[var(--text-muted)] mb-1">Input Pattern</SimulationLabel>
-            <select
+            <select aria-label="Input pattern"
               value={pattern}
               onChange={(e) => setPattern(e.target.value)}
               className="bg-[var(--surface-2)] text-[var(--text-strong)] border border-[var(--border-strong)] rounded px-3 py-1.5 text-sm"
@@ -298,6 +235,7 @@ export default function ConvolutionDemo({}: SimulationComponentProps) {
               {customKernel.map((row, i) =>
                 row.map((val, j) => (
                   <input
+                    aria-label={`Kernel, row ${i + 1}, column ${j + 1}`}
                     key={`${i}-${j}`}
                     type="number"
                     step="0.1"
@@ -320,7 +258,11 @@ export default function ConvolutionDemo({}: SimulationComponentProps) {
             min={5}
             max={16}
             value={[imageSize]}
-            onValueChange={([v]) => setImageSize(v)}
+            onValueChange={([v]) => {
+              setImageSize(v);
+              setHighlightRow((r) => Math.min(r, v - 1));
+              setHighlightCol((c) => Math.min(c, v - 1));
+            }}
             className="w-32"
           />
         </div>
@@ -364,11 +306,11 @@ export default function ConvolutionDemo({}: SimulationComponentProps) {
           <div>
             <p className="text-center text-sm text-[var(--text-muted)] mb-2 font-semibold">Input Image</p>
             <CanvasHeatmap
+              ariaLabel="Input image and selected filter footprint"
               data={[inputTrace]}
               layout={{
                 ...commonLayout,
-                title: { text: '' },
-                shapes: inputShapes,
+                selection: stepMode ? { ...pixel, radius: Math.floor(kernel.length / 2) } : undefined,
               }}
               style={{ width: '100%', height: '300px' }}
             />
@@ -379,10 +321,10 @@ export default function ConvolutionDemo({}: SimulationComponentProps) {
               Kernel ({kernelType === 'custom' ? 'Custom' : PRESET_KERNELS[kernelType as Exclude<KernelType, 'custom'>].name})
             </p>
             <CanvasHeatmap
+              ariaLabel="Filter coefficients, listed in the table below"
               data={[kernelTrace]}
               layout={{
                 ...commonLayout,
-                title: { text: '' },
               }}
               style={{ width: '100%', height: '300px' }}
             />
@@ -415,13 +357,13 @@ export default function ConvolutionDemo({}: SimulationComponentProps) {
           </div>
 
           <div>
-            <p className="text-center text-sm text-[var(--text-muted)] mb-2 font-semibold">Output (Convolved)</p>
+            <p className="text-center text-sm text-[var(--text-muted)] mb-2 font-semibold">Filtered image</p>
             <CanvasHeatmap
+              ariaLabel="Filtered image and selected output pixel"
               data={[outputTrace]}
               layout={{
                 ...commonLayout,
-                title: { text: '' },
-                shapes: outputShapes,
+                selection: stepMode ? pixel : undefined,
               }}
               style={{ width: '100%', height: '300px' }}
             />
@@ -451,9 +393,8 @@ export default function ConvolutionDemo({}: SimulationComponentProps) {
       <div className="mt-4 p-3 bg-[var(--surface-2)] rounded text-sm text-[var(--text-muted)]">
         <p>{kernelDesc}</p>
         <p className="mt-2">
-          The convolution operation slides the kernel across the input image. At each position, the kernel
-          values are multiplied element-wise with the overlapping input values, and the results are summed
-          to produce one output pixel. Zero-padding is used at the borders to maintain the output size.
+          Each output pixel is the inner product of the unflipped kernel with an image patch
+          (cross-correlation). Pixels outside the image count as zero.
           {stepMode && ' Use the row/col sliders to see exactly which input pixels contribute to each output pixel.'}
         </p>
       </div>

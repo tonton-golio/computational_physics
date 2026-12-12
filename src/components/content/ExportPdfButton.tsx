@@ -525,7 +525,7 @@ function ExportModal({
 
   return (
     <Modal onClose={onClose}>
-      <div className="mx-4 flex max-h-[85vh] w-full max-w-md flex-col rounded-xl border border-[var(--border-strong)] bg-[var(--surface-1)] shadow-2xl">
+      <div className="mx-4 flex max-h-[85vh] w-full max-w-md flex-col rounded-xl border border-[var(--border-strong)] bg-[var(--surface-1)]">
         {/* Header */}
         <div className="flex items-center justify-between border-b border-[var(--border-strong)] px-5 py-4">
           <div>
