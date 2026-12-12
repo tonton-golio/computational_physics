@@ -292,3 +292,11 @@ useFrame((state, delta) => {
 | `SandpileModel` | Animated height field | `useFrame` animation loop, instanced cubes |
 | `ScaleFreeNetwork` | Node-link 3D graph | `useFrame` for slow rotation, instanced spheres + line geometry |
 | `GeometricProjection` | Vector arrows + plane | `<Line>` + cone arrowheads, `<Html>` labels, custom quad geometry |
+
+## Browser review
+
+Run `npm run test:e2e` with Chromium installed. The topic checks load each featured
+experiment at 375 and 1440 pixels, change themes and check the page and figure bounds.
+Set `CAPTURE_TOPIC_SCREENSHOTS=1` to save images under `test-results/`. Inspect the
+images for clipped labels, low contrast and obscured controls. On pushes to main,
+CI runs against the production build and retains the images for one day.

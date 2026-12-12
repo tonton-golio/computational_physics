@@ -1,0 +1,48 @@
+import { expect, test } from '@playwright/test';
+import { TOPICS } from '../../src/lib/topic-config';
+
+for (const width of [375, 1440]) {
+  test.describe(`Topic experiments at ${width}px`, () => {
+    test.use({ viewport: { width, height: width === 375 ? 812 : 960 }, reducedMotion: 'reduce' });
+
+    for (const topic of Object.keys(TOPICS)) {
+      test(topic, async ({ page }, testInfo) => {
+        await page.goto(`/topics/${topic}`);
+        const figure = page.locator('article [data-simulation]');
+        await figure.scrollIntoViewIfNeeded();
+        await expect(figure.locator('[data-sim-slot="main"]')).toBeVisible();
+        const toggle = page.getByRole('button', { name: /Switch to .* mode/ });
+        await expect(toggle).toBeVisible();
+        await page.evaluate(() => document.fonts.ready);
+
+        for (const theme of ['dark', 'light']) {
+          if ((await page.locator('html').getAttribute('data-theme')) !== theme)
+            await toggle.click();
+          await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
+          await figure.scrollIntoViewIfNeeded();
+          if (process.env.CAPTURE_TOPIC_SCREENSHOTS) {
+            await figure.screenshot({
+              path: testInfo.outputPath(`${topic}-${width}-${theme}.png`),
+              animations: 'disabled',
+            });
+          }
+          const overflow = await figure.evaluate((el) => {
+            const frame = el.getBoundingClientRect();
+            const targets = el.querySelectorAll(
+              'button, select, [role=slider], canvas, svg[viewBox]'
+            );
+            return Array.from(targets).flatMap((target) => {
+              const { left, right, width } = target.getBoundingClientRect();
+              if (width === 0 || (left >= frame.left - 1 && right <= frame.right + 1)) return [];
+              return [target.getAttribute('aria-label') || target.textContent || target.tagName];
+            });
+          });
+          expect.soft(overflow, theme).toEqual([]);
+          expect
+            .soft(await page.evaluate(() => document.documentElement.scrollWidth), theme)
+            .toBeLessThanOrEqual(width);
+        }
+      });
+    }
+  });
+}

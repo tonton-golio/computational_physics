@@ -40,3 +40,22 @@ jobs:
 
       - name: Enforce route bundle budgets
         run: npm run perf:budget
+
+      - name: Install Chromium
+        if: github.event_name == 'push'
+        run: npx playwright install --with-deps chromium
+
+      - name: Exercise the production build in Chromium
+        if: github.event_name == 'push'
+        run: npm run test:e2e -- --workers=2
+        env:
+          PLAYWRIGHT_PRODUCTION: "1"
+          CAPTURE_TOPIC_SCREENSHOTS: "1"
+
+      - name: Save topic screenshots for visual review
+        if: always() && github.event_name == 'push'
+        uses: actions/upload-artifact@v4
+        with:
+          name: topic-screenshots
+          path: test-results/**/*.png
+          retention-days: 1
