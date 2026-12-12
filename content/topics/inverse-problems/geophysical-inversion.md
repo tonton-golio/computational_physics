@@ -1,10 +1,6 @@
 # Geophysical Inversion Examples
 
-This is where everything we've built comes together. We've developed regularization, the Bayesian framework, and Monte Carlo sampling. Now let's point these tools at real geophysical problems and see what happens.
-
-Two case studies: a fault beneath the surface, and a glacier hiding its bed. In both cases, the answer isn't a number — it's a distribution.
-
----
+Surface observations can constrain a buried fault or the bed beneath a glacier. In both examples the inverse problem gives a range of plausible geometries.
 
 ## Example 1: Vertical Fault Inversion
 

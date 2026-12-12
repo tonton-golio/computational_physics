@@ -1,8 +1,8 @@
 # Python Packages -- Let's Play With the Universe
 
-## Your Computational Toolkit
+## Computing continuum models in Python
 
-You've built up the theory: tensors, stress, strain, elasticity, fluid dynamics, FEM. Now it's time to *compute*. With modern Python packages, you can go from "here's my PDE" to "here's a beautiful simulation" in about 20 lines of code.
+Symbolic algebra can check a derivative or tensor identity. Finite-element software assembles and solves the weak form on a mesh.
 
 ## FEniCS -- The Heavy Lifter
 

@@ -14,7 +14,7 @@ export function CollapsibleTopicLayout({ sidebar, children }: CollapsibleTopicLa
   return (
     <>
       {/* Mobile lesson accordion */}
-      <div className="lg:hidden px-4 pt-2">
+      <div className="lg:hidden mb-4">
         <button
           type="button"
           onClick={() => setMobileOpen((prev) => !prev)}
@@ -50,6 +50,7 @@ export function CollapsibleTopicLayout({ sidebar, children }: CollapsibleTopicLa
         className={`fixed left-3 top-[100px] z-50 hidden lg:flex h-7 w-7 items-center justify-center rounded-full border border-[var(--border-strong)] bg-[var(--surface-2)] text-[var(--text-muted)] shadow-md transition-all duration-300 hover:border-[var(--accent)] hover:text-[var(--accent)] ${
           collapsed ? "opacity-100 scale-100" : "opacity-0 scale-75 pointer-events-none"
         }`}
+        disabled={!collapsed}
         aria-label="Expand sidebar"
       >
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
@@ -58,7 +59,7 @@ export function CollapsibleTopicLayout({ sidebar, children }: CollapsibleTopicLa
       </button>
 
       <div className="sidebar-grid grid w-full" data-collapsed={collapsed}>
-        <div className="relative hidden lg:block min-w-0">
+        <div className="relative hidden lg:block min-w-0" inert={collapsed}>
           <div className="sticky top-[88px]">
             <div className="relative">
               <button
@@ -74,7 +75,7 @@ export function CollapsibleTopicLayout({ sidebar, children }: CollapsibleTopicLa
                 </svg>
               </button>
               <div className="overflow-clip">
-                <div className="w-[320px]">
+                <div className="w-[260px] max-h-[calc(100dvh-7rem)] overflow-y-auto">
                   {sidebar}
                 </div>
               </div>

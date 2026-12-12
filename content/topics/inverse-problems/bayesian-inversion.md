@@ -1,12 +1,6 @@
 # Bayesian Inversion — Why Regularization Works
 
-Here's a question that might have been nagging you. In the [regularization lesson](./regularization), we added a penalty term $\epsilon^2\|\mathbf{m}\|^2$ and said "this keeps the model from going crazy." But *why that particular penalty*? Why not something else? And how do we know if $\epsilon$ is too big or too small?
-
-The beautiful thing is that there's an answer — and it comes from probability. Every regularization choice has a precise probabilistic meaning. The penalty is a **prior belief** about the model. The data misfit is a **likelihood**. And the regularized solution is the **most probable model** given both your beliefs and your data.
-
-Once you see this, regularization stops feeling like a hack and starts feeling like honest science.
-
----
+In [regularization](./regularization), a penalty favors some models over others. Bayesian inference makes that preference explicit as a prior distribution and updates it with a likelihood for the measurements.
 
 ## Regularization as a Gaussian Prior
 

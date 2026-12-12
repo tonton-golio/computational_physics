@@ -1,20 +1,8 @@
 # The Notion of Regret
 
-## The weather forecaster story
+Suppose you make 210 incorrect forecasts in 1,000 days. The best of five experts, chosen in hindsight, makes 180. Your **external regret** is 30 mistakes, or 0.03 per day. A no-regret strategy drives average regret toward zero as the number of rounds grows.
 
-Imagine you're a weather forecaster. Every morning you announce "Rain" or "Sunny." You've got five colleagues -- five experts -- each giving you their prediction. You don't know who's good. You don't know the weather patterns. All you can do is listen, pick one prediction, and wait to see what actually happens.
-
-After a thousand mornings, you look back. One expert -- let's call her Expert 3 -- was right 820 times. You, mixing and matching their advice, were right 790 times. Those 30 extra mistakes compared to Expert 3? That's your **regret**.
-
-And here's the gorgeous part. You didn't know Expert 3 would be best. You had to figure it out as you went. Yet your regret was only 30 out of 1000 rounds. Your average per-round regret was essentially zero. That's what we're chasing: strategies that keep regret small no matter what the world throws at you.
-
-## External vs internal regret
-
-Before we go further, there are two flavors of regret you should know about, because they ask very different questions.
-
-**External regret** compares you against the best single action in hindsight. "If I'd just stuck with Expert 3 the whole time, how much better off would I be?" That's the definition we'll use most.
-
-**Internal (swap) regret** asks something harder. For every action $a$ you played, would you have done better by swapping it with some other action $a'$? No-internal-regret algorithms are more powerful and connect to game-theoretic equilibria. Think of it this way: external regret says "I wish I'd always picked chocolate." Internal regret says "Every time I picked vanilla, I wish I'd picked chocolate, and every time I picked strawberry, I wish I'd picked vanilla." It's a finer kind of second-guessing.
+External regret compares your sequence to a single fixed action. **Internal regret** asks how much you could gain by replacing one particular action each time you used it. **Swap regret** allows a replacement rule for every action at once.
 
 ## The formal definition
 

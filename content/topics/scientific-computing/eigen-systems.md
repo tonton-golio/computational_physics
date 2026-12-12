@@ -1,6 +1,6 @@
 # Eigenvalue Problems
 
-> *Every matrix has a set of special directions that it only stretches — never rotates. These are the eigenvectors, and the stretch factors are the eigenvalues. Together, they reveal the DNA of the matrix.*
+An eigenvector gives a direction a matrix preserves up to a scalar factor. A real matrix can have complex eigenvalues and no real eigenvectors.
 
 ## Big Ideas
 

@@ -211,15 +211,15 @@ export default function FractalDimension({}: SimulationComponentProps) {
       <SimulationConfig>
         <div>
           <SimulationLabel>Resolution: {resolution}</SimulationLabel>
-          <Slider value={[resolution]} onValueChange={([v]) => setResolution(v)} min={64} max={512} step={64} />
+          <Slider aria-label="Raster resolution" value={[resolution]} onValueChange={([v]) => setResolution(v)} min={64} max={512} step={64} />
         </div>
         <div>
           <SimulationLabel>Iterations: {maxIter}</SimulationLabel>
-          <Slider value={[maxIter]} onValueChange={([v]) => setMaxIter(v)} min={10} max={80} step={1} />
+          <Slider aria-label="Iteration limit" value={[maxIter]} onValueChange={([v]) => setMaxIter(v)} min={10} max={80} step={1} />
         </div>
         <div>
           <SimulationLabel>Exponent a: {exponent.toFixed(1)}</SimulationLabel>
-          <Slider value={[exponent]} onValueChange={([v]) => setExponent(v)} min={1.5} max={4.0} step={0.1} />
+          <Slider aria-label="Power of z" value={[exponent]} onValueChange={([v]) => setExponent(v)} min={1.5} max={4.0} step={0.1} />
         </div>
       </SimulationConfig>
       <SimulationResults>

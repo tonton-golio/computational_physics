@@ -1,10 +1,8 @@
 # Viscous Flow
 
-## The Cafeteria Battle
+## Inertia and viscosity
 
-Imagine a high-school cafeteria at lunchtime. A crowd streams toward the door. Their inertia wants to carry them straight -- they've got momentum. But there's friction: people bumping shoulders, friends grabbing friends, the crowd *smearing out* individual trajectories.
-
-That's the battle at the heart of viscous flow: **inertia** versus **viscosity**. The Reynolds number tells you who's winning.
+Two flows with the same geometry can behave differently when their speeds or viscosities differ. The Reynolds number compares inertial and viscous effects.
 
 ## Viscosity -- How Sticky Is Your Fluid?
 

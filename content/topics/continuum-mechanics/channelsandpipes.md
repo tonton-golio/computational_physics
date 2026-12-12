@@ -1,8 +1,8 @@
 # Channels and Pipes
 
-## When Navier-Stokes Plays Nice
+## Fully developed flow
 
-Imagine a doctor staring at an angiogram. There's a tiny ring of plaque narrowing a coronary artery -- just a 10% reduction in radius. Doesn't sound like much. But that innocent-looking ring cuts blood flow by over a third. The physics behind this is one of the most beautiful exact solutions in fluid mechanics.
+For steady laminar flow in a straight circular pipe, volume flow rate scales with the fourth power of the radius at fixed pressure drop. A ten percent reduction in radius reduces the flow by about a third.
 
 For **steady**, **fully developed**, **unidirectional** flow, the nonlinear advection term $(\mathbf{v} \cdot \nabla)\mathbf{v}$ vanishes. Navier-Stokes reduces to a balance between the pressure gradient and viscous friction -- solvable by hand.
 

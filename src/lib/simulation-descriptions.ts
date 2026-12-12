@@ -1,19 +1,228 @@
-/**
- * Aggregator — merges co-located description exports from each topic registry.
- * Individual descriptions live alongside their simulation registries in
- * src/components/visualization/*Simulations.tsx files.
- */
-import { COMPLEX_DESCRIPTIONS } from '@/components/visualization/ComplexPhysicsSimulations';
-import { INVERSE_DESCRIPTIONS } from '@/components/visualization/InverseProblemsSimulations';
-import { QUANTUM_DESCRIPTIONS } from '@/components/visualization/QuantumOpticsSimulations';
-import { DYNAMICAL_DESCRIPTIONS } from '@/components/visualization/DynamicalModelsSimulations';
-import { CONTINUUM_DESCRIPTIONS } from '@/components/visualization/ContinuumMechanicsSimulations';
-import { ADL_DESCRIPTIONS } from '@/components/visualization/AdvancedDeepLearningSimulations';
-import { AML_DESCRIPTIONS } from '@/components/visualization/AppliedMachineLearningSimulations';
-import { SCI_DESCRIPTIONS } from '@/components/visualization/ScientificComputingSimulations';
-import { ORL_DESCRIPTIONS } from '@/components/visualization/OnlineReinforcementSimulations';
-import { STATS_DESCRIPTIONS } from '@/components/visualization/AppliedStatsSimulations';
-import { EIGEN_DESCRIPTIONS } from '@/components/visualization/EigenvalueSimulations';
+// Plain metadata shared by lesson pages, simulation hosts and PDF export.
+export const COMPLEX_DESCRIPTIONS: Record<string, string> = {
+  "game-of-life": "Conway's Game of Life — a cellular automaton where cells evolve based on neighbor counts, producing emergent complexity from simple rules.",
+  "lorenz-attractor": "The Lorenz attractor — a chaotic dynamical system exhibiting sensitive dependence on initial conditions (the butterfly effect).",
+  "mandelbrot-fractal": "Compare the whole set with the boundary detail. Color records escape time. Dark points remain bounded through the selected iteration limit.",
+  "ising-model": "The 2D Ising model — a lattice of interacting spins that undergoes a phase transition between ordered and disordered states.",
+  "percolation": "Keep the seed fixed and increase the occupation probability. The first top-to-bottom path marks a crossing in this sample.",
+  "bak-sneppen": "The Bak–Sneppen model — a minimal model of self-organized criticality where the least-fit species co-evolves with its neighbors.",
+  "bet-hedging": "Bet-hedging strategies — comparing deterministic vs. stochastic survival strategies in fluctuating environments.",
+  "hurst-exponent": "Hurst exponent estimation — measuring long-range dependence in time series using rescaled range analysis.",
+  "scale-free-network": "Scale-free network growth — Barabási–Albert preferential attachment producing power-law degree distributions.",
+  "phase-transition-ising-1d": "1D Ising model — exploring why one-dimensional systems lack a finite-temperature phase transition.",
+  "bethe-lattice": "Bethe lattice percolation — exact percolation threshold calculation on a tree-like lattice structure.",
+  "fractal-dimension": "Each point counts boxes that touch the filled mask at one scale. The fitted slope depends on resolution and the range of box sizes.",
+  "random-walk-first-return": "Random walk first-return times — the distribution of steps before a 1D random walker returns to the origin.",
+  "sandpile-model": "Start the preloaded pile. A site with four grains topples and passes one grain to each neighbor. Grains can leave at the edges.",
+  "stock-variance": "Stock return variance analysis — examining how financial return distributions deviate from Gaussian behavior.",
+  "two-level-system": "Two-level system thermodynamics — partition function, energy, heat capacity, and entropy as functions of temperature.",
+  "landau-free-energy": "Landau free energy landscape — visualizing second-order and first-order phase transitions through the shape of F(m).",
+  "transfer-matrix-demo": "Transfer matrix eigenvalues — correlation length from the eigenvalue ratio of the 1D Ising transfer matrix.",
+  "data-collapse": "Finite-size scaling data collapse — adjusting critical exponents to collapse susceptibility curves onto a universal function.",
+  "vicsek-flocking": "Vicsek flocking model — self-propelled particles aligning with neighbors, showing the order-disorder phase transition.",
+};
+
+export const INVERSE_DESCRIPTIONS: Record<string, string> = {
+  "entropy-demo": "Shannon entropy — measuring the information content of a probability distribution and how it changes with uniformity.",
+  "kl-divergence": "Kullback–Leibler divergence — quantifying how one probability distribution differs from a reference distribution.",
+  "steepest-descent": "Steepest descent optimization — iteratively minimizing a function by following the negative gradient direction.",
+  "linear-tomography": "Linear tomography — reconstructing an internal structure from projection data using Tikhonov regularization.",
+  "monte-carlo-integration": "Monte Carlo integration — estimating definite integrals by random sampling and averaging function evaluations.",
+  "tikhonov-regularization": "Tikhonov regularization — stabilizing ill-posed inverse problems by adding a penalty term to the objective function.",
+  "vertical-fault-mcmc": "Vertical fault inversion with MCMC — sampling the posterior distribution of fault parameters using Markov Chain Monte Carlo.",
+  "glacier-thickness-mcmc": "Glacier thickness estimation with MCMC — inferring ice depth from surface observations using Bayesian inversion.",
+  "sphere-in-cube-mc": "Sphere-in-cube Monte Carlo — estimating the volume ratio by randomly sampling points inside a cube.",
+  "prior-likelihood-posterior": "Bayesian update — visualizing how a Gaussian prior and likelihood combine into a posterior distribution.",
+  "conjugate-gradient-race": "Conjugate gradients vs steepest descent — comparing convergence on an elliptical quadratic objective.",
+  "l-curve-construction": "L-curve method — sweeping regularization strength and finding the optimal corner that balances data fit against model complexity.",
+  "ray-smearing-explorer": "Ray smearing explorer — visualizing how seismic ray geometries sample a tomographic model and where coverage gaps create blind spots.",
+  "posterior-walker-arena": "Posterior walker arena — MCMC walkers exploring a bimodal 2D posterior, showing burn-in, convergence, and mode-switching behavior.",
+  "tradeoff-cloud": "Trade-off cloud — depth-slip anti-correlation in a 2-parameter inverse problem, showing how noise stretches the posterior along trade-off directions.",
+  "entropy-kl-calculator": "Entropy and divergence calculator — interactive computation of Shannon entropy, KL divergence (both directions), cross-entropy, and Jensen-Shannon divergence for two discrete distributions.",
+};
+
+export const QUANTUM_DESCRIPTIONS: Record<string, string> = {
+  "wigner-coherent": "Wigner function of a coherent state — a Gaussian quasi-probability distribution centered at the classical amplitude in phase space.",
+  "wigner-number-state": "Wigner function of a Fock (number) state — an oscillating distribution with regions of negativity, a signature of non-classicality.",
+  "wigner-squeezed": "Wigner function of a squeezed state — a Gaussian with reduced uncertainty in one quadrature at the cost of increased uncertainty in the other.",
+  "wigner-cat-state": "Wigner function of a Schrödinger cat state — a superposition of coherent states showing quantum interference fringes in phase space.",
+  "phase-space-states": "The solid circle marks 1/e of the coherent-state peak around the blue dot. The dotted ring marks the maximum of the number-state Q function.",
+  "phase-space-explorer": "Phase-space explorer — interactive Wigner/Q function heatmap with photon number distribution for vacuum, coherent, squeezed, number, and cat states.",
+  "jaynes-cummings-revival": "Jaynes-Cummings collapse & revival — atomic inversion dynamics showing dephasing and rephasing of Rabi oscillations in a coherent cavity field.",
+  "vacuum-rabi-oscillation": "Vacuum Rabi oscillation — excited- and ground-state populations for a two-level atom coupled to a single cavity photon, with adjustable coupling and detuning.",
+  "tmsv-entanglement": "Two-mode squeezed vacuum entanglement — Duan criterion, thermal photon number, and logarithmic negativity as functions of the squeeze parameter.",
+  "homodyne-tomography": "Homodyne tomography — inverse Radon back-projection reconstruction of the Wigner function from simulated quadrature measurements.",
+};
+
+export const DYNAMICAL_DESCRIPTIONS: Record<string, string> = {
+  "hill-function": "The Hill function — a sigmoidal response curve modeling cooperative binding in biochemical regulation.",
+  "gene-expression-noise": "Gene expression noise — stochastic fluctuations in mRNA and protein levels arising from random biochemical events.",
+  "binomial-distribution": "The binomial distribution — probability of k successes in n independent Bernoulli trials with adjustable parameters.",
+  "poisson-distribution": "The Poisson distribution — modeling the number of rare events occurring in a fixed interval of time or space.",
+  "michaelis-menten": "Michaelis–Menten enzyme kinetics — the saturation curve relating substrate concentration to reaction velocity.",
+  "steady-state-regulation": "Steady-state gene regulation — how production and degradation rates determine equilibrium protein concentrations.",
+  "lotka-volterra": "Lotka–Volterra predator-prey dynamics — coupled oscillations between predator and prey populations.",
+  "binomial-poisson-comparison": "Binomial vs. Poisson comparison — visualizing how the Poisson distribution approximates the binomial for large n and small p.",
+  "bathtub-dynamics": "Bathtub dynamics — time-course approach to steady state with adjustable production and degradation rates.",
+  "luria-delbruck-comparison": "Luria-Delbrück comparison — side-by-side histograms contrasting directed (Poisson) vs spontaneous mutation models.",
+  "bifurcation-diagram": "Bifurcation diagram — interactive hysteresis and saddle-node bifurcations in a positive-feedback gene circuit.",
+  "repressilator": "Repressilator — three-gene oscillator showing how odd-numbered repression rings generate sustained oscillations.",
+  "chemotaxis-adaptation": "Chemotaxis adaptation — receptor activity and methylation dynamics demonstrating perfect adaptation.",
+  "proteome-allocation": "Proteome allocation — interactive pie chart and growth rate curve showing the ribosome-metabolic enzyme tradeoff.",
+  "phase-plane-portrait": "Phase plane portrait — interactive 2D phase portrait with nullclines, vector field, and trajectories for a predator-prey system.",
+  "bacterial-lineage-tree": "Bacterial lineage tree — visual tree showing stochastic partitioning of molecules across dividing bacterial generations.",
+  "gillespie-trajectory": "Gillespie trajectory — stochastic simulation algorithm for a birth-death process, comparing individual trajectories to the ODE mean.",
+  "production-degradation-crossings": "Production vs. degradation — graphical construction of steady states by finding where production and degradation curves cross.",
+  "notch-delta-checkerboard": "Notch-Delta checkerboard — lateral inhibition simulation showing how a regular checkerboard pattern emerges from random initial conditions.",
+  "motif-gallery": "Network motif gallery — interactive gallery of four key network motifs with their step responses and computational personalities.",
+};
+
+export const CONTINUUM_DESCRIPTIONS: Record<string, string> = {
+  "stress-strain-sim": "Stress-strain simulation — comparing linear (Hooke's law) and nonlinear (Ramberg–Osgood) material responses under loading.",
+  "fem-1d-bar-sim": "1D finite element method — solving for displacement in a bar under distributed load using linear basis functions.",
+  "stress-strain-curve": "Stress-strain curve visualization — exploring elastic and plastic deformation regimes in materials under tensile loading.",
+  "mohr-circle": "Mohr's circle — graphical representation of the stress state at a point, showing principal stresses and maximum shear.",
+  "elastic-wave": "Elastic wave propagation — visualizing P-waves and S-waves traveling through an elastic medium.",
+  "stress-tensor-diagram": "Stress tensor diagram — the components of the Cauchy stress tensor acting on an infinitesimal element.",
+  "hookes-law-diagram": "Hooke's law — the linear relationship between stress and strain in the elastic regime of material deformation.",
+  "density-fluctuations": "Density fluctuation analysis — examining spatial variations in material density and their statistical properties.",
+  "averaging-volume": "Blue points show the relative spread in particle counts across cells. Compare them with the dashed inverse-square-root prediction as you increase the particle count.",
+  "deformation-grid": "2D deformation grid — visualising how different strain states (pure shear, simple shear, uniaxial, biaxial) transform a regular grid.",
+  "ps-wave-animation": "P-wave vs S-wave animation — contrasting longitudinal (compressional) and transverse (shear) particle displacements in elastic wave propagation.",
+  "archimedes-stability": "Archimedes' principle and floating stability — showing buoyancy, draft, and metacentric height for a rectangular floating body.",
+  "bernoulli-streamline": "Bernoulli streamline — flow through a converging-diverging channel showing velocity increase and pressure drop at the throat (Venturi effect).",
+  "boundary-layer": "Boundary layer profiles — Blasius velocity profiles at different stations along a flat plate, showing boundary layer growth with downstream distance.",
+  "poiseuille-vs-power-law": "Poiseuille vs power-law flow — comparing Newtonian parabolic and power-law velocity profiles in pipe flow, including glacier rheology (Glen's law).",
+  "dispersion-relation": "Gravity-capillary dispersion relation — plotting omega vs k for gravity and capillary waves, with phase and group velocities and water depth dependence.",
+  "stokes-flow-demo": "Stokes creeping flow — streamlines around a sphere at low Reynolds number with fore-aft symmetry, and Stokes drag scaling linearly with velocity.",
+  "glacier-cross-section": "Glacier cross-section — ice flow velocity and shear stress profiles through a glacier slab using Glen's power-law rheology.",
+  "fem-convergence": "FEM convergence study — L2 error vs number of elements for the 1D bar problem, confirming O(h^2) convergence for linear elements.",
+  "unified-map": "Continuum mechanics concept map — a node-link diagram showing the logical connections between the main topics from continuum approximation to FEM.",
+};
+
+export const ADL_DESCRIPTIONS: Record<string, string> = {
+  "adl-pca-demo": "PCA visualization — projecting high-dimensional data onto principal components to reveal dominant variance directions.",
+  "adl-activation-functions": "Solid curves show activation values. Dashed curves show the local slope passed back during training.",
+  "adl-convolution-demo": "Convolution operation — sliding a learned kernel across an input to produce feature maps in a CNN.",
+  "adl-attention-heatmap": "Attention heatmap — visualizing which input tokens a transformer attends to when producing each output.",
+  "adl-optimizer-trajectories": "Optimizer trajectories — comparing SGD, Adam, and other optimizers navigating a loss surface.",
+  "adl-latent-interpolation": "Latent space interpolation — smoothly morphing between encoded representations in a generative model.",
+  "adl-backprop-flow": "Backpropagation flow — tracing gradient propagation layer-by-layer during neural network training.",
+  "adl-lr-schedule-comparison": "Learning rate schedules — comparing constant, step decay, cosine annealing, and warmup strategies.",
+  "adl-regularization-effects": "Regularization effects — how L1, L2, and dropout penalties affect model weights and generalization.",
+  "adl-gan-training-dynamics": "GAN training dynamics — the adversarial interplay between generator and discriminator loss curves.",
+  "adl-unet-architecture": "U-Net architecture — the encoder-decoder structure with skip connections used for image segmentation.",
+  "adl-double-descent": "Double descent — the phenomenon where test error decreases, rises, then decreases again as model complexity grows.",
+  "adl-loss-landscape": "Loss landscape — a topographic view of the optimization surface showing minima, saddle points, and barriers.",
+  "adl-lr-finder": "Learning rate finder — sweeping the learning rate from very small to very large to identify the optimal training range.",
+  "adl-receptive-field-growth": "Receptive field growth — how stacking convolutional layers expands the input region visible to each neuron.",
+  "adl-filter-evolution": "Filter evolution — watching CNN filters transform from random noise into structured edge and texture detectors during training.",
+  "adl-skip-connection-ablation": "Skip connection ablation — comparing training dynamics with and without residual connections in deep networks.",
+  "adl-adversarial-attack": "Adversarial attack (FGSM) — demonstrating how imperceptibly small input perturbations can fool a neural network classifier.",
+};
+
+export const AML_DESCRIPTIONS: Record<string, string> = {
+  "aml-loss-functions": "Loss functions — comparing MSE, cross-entropy, Huber, and other objective functions for model training.",
+  "aml-loss-landscape": "Step the optimizer across the surface. Increase the learning rate to compare the distance traveled in one update.",
+  "aml-validation-split": "Train/validation/test split — 3-way data partitioning with live loss curves showing overfitting dynamics.",
+  "aml-tree-split-impurity": "Tree split & impurity — 2D scatter with draggable threshold, real-time Gini impurity and entropy computation.",
+  "aml-tree-ensemble-xor": "XOR ensemble arena — single tree vs random forest vs gradient boosting on XOR data with decision boundaries.",
+  "aml-pca-correlated-data": "PCA on correlated data — extracting principal components from correlated features to reduce dimensionality.",
+  "aml-explained-variance": "Explained variance — the cumulative proportion of total variance captured by successive principal components.",
+  "aml-tsne-umap-comparison": "Swiss Roll manifold explorer — PCA vs t-SNE vs UMAP on a 3D Swiss Roll, showing why nonlinear methods win.",
+  "aml-backprop-blame": "Backpropagation blame game — animated gradient flow through a 4-layer MLP with vanishing gradient demonstration.",
+  "aml-rnn-memory-highway": "RNN vs LSTM memory highway — visualizing information decay in RNNs vs cell-state persistence in LSTMs.",
+  "aml-graph-message-passing": "GNN message passing live — interactive graph with step-by-step aggregation and oversmoothing detection.",
+  "aml-gan-forger-arena": "GAN forger arena — generator learns a target distribution with live loss curves and mode collapse detection.",
+  "aml-loss-curves-outliers": "Loss curves under outliers — comparing MSE, MAE, and Huber regression fits on data with controllable outliers.",
+  "aml-tree-growth-steps": "Tree growth steps — step-by-step visualization of recursive partitioning with Gini impurity at each split.",
+  "aml-forest-vs-single-tree": "Forest vs single tree — comparing a deep overfitting tree against a random forest on noisy data with adjustable tree count.",
+  "aml-forward-backward-pass": "Forward and backward pass — animated numerical values flowing through a 2-3-1 MLP with gradient magnitudes shown at each node.",
+  "aml-activation-gallery": "Activation gallery — side-by-side plots of ReLU, Sigmoid, Tanh, Leaky ReLU, and Swish with their derivatives.",
+};
+
+export const SCI_DESCRIPTIONS: Record<string, string> = {
+  "least-squares-demo": "Least squares fitting — minimizing the sum of squared residuals to find the best-fit curve through data points.",
+  "reaction-diffusion": "Reaction-diffusion patterns — Turing-type pattern formation from coupled diffusing and reacting chemicals.",
+  "lu-decomposition": "LU decomposition — factoring a matrix into lower and upper triangular components for efficient linear system solving.",
+  "lu-decomp-demo": "LU decomposition — step-through factorization of a matrix into lower and upper triangular form.",
+  "condition-number-demo": "Condition number — measuring how sensitive a linear system's solution is to perturbations in the input.",
+  "gaussian-elim-demo": "Gaussian elimination — row reduction to echelon form for solving systems of linear equations.",
+  "himmelblau-2d": "Himmelblau's function — gradient descent and Newton's method on a multimodal 2D optimization landscape.",
+  "newton-1d": "Newton's method in 1D — cobweb visualization of root-finding iterations with tangent line steps.",
+  "error-vs-h": "Error vs step size — log-log plot showing truncation-rounding tradeoff for forward, centered, and Richardson finite differences.",
+  "geometric-projection": "Geometric projection — visualizing least-squares as orthogonal projection of b onto the column space of A.",
+  "basins-of-attraction": "Basins of attraction — fractal color map showing which root Newton's method converges to in the complex plane.",
+  "rosenbrock-banana": "Rosenbrock banana — contour plot comparing gradient descent and Newton's method on the classic curved-valley test function.",
+  "aliasing-slider": "Aliasing demo — interactive sampling of a sine wave showing how under-sampling creates phantom low-frequency waves.",
+  "stability-regions": "Stability regions — complex-plane plot of amplification factor boundaries for Forward Euler, Backward Euler, Crank-Nicolson, and RK4.",
+  "heat-equation-2d": "2D heat equation — animated FTCS solver showing temperature diffusion from various initial distributions.",
+};
+
+export const ORL_DESCRIPTIONS: Record<string, string> = {
+  "concentration-bounds": "Concentration inequalities — Hoeffding, Bernstein, and other bounds on how random variables deviate from their mean.",
+  "bernoulli-trials": "Bernoulli trials — repeated independent experiments with two outcomes, illustrating the law of large numbers.",
+  "multi-armed-bandit": "Multi-armed bandit — balancing exploration and exploitation across slot machines with unknown reward distributions.",
+  "mdp-simulation": "Markov Decision Process — an agent navigating states with probabilistic transitions and rewards.",
+  "activation-functions": "Activation functions — visualizing nonlinear transformations used in neural network layers.",
+  "stochastic-approximation": "Stochastic approximation — iterative algorithms converging to a fixed point using noisy gradient estimates.",
+  "cartpole-learning-curves": "CartPole learning curves — tracking reward improvement as an RL agent learns to balance a pole.",
+  "regret-growth-comparison": "Regret growth comparison — how cumulative regret scales over time for different bandit algorithms.",
+  "ftl-instability": "Follow-the-Leader instability — demonstrating why greedy strategies fail in adversarial online settings.",
+  "hedge-weights-regret": "Hedge algorithm — multiplicative weight updates achieving logarithmic regret in adversarial prediction.",
+  "bandit-regret-comparison": "Bandit regret comparison — UCB, Thompson Sampling, and epsilon-greedy performance side-by-side.",
+  "contextual-bandit-exp4": "Contextual bandit (EXP4) — extending multi-armed bandits with side information for personalized decisions.",
+  "gridworld-mdp": "Gridworld MDP — a grid environment where an agent learns optimal navigation through value iteration or policy iteration.",
+  "dp-convergence": "Dynamic programming convergence — watching value iteration converge to the optimal value function.",
+  "monte-carlo-convergence": "Monte Carlo convergence — estimating value functions from sampled episode returns.",
+  "sarsa-vs-qlearning": "SARSA vs. Q-Learning — comparing on-policy and off-policy temporal-difference methods.",
+  "dqn-stability": "Deep Q-Network stability — how experience replay and target networks stabilize deep RL training.",
+  "average-reward-vs-discounted": "Average reward vs. discounted — comparing two objective formulations for continuing RL tasks.",
+  "blackjack-trajectory": "Blackjack Monte Carlo — first-visit MC value estimation on simplified Blackjack, showing how state values converge from complete episodes.",
+  "cliff-walking": "Cliff Walking — SARSA takes the safe path while Q-learning finds the optimal cliff-edge route, illustrating on-policy vs off-policy TD control.",
+  "replay-buffer-explorer": "Experience Replay Buffer — visualizing how random sampling from a circular buffer breaks temporal correlation and stabilizes DQN training.",
+};
+
+export const STATS_DESCRIPTIONS: Record<string, string> = {
+  "applied-stats-sim-1": "Statistical data exploration — interactive summary statistics and distribution visualization for sample data.",
+  "applied-stats-sim-2": "Regression analysis — fitting linear and polynomial models to data and evaluating goodness of fit.",
+  "applied-stats-sim-3": "Central Limit Theorem — the distribution of sample means approaches a Gaussian as sample size increases.",
+  "applied-stats-sim-4": "Two-sample t-test — testing whether two groups have significantly different means using pooled variance.",
+  "applied-stats-sim-5": "Bayesian inference — updating prior beliefs with observed data to obtain posterior distributions.",
+  "applied-stats-sim-6": "Confidence intervals — visualizing the range of plausible parameter values at a given significance level.",
+  "applied-stats-sim-7": "Correlation analysis — measuring the strength and direction of linear relationships between variables.",
+  "applied-stats-sim-8": "Bootstrap resampling — estimating sampling distributions by repeatedly drawing with replacement from the data.",
+  "which-average": "Reduce skewness to zero and compare the mean, median and histogram peak.",
+  "weighted-mean": "Reduce the uncertainty on the 10.5 cm reading. Its error bar shrinks and the solid mean line moves toward it.",
+  "likelihood-surface": "2D likelihood surface for Gaussian parameters — add or remove data points and watch the likelihood peak shift.",
+  "poisson-to-gaussian": "Poisson-to-Gaussian convergence — animate the Poisson distribution as lambda increases, showing it approaching a bell curve.",
+  "accept-reject": "Accept-reject sampling — visualize proposal distribution, target density, and accepted vs rejected random points.",
+  "monte-carlo-integration-stats": "Monte Carlo integration — random points estimate an integral, with running convergence toward the true value.",
+  "residual-pattern": "Residual diagnostics — compare residual patterns from a well-specified model vs a misspecified one.",
+  "variance-decomposition": "ANOVA variance decomposition — adjust between-group and within-group spread to see F-statistic and SS breakdown.",
+  "interaction-surface": "Factorial experiment interaction — two factors with adjustable main effects and interaction; parallel lines mean no interaction.",
+  "randomization-vs-blocking": "Randomization vs blocking — side-by-side comparison showing how blocking removes nuisance variability.",
+  "shrinkage-plot": "Bayesian shrinkage — group means pulled toward the grand mean, with stronger priors producing more shrinkage.",
+  "spaghetti-trajectory": "Spaghetti plot of random trajectories — individual paths, mean trajectory, and confidence bands.",
+  "missingness-mechanisms": "Missing data mechanisms — illustrate MCAR, MAR, and MNAR patterns in a scatter plot.",
+  "prior-influence": "Prior influence on the posterior — slider for prior precision shows how the posterior interpolates between prior and likelihood.",
+  "profile-likelihood": "Profile likelihood for a single parameter — confidence intervals derived from the likelihood ratio threshold.",
+  "overfitting-carousel": "Overfitting demo — polynomial degree slider shows training error decreasing while test error rises.",
+  "roc-live": "Interactive ROC curve — adjust the classification threshold and class separation to explore TPR, FPR, and AUC.",
+};
+
+export const EIGEN_DESCRIPTIONS: Record<string, string> = {
+  "eigen-transformation": "Eigenvalue transformation — eigenvectors remain on their span under the matrix, scaling by their eigenvalue.",
+  "power-method-animation": "Power method — iteratively multiplying by a matrix to converge on the dominant eigenvector.",
+  "hermitian-demo": "Hermitian matrix properties — real eigenvalues and orthogonal eigenvectors from symmetric matrices.",
+  "inverse-iteration": "Inverse iteration — shift-and-invert to converge on the eigenvalue nearest a chosen shift.",
+  "gershgorin-circles": "Gershgorin circles — discs in the complex plane guaranteed to contain all eigenvalues of a matrix.",
+  "convergence-comparison": "Eigenvalue algorithm convergence — comparing power method, inverse iteration, and Rayleigh quotient rates.",
+  "qr-algorithm-animation": "QR algorithm — iterative QR factorization driving a matrix toward upper triangular (Schur) form.",
+  "rayleigh-convergence": "Rayleigh quotient surface — stationary points of the Rayleigh quotient correspond to eigenvectors.",
+  "matrix-exponential": "Matrix exponential — comparing the linear transformation A with the exponential map e^A on the unit circle.",
+  "characteristic-polynomial": "Characteristic polynomial — the polynomial det(A - λI) whose roots are the eigenvalues of A.",
+};
 
 export const SIMULATION_DESCRIPTIONS: Record<string, string> = {
   ...COMPLEX_DESCRIPTIONS,

@@ -167,6 +167,12 @@ export function markdownToHtml(
     return marker;
   });
 
+  // Strip markdown quote prefixes before KaTeX sees a quoted equation.
+  processed = processed.replace(/(?:^>[^\n]*(?:\n|$))+/gm, block => {
+    const body = block.replace(/^> ?/gm, "").trimEnd();
+    return `<blockquote>\n\n${body}\n\n</blockquote>\n`;
+  });
+
   // Convert block LaTeX ($$...$$ or \[...\])
   processed = processed.replace(/\$\$([\s\S]*?)\$\$/g, (_, math: string) => {
     try {
@@ -209,6 +215,9 @@ export function markdownToHtml(
   processed = processed.replace(/^## (.+)$/gm, '<h2 class="text-xl font-semibold mt-8 mb-3 text-white">$1</h2>');
   processed = processed.replace(/^# (.+)$/gm, '<h1 class="text-2xl font-bold mt-8 mb-4 text-white">$1</h1>');
 
+  // Normalize star bullets before parsing inline emphasis.
+  processed = processed.replace(/^\* /gm, "- ");
+
   // Convert bold and italic
   processed = processed.replace(/\*\*([\s\S]+?)\*\*/g, "<strong>$1</strong>");
   processed = processed.replace(/__([\s\S]+?)__/g, "<strong>$1</strong>");
@@ -217,7 +226,10 @@ export function markdownToHtml(
   // Convert links
   processed = processed.replace(
     /\[([^\]]+)\]\(([^)]+)\)/g,
-    '<a href="$2" class="text-blue-400 hover:underline" target="_blank" rel="noopener noreferrer">$1</a>',
+    (_, label: string, href: string) => {
+      const external = /^https?:\/\//i.test(href) ? ' target="_blank" rel="noopener noreferrer"' : "";
+      return `<a href="${escapeHtml(href)}"${external}>${label}</a>`;
+    },
   );
 
   // Convert unordered list items (tagged for later wrapping)
@@ -267,7 +279,7 @@ export function markdownToHtml(
   const isCodeBlockMarker = (text: string): boolean => {
     const m = text.trim().match(/^%%PLACEHOLDER_(\d+)%%$/);
     if (!m) return false;
-    return codeMarkers.get(Number(m[1]))?.type === "code-block";
+    return codeMarkers.get(Number(m[1]))?.type !== "inline-code";
   };
 
   // Convert paragraphs (double newlines)

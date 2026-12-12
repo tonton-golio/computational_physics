@@ -6,7 +6,7 @@ import { prefetchSimulationDefinition, resolveSimulationDefinition } from "./sim
 import { useFullscreen } from "@/lib/use-fullscreen";
 import { FullscreenButton } from "@/components/ui/fullscreen-button";
 import { SimulationFullscreenProvider } from "@/lib/simulation-fullscreen-context";
-import { SIMULATION_DESCRIPTIONS } from "@/lib/simulation-descriptions";
+import { SIMULATION_DESCRIPTIONS, simulationTitle } from "@/lib/simulation-descriptions";
 import { SuggestionBox } from "@/components/layout/SuggestionBox";
 
 type GraphComponent = React.ComponentType<{ type: string; params?: Record<string, number> }>;
@@ -202,7 +202,17 @@ export function SimulationHost({ id, variant }: { id: string; variant?: "embedde
   }, [id, Simulation, Graph]);
 
   const { isFullscreen, toggle: toggleFullscreen } = useFullscreen(containerRef);
-  const useFullscreenLayout = isFullscreen || isEmbedded;
+  const [compact, setCompact] = useState(false);
+  useEffect(() => {
+    if (!isFullscreen) return;
+    const media = window.matchMedia("(max-width: 700px), (max-height: 480px)");
+    const sync = () => setCompact(media.matches);
+    sync();
+    media.addEventListener("change", sync);
+    return () => media.removeEventListener("change", sync);
+  }, [isFullscreen]);
+  const compactFullscreen = isFullscreen && compact;
+  const useFullscreenLayout = !compactFullscreen && (isFullscreen || isEmbedded);
 
   // Minimal fullscreen effect: index charts for CSS stacking, handle multi-main split,
   // and promote charts to mains when there is no primary visualization.
@@ -210,7 +220,7 @@ export function SimulationHost({ id, variant }: { id: string; variant?: "embedde
   // Deferred by one frame so React has flushed data-fs-role attributes.
   useEffect(() => {
     const container = containerRef.current;
-    if (!container || !isFullscreen) return;
+    if (!container || !isFullscreen || compactFullscreen) return;
 
     const cleanup: (() => void)[] = [];
 
@@ -281,7 +291,7 @@ export function SimulationHost({ id, variant }: { id: string; variant?: "embedde
       cancelAnimationFrame(rafId);
       cleanup.forEach((fn) => fn());
     };
-  }, [isFullscreen]);
+  }, [isFullscreen, compactFullscreen]);
 
   const simContent = !isVisible && !hasUserIntent ? (
     <SimulationLoading />
@@ -301,7 +311,7 @@ export function SimulationHost({ id, variant }: { id: string; variant?: "embedde
       className={
         useFullscreenLayout
           ? "relative w-full h-full bg-[var(--surface-1)] overflow-hidden"
-          : "relative w-full rounded-xl border border-[var(--border-strong)] bg-[var(--surface-1)] py-4 shadow-[inset_0_1px_2px_rgba(0,0,0,0.04)] overflow-hidden"
+          : compactFullscreen ? "sim-frame sim-compact-fullscreen" : "sim-frame"
       }
       data-sim-embedded={isEmbedded && !isFullscreen ? "" : undefined}
       onMouseEnter={() => setHasUserIntent(true)}
@@ -309,14 +319,6 @@ export function SimulationHost({ id, variant }: { id: string; variant?: "embedde
       onClick={() => setHasUserIntent(true)}
       onTouchStart={() => setHasUserIntent(true)}
     >
-      {/* Accent stripe */}
-      {!useFullscreenLayout && (
-        <div
-          className="h-[3px] -mt-4 mb-4"
-          style={{ background: "linear-gradient(90deg, var(--accent), var(--accent-strong))" }}
-        />
-      )}
-
       <div className={useFullscreenLayout ? "sim-fs-content" : undefined}>
         <SimulationFullscreenProvider value={useFullscreenLayout}>
           <SimulationErrorBoundary id={id}>{simContent}</SimulationErrorBoundary>
@@ -325,15 +327,15 @@ export function SimulationHost({ id, variant }: { id: string; variant?: "embedde
 
       {/* Inline caption (normal mode only) */}
       {!useFullscreenLayout && SIMULATION_DESCRIPTIONS[id] && (
-        <div className="px-4 pt-2 pb-1 text-xs text-[var(--text-soft)]">
+        <div className="sim-caption">
           {SIMULATION_DESCRIPTIONS[id]}
         </div>
       )}
 
       {/* Fullscreen title overlay — actual fullscreen only */}
-      {isFullscreen && SIMULATION_DESCRIPTIONS[id] && (
+      {isFullscreen && !compactFullscreen && (
         <div className="sim-fs-title">
-          {SIMULATION_DESCRIPTIONS[id]}
+          {simulationTitle(id)}
         </div>
       )}
 
@@ -343,11 +345,7 @@ export function SimulationHost({ id, variant }: { id: string; variant?: "embedde
         isFullscreen={isFullscreen}
         onClick={toggleFullscreen}
         className={
-          isFullscreen
-            ? "absolute top-3 right-3 z-20"
-            : isEmbedded
-              ? "absolute top-3 right-3 z-10"
-              : "absolute top-5 right-3 z-10"
+          compactFullscreen ? "fixed top-3 right-3 z-20" : "absolute top-3 right-3 z-20"
         }
       />
     </div>

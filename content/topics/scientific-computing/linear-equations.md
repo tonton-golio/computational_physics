@@ -1,6 +1,6 @@
 # Linear Equations
 
-> *Remember the [condition number](./bounding-errors)? Watch how it shows up again here — this time deciding whether your linear system's answer is trustworthy or garbage.*
+The [condition number](./bounding-errors) measures how sensitive the solution of a linear system can be to small perturbations.
 
 ## Big Ideas
 

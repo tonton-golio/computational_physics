@@ -1,10 +1,6 @@
 # Monte Carlo Methods
 
-Imagine you're a hiker trying to find the deepest point in a dark valley. You can't see the terrain — you can only feel the ground under your feet. You take a step. If it goes downhill, great, keep going. If it goes uphill, you *usually* step back — but sometimes, with a small probability, you go uphill anyway. Why? Because the downhill direction might lead to a shallow puddle, while the uphill step might take you over a ridge to a much deeper valley beyond.
-
-That's the essential idea behind Markov Chain Monte Carlo. But let's build up to it.
-
----
+When a posterior is too complex to integrate directly, samples can approximate its expectations. Markov chain Monte Carlo generates correlated samples by constructing transitions that preserve the target distribution.
 
 ## Why Sampling?
 

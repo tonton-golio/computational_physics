@@ -12,7 +12,7 @@ export function Card({ children, className = "" }: CardProps) {
   return (
     <div
       data-fs-role={isFullscreen ? "controls" : undefined}
-      className={`rounded-xl border border-[var(--border-strong)] bg-[var(--surface-1)] p-6 shadow-sm ${className}`}
+      className={`rounded-xl border border-[var(--border-strong)] bg-[var(--surface-1)] p-3 sm:p-5 ${className}`}
     >
       {children}
     </div>

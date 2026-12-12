@@ -228,7 +228,7 @@ function GridCanvas({
 export default function PercolationSim({}: SimulationComponentProps) {
   const theme = useTheme();
   const isDark = theme === 'dark';
-  const [p, setP] = useState(0.5);
+  const [p, setP] = useState(0.59);
   const [size, setSize] = useState(30);
   const [seed, setSeed] = useState(42);
   const [lattice, setLattice] = useState<LatticeType>('square');
@@ -238,6 +238,8 @@ export default function PercolationSim({}: SimulationComponentProps) {
     () => findClusters(grid, p, lattice), [grid, p, lattice],
   );
 
+  const top = new Set(clusterMap[0].filter(id => id >= 0));
+  const spans = clusterMap[size - 1].some(id => top.has(id));
   const info = LATTICE_INFO[lattice];
 
   const npData = useMemo(() => {
@@ -257,6 +259,7 @@ export default function PercolationSim({}: SimulationComponentProps) {
         <div>
           <SimulationLabel>Lattice</SimulationLabel>
           <select
+            aria-label="Lattice geometry"
             value={lattice}
             onChange={(e) => setLattice(e.target.value as LatticeType)}
             className="bg-[var(--surface-3)] text-[var(--text-strong)] p-2 rounded border border-[var(--border-strong)] text-sm"
@@ -269,8 +272,9 @@ export default function PercolationSim({}: SimulationComponentProps) {
       </SimulationSettings>
       <SimulationConfig>
         <div>
-          <SimulationLabel>p = {p.toFixed(2)}</SimulationLabel>
+          <SimulationLabel>Occupied fraction (p) · {p.toFixed(2)}</SimulationLabel>
           <Slider
+            aria-label="Occupation probability"
             min={0.01}
             max={1.0}
             step={0.01}
@@ -282,6 +286,7 @@ export default function PercolationSim({}: SimulationComponentProps) {
         <div>
           <SimulationLabel>Size: {size}</SimulationLabel>
           <Slider
+            aria-label="Lattice side length"
             min={10}
             max={60}
             step={5}
@@ -293,6 +298,7 @@ export default function PercolationSim({}: SimulationComponentProps) {
         <div>
           <SimulationLabel>Seed: {seed}</SimulationLabel>
           <Slider
+            aria-label="Random seed"
             min={1}
             max={200}
             step={1}
@@ -304,7 +310,7 @@ export default function PercolationSim({}: SimulationComponentProps) {
       </SimulationConfig>
       <SimulationResults>
         <div className="text-sm text-[var(--text-muted)]">
-          N(p={p.toFixed(2)}) = {numClusters} clusters · {info.pcLabel}
+          {spans ? "A cluster spans top to bottom" : "No top-to-bottom spanning cluster"} · {numClusters} clusters · {info.pcLabel}
         </div>
       </SimulationResults>
 

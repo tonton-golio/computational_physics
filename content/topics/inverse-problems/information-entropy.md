@@ -1,16 +1,6 @@
 # How Much Did the Data Really Teach You?
 
-Regularization is information control. Too little regularization and you extract everything from the data — including the noise, fooling yourself into thinking you know more than you do. Too much and you ignore the data entirely, leaving the prior unchanged. The right amount extracts exactly what the data knows and leaves the rest behind. This single idea ties the entire course together.
-
-Now let's make it precise.
-
----
-
-In 1948, Claude Shannon asked a deceptively simple question: **how much does one message reduce my uncertainty?** He was thinking about telegraph wires and telephone cables, but his answer turned out to be universal. It applies to everything from compression algorithms to DNA to — you guessed it — inverse problems.
-
-Here's the connection. You start an inverse problem with uncertainty about the model (the prior). You collect data. After inversion, you have less uncertainty (the posterior). Shannon's framework lets you *measure* exactly how much the data taught you — in bits, in nats, in precise mathematical units.
-
----
+Two measurements with the same nominal precision can tell us different amounts about a model. Entropy measures uncertainty in a distribution. Relative entropy compares the posterior with the prior.
 
 ## Shannon Entropy: Measuring Uncertainty
 

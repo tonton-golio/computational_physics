@@ -69,15 +69,4 @@ export const QUANTUM_OPTICS_SIMULATIONS: Record<string, React.ComponentType<Simu
 
 // ============ CO-LOCATED DESCRIPTIONS ============
 
-export const QUANTUM_DESCRIPTIONS: Record<string, string> = {
-  "wigner-coherent": "Wigner function of a coherent state — a Gaussian quasi-probability distribution centered at the classical amplitude in phase space.",
-  "wigner-number-state": "Wigner function of a Fock (number) state — an oscillating distribution with regions of negativity, a signature of non-classicality.",
-  "wigner-squeezed": "Wigner function of a squeezed state — a Gaussian with reduced uncertainty in one quadrature at the cost of increased uncertainty in the other.",
-  "wigner-cat-state": "Wigner function of a Schrödinger cat state — a superposition of coherent states showing quantum interference fringes in phase space.",
-  "phase-space-states": "Phase space state comparison — side-by-side Wigner function visualizations of different quantum states of light.",
-  "phase-space-explorer": "Phase-space explorer — interactive Wigner/Q function heatmap with photon number distribution for vacuum, coherent, squeezed, number, and cat states.",
-  "jaynes-cummings-revival": "Jaynes-Cummings collapse & revival — atomic inversion dynamics showing dephasing and rephasing of Rabi oscillations in a coherent cavity field.",
-  "vacuum-rabi-oscillation": "Vacuum Rabi oscillation — excited- and ground-state populations for a two-level atom coupled to a single cavity photon, with adjustable coupling and detuning.",
-  "tmsv-entanglement": "Two-mode squeezed vacuum entanglement — Duan criterion, thermal photon number, and logarithmic negativity as functions of the squeeze parameter.",
-  "homodyne-tomography": "Homodyne tomography — inverse Radon back-projection reconstruction of the Wigner function from simulated quadrature measurements.",
-};
+export { QUANTUM_DESCRIPTIONS } from "@/lib/simulation-descriptions";

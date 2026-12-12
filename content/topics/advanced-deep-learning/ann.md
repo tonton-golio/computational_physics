@@ -1,10 +1,8 @@
 # Artificial Neural Networks
 
-## The simplest possible learner
+## A single neuron
 
-Before we build anything complicated, let's train the simplest thing that can learn. A single artificial neuron takes a handful of numbers as input, multiplies each one by a weight, adds them up, and asks: "Is the total big enough?" That's it. It's a tiny voting machine -- each input casts a weighted vote, and the neuron makes a decision based on the tally.
-
-Mathematically, the neuron computes a weighted sum plus a bias, then applies a nonlinear **activation function**:
+A neuron takes a weighted sum of its inputs, adds a bias and applies an **activation function**.
 
 $$
 y = \sigma\!\left(\sum_{i=1}^{n} w_i x_i + b\right) = \sigma(\mathbf{w}^T \mathbf{x} + b).
@@ -30,7 +28,7 @@ This converges for linearly separable data but can't solve nonlinear problems li
 
 ## Your first training loop
 
-Enough theory. Let's actually train something. Here's the simplest possible neural network on MNIST handwritten digits:
+Flatten each image into 784 pixel values. A linear layer produces one score for each of the ten digits.
 
 ```pseudocode
 train_data = LOAD_DATASET("MNIST", split="train")
@@ -55,22 +53,20 @@ That single linear layer already gets about 92% accuracy on digit recognition. B
 
 ## Activation functions
 
-Why do we need the activation function $\sigma$ at all? Here's the thing -- without it, stacking layers does nothing. The composition of linear functions is still linear. You could pile a hundred layers deep and the whole stack would still compute one giant matrix multiplication. Activations are the ingredient that lets the network *bend*.
+Composing affine layers produces another affine map. A nonlinear activation between layers lets a network represent curved decision boundaries.
 
-The main characters:
+* **ReLU** returns $\max(0,x)$. Its derivative is zero for negative inputs, so a unit that stays negative receives no gradient through its activation.
+* **Sigmoid** maps the real line to $(0,1)$. Its derivative peaks at $1/4$ and approaches zero in either tail.
+* **Tanh** is centered at zero and also saturates for large input magnitudes.
+* **Swish and GELU** are smooth alternatives that retain some response to negative inputs.
 
-* **ReLU**: $f(x) = \max(0, x)$. Positive input passes through, negative input becomes zero. Dead simple, fast, and effective -- but neurons can "die" if the bias drifts too negative and they output zero for every input.
-* **Sigmoid**: $f(x) = 1 / (1 + e^{-x})$. Squashes everything into $(0, 1)$. The fatal flaw for deep networks: its derivative maxes out at $0.25$, so gradients shrink exponentially through many layers. That's the **vanishing gradient problem**.
-* **Tanh**: $f(x) = \tanh(x)$. Zero-centered, which helps, but still saturates for large inputs.
-* **Swish/GELU**: Smooth, non-monotonic modern alternatives that often outperform ReLU in deep networks.
+Compare the slopes near zero and in the tails. A small derivative reduces the gradient transmitted to the previous layer.
 
-ReLU and its variants dominate modern practice because they keep gradients strong even in deep networks.
+[[simulation adl-activation-functions]]
 
 ## Multilayer perceptrons
 
-A **multilayer perceptron** (MLP) stacks multiple layers of neurons. And here's the gorgeous part -- the **universal approximation theorem** says a feedforward network with a single hidden layer containing enough neurons can approximate *any* continuous function to arbitrary accuracy.
-
-So why bother with depth? Because in practice, deeper networks are vastly more efficient. Depth gives you hierarchical feature extraction: early layers detect simple patterns, later layers compose them into complex concepts. Certain functions need exponentially many neurons in a shallow network but only polynomially many in a deep one. Depth is exponential compression.
+A **multilayer perceptron** stacks affine maps and activations. With a suitable activation and enough hidden units, a single hidden layer can approximate any continuous function on a compact domain to arbitrary accuracy. Depth can represent some functions with far fewer units by reusing intermediate features.
 
 ## Forward pass
 

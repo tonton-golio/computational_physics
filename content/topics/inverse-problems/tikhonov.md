@@ -1,12 +1,6 @@
 # Big Problems Need Clever Tricks
 
-We now know what [regularization](./regularization) does and *why* it works — it's a Gaussian prior ([Bayesian inversion](./bayesian-inversion)). The Tikhonov formula gives a closed-form MAP estimate. One matrix inversion, done.
-
-But here's the catch. That formula requires building $\mathbf{G}^T\mathbf{G} + \epsilon^2\mathbf{I}$ and inverting it. If your model has 100 parameters, no problem. If it has a million — a 3D seismic tomography model, a full-waveform inversion grid, a climate reanalysis — that matrix has $10^{12}$ entries. You can't even store it, let alone invert it.
-
-So we need a different strategy: instead of solving the problem in one shot, we *walk* toward the answer, one step at a time.
-
----
+The [Tikhonov penalty](./regularization) has a [Gaussian prior interpretation](./bayesian-inversion). For large models, forming the normal matrix can cost more memory than the observations themselves. Iterative solvers can work with matrix–vector products.
 
 ## Steepest Descent
 

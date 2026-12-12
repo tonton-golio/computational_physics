@@ -1,10 +1,9 @@
 # The Heartbeat Equation -- Dynamics of Continua
 
-## One Equation to Rule Them All
+## Momentum balance
 
-Imagine you could write a single equation that governs a glacier grinding through a valley, honey dripping off a spoon, *and* a steel beam ringing after being struck. You can. It's the Cauchy momentum equation -- the **heartbeat** of continuum mechanics.
+A small volume changes momentum under surface tractions and body forces. The Cauchy momentum equation expresses this balance locally.
 
-Everything so far -- stress tensors, strain tensors, Hooke's law -- was building toward this moment.
 
 ## The Ingredients -- Mass, Momentum, and Forces
 

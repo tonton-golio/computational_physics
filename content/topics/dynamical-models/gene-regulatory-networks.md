@@ -1,7 +1,5 @@
 # Gene Regulatory Networks
 
-> *The universe is not just stranger than we suppose; when it comes to cells, it is stranger than we can suppose -- until we write the equations.*
-
 ## Where we are headed
 
 You've built a full toolkit: differential equations, the Hill function, feedback loops, and signaling. Now step back and look at the big picture. Inside every cell, hundreds of genes regulate each other in a vast **network**. How do you make sense of something so complex? The answer: these networks aren't random tangles. They're built from a small set of recurring patterns called **motifs** -- the Lego bricks nature uses over and over.

@@ -1,12 +1,8 @@
 # Phase-Space Representations
 
-## Draw the vacuum blob
+## The quadrature plane
 
-Before we define anything formally, picture this. Take the quadrature plane -- $\hat{X}_1$ horizontal, $\hat{X}_2$ vertical. The vacuum state is a fuzzy circle centered at the origin with radius $1/2$. A coherent state $\Ket{\alpha}$ is the same fuzzy circle, displaced to the point $(\text{Re}(\alpha), \text{Im}(\alpha))$. A number state $\Ket{n}$ is a ring -- it knows exactly how many photons it has, but its phase is completely random, smeared uniformly around a circle.
-
-That's the picture. Now let's make it precise with three quasi-probability distributions: Q, P, and Wigner.
-
-[[simulation phase-space-states]]
+Use the two field quadratures as coordinates. The vacuum has a Gaussian Wigner distribution centered at the origin. Displacing it gives a coherent state with the same width. A photon-number state has rotational symmetry and can have regions of negative Wigner density.
 
 ## The Husimi Q function
 
@@ -16,7 +12,11 @@ $$
 Q(\alpha) = \frac{1}{\pi}\langle\alpha|\hat{\rho}|\alpha\rangle
 $$
 
-It's always non-negative -- you're just asking "how much does my state overlap with a coherent state at point $\alpha$?" But that coherent-state projection acts like a Gaussian blur, smoothing away quantum features. The Q function is safe and pretty, but it hides the interesting stuff.
+The Q function is nonnegative. For a coherent state centered at $\alpha$, it is proportional to $e^{-|\beta-\alpha|^2}$ at the probe point $\beta$. For a number state with $n>0$, it is proportional to $e^{-|\beta|^2}|\beta|^{2n}$ and peaks on a circle of radius $\sqrt n$.
+
+Change the phase of the coherent state. Its peak rotates around the origin while the number-state peak stays rotationally symmetric.
+
+[[simulation phase-space-states]]
 
 ## The Glauber-Sudarshan P function
 

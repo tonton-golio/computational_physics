@@ -1,7 +1,5 @@
 # Bacterial Growth Physiology
 
-> *The universe is not just stranger than we suppose; when it comes to cells, it is stranger than we can suppose -- until we write the equations.*
-
 ## Where we are headed
 
 This is the final lesson, and it's where everything comes together. We've modeled individual genes, noise, regulation, feedback, signaling, and networks. Now zoom all the way out and ask: how does a cell *grow*? A bacterium takes in nutrients and converts them into more of itself, doubling every twenty minutes. The answer involves a stunning resource-allocation problem and a single small molecule -- ppGpp -- that acts as the cell's "I'm starving" alarm.

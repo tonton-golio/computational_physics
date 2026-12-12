@@ -1,6 +1,6 @@
 # Generative Adversarial Networks (Extension)
 
-Imagine two kids locked in an arms race. One is a forger who paints fake banknotes. The other is a detective who inspects them. Every time the detective catches a fake, the forger studies what gave it away and makes a better one. Every time a fake slips past, the detective sharpens their eye. Over time, both get astonishingly good -- and the fakes become nearly indistinguishable from the real thing. That is the core idea behind generative adversarial networks.
+A generator produces synthetic samples. A discriminator compares them with training data. Its errors provide the signal that updates the generator.
 
 ## The adversarial game
 

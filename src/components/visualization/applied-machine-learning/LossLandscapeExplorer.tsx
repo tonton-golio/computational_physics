@@ -189,9 +189,9 @@ function TrailOverlay({
 export default function LossLandscapeExplorer({}: SimulationComponentProps): React.ReactElement {
   const [lr, setLr] = useState(0.05);
   const [momentumCoeff, setMomentumCoeff] = useState(0.9);
-  const [optimizer, setOptimizer] = useState<Optimizer>('adam');
-  const [trail, setTrail] = useState<[number, number][]>([]);
-  const [lossHistory, setLossHistory] = useState<number[]>([]);
+  const [optimizer, setOptimizer] = useState<Optimizer>('gd');
+  const [trail, setTrail] = useState<[number, number][]>([[-2.5, 2.5]]);
+  const [lossHistory, setLossHistory] = useState<number[]>([loss(-2.5, 2.5)]);
   const [running, setRunning] = useState(false);
   const [showContour, setShowContour] = useState(false);
   const stateRef = useRef<OptimizerState>(makeInitState(-2.5, 2.5));
@@ -241,6 +241,8 @@ export default function LossLandscapeExplorer({}: SimulationComponentProps): Rea
   }, [doStep]);
 
   const failureDiverge = useCallback(() => {
+    cancelAnimationFrame(rafRef.current);
+    setOptimizer('gd');
     stateRef.current = makeInitState(0.1, 0.0);
     setTrail([[0.1, 0.0]]);
     setLossHistory([loss(0.1, 0.0)]);
@@ -250,6 +252,8 @@ export default function LossLandscapeExplorer({}: SimulationComponentProps): Rea
   }, []);
 
   const failureStuck = useCallback(() => {
+    cancelAnimationFrame(rafRef.current);
+    setOptimizer('gd');
     stateRef.current = makeInitState(-1.5, 1.5);
     setTrail([[-1.5, 1.5]]);
     setLossHistory([loss(-1.5, 1.5)]);
@@ -286,6 +290,7 @@ export default function LossLandscapeExplorer({}: SimulationComponentProps): Rea
           <div>
             <SimulationLabel>Optimizer</SimulationLabel>
             <select
+              aria-label="Optimizer"
               value={optimizer}
               onChange={(e) => setOptimizer(e.target.value as Optimizer)}
               className="mt-1 w-full rounded bg-[var(--surface-2,#27272a)] px-3 py-1.5 text-sm text-[var(--text-strong)]"
@@ -311,6 +316,7 @@ export default function LossLandscapeExplorer({}: SimulationComponentProps): Rea
               min={0.001}
               max={2.0}
               step={0.001}
+              aria-label="Learning rate"
               value={[lr]}
               onValueChange={([v]) => setLr(v)}
             />
@@ -323,6 +329,7 @@ export default function LossLandscapeExplorer({}: SimulationComponentProps): Rea
               min={0}
               max={0.99}
               step={0.01}
+              aria-label="Momentum"
               value={[momentumCoeff]}
               onValueChange={([v]) => setMomentumCoeff(v)}
             />
@@ -386,8 +393,6 @@ export default function LossLandscapeExplorer({}: SimulationComponentProps): Rea
           <div className="mt-3 rounded bg-[var(--surface-2,#27272a)] p-3 text-sm text-[var(--text-muted)]">
             Final loss: {lossHistory[lossHistory.length - 1]?.toFixed(4)} after{' '}
             {stepCountRef.current} steps with {optimizer.toUpperCase()}.
-            {optimizer === 'adam' && lossHistory[lossHistory.length - 1] < 1.2 &&
-              ' Adam adapts per-parameter learning rates, making it the default optimizer in modern deep learning.'}
           </div>
         )}
       </SimulationResults>

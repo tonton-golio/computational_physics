@@ -1,8 +1,6 @@
 # Phase Transitions
 
-Pick up a refrigerator magnet. It sticks because trillions of tiny atomic magnets inside have collectively decided to point the same direction. Now heat it with a blowtorch. At the Curie temperature, the magnet suddenly stops being a magnet. The atomic spins are still there, still interacting, but thermal jiggling has overwhelmed their desire to align.
-
-That sudden appearance of a preferred direction is what we call an **order parameter** -- a quantity that's zero in the disordered phase and nonzero in the ordered phase. For a magnet, it's the magnetization $m$. For a liquid-gas transition, it's the density difference. The order parameter is the signature that tells you something dramatic has happened.
+At the Curie temperature a ferromagnet loses spontaneous magnetization. Magnetic moments persist above the transition, but long-range alignment disappears. The magnetization is the order parameter.
 
 ## Big Ideas
 

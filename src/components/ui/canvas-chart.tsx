@@ -317,6 +317,16 @@ function draw(
   if (xLog) { xMax = Math.max(xMax, xMin * 10); }
   if (yLog) { yMax = Math.max(yMax, yMin * 10); }
 
+  if (layout?.yaxis?.scaleanchor === 'x' && !xLog && !yLog) {
+    const unitsPerPixel = Math.max((xMax - xMin) / pw, (yMax - yMin) / ph);
+    const xMid = (xMin + xMax) / 2;
+    const yMid = (yMin + yMax) / 2;
+    xMin = xMid - unitsPerPixel * pw / 2;
+    xMax = xMid + unitsPerPixel * pw / 2;
+    yMin = yMid - unitsPerPixel * ph / 2;
+    yMax = yMid + unitsPerPixel * ph / 2;
+  }
+
   // ── Mapping functions ────────────────────────────────────────────
   const mapX = (v: number) => {
     if (xLog) return mg.l + ((Math.log10(Math.max(v, xMin)) - Math.log10(xMin)) / (Math.log10(xMax) - Math.log10(xMin))) * pw;
@@ -332,8 +342,9 @@ function draw(
   ctx.fillRect(mg.l, mg.t, pw, ph);
 
   // ── Grid ─────────────────────────────────────────────────────────
-  const xTicks = xLog ? genLogTicks(xMin, xMax) : genTicks(xMin, xMax);
-  const yTicks = yLog ? genLogTicks(yMin, yMax) : genTicks(yMin, yMax);
+  const xTickCount = Math.max(3, Math.min(7, Math.floor(pw / 45)));
+  const xTicks = layout?.xaxis?.tickvals ?? (xLog ? genLogTicks(xMin, xMax) : genTicks(xMin, xMax, xTickCount));
+  const yTicks = layout?.yaxis?.tickvals ?? (yLog ? genLogTicks(yMin, yMax) : genTicks(yMin, yMax));
 
   ctx.strokeStyle = THEME.grid;
   ctx.lineWidth = 0.5;
@@ -348,25 +359,6 @@ function draw(
     const py = mapY(t);
     if (py >= mg.t && py <= mg.t + ph) {
       ctx.beginPath(); ctx.moveTo(mg.l, py); ctx.lineTo(mg.l + pw, py); ctx.stroke();
-    }
-  }
-
-  // ── Shapes (reference lines) ─────────────────────────────────────
-  if (layout?.shapes) {
-    for (const sh of layout.shapes) {
-      if (sh.type === 'line') {
-        const sx0 = sh.xref === 'paper' ? mg.l + (sh.x0 as number) * pw : mapX(sh.x0 as number);
-        const sx1 = sh.xref === 'paper' ? mg.l + (sh.x1 as number) * pw : mapX(sh.x1 as number);
-        const sy0 = sh.yref === 'paper' ? mg.t + (1 - (sh.y0 as number)) * ph :
-          (sh.y0 === 'min' ? mg.t + ph : sh.y0 === 'max' ? mg.t : mapY(sh.y0 as number));
-        const sy1 = sh.yref === 'paper' ? mg.t + (1 - (sh.y1 as number)) * ph :
-          (sh.y1 === 'min' ? mg.t + ph : sh.y1 === 'max' ? mg.t : mapY(sh.y1 as number));
-        ctx.strokeStyle = sh.line?.color || THEME.axis;
-        ctx.lineWidth = sh.line?.width || 1;
-        setDash(ctx, sh.line?.dash);
-        ctx.beginPath(); ctx.moveTo(sx0, sy0); ctx.lineTo(sx1, sy1); ctx.stroke();
-        ctx.setLineDash([]);
-      }
     }
   }
 
@@ -511,6 +503,25 @@ function draw(
     }
   }
 
+  // ── Shapes (reference lines) ─────────────────────────────────────
+  if (layout?.shapes) {
+    for (const sh of layout.shapes) {
+      if (sh.type === 'line') {
+        const sx0 = sh.xref === 'paper' ? mg.l + (sh.x0 as number) * pw : mapX(sh.x0 as number);
+        const sx1 = sh.xref === 'paper' ? mg.l + (sh.x1 as number) * pw : mapX(sh.x1 as number);
+        const sy0 = sh.yref === 'paper' ? mg.t + (1 - (sh.y0 as number)) * ph :
+          (sh.y0 === 'min' ? mg.t + ph : sh.y0 === 'max' ? mg.t : mapY(sh.y0 as number));
+        const sy1 = sh.yref === 'paper' ? mg.t + (1 - (sh.y1 as number)) * ph :
+          (sh.y1 === 'min' ? mg.t + ph : sh.y1 === 'max' ? mg.t : mapY(sh.y1 as number));
+        ctx.strokeStyle = sh.line?.color || THEME.axis;
+        ctx.lineWidth = sh.line?.width || 1;
+        setDash(ctx, sh.line?.dash);
+        ctx.beginPath(); ctx.moveTo(sx0, sy0); ctx.lineTo(sx1, sy1); ctx.stroke();
+        ctx.setLineDash([]);
+      }
+    }
+  }
+
   ctx.restore();
 
   // ── Axes border ──────────────────────────────────────────────────
@@ -527,7 +538,8 @@ function draw(
   for (const t of xTicks) {
     const px = mapX(t);
     if (px >= mg.l - 1 && px <= mg.l + pw + 1) {
-      ctx.fillText(xLog ? fmtLogNum(t) : fmtNum(t), px, mg.t + ph + 4);
+      const label = layout?.xaxis?.tickvals && layout.xaxis.ticktext?.[layout.xaxis.tickvals.indexOf(t)];
+      ctx.fillText(String(label ?? (xLog ? fmtLogNum(t) : fmtNum(t))), px, mg.t + ph + 4);
     }
   }
   ctx.textAlign = 'right';
@@ -535,7 +547,8 @@ function draw(
   for (const t of yTicks) {
     const py = mapY(t);
     if (py >= mg.t - 1 && py <= mg.t + ph + 1) {
-      ctx.fillText(yLog ? fmtLogNum(t) : fmtNum(t), mg.l - 6, py);
+      const label = layout?.yaxis?.tickvals && layout.yaxis.ticktext?.[layout.yaxis.tickvals.indexOf(t)];
+      ctx.fillText(String(label ?? (yLog ? fmtLogNum(t) : fmtNum(t))), mg.l - 6, py);
     }
   }
 
@@ -632,7 +645,7 @@ export function CanvasChart({ data, layout, style }: CanvasChartProps) {
       const width = container.clientWidth;
       const height = isFullscreen && container.clientHeight > 0
         ? container.clientHeight
-        : parseInt(String(style?.height || 320), 10);
+        : parseInt(String(style?.height || layout?.height || 320), 10);
       const dpr = window.devicePixelRatio || 1;
 
       canvas.width = width * dpr;

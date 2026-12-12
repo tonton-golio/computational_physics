@@ -28,11 +28,11 @@ export function SuggestionBox({ variant = "default" }: SuggestionBoxProps) {
   return (
     <div className={inline
       ? "absolute bottom-3 left-1/2 -translate-x-1/2 z-[15] pointer-events-auto"
-      : "fixed bottom-6 left-1/2 z-50 -translate-x-1/2"
+      : "max-w-full"
     }>
       <div className="flex items-center gap-2">
         <div
-          className="rounded-full border border-[var(--border-strong)] bg-[var(--surface-1)]/30 shadow-lg backdrop-blur-lg transition-all duration-300 ease-in-out"
+          className="rounded-full border border-[var(--border-strong)] bg-[var(--surface-1)] transition-all duration-300 ease-in-out"
           style={{ width: isOpen ? `min(${inline ? 320 : 340}px, calc(100vw - ${inline ? "6rem" : "5rem"}))` : "auto" }}
         >
           {!isOpen ? (

@@ -1,7 +1,5 @@
 # Differential Equations for Transcription and Translation
 
-> *The universe is not just stranger than we suppose; when it comes to cells, it is stranger than we can suppose -- until we write the equations.*
-
 ## Where we are headed
 
 Last time you saw how a single molecule type reaches steady state through production and degradation. Now we apply that same idea to the two-step process at the heart of every cell: DNA is transcribed into mRNA, and mRNA is translated into protein. The beautiful thing? These two steps operate on wildly different timescales -- and that difference has profound consequences.

@@ -1,8 +1,8 @@
 # Atom-Field Interaction
 
-## An atom meets a photon
+## Dipole coupling
 
-Everything so far has been about light by itself -- field modes, photon statistics, phase-space pictures. Now we bring in an atom and let it talk to the quantized field. This is where quantum optics gets really interesting.
+An atom exchanges energy with a light field through its electric dipole. Near resonance, two atomic levels can dominate the interaction.
 
 ## The dipole approximation
 

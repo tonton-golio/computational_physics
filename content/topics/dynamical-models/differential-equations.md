@@ -1,24 +1,12 @@
 # Differential Equations in a Nutshell
 
-> *The universe is not just stranger than we suppose; when it comes to cells, it is stranger than we can suppose -- until we write the equations.*
+Suppose molecules appear at a constant rate $k$ and each molecule disappears at rate $\Gamma$. The mean count $n$ obeys
 
-## Where we are headed
+$$
+\dot n = k - \Gamma n.
+$$
 
-We need a language for talking about how things change over time. That language is differential equations. One simple idea -- *the rate of change equals what flows in minus what flows out* -- is enough to explain how molecules accumulate, decay, and reach a steady state inside a living cell. Everything else in this course builds on top of this.
-
-## The bathtub picture
-
-You're filling a bathtub. Water flows in at constant rate $k$ (molecules per minute) and drains out proportional to how full it is: $\Gamma n$. The net rate of change is production minus loss:
-
-> **Key Equation -- The Bathtub Equation**
-> $$
-> \dot{n} = k - \Gamma n
-> $$
-> The rate of change of molecule number equals production minus degradation: what flows in minus what flows out.
-
-At steady state the tub is neither rising nor falling, so $\dot{n} = 0$. Solve: $n_\mathrm{ss} = k / \Gamma$. Every steady state in this entire course looks like this.
-
-And here's the gorgeous part -- this is *exactly* how molecules work inside a cell. mRNA is produced by the transcription machinery and degraded proportional to how much is present. The steady-state concentration is simply the ratio of production to degradation. Nature finds this balance automatically. Let's derive it step by step.
+At steady state, production balances loss and $n = k/\Gamma$.
 
 ## Creation: molecules appearing at a constant rate
 

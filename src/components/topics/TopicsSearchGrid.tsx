@@ -18,12 +18,52 @@ export interface TopicsSearchEntry {
     slug: string;
     title: string;
     summary?: string;
-    searchableText: string;
   }>;
 }
 
 interface TopicsSearchGridProps {
   entries: TopicsSearchEntry[];
+}
+
+export function TopicCards({ entries, expand = false }: TopicsSearchGridProps & { expand?: boolean }) {
+  return (
+    <div className="mt-5">
+      <div className="grid items-start gap-4 md:grid-cols-2">
+        {entries.map((entry) => (
+          <div key={entry.routeSlug} className="catalog-card">
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <h2><Link
+                  href={topicHref(entry.routeSlug)}
+                  className="topic-title"
+                >
+                  {entry.meta.title}
+                </Link></h2>
+                <p className="mt-3 text-sm text-[var(--text-muted)]">{entry.meta.description}</p>
+              </div>
+              <ExportPdfButton topicId={entry.topicId} topicTitle={entry.meta.title} variant="compact" />
+            </div>
+
+            <details key={expand ? "matches" : "browse"} open={expand ? true : undefined} className="lesson-disclosure">
+              <summary>{entry.lessons.length} {entry.lessons.length === 1 ? "lesson" : "lessons"}</summary>
+              <div className="mt-2 grid">
+              {entry.lessons.map((lesson) => (
+                <Link
+                  key={lesson.slug}
+                  href={topicHref(entry.routeSlug, lesson.slug)}
+                  title={lesson.summary}
+                  className="lesson-row"
+                >
+                  {lesson.title}
+                </Link>
+              ))}
+              </div>
+            </details>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
 }
 
 interface PointCloudPoint {
@@ -34,7 +74,6 @@ interface PointCloudPoint {
   lessonTitle: string;
   x: number;
   y: number;
-  searchText?: string;
 }
 
 interface PointCloudData {
@@ -95,7 +134,8 @@ function pointerDistance(a: { x: number; y: number }, b: { x: number; y: number 
 export function TopicsSearchGrid({ entries }: TopicsSearchGridProps) {
   const searchParams = useSearchParams();
   const theme = useTheme();
-  const [hasHydrated, setHasHydrated] = useState(false);
+  const [searchIndex, setSearchIndex] = useState<Record<string, string> | null>(null);
+  const [indexError, setIndexError] = useState(false);
   const [pointCloudData, setPointCloudData] = useState<PointCloudData | null>(null);
   const [pointCloudError, setPointCloudError] = useState<string | null>(null);
   const [nearestTopicId, setNearestTopicId] = useState<string | null>(null);
@@ -112,9 +152,26 @@ export function TopicsSearchGrid({ entries }: TopicsSearchGridProps) {
   const normalizedQuery = (searchParams.get("q") ?? "").trim().toLowerCase();
   const view = searchParams.get("view") === "points" ? "points" : "boxes";
 
+  const needsIndex = Boolean(normalizedQuery) && !searchIndex && !indexError;
   useEffect(() => {
-    setHasHydrated(true);
-  }, []);
+    if (!needsIndex) return;
+    const controller = new AbortController();
+    fetch("/api/content/search-index", { signal: controller.signal })
+      .then(response => {
+        if (!response.ok) throw new Error("Search index unavailable");
+        return response.json();
+      })
+      .then(setSearchIndex)
+      .catch(() => { if (!controller.signal.aborted) setIndexError(true); });
+    return () => controller.abort();
+  }, [needsIndex]);
+
+  function updateSearch(key: "q" | "view", value: string) {
+    const url = new URL(window.location.href);
+    if (value) url.searchParams.set(key, value);
+    else url.searchParams.delete(key);
+    window.history.replaceState(null, "", url);
+  }
 
   useEffect(() => {
     if (view !== "points") return;
@@ -159,10 +216,12 @@ export function TopicsSearchGrid({ entries }: TopicsSearchGridProps) {
     return entries
       .map((entry) => ({
         ...entry,
-        lessons: entry.lessons.filter((lesson) => lesson.searchableText.includes(normalizedQuery)),
+        lessons: entry.meta.title.toLowerCase().includes(normalizedQuery) ? entry.lessons : entry.lessons.filter(lesson =>
+          (searchIndex?.[`${entry.routeSlug}/${lesson.slug}`] ?? lesson.title.toLowerCase()).includes(normalizedQuery)
+        ),
       }))
       .filter((entry) => entry.lessons.length > 0);
-  }, [entries, normalizedQuery]);
+  }, [entries, normalizedQuery, searchIndex]);
 
   const lessonMatchCount = useMemo(
     () => filteredEntries.reduce((count, entry) => count + entry.lessons.length, 0),
@@ -170,13 +229,14 @@ export function TopicsSearchGrid({ entries }: TopicsSearchGridProps) {
   );
 
   const filteredPoints = useMemo(() => {
-    const points = pointCloudData?.points ?? [];
-    if (!normalizedQuery) return points;
-    return points.filter((point) => {
-      const haystack = `${point.lessonTitle}\n${point.topicTitle}\n${point.searchText ?? ""}`.toLowerCase();
-      return haystack.includes(normalizedQuery);
+    const lessons = new Map(filteredEntries.flatMap(entry =>
+      entry.lessons.map(lesson => [`${entry.routeSlug}/${lesson.slug}`, lesson.title] as const)
+    ));
+    return (pointCloudData?.points ?? []).flatMap(point => {
+      const title = lessons.get(`${point.routeSlug}/${point.lessonSlug}`);
+      return title ? [{ ...point, lessonTitle: title }] : [];
     });
-  }, [pointCloudData, normalizedQuery]);
+  }, [pointCloudData, filteredEntries]);
 
   const plottedPoints = useMemo(
     () =>
@@ -258,7 +318,7 @@ export function TopicsSearchGrid({ entries }: TopicsSearchGridProps) {
 
   const handlePointerDown = useCallback((event: React.PointerEvent<HTMLDivElement>) => {
     pointersRef.current.set(event.pointerId, { x: event.clientX, y: event.clientY });
-    (event.currentTarget as HTMLDivElement).setPointerCapture(event.pointerId);
+    if (!(event.target as Element).closest("a, button")) event.currentTarget.setPointerCapture(event.pointerId);
 
     if (pointersRef.current.size === 1) {
       setDragStart({ x: event.clientX, y: event.clientY, panX: pan.x, panY: pan.y });
@@ -272,7 +332,7 @@ export function TopicsSearchGrid({ entries }: TopicsSearchGridProps) {
   }, [pan.x, pan.y, zoom]);
 
   const handlePointerMove = useCallback((event: React.PointerEvent<HTMLDivElement>) => {
-    pointersRef.current.set(event.pointerId, { x: event.clientX, y: event.clientY });
+    if (pointersRef.current.has(event.pointerId)) pointersRef.current.set(event.pointerId, { x: event.clientX, y: event.clientY });
     const container = cloudRef.current;
     if (!container) return;
     const rect = container.getBoundingClientRect();
@@ -373,24 +433,26 @@ export function TopicsSearchGrid({ entries }: TopicsSearchGridProps) {
     });
   }
 
-  if (!hasHydrated) {
-    return (
-      <div className="mt-8 rounded-xl border border-[var(--border-strong)] bg-[var(--surface-1)] p-6 text-center text-sm text-[var(--text-muted)]">
-        Loading topic search...
-      </div>
-    );
-  }
-
   return (
-    <div className="flex h-full min-h-0 flex-col">
-      <div className="px-3 sm:px-6 pt-2">
-        <p className="text-xs text-[var(--text-muted)]">
-          {normalizedQuery ? `${view === "points" ? filteredPoints.length : lessonMatchCount} matching subtopics` : ""}
-        </p>
+    <div>
+      <div className="catalog-tools">
+        <label className="min-w-0 flex-1">
+          <span className="sr-only">Search topics and lessons</span>
+          <input type="search" className="catalog-search" placeholder="Search lessons"
+            value={searchParams.get("q") ?? ""} onChange={event => updateSearch("q", event.target.value)} />
+        </label>
+        <div className="switch-group" role="group" aria-label="Topic view">
+          <button type="button" aria-pressed={view === "boxes"} onClick={() => updateSearch("view", "")}>List</button>
+          <button type="button" aria-pressed={view === "points"} onClick={() => updateSearch("view", "points")}>Map</button>
+        </div>
       </div>
+      <p className="text-sm text-[var(--text-muted)]" role="status">
+        {needsIndex ? "Searching lesson text…" : normalizedQuery && `${view === "points" ? filteredPoints.length : lessonMatchCount} matching lessons`}
+      </p>
+      {indexError && normalizedQuery && <p className="text-sm">Showing title matches. <button className="reading-link" onClick={() => setIndexError(false)}>Retry full-text search</button></p>}
 
       {view === "points" ? (
-        <div className="relative mx-3 sm:mx-6 mt-3 min-h-0 flex-1 overflow-hidden">
+        <div className="map-surface relative mt-3 overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--surface-1)]">
           <div
             ref={cloudRef}
             onPointerDown={handlePointerDown}
@@ -410,11 +472,11 @@ export function TopicsSearchGrid({ entries }: TopicsSearchGridProps) {
               </div>
             ) : !pointCloudData || pointCloudData.points.length === 0 ? (
               <div className="absolute inset-x-6 top-6 rounded-lg border border-[var(--border-strong)] bg-[var(--surface-1)] p-3 text-sm text-[var(--text-muted)]">
-                Points data is empty. Run `npm run build:points` first.
+                {pointCloudData ? "No lessons are available on the map." : "Loading lesson map…"}
               </div>
             ) : filteredPoints.length === 0 ? (
               <div className="absolute inset-x-6 top-6 rounded-lg border border-[var(--border-strong)] bg-[var(--surface-1)] p-3 text-sm text-[var(--text-muted)]">
-                No matching subtopics found.
+                No lessons match this search.
               </div>
             ) : transformedPoints.length === 0 ? (
               <div className="absolute inset-x-6 top-6 rounded-lg border border-[var(--border-strong)] bg-[var(--surface-1)] p-3 text-sm text-[var(--text-muted)]">
@@ -507,42 +569,10 @@ export function TopicsSearchGrid({ entries }: TopicsSearchGridProps) {
         </div>
       ) : filteredEntries.length === 0 ? (
         <div className="mx-3 sm:mx-6 mt-4 rounded-xl border border-[var(--border-strong)] bg-[var(--surface-1)] p-6 text-center text-sm text-[var(--text-muted)]">
-          No matching subtopics found.
+          No lessons match this search.
         </div>
       ) : (
-        <div className="mx-3 sm:mx-6 mt-4 min-h-0 flex-1 overflow-auto pr-1">
-          <div className="grid gap-4 lg:grid-cols-2">
-            {filteredEntries.map((entry) => (
-              <div key={entry.routeSlug} className="rounded-xl border border-[var(--border-strong)] bg-[var(--surface-1)] p-5">
-                <div className="flex items-start justify-between gap-3">
-                  <div>
-                    <Link
-                      href={topicHref(entry.routeSlug)}
-                      className="inline-flex rounded-md border border-[var(--border-strong)] bg-[var(--surface-2)] px-3 py-1 text-xs font-semibold uppercase tracking-wide text-[var(--accent)] transition hover:border-[var(--accent)] hover:text-[var(--accent-strong)]"
-                    >
-                      {entry.meta.title}
-                    </Link>
-                    <p className="mt-3 text-sm text-[var(--text-muted)]">{entry.meta.description}</p>
-                  </div>
-                  <ExportPdfButton topicId={entry.topicId} topicTitle={entry.meta.title} variant="compact" />
-                </div>
-
-                <div className="mt-4 flex flex-wrap gap-2">
-                  {entry.lessons.map((lesson) => (
-                    <Link
-                      key={lesson.slug}
-                      href={topicHref(entry.routeSlug, lesson.slug)}
-                      title={lesson.summary}
-                      className="rounded-full border border-[var(--border-strong)] bg-[var(--surface-2)] px-3 py-1 text-xs text-[var(--text-muted)] transition hover:border-[var(--accent)] hover:bg-[var(--surface-3)] hover:text-[var(--text-strong)]"
-                    >
-                      {lesson.title}
-                    </Link>
-                  ))}
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
+        <TopicCards entries={filteredEntries} expand={Boolean(normalizedQuery)} />
       )}
     </div>
   );

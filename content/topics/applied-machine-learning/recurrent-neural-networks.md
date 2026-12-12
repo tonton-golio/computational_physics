@@ -1,6 +1,6 @@
 # Recurrent Neural Networks (Extension)
 
-Sequences have an arrow of time. RNNs remember by carrying a little suitcase of state from one step to the next -- until the suitcase gets too heavy and the gradient vanishes. Then we give it gates.
+A recurrent network updates a hidden state at each time step. The state carries information forward, while training sends gradients backward through the same sequence of updates.
 
 ## Core recurrence
 

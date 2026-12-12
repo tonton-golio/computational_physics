@@ -96,13 +96,14 @@ export default function AveragingVolume({}: SimulationComponentProps) {
   }), []);
 
   return (
-    <SimulationPanel title="Averaging Volume and Density Convergence" caption="Random particles are binned at different grid resolutions. As each cell contains more particles, the relative density fluctuation drops as 1/\u221AN \u2014 the continuum approximation becomes valid.">
+    <SimulationPanel title="Density fluctuations by averaging volume">
       <SimulationConfig>
         <div className="max-w-xs">
           <SimulationLabel>
             Total particles: {nParticles}
           </SimulationLabel>
           <Slider
+            aria-label="Total particles"
             min={200}
             max={5000}
             step={100}
@@ -113,13 +114,8 @@ export default function AveragingVolume({}: SimulationComponentProps) {
         </div>
       </SimulationConfig>
       <SimulationMain>
-        <CanvasChart data={data} layout={layout} style={{ width: '100%', height: 420 }} />
+        <CanvasChart data={data} layout={layout} style={{ width: '100%', height: 300 }} />
       </SimulationMain>
-      <p className="mt-3 text-xs text-[var(--text-muted)]">
-        Blue markers: measured std/mean at each grid resolution.
-        Red dashed: theoretical 1/&radic;N scaling.
-        Increase the particle count to push the continuum regime to finer grids.
-      </p>
     </SimulationPanel>
   );
 }

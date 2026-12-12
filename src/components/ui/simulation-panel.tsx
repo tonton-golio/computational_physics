@@ -23,20 +23,13 @@ function SimulationPanel({
   return (
     <div
       className={cn(
-        "w-full rounded-lg border border-[var(--border-strong)] bg-[var(--surface-1)]/80 backdrop-blur-sm p-6 mb-8 shadow-[0_1px_3px_rgba(0,0,0,0.06),0_1px_2px_rgba(0,0,0,0.04)] overflow-hidden",
+        "w-full min-w-0 bg-[var(--surface-1)] p-3 sm:p-5",
         className,
       )}
       {...props}
     >
-      {/* Accent gradient bar — hidden in fullscreen (SimulationHost provides its own) */}
-      {!isFullscreen && (
-        <div
-          className="h-[2px] -mx-6 -mt-6 mb-5"
-          style={{ background: "linear-gradient(90deg, var(--accent), var(--accent-strong), var(--accent))" }}
-        />
-      )}
       {title && !isFullscreen && (
-        <h3 className="text-lg font-semibold mb-4 text-[var(--text-strong)] font-mono tracking-tight">
+        <h3 className="pr-12 text-lg font-semibold mb-3 text-[var(--text-strong)] tracking-tight">
           {title}
         </h3>
       )}
@@ -88,18 +81,20 @@ function SimulationToggle({
   return (
     <div
       className={cn(
-        "inline-flex rounded-lg border border-[var(--border-strong)] bg-[var(--surface-2)] p-0.5",
+        "inline-flex max-w-full flex-wrap rounded-lg border border-[var(--border-strong)] bg-[var(--surface-2)] p-0.5",
         className,
       )}
     >
       {options.map((opt) => (
         <button
+          type="button"
+          aria-pressed={value === opt.value}
           key={opt.value}
           onClick={() => onChange(opt.value)}
           className={cn(
             "px-3 py-1.5 text-sm font-medium rounded-md transition-colors",
             value === opt.value
-              ? "bg-[var(--accent)] text-white dark:text-[#06203f] shadow-sm"
+              ? "bg-[var(--accent)] text-[var(--accent-ink)] shadow-sm"
               : "text-[var(--text-muted)] hover:text-[var(--text-strong)]",
           )}
         >
@@ -195,7 +190,7 @@ function SimulationAux({
 
 const BUTTON_VARIANTS = {
   primary:
-    "bg-[var(--accent)] hover:bg-[var(--accent-strong)] text-white dark:text-[#06203f]",
+    "bg-[var(--accent)] hover:bg-[var(--accent-strong)] text-[var(--accent-ink)]",
   secondary:
     "bg-[var(--surface-3)] hover:bg-[var(--border-strong)] text-[var(--text-strong)]",
   danger:
@@ -215,7 +210,7 @@ function SimulationButton({
   return (
     <button
       className={cn(
-        "px-4 py-1.5 rounded text-sm font-medium transition-colors disabled:opacity-40",
+        "px-4 py-2 rounded-md text-sm font-medium transition-colors disabled:opacity-40",
         BUTTON_VARIANTS[variant],
         className,
       )}

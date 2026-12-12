@@ -1,8 +1,8 @@
 # Cavity QED
 
-## When coupling wins the race
+## Coupling and loss rates
 
-The Jaynes-Cummings model describes a perfect, isolated atom-cavity system. Real life isn't so kind. Photons leak out of the cavity, atoms decay into unwanted modes, and the question becomes: can the atom and field exchange energy *before* everything dissipates?
+An atom in a cavity can reabsorb a photon it emitted. Resolving this exchange requires comparing the atom–field coupling with photon leakage and atomic decay.
 
 Three rates determine the answer:
 * $g$: atom-cavity coupling strength (how fast they talk)

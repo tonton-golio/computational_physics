@@ -1,8 +1,8 @@
 # Gravity Waves
 
-## The Stone in the Pond
+## Gravity as a restoring force
 
-Drop a stone in a pond. Ripples spread outward in concentric circles. Now imagine a fault slipping on the Pacific floor -- the resulting wave crosses the entire ocean in hours, arriving with nearly its original amplitude. Same physics, wildly different scales.
+A displaced free surface can oscillate as gravity accelerates fluid back toward equilibrium. The wave speed depends on depth and wavelength.
 
 These are **gravity waves**: waves where gravity provides the restoring force. Water gets pushed above its equilibrium level, gravity pulls it back down, inertia carries it past, and the oscillation propagates outward.
 

@@ -1,10 +1,9 @@
 # Quantum Fluctuations and Quadrature Operators
 
-## The vacuum won't sit still
+## Vacuum field variance
 
-Strip away every photon from a cavity. Cool it, shield it, pump it down to the absolute ground state. And the electric field is *still fluctuating*. Not because of stray photons, not because of thermal noise, but because the uncertainty principle flat-out forbids the field from sitting perfectly still.
+A cavity in its ground state contains zero photons. Its electric field has zero mean and a nonzero variance.
 
-Let's prove it.
 
 ## The field averages to zero -- but it's not zero
 

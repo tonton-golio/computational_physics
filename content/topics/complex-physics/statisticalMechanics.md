@@ -1,15 +1,6 @@
 # Statistical Mechanics
 
-Suppose you've got a huge box full of air molecules bouncing around. Billions upon billions of them, all flying in random directions, colliding, swapping energy. Why is the temperature the same everywhere? Why doesn't all the energy suddenly rush to one corner, leaving the other side frozen? That's the miracle we're going to explain.
-
-The answer is statistics. When you've got an enormous number of particles, the laws of probability take over -- and they're ruthlessly democratic. The system explores every possible arrangement of energy among its particles, and the most probable arrangement wins by an overwhelming margin. That's the core insight: you don't need to track every particle. You just need to count states.
-
-## Big Ideas
-
-* The partition function $Z$ is the Rosetta Stone of statistical mechanics: every thermodynamic quantity is a derivative of $\ln Z$.
-* Entropy is just a count of microstates -- the universe drifts toward disorder because disordered states are overwhelmingly more numerous, not because disorder is "preferred."
-* Temperature equality at equilibrium isn't an axiom but a theorem: it's simply the most probable way to divide energy between a system and a reservoir.
-* Response functions (specific heat, susceptibility) equal fluctuations -- how much a system jitters tells you how much it reacts to a nudge.
+Two systems can exchange energy in many ways. The equilibrium division is the one compatible with the largest number of microscopic arrangements. Counting those arrangements connects entropy and temperature.
 
 ## Microcanonical Ensemble
 

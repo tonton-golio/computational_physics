@@ -1,7 +1,5 @@
 # Quantifying Noise in Gene Expression
 
-> *The universe is not just stranger than we suppose; when it comes to cells, it is stranger than we can suppose -- until we write the equations.*
-
 ## Where we are headed
 
 Remember the bathtub equation's clean, smooth steady state? That steady state is a *lie*. Or rather, it's the average of something much messier. Inside a real cell, molecules are made and destroyed one at a time by random collisions. When the numbers are small -- tens or hundreds of molecules, not trillions -- the randomness matters enormously. Today we find out just how noisy gene expression really is, and why that noise isn't a nuisance but a tool cells use to make life-or-death decisions.

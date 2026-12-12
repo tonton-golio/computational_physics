@@ -1,8 +1,8 @@
 # Vacuum Fluctuations and Observable Effects
 
-## From one mode to infinitely many
+## The multimode vacuum
 
-So far we've quantized a single mode -- one particular way light can wiggle in a box. But a real electromagnetic field is a superposition of infinitely many modes, each labeled by wave vector $\vec{k}$ and polarization $s$. The Hamiltonian is just a pile of independent harmonic oscillators:
+Each wave vector and polarization defines a field mode. For the free field these modes contribute independent harmonic-oscillator terms to the Hamiltonian.
 
 $$
 \hat{H} = \sum_{\vec{k},s} \hbar\omega_k\left(\hat{a}^\dag_{\vec{k},s}\hat{a}_{\vec{k},s} + \frac{1}{2}\right)

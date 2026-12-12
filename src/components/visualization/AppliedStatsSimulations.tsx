@@ -184,30 +184,4 @@ export const APPLIED_STATS_SIMULATIONS: Record<string, React.ComponentType<Simul
 
 // ============ CO-LOCATED DESCRIPTIONS ============
 
-export const STATS_DESCRIPTIONS: Record<string, string> = {
-  "applied-stats-sim-1": "Statistical data exploration — interactive summary statistics and distribution visualization for sample data.",
-  "applied-stats-sim-2": "Regression analysis — fitting linear and polynomial models to data and evaluating goodness of fit.",
-  "applied-stats-sim-3": "Central Limit Theorem — the distribution of sample means approaches a Gaussian as sample size increases.",
-  "applied-stats-sim-4": "Two-sample t-test — testing whether two groups have significantly different means using pooled variance.",
-  "applied-stats-sim-5": "Bayesian inference — updating prior beliefs with observed data to obtain posterior distributions.",
-  "applied-stats-sim-6": "Confidence intervals — visualizing the range of plausible parameter values at a given significance level.",
-  "applied-stats-sim-7": "Correlation analysis — measuring the strength and direction of linear relationships between variables.",
-  "applied-stats-sim-8": "Bootstrap resampling — estimating sampling distributions by repeatedly drawing with replacement from the data.",
-  "which-average": "Compare mean, median, and mode on a skewed distribution — see how each measure of central tendency responds to skewness.",
-  "weighted-mean": "Weighted mean visualization — measurements with smaller uncertainties get more weight, pulling the average toward precise readings.",
-  "likelihood-surface": "2D likelihood surface for Gaussian parameters — add or remove data points and watch the likelihood peak shift.",
-  "poisson-to-gaussian": "Poisson-to-Gaussian convergence — animate the Poisson distribution as lambda increases, showing it approaching a bell curve.",
-  "accept-reject": "Accept-reject sampling — visualize proposal distribution, target density, and accepted vs rejected random points.",
-  "monte-carlo-integration-stats": "Monte Carlo integration — random points estimate an integral, with running convergence toward the true value.",
-  "residual-pattern": "Residual diagnostics — compare residual patterns from a well-specified model vs a misspecified one.",
-  "variance-decomposition": "ANOVA variance decomposition — adjust between-group and within-group spread to see F-statistic and SS breakdown.",
-  "interaction-surface": "Factorial experiment interaction — two factors with adjustable main effects and interaction; parallel lines mean no interaction.",
-  "randomization-vs-blocking": "Randomization vs blocking — side-by-side comparison showing how blocking removes nuisance variability.",
-  "shrinkage-plot": "Bayesian shrinkage — group means pulled toward the grand mean, with stronger priors producing more shrinkage.",
-  "spaghetti-trajectory": "Spaghetti plot of random trajectories — individual paths, mean trajectory, and confidence bands.",
-  "missingness-mechanisms": "Missing data mechanisms — illustrate MCAR, MAR, and MNAR patterns in a scatter plot.",
-  "prior-influence": "Prior influence on the posterior — slider for prior precision shows how the posterior interpolates between prior and likelihood.",
-  "profile-likelihood": "Profile likelihood for a single parameter — confidence intervals derived from the likelihood ratio threshold.",
-  "overfitting-carousel": "Overfitting demo — polynomial degree slider shows training error decreasing while test error rises.",
-  "roc-live": "Interactive ROC curve — adjust the classification threshold and class separation to explore TPR, FPR, and AUC.",
-};
+export { STATS_DESCRIPTIONS } from "@/lib/simulation-descriptions";

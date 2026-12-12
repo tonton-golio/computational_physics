@@ -1,8 +1,6 @@
 # 1D Ising Model and Transfer Matrix Method
 
-Think of a one-dimensional chain of spins as a book. Each page can be "up" or "down." The energy cost depends only on whether two neighboring pages match or not. The transfer matrix is a clever way of multiplying the probabilities page by page until you reach the end -- and then the eigenvalues pop out and hand you the exact answer.
-
-This is one of the rare cases in statistical mechanics where we can solve the many-body problem *exactly*. No approximations, no Monte Carlo, no mean-field hand-waving. Just linear algebra.
+For a one-dimensional Ising chain with nearest-neighbor interactions, each bond contributes a factor to the Boltzmann weight. A transfer matrix multiplies those factors and sums over the intervening spins.
 
 ## Big Ideas
 

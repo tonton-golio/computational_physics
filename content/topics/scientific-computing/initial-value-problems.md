@@ -1,6 +1,6 @@
 # Initial Value Problems
 
-> *The [eigenvalues](./eigen-systems) show up again here — the eigenvalues of the Jacobian determine whether your problem is stiff, and stiffness determines which solver you need.*
+An initial condition and a rate law determine the trajectory to integrate. Widely separated decay rates, visible in the [Jacobian eigenvalues](./eigen-systems), can make explicit stepping inefficient.
 
 ## Big Ideas
 
@@ -125,7 +125,7 @@ All methods above work on vector systems with no changes.
 
 For Hamiltonian systems, **symplectic integrators** (Stormer-Verlet) preserve phase-space geometry and give bounded energy errors over long times.
 
-> **Challenge.** Here's a toy you can play with right now: implement forward Euler and RK4. Solve the simple pendulum $\theta'' + \sin\theta = 0$ (rewrite as a 2D system). Integrate for 100 periods. Plot the energy $E = \frac{1}{2}\dot\theta^2 - \cos\theta$ over time. Watch Euler's energy drift while RK4 stays stable.
+> **Challenge.** Implement forward Euler and RK4. Solve the simple pendulum $\theta'' + \sin\theta = 0$ (rewrite as a 2D system). Integrate for 100 periods. Plot the energy $E = \frac{1}{2}\dot\theta^2 - \cos\theta$ over time. Watch Euler's energy drift while RK4 stays stable.
 
 ## Summary
 

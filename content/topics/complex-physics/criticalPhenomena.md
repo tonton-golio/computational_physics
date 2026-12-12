@@ -1,25 +1,10 @@
 # Critical Phenomena
 
-## The Miracle of Forgetting Details
-
-Here's one of the most astonishing facts in all of physics. Take a magnet near its Curie temperature. Take a fluid near its liquid-gas critical point. Take a binary alloy near its unmixing transition. These systems are made of completely different stuff -- iron atoms, water molecules, copper and zinc.
-
-And yet, near their critical points, they all behave *identically*.
-
-The magnetization of iron follows the exact same power law as the density difference in water. The susceptibility diverges with the same exponent as the compressibility. How is this possible? The answer: near a critical point, the correlation length $\xi$ diverges to infinity, and the system "forgets" its microscopic details. All that matters is dimensionality and the symmetry of the order parameter. Everything else washes out.
-
-This is **universality**, and it's the deepest result in the theory of phase transitions.
-
-## Big Ideas
-
-* Universality is the miracle that systems made of completely different stuff behave identically near their critical points, because the diverging correlation length erases all memory of microscopic details.
-* The renormalization group explains universality: zoom out, average the small wiggles, and the big picture looks almost the same -- except a few numbers (the relevant ones) change. Keep zooming and those numbers flow to fixed points. That flow is universality itself.
-* At the critical point, the correlation length diverges -- the system has structure at every scale simultaneously, which is why it looks the same whether you zoom in or out.
-* Finite-size scaling and data collapse are the computational signatures of criticality: rescale simulation data from different system sizes and when they all fall on one curve, you've found the critical exponents.
+Near a continuous transition, correlated regions can grow much larger than the microscopic spacing. A uniaxial magnet and a simple fluid can then share critical exponents even though their microscopic interactions differ.
 
 ## Universality
 
-Systems in the same **universality class** share identical critical exponents. What determines the class? Just two things:
+Systems in the same **universality class** share identical critical exponents. For short-range systems, two important inputs are:
 
 1. The **spatial dimensionality** $d$.
 2. The **symmetry of the order parameter** (scalar, vector, tensor, etc.).

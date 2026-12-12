@@ -1,10 +1,6 @@
 # Agent-Based Models and Stochastic Simulation
 
-No bird in a flock has a map of the formation. No driver on a highway knows the state of every other car. No neuron in your brain has a blueprint of your thoughts. And yet: the flock moves as one, traffic jams form and dissolve in waves, and your brain somehow thinks.
-
-The amazing thing is always the same: **no agent has a global plan, yet order emerges**. Simple local rules -- follow your nearest neighbor, slow down if the car ahead is close, fire if enough of your neighbors fire -- produce complex, coordinated global behavior. That connects directly to everything we've studied: Ising spins producing phase transitions, sandpile grains producing power-law avalanches, network nodes producing scale-free structure.
-
-The power of "stupid" local rules producing "smart" global behavior is one of the deepest themes in complex physics.
+In a flocking model each bird responds to nearby birds. Collective motion depends on the local alignment rule, the density and the amount of noise.
 
 ## Big Ideas
 

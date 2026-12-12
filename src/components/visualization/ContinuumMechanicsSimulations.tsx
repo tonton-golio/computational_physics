@@ -335,25 +335,4 @@ export const CONTINUUM_MECHANICS_SIMULATIONS: Record<string, React.ComponentType
 
 // ============ CO-LOCATED DESCRIPTIONS ============
 
-export const CONTINUUM_DESCRIPTIONS: Record<string, string> = {
-  "stress-strain-sim": "Stress-strain simulation — comparing linear (Hooke's law) and nonlinear (Ramberg–Osgood) material responses under loading.",
-  "fem-1d-bar-sim": "1D finite element method — solving for displacement in a bar under distributed load using linear basis functions.",
-  "stress-strain-curve": "Stress-strain curve visualization — exploring elastic and plastic deformation regimes in materials under tensile loading.",
-  "mohr-circle": "Mohr's circle — graphical representation of the stress state at a point, showing principal stresses and maximum shear.",
-  "elastic-wave": "Elastic wave propagation — visualizing P-waves and S-waves traveling through an elastic medium.",
-  "stress-tensor-diagram": "Stress tensor diagram — the components of the Cauchy stress tensor acting on an infinitesimal element.",
-  "hookes-law-diagram": "Hooke's law — the linear relationship between stress and strain in the elastic regime of material deformation.",
-  "density-fluctuations": "Density fluctuation analysis — examining spatial variations in material density and their statistical properties.",
-  "averaging-volume": "Averaging volume convergence — showing how density fluctuations decrease as 1/sqrt(N) with increasing averaging volume, validating the continuum approximation.",
-  "deformation-grid": "2D deformation grid — visualising how different strain states (pure shear, simple shear, uniaxial, biaxial) transform a regular grid.",
-  "ps-wave-animation": "P-wave vs S-wave animation — contrasting longitudinal (compressional) and transverse (shear) particle displacements in elastic wave propagation.",
-  "archimedes-stability": "Archimedes' principle and floating stability — showing buoyancy, draft, and metacentric height for a rectangular floating body.",
-  "bernoulli-streamline": "Bernoulli streamline — flow through a converging-diverging channel showing velocity increase and pressure drop at the throat (Venturi effect).",
-  "boundary-layer": "Boundary layer profiles — Blasius velocity profiles at different stations along a flat plate, showing boundary layer growth with downstream distance.",
-  "poiseuille-vs-power-law": "Poiseuille vs power-law flow — comparing Newtonian parabolic and power-law velocity profiles in pipe flow, including glacier rheology (Glen's law).",
-  "dispersion-relation": "Gravity-capillary dispersion relation — plotting omega vs k for gravity and capillary waves, with phase and group velocities and water depth dependence.",
-  "stokes-flow-demo": "Stokes creeping flow — streamlines around a sphere at low Reynolds number with fore-aft symmetry, and Stokes drag scaling linearly with velocity.",
-  "glacier-cross-section": "Glacier cross-section — ice flow velocity and shear stress profiles through a glacier slab using Glen's power-law rheology.",
-  "fem-convergence": "FEM convergence study — L2 error vs number of elements for the 1D bar problem, confirming O(h^2) convergence for linear elements.",
-  "unified-map": "Continuum mechanics concept map — a node-link diagram showing the logical connections between the main topics from continuum approximation to FEM.",
-};
+export { CONTINUUM_DESCRIPTIONS } from "@/lib/simulation-descriptions";

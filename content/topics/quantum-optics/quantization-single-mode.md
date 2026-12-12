@@ -1,16 +1,8 @@
 # Quantization of a Single-Mode Field
 
-## The field is a spring
+A single electromagnetic cavity mode obeys the harmonic oscillator equation. Quantization gives that mode discrete energy levels and a vacuum state with fluctuating electric and magnetic fields.
 
-Here's the punchline, delivered early: an electromagnetic field trapped in a box behaves exactly like a harmonic oscillator. A spring. That's it. And once you know it's a spring, you know how to quantize it -- because you already know how to quantize a harmonic oscillator.
-
-But let's earn that punchline. Why bother quantizing the field at all?
-
-## Why quantize?
-
-Picture an electron sitting in an excited state of an atom. The Schrodinger equation says it should stay there forever -- $\hat{H}\Ket{\psi_m} = E_m\Ket{\psi_m}$ is perfectly stable. Yet atoms decay. They emit light spontaneously, with nobody pushing them. Something must be shaking that electron loose.
-
-The answer is **fluctuations** -- quantum fluctuations of the electromagnetic field itself. Classical electromagnetism can't explain them: in classical E&M, no light means no electric field means no fluctuation. But nature disagrees. Even in pitch darkness, the field is jittering. To see why, we need to quantize it.
+An excited atom is stationary under the isolated atomic Hamiltonian. Coupling it to the quantized field allows it to emit a photon even when the field starts in the vacuum.
 
 ## Setting up the box
 

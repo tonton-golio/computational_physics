@@ -1,69 +1,33 @@
 # Fractals
 
-At the percolation threshold, the spanning cluster isn't a smooth blob -- it's a tangled, wispy, infinitely detailed object full of holes at every scale. Zoom in, and you see the same kind of structure as when you zoom out. This is a **fractal**: a geometric object that exhibits self-similarity across scales.
+At the percolation threshold, a connected cluster contains holes on scales from a lattice spacing up to the sample size. Its mass grows more slowly with radius than the area of a disk.
 
-Fractals aren't curiosities -- they appear at every critical point. The correlation structure of a magnet at $T_c$, the branching of a lightning bolt, the coastline of Norway. The mathematics of fractals is the geometric language of critical phenomena.
+## Fractal dimension
 
-## Big Ideas
+If the mass inside a region of size $L$ scales as $M(L) \sim L^{d_f}$, the exponent $d_f$ is its mass dimension. An ideal uniform sheet has $d_f=2$. A two-dimensional critical percolation cluster has $d_f=91/48$.
 
-* Fractal dimension is non-integer because fractals are "too thin" to fill a plane but "too thick" to be a line -- they live in the twilight zone between dimensions.
-* Critical clusters are fractals because scale invariance at the critical point means the same structure repeats at every length scale.
-* The Koch snowflake calculation is the clearest self-similarity example: replace each segment with four copies at one-third the size, and $d_f = \log 4 / \log 3$ falls right out.
-* Box-counting is the practical tool: measure the fractal dimension of any real-world object by counting boxes at different scales and fitting a slope.
+For an exactly self-similar construction with $N$ pieces, each scaled by $r$, the similarity dimension satisfies $Nr^{d_f}=1$. Each segment of a Koch curve becomes four segments of one-third the length, giving $d_f=\log 4/\log 3$. For the Sierpiński triangle, three copies at half scale give $d_f=\log 3/\log 2$.
 
-## Fractal Dimension
+## The Mandelbrot set
 
-The **fractal dimension** $d_f$ characterizes how mass scales with size:
+Start at $z_0=0$ and choose a complex number $c$. The Mandelbrot set consists of the values of $c$ for which the iteration stays bounded:
 
 $$
-M(L) \sim L^{d_f}.
+z_{n+1}=z_n^2+c.
 $$
 
-For ordinary objects, $d_f = d$ (a square has $d_f = 2$, a cube has $d_f = 3$). For fractals, $d_f$ is non-integer -- the object is "too thin" to fill its space, but "too thick" to be a lower-dimensional object.
-
-Examples:
-
-* Koch snowflake: $d_f = \log 4 / \log 3 \approx 1.26$.
-* Sierpinski triangle: $d_f = \log 3 / \log 2 \approx 1.58$.
-* Percolation cluster at $p_c$ in 2D: $d_f = 91/48 \approx 1.896$.
-
-[[simulation fractal-dimension]]
-
-Play with this simulation to see how fractal dimension is measured. The object has more "stuff" than a line ($d_f > 1$) but less than a plane ($d_f < 2$). It lives in between -- and that fractional dimension is what makes it a fractal.
-
-## The Mandelbrot Set
-
-Zoom into the boundary of the Mandelbrot set and new tendrils appear forever. A curve that somehow fills area -- dimension exactly 2. That's what scale invariance looks like when it goes wild. The set is defined by the iteration
-
-$$
-z_{n+1} = z_n^2 + c, \qquad z_0 = 0,
-$$
-
-and a point $c$ belongs to the set if the orbit stays bounded. The **escape-time algorithm** colors each point by how many iterations before $|z_n|$ exceeds 2, producing those iconic images.
+Once $|z_n|>2$, the orbit will escape. A finite iteration limit leaves some slowly escaping points unresolved. Select **Boundary detail** and increase the limit to see which points change classification.
 
 [[simulation mandelbrot-fractal]]
 
-No matter how far you zoom, you keep finding spirals, tendrils, miniature copies of the whole set. Infinite self-similarity from a one-line formula. That's complexity from simplicity at its purest.
+## Measuring dimension by box counting
 
-## Box-Counting Dimension
+Cover an image with a grid of box width $\epsilon$. Count the boxes $N(\epsilon)$ that intersect the object. If $N(\epsilon)\propto \epsilon^{-d}$, the slope of $\log N$ against $\log(1/\epsilon)$ estimates $d$.
 
-The practical way to estimate $d_f$ for any set:
+The experiment counts boxes touching the **filled set**. At exponent two the Mandelbrot set contains a disk, so its box dimension is two. A fit over a few coarse grids can yield a smaller slope. Measuring only the boundary requires a different mask.
 
-1. Cover the set with boxes of side $\epsilon$.
-2. Count the number $N(\epsilon)$ needed.
-3. $d_f = -\lim_{\epsilon \to 0} \frac{\log N(\epsilon)}{\log \epsilon}$.
-
-Plot $\log N(\epsilon)$ against $\log(1/\epsilon)$ and extract the slope.
-
-## What Comes Next
-
-Fractals appear at critical points because you have to tune a parameter -- temperature to $T_c$, density to $p_c$ -- to arrive there. But some systems reach the critical point on their own, without anyone turning a knob. [Self-Organized Criticality](selfOrganizedCriticality) introduces the sandpile model, where adding sand grain by grain drives the pile to the critical slope automatically. Once there, avalanche sizes follow a power law -- and the avalanche shapes are fractal.
-
-## Check Your Understanding
-
-1. The Koch snowflake replaces each segment with four segments of one-third the length. Derive $d_f = \log 4 / \log 3$. What's the general principle for computing $d_f$ from a self-similar construction?
-2. The Mandelbrot set boundary has $d_f = 2$ -- a curve that fills area. Yet you see thin tendrils and spirals, not a solid region. How can a curve have dimension 2?
+[[simulation fractal-dimension]]
 
 ## Challenge
 
-The percolation cluster at $p_c$ has $d_f = 91/48 \approx 1.896$. Generate a percolation cluster at threshold on a large lattice and measure its fractal dimension using box counting. Plot $\log N$ against $\log(1/\epsilon)$ and extract the slope. How close do you get to the theoretical value? What are your main sources of error?
+Generate a critical percolation cluster on a large square lattice. Fit its box-counting slope between the pixel scale and the system size. Change the fitting interval and compare your estimates with $91/48$.

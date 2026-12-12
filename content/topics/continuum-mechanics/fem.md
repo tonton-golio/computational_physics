@@ -1,10 +1,8 @@
 # Finite Element Method
 
-## From Equations to Elements
+## Approximating a field on a mesh
 
-Imagine you need to figure out how a glacier deforms as it flows through a valley with irregular rock walls. No closed-form solution exists -- the geometry is too wild. So you do what any sensible person would do: chop the valley into thousands of tiny triangles, assume a simple solution on each one, and stitch them all together.
-
-That's the **finite element method** (FEM). And unlike finite differences (which approximate *derivatives*), FEM approximates the *solution itself*.
+To calculate deformation in a glacier valley, divide the irregular domain into elements. Approximate the displacement with basis functions on each element and enforce the governing equations in weak form.
 
 ## The Approximation
 

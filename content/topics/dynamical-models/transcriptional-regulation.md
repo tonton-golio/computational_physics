@@ -1,7 +1,5 @@
 # Transcriptional Regulation and the Hill Function
 
-> *The universe is not just stranger than we suppose; when it comes to cells, it is stranger than we can suppose -- until we write the equations.*
-
 ## Where we are headed
 
 Through four lessons, we've treated the transcription rate as a constant -- the gene is either on or off, and we didn't ask what controls it. But in a real cell, genes are regulated. A repressor sits on the promoter and blocks transcription; an activator recruits RNA polymerase and cranks it up. Today we derive the **Hill function** -- and you'll see how nature turns a gentle, graded response into a sharp, switch-like one. This is one of the most important functions in all of quantitative biology.

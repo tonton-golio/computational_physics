@@ -1,7 +1,5 @@
 # Rare Events and the Poisson Fingerprint
 
-> *The universe is not just stranger than we suppose; when it comes to cells, it is stranger than we can suppose -- until we write the equations.*
-
 ## Where we are headed
 
 Those smooth differential equations from last time? They describe the average beautifully. But life isn't average. Every molecular event is random, and randomness shows up first and most dramatically in DNA replication. DNA polymerase makes fewer than one error per billion bases copied -- that's absurdly precise. And when errors *do* slip through, the statistics of their appearance have a distinctive shape. The distributions we develop here -- **binomial** and **Poisson** -- will be our toolkit for understanding randomness throughout this course.

@@ -1,10 +1,6 @@
 # Networks
 
-New web pages don't link randomly. They link to pages that are already popular -- Google, Wikipedia, YouTube. A new paper doesn't cite random old papers. It cites the famous ones, the ones everyone else is already citing.
-
-This is the **"rich get richer"** effect, and it produces power laws everywhere. The distribution of web links, citation counts, social connections -- they all follow the same pattern: a few hubs with enormous numbers of connections, and a vast majority with very few.
-
-Same kind of power law we saw in the sandpile and percolation clusters. Nature loves power laws, and networks are one of her favorite places to put them.
+In a growing network, a new link may be more likely to attach to a node that already has many connections. This preferential attachment can generate a broad degree distribution.
 
 ## Big Ideas
 

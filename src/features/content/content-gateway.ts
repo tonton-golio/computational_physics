@@ -5,6 +5,8 @@ import type { ContentDocument, TopicDefinition, TopicIndex } from "@/shared/type
 import { readLessonDocument } from "@/infra/content/file-content-repository";
 import { getOrderedLessonSlugs } from "@/features/content/topic-lessons";
 
+const courseRevision = process.env.KOALA_COURSE_REVISION ?? "local";
+
 function asTopicDefinition(topicId: string): TopicDefinition {
   const topic = TOPICS[topicId as keyof typeof TOPICS];
   if (!topic) {
@@ -27,7 +29,7 @@ async function loadTopicIndexes(): Promise<TopicIndex[]> {
   }));
 }
 
-const getTopicIndexesCached = unstable_cache(loadTopicIndexes, ["topics:index"], {
+const getTopicIndexesCached = unstable_cache(loadTopicIndexes, ["topics:index", courseRevision], {
   revalidate: 3600,
   tags: ["topics:index"],
 });
@@ -50,7 +52,7 @@ async function loadTopicLessons(topicId: string): Promise<{ topic: TopicDefiniti
   return { topic, lessons };
 }
 
-const getTopicLessonsCached = unstable_cache(loadTopicLessons, ["topics:lessons"], {
+const getTopicLessonsCached = unstable_cache(loadTopicLessons, ["topics:lessons", courseRevision], {
   revalidate: 3600,
   tags: ["topics:lessons"],
 });
@@ -69,7 +71,7 @@ async function loadTopicLesson(topicId: string, slug: string): Promise<ContentDo
   return readLessonDocument(topicId, slug);
 }
 
-const getTopicLessonCached = unstable_cache(loadTopicLesson, ["topics:lesson"], {
+const getTopicLessonCached = unstable_cache(loadTopicLesson, ["topics:lesson", courseRevision], {
   revalidate: 3600,
   tags: ["topics:lesson"],
 });

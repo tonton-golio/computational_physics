@@ -1,19 +1,8 @@
 # Fast Fourier Transform
 
-> *Eigenvalues revealed the personality of matrices. The FFT reveals the personality of signals — which frequencies are hiding inside any chunk of data. And it connects back to PDEs at the summit of our course.*
+A discrete Fourier transform decomposes a finite sequence into frequency components. An FFT computes the same coefficients in fewer operations.
 
-## Big Ideas
-
-* The DFT is a change of basis: from time to frequency. Every signal is secretly a sum of sinusoids; the DFT finds the recipe — but it assumes periodicity over the observation window, so non-periodic signals leak energy across bins.
-* The FFT's $O(N \log N)$ trick is recursive splitting: one big transform = two half-size transforms + cheap combining. A trillion operations become twenty million.
-* Convolution in time is multiplication in frequency — the convolution theorem is why spectral methods can compute derivatives and solve PDEs at the cost of a few FFTs.
-* Aliasing is a mathematical necessity: sample too slowly, and high frequencies masquerade as low ones. The Nyquist rate is the minimum that prevents this.
-
-## Suppose You Have a Song
-
-You hear a chord on a piano — three notes played together. Your ear somehow picks out the individual notes from the combined sound wave. The **Fourier transform** is the mathematical version of your ear: it takes a signal and tells you exactly which frequencies are inside it and how loud each one is.
-
-The **Fast Fourier Transform** makes this practical. Without it, analyzing a million-sample signal would take a trillion operations. With it, twenty million. That's the difference between "impossible" and "done before you blink."
+For a sampled piano chord, the coefficients identify which frequencies contribute and with what amplitudes and phases. A finite observation window limits frequency resolution. Frequencies between bins spread power across neighboring bins.
 
 ## The Discrete Fourier Transform
 

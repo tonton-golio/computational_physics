@@ -1,6 +1,6 @@
 # Neural Network Fundamentals
 
-Neural networks are parameterized function approximators that learn representations directly from data. Instead of hand-engineering features, you give the network raw input and let it discover the patterns. This page hands you the building blocks you need before studying specialized architectures.
+A neural network composes simple parameterized functions. Training adjusts their weights to reduce a loss, so the intermediate layers can learn features of the input.
 
 ## The multilayer perceptron
 

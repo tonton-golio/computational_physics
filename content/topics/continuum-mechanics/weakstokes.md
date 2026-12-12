@@ -1,12 +1,8 @@
 # Weak Stokes Formulation
 
-## Why "Weak"? -- From Perfect to Practical
+## Testing the momentum balance
 
-Imagine trying to solve the Stokes equation $\nabla p = \eta \nabla^2 \mathbf{v}$ inside a glacier valley with jagged rock walls. The **strong form** demands the equation hold at every single point. Good luck with that geometry.
-
-The **weak form** relaxes this. Instead of pointwise perfection, we require the equation to hold *on average* -- integrated against test functions. Sounds like we're giving something up. We're actually gaining something enormous: the ability to solve it numerically with the finite element method.
-
-Think of it like grading a student. The strong form requires a perfect score on every question. The weak form requires the right overall average. For well-posed problems, these two demands are equivalent.
+A weak formulation multiplies the momentum equation by a test function and integrates over the domain. Integration by parts lowers the order of derivatives required of the velocity field.
 
 ## The Weak Form
 

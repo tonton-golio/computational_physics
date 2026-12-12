@@ -1,8 +1,8 @@
 # Jaynes-Cummings Model
 
-## The exactly solvable atom-photon marriage
+## A two-level atom and one mode
 
-The **Jaynes-Cummings model** is the hydrogen atom of quantum optics -- the simplest nontrivial interaction between a single two-level atom and a single mode of light, and it's exactly solvable.
+The Jaynes–Cummings model couples a two-level atom to one quantized field mode. In the rotating-wave approximation the total excitation number is conserved.
 
 $$
 \hat{H} = \hbar\omega_c\hat{a}^\dag\hat{a} + \frac{\hbar\omega_a}{2}\hat{\sigma}_z + \hbar g(\hat{a}^\dag\hat{\sigma}_- + \hat{a}\hat{\sigma}_+)

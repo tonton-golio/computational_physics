@@ -1,14 +1,6 @@
 # Linear Tomography
 
-Here's a puzzle. You can't see inside the Earth. You can't drill deep enough, and even if you could, you'd only see one tiny spot. But earthquakes send seismic waves criss-crossing through the interior, and we have seismometers all over the surface recording when those waves arrive.
-
-Each wave takes a path through the Earth. If it passes through slow material, it arrives late. If it passes through fast material, it arrives early. So the arrival time carries information about the material it crossed.
-
-Now: given thousands of arrival times, can you reconstruct the velocity structure of the interior?
-
-*Yes.* And the method is called **tomography** — literally, "drawing by slices." It's the same principle behind a CT scan at the hospital, except the patient is the entire planet.
-
----
+A seismic travel time accumulates along a ray. Given known ray paths, travel times constrain sums of slowness along those paths. Recovering a spatial slowness map from many such sums is a tomographic inverse problem.
 
 ## Forward Model: Rays Through the Earth
 

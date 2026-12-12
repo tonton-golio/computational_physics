@@ -1,34 +1,16 @@
 # Nonlinear Equations
 
-> *We just mastered linear systems where everything was guaranteed. Now those guarantees vanish. Welcome to the real world.*
+A nonlinear equation can have several roots or none. A bracketing interval or an initial estimate determines which root an iteration can find.
 
-## Big Ideas
+## Root finding in one dimension
 
-* Nonlinear equations offer none of the guarantees of linear ones — you may have zero solutions, one, many, or infinitely many, and there's no formula that tells you which.
-* Bisection is the tortoise: it always converges if a bracket exists, gains exactly one bit per step, and cannot be fooled.
-* Newton's method is the hare: it doubles your correct digits every step near a root, but it can diverge catastrophically if you start too far away.
-* The condition number of root-finding is the reciprocal of the slope — a root where the function barely grazes zero is genuinely hard to locate precisely.
-
-# Root Finding in One Dimension
-
-## Notation:
-
-* $f(x) = 0$: 1D stuff. $f:\mathbb{R} \to \mathbb{R}$
-* $F(x) = 0$: Higher dimensions. $F:\mathbb{R}^n\to\mathbb{R}^m$
-
-## The Nonlinear Wilderness
-
-Emergent macroscopic behaviour comes out of high dimensionality. You don't figure out the aerodynamics of a plane by using Schrodinger's equation for every atom. Simpler theories based on emergent behaviour can be nonlinear even when the underlying rules are linear.
-
-**Linear Systems** gave us: exact solution counts, fail-proof solvers, full solution spaces, and routines that handle billions of dimensions.
-
-**Nonlinear systems** give us: no idea how many solutions exist, no fail-proof solvers, no way to know if we've found them all, and even 1D can take ages.
+For a scalar equation $f(x)=0$, a solver seeks an input at which the function vanishes. For a system $F(x)=0$, several residuals must vanish together.
 
 ## How many solutions?
 
 Globally, *anything is possible*. $e^{-x} = 0$ has none. $\sin(x) = 0$ has infinitely many.
 
-Locally, we can sometimes work it out. In 1D, if $f$ changes sign on an interval, there's a root in between (Intermediate Value Theorem). There's an odd number of roots in that interval.
+If $f$ is continuous on an interval and takes opposite signs at its endpoints, the intermediate value theorem guarantees at least one root inside. A root of even multiplicity need not change the sign.
 
 ## General Algorithm Construction
 
@@ -72,9 +54,12 @@ If a function has a steep slope near the root, the root is easy to find (well-co
 
 $e_{k} = x_k - x^*$. We measure convergence by how many significant bits we gain per step.
 
-If $\lim_{k\to 0} \frac{\vert e_{k+1}\vert}{\vert e_k\vert^r} = c$ with $0 \leq c < 1$:
-* **Linear (r=1):** Like simple interest — a fixed number of correct digits per step. Bisection does this.
-* **Quadratic (r=2):** Like compound interest on steroids — correct digits *double* each step. 3, then 6, then 12, then 24. Newton's method does this.
+For a sequence converging to a root, the order $r$ satisfies
+$$
+\lim_{k\to\infty}\frac{|e_{k+1}|}{|e_k|^r}=c.
+$$
+
+Linear convergence has $r=1$ and $0<c<1$. Bisection halves the bracket width at every step. Quadratic convergence has $r=2$ and $0<c<\infty$. Newton's method typically converges quadratically near a simple root when the function is sufficiently smooth.
 
 ## Fixed Point Solvers
 

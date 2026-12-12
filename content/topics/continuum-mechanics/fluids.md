@@ -1,10 +1,8 @@
 # Fluids at Rest
 
-## The Cheese-vs-Water Test
+## Shear and pressure
 
-Imagine setting a block of cheese on a table. It sits there. Now pour a glass of water on the same table. It goes everywhere.
-
-That's the fundamental difference. A solid resists shear -- push sideways and it pushes back like a spring. A fluid *can't* resist shear. Apply even the tiniest shear stress and it flows. Might flow slowly (honey) or quickly (water), but it flows.
+Apply a constant shear stress to a Newtonian fluid and it continues to deform. A linearly elastic solid under the same small stress can reach a fixed shear strain.
 
 A **fluid** is a material with zero shear modulus. At rest, the only stress it sustains is pressure -- equal in all directions:
 $$

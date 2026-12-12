@@ -1,6 +1,6 @@
 # Linear Least Squares
 
-> *Remember the [condition number](./bounding-errors)? Here's where it bites us — the normal equations square it, and Householder reflections save us.*
+For a full-column-rank matrix, forming the normal equations squares the [condition number](./bounding-errors) in the two-norm. A QR factorization avoids this loss of conditioning.
 
 ## Big Ideas
 

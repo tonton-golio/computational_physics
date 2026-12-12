@@ -1,6 +1,6 @@
 # Dimensionality Reduction
 
-Here is a problem that comes up everywhere in science: you have data with hundreds or thousands of features, but the interesting structure lives on a much lower-dimensional surface. Dimensionality reduction finds that surface. It lets you compress data without losing the signal, strip away noise, and -- perhaps most importantly -- *see* patterns that are invisible in the raw high-dimensional space.
+A spectrum can contain thousands of wavelength measurements driven by only a few sources of variation. Dimensionality reduction looks for coordinates that retain those variations.
 
 ## PCA: finding the directions that matter
 

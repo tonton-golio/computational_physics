@@ -50,7 +50,7 @@ export default async function LeaderboardPage() {
                   referrerPolicy="no-referrer"
                 />
               ) : (
-                <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[var(--accent)] text-sm font-bold text-white">
+                <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[var(--accent)] text-sm font-bold text-[var(--accent-ink)]">
                   {entry.display_name?.[0]?.toUpperCase() ?? "?"}
                 </span>
               )}

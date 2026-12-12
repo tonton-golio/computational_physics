@@ -1,52 +1,53 @@
 "use client";
 
 import { useState, useMemo } from 'react';
-import { gaussianPair } from '@/lib/math';
+import { gaussianPair, mulberry32 } from '@/lib/math';
 import { Slider } from '@/components/ui/slider';
 import { CanvasChart } from '@/components/ui/canvas-chart';
 import { SimulationPanel, SimulationConfig, SimulationResults, SimulationLabel } from '@/components/ui/simulation-panel';
 import { SimulationMain } from '@/components/ui/simulation-main';
 import type { SimulationComponentProps } from '@/shared/types/simulation';
 
-function gammaRandom(shape: number): number {
+function gammaRandom(shape: number, rng: () => number): number {
   // Marsaglia and Tsang's method for shape >= 1
   if (shape < 1) {
-    return gammaRandom(shape + 1) * Math.pow(Math.random(), 1 / shape);
+    return gammaRandom(shape + 1, rng) * Math.pow(rng(), 1 / shape);
   }
   const d = shape - 1 / 3;
   const c = 1 / Math.sqrt(9 * d);
   for (;;) {
     let x: number, v: number;
     do {
-      x = gaussianPair(Math.random)[0];
+      x = gaussianPair(rng)[0];
       v = 1 + c * x;
     } while (v <= 0);
     v = v * v * v;
-    const u = Math.random();
+    const u = rng();
     if (u < 1 - 0.0331 * x * x * x * x) return d * v;
     if (Math.log(u) < 0.5 * x * x + d * (1 - v + Math.log(v))) return d * v;
   }
 }
 
 export default function WhichAverage({}: SimulationComponentProps) {
-  const [skewness, setSkewness] = useState(0);
+  const [skewness, setSkewness] = useState(1.5);
   const [numSamples, setNumSamples] = useState(5000);
 
   const { bins, counts, mean, median, mode, maxCount } = useMemo(() => {
+    const rng = mulberry32(42);
     const N = numSamples;
     const samples: number[] = [];
 
     if (skewness < 0.1) {
       // Normal distribution — truly symmetric
       for (let i = 0; i < N; i++) {
-        samples.push(5 + gaussianPair(Math.random)[0]);
+        samples.push(5 + gaussianPair(rng)[0]);
       }
     } else {
       // Gamma with target skewness: gamma_skew = 2/sqrt(alpha) → alpha = 4/skew²
       const alpha = 4 / (skewness * skewness);
       for (let i = 0; i < N; i++) {
         // Standardize to mean 5, std 1 so chart stays comparable across skewness values
-        samples.push((gammaRandom(alpha) - alpha) / Math.sqrt(alpha) + 5);
+        samples.push((gammaRandom(alpha, rng) - alpha) / Math.sqrt(alpha) + 5);
       }
     }
     const sorted = [...samples].sort((a, b) => a - b);
@@ -79,20 +80,21 @@ export default function WhichAverage({}: SimulationComponentProps) {
       <SimulationConfig>
         <div>
           <SimulationLabel>Skewness: {skewness.toFixed(1)}</SimulationLabel>
-          <Slider value={[skewness]} onValueChange={([v]) => setSkewness(v)} min={0} max={5} step={0.1} />
+          <Slider aria-label="Skewness" value={[skewness]} onValueChange={([v]) => setSkewness(v)} min={0} max={5} step={0.1} />
         </div>
         <div>
           <SimulationLabel>Samples: {numSamples}</SimulationLabel>
-          <Slider value={[numSamples]} onValueChange={([v]) => setNumSamples(v)} min={100} max={20000} step={100} />
+          <Slider aria-label="Sample count" value={[numSamples]} onValueChange={([v]) => setNumSamples(v)} min={100} max={20000} step={100} />
         </div>
       </SimulationConfig>
       <SimulationMain>
       <CanvasChart
         data={[
-          { x: bins, y: counts, type: 'bar', marker: { color: '#3b82f6' }, opacity: 0.6, name: 'Histogram' },
+          { x: bins, y: counts, type: 'bar', marker: { color: '#3b82f6' }, opacity: 0.8, name: 'Histogram' },
         ]}
         layout={{
-          height: 400,
+          height: 300,
+          showlegend: false,
           xaxis: { title: { text: 'Value' } },
           yaxis: { title: { text: 'Count' }, range: [0, maxCount * 1.15] },
           shapes: [

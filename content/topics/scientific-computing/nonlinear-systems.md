@@ -1,6 +1,6 @@
 # Nonlinear Systems
 
-> *Everything we learned about Newton's method in 1D carries over — but now the derivative is a Jacobian matrix, and we solve a linear system at every step. Remember [linear equations](./linear-equations)? You'll need them here.*
+Each Newton update for a system of equations solves a [linear system](./linear-equations) involving the Jacobian.
 
 ## Big Ideas
 

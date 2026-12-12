@@ -1,8 +1,8 @@
 # Coherence Functions
 
-## How much does the wave remember its own past?
+## Field correlations
 
-Coherence is about memory. Shine a laser through two pinholes and you get sharp interference fringes. Shine a light bulb through the same pinholes and the fringes wash out. The difference? The laser's electric field at time $t$ is strongly correlated with the field at time $t + \tau$ -- it remembers where it was in the oscillation cycle. The light bulb forgets almost immediately.
+An interferometer can combine light from the same source at two different times. Fringe visibility then depends on how strongly the two field amplitudes are correlated.
 
 That's what the first-order correlation function measures.
 

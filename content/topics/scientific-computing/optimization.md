@@ -1,6 +1,6 @@
 # Optimization Methods
 
-> *The quasi-Newton ideas from [Broyden's method](./nonlinear-systems) show up again here as BFGS — the same trick of building up curvature knowledge step by step, but now for finding minima instead of zeros.*
+At a smooth local minimum in the interior, the gradient vanishes. Quasi-Newton minimizers estimate curvature from successive gradients, much as [Broyden’s method](./nonlinear-systems) estimates a Jacobian.
 
 ## Big Ideas
 
@@ -108,7 +108,7 @@ Four ingredients for evolution:
 3. **Selection Pressure:** Who survives to the next generation?
 4. **Mutation:** Random perturbations to explore new territory
 
-> **Challenge.** Here's a toy you can play with right now: implement simulated annealing in 20 lines of Python. Minimize the Rastrigin function $f(x) = 10n + \sum(x_i^2 - 10\cos(2\pi x_i))$ in 2D. Start at $T=100$, cool with $\alpha=0.999$. Plot the path — watch it jump around at first, then settle down.
+> **Challenge.** Implement simulated annealing in 20 lines of Python. Minimize the Rastrigin function $f(x) = 10n + \sum(x_i^2 - 10\cos(2\pi x_i))$ in 2D. Start at $T=100$, cool with $\alpha=0.999$. Plot the path — watch it jump around at first, then settle down.
 
 ---
 

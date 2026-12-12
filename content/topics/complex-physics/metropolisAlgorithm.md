@@ -1,8 +1,6 @@
 # Metropolis Algorithm
 
-We just learned that the partition function $Z$ is the key to everything. But here's the problem: for an Ising model with $N$ spins, there are $2^N$ possible configurations. For a modest $10 \times 10$ lattice, that's about $10^{30}$ states. You couldn't sum over them all if you had every computer on Earth running until the heat death of the universe.
-
-So what do we do? We cheat -- brilliantly. Instead of summing over all states, we let the computer wander through state space, visiting states with the correct Boltzmann probabilities. This is the Monte Carlo method, and the Metropolis algorithm is its most famous incarnation.
+An Ising model with 100 spins has $2^{100}$ configurations. The Metropolis algorithm estimates equilibrium averages by visiting configurations with their Boltzmann probabilities, without evaluating the partition function.
 
 ## Big Ideas
 

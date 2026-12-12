@@ -12,7 +12,7 @@ interface TopicSidebarProps {
 
 export function TopicSidebar({ routeSlug, topicMeta, topicId, lessons, activeSlug }: TopicSidebarProps) {
   return (
-    <aside className="h-fit rounded-xl border border-[var(--border-strong)] bg-[var(--surface-1)] p-4">
+    <aside className="h-fit p-3">
       <div className="border-b border-[var(--border-strong)] pb-3">
         <div className="text-[11px] uppercase tracking-[0.18em] text-[var(--accent)]">Topic</div>
         <Link href={topicHref(routeSlug)} className="mt-1 block text-lg font-semibold text-[var(--text-strong)] hover:text-[var(--accent)] transition">{topicMeta.title}</Link>
@@ -20,13 +20,14 @@ export function TopicSidebar({ routeSlug, topicMeta, topicId, lessons, activeSlu
         <ExportPdfButton topicId={topicId} topicTitle={topicMeta.title} />
       </div>
 
-      <div className="mt-4 space-y-1 font-mono text-sm">
+      <nav aria-label="Lessons in this topic" className="mt-4 space-y-1 text-sm">
         {lessons.map((entry) => {
           const active = entry.slug === activeSlug;
           return (
             <Link
               key={entry.slug}
               href={topicHref(routeSlug, entry.slug)}
+              aria-current={active ? "page" : undefined}
               title={entry.summary}
               className={`block rounded-md border px-3 py-2 transition ${
                 active
@@ -34,16 +35,11 @@ export function TopicSidebar({ routeSlug, topicMeta, topicId, lessons, activeSlu
                   : "border-transparent text-[var(--text-muted)] hover:border-[var(--border-strong)] hover:bg-[var(--surface-2)] hover:text-[var(--text-strong)]"
               }`}
             >
-              <span className="text-[var(--accent)]">$</span> {entry.title}
-              {entry.summary && (
-                <span className="mt-0.5 block font-sans text-[10px] leading-tight text-[var(--text-soft)]">
-                  {entry.summary}
-                </span>
-              )}
+              {entry.title}
             </Link>
           );
         })}
-      </div>
+      </nav>
     </aside>
   );
 }

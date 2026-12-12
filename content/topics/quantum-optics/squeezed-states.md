@@ -1,8 +1,8 @@
 # Squeezed States
 
-## Breaking the symmetry of the vacuum
+## Quadrature noise
 
-Coherent states share the vacuum's noise equally between both quadratures -- a symmetric fuzzy circle in phase space. Squeezed states break that symmetry. They crush the noise in one direction below the vacuum level, at the expense of inflating it in the other. The total uncertainty still obeys Heisenberg, but the *redistribution* is the key to quantum-enhanced measurement.
+A squeezed state has less variance than the vacuum in one quadrature and more in its conjugate quadrature. Its uncertainty product still obeys the Heisenberg bound.
 
 ## The squeezing operator
 

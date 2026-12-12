@@ -1,10 +1,6 @@
-# Regularization — The First Rescue
+# Regularization
 
-Imagine you're trying to hang a clothesline between two poles, and all you have are noisy measurements of where the line sags. If you force the clothesline to pass through every single measurement — including the ones corrupted by wind, by your shaky hands, by a bird that landed on the line mid-measurement — you get a wild, jagged monstrosity that zigzags between the poles. Nobody would hang laundry on that.
-
-So instead, you add a little stiffness. You tell the clothesline: "Sure, get close to the measurements, but also, *don't be crazy*. Be smooth." That compromise between fitting the data and staying sane? That's regularization. And it's the single most important idea in this course.
-
----
+Several density profiles can fit the same noisy measurements. **Regularization** adds a penalty, such as the squared gradient of the profile, to express a preference among the possible fits.
 
 ## The Setup
 
@@ -16,7 +12,7 @@ $$
 
 where $\boldsymbol{\eta}$ is measurement noise. We want to recover $\mathbf{m}$ from $\mathbf{d}$.
 
-When $\mathbf{G}$ is well-conditioned, you just solve a least-squares problem and go home. But when $\mathbf{G}$ is ill-conditioned or rank-deficient — and in inverse problems, it almost always is — direct inversion amplifies noise into garbage. You saw this in the [Hadamard example](./home). The mathematics is trying to fit noise as if it were signal, and the result is catastrophic.
+Small singular values of $\mathbf{G}$ amplify measurement noise in a least-squares estimate. Components in the null space are unconstrained by the data.
 
 ---
 

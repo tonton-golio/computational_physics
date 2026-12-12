@@ -14,49 +14,42 @@ const ACTIVATION_INFO: Record<ActivationName, {
   color: string;
   description: string;
   gradientNote: string;
-  whyItMatters: string;
 }> = {
   relu: {
     label: 'ReLU',
     color: '#ff6b6b',
     description: 'f(x) = max(0, x). Most widely used. Fast to compute. Can suffer from dying neurons.',
     gradientNote: 'Gradient is exactly 1 for x > 0 and 0 for x < 0. No vanishing gradient in the positive region, but "dead neurons" produce zero gradient forever.',
-    whyItMatters: 'Default choice for hidden layers in most architectures. Simple, fast, and effective.',
   },
   sigmoid: {
     label: 'Sigmoid',
     color: '#4ecdc4',
     description: 'f(x) = 1 / (1 + e^{-x}). Output in (0,1). Used for binary classification output layers.',
     gradientNote: 'Maximum gradient of 0.25 at x=0. Saturates for |x| > 4, causing vanishing gradients in deep networks.',
-    whyItMatters: 'Used in output layers for binary classification and in gates (LSTM, GRU). Avoid in hidden layers.',
   },
   tanh: {
     label: 'Tanh',
     color: '#45b7d1',
     description: 'f(x) = tanh(x). Output in (-1,1). Zero-centered, often preferred over sigmoid in hidden layers.',
     gradientNote: 'Maximum gradient of 1.0 at x=0. Better gradient flow than sigmoid but still saturates for large |x|.',
-    whyItMatters: 'Zero-centered outputs help with gradient flow. Used in RNN hidden states and some normalization layers.',
   },
   'leaky-relu': {
     label: 'Leaky ReLU',
     color: '#f9ca24',
     description: 'f(x) = x if x > 0, else 0.01x. Fixes the dying ReLU problem with a small negative slope.',
     gradientNote: 'Gradient is 1 for x > 0 and 0.01 for x < 0. Never fully zero, preventing dead neurons.',
-    whyItMatters: 'Drop-in replacement for ReLU when dead neurons are a problem. Parametric version (PReLU) learns the slope.',
   },
   softmax: {
     label: 'Softmax (vs 0)',
     color: '#6c5ce7',
     description: 'f(x_i) = e^{x_i} / sum(e^{x_j}). Outputs probabilities. Here shown as softmax of [x, 0].',
     gradientNote: 'Gradient depends on all inputs jointly. Saturates when one logit dominates, similar to sigmoid.',
-    whyItMatters: 'Standard output activation for multi-class classification. Converts logits to probabilities summing to 1.',
   },
   swish: {
     label: 'Swish',
     color: '#e17055',
     description: 'f(x) = x * sigmoid(x). Smooth, non-monotonic. Used in EfficientNet and other modern architectures.',
     gradientNote: 'Smooth gradient everywhere. Slight negative region allows "forgetting" of some signals. Non-monotonic near x = -1.',
-    whyItMatters: 'Often outperforms ReLU in deep networks. Smooth gradient landscape helps optimization.',
   },
 };
 
@@ -110,9 +103,9 @@ const ALL_ACTIVATION_NAMES: ActivationName[] = ['relu', 'sigmoid', 'tanh', 'leak
 
 export default function ActivationFunctions({}: SimulationComponentProps) {
   const [selected, setSelected] = useState<Set<ActivationName>>(
-    new Set(['relu', 'sigmoid', 'tanh'])
+    new Set(['relu', 'sigmoid'])
   );
-  const [showDerivatives, setShowDerivatives] = useState(false);
+  const [showDerivatives, setShowDerivatives] = useState(true);
   const [showGradientRegions, setShowGradientRegions] = useState(false);
   const [xRange, setXRange] = useState(5);
 
@@ -200,7 +193,7 @@ export default function ActivationFunctions({}: SimulationComponentProps) {
   return (
     <SimulationPanel title="Activation Functions Comparison">
       <SimulationSettings>
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 w-full">
+        <div className="grid grid-cols-1 gap-3 w-full">
           <div className="space-y-3">
             <p className="text-sm text-[var(--text-muted)] font-semibold">Select activations:</p>
             {ALL_ACTIVATION_NAMES.map((name) => {
@@ -211,7 +204,6 @@ export default function ActivationFunctions({}: SimulationComponentProps) {
                   checked={selected.has(name)}
                   onChange={() => toggleActivation(name)}
                   label={info.label}
-                  style={{ color: selected.has(name) ? info.color : '#666' }}
                 />
               );
             })}
@@ -222,25 +214,14 @@ export default function ActivationFunctions({}: SimulationComponentProps) {
 
             <SimulationCheckbox checked={showGradientRegions} onChange={setShowGradientRegions} label="Highlight Vanishing Gradient Regions" />
 
-            {/* Gradient annotation panel */}
-            <div className="mt-3 p-3 bg-[var(--surface-2)] rounded text-xs text-[var(--text-muted)] space-y-2">
-              {ALL_ACTIVATION_NAMES.filter((n) => selected.has(n)).map((name) => (
-                <div key={name} className="space-y-1">
-                  <span className="font-semibold" style={{ color: ACTIVATION_INFO[name].color }}>
-                    {ACTIVATION_INFO[name].label}:
-                  </span>{' '}
-                  {ACTIVATION_INFO[name].description}
-                  {showDerivatives && (
-                    <div className="ml-2 mt-1 text-[var(--text-muted)] italic">
-                      Gradient: {ACTIVATION_INFO[name].gradientNote}
-                    </div>
-                  )}
-                  <div className="ml-2 text-blue-400/70">
-                    {ACTIVATION_INFO[name].whyItMatters}
-                  </div>
-                </div>
+            <details className="text-sm text-[var(--text-muted)]">
+              <summary className="cursor-pointer">Selected functions</summary>
+              {ALL_ACTIVATION_NAMES.filter(name => selected.has(name)).map(name => (
+                <p key={name} className="mt-2"><strong>{ACTIVATION_INFO[name].label}.</strong> {ACTIVATION_INFO[name].description}
+                  {showDerivatives && ` ${ACTIVATION_INFO[name].gradientNote}`}
+                </p>
               ))}
-            </div>
+            </details>
           </div>
         </div>
       </SimulationSettings>
@@ -250,6 +231,7 @@ export default function ActivationFunctions({}: SimulationComponentProps) {
             X Range: [-{xRange}, {xRange}]
           </SimulationLabel>
           <Slider
+            aria-label="Input range"
             min={2}
             max={10}
             step={1}
@@ -274,7 +256,7 @@ export default function ActivationFunctions({}: SimulationComponentProps) {
             margin: { t: 30, b: 50, l: 60, r: 30 },
             autosize: true,
           }}
-          style={{ width: '100%', height: '450px' }}
+          style={{ width: '100%', height: 300 }}
         />
       </SimulationMain>
     </SimulationPanel>

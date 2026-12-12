@@ -1,6 +1,6 @@
 # Decision Trees and Ensemble Methods
 
-Have you ever played twenty questions? You think of an animal, and your friend asks yes-or-no questions to narrow it down. "Does it have fur?" "Is it bigger than a cat?" "Does it live in water?" Each question splits the remaining possibilities into two groups. That is exactly what a decision tree does -- except it asks the questions that split the data *best*.
+A decision tree partitions data with a sequence of questions about individual features. Each split aims to make the observations in each child node more alike.
 
 ## Decision trees
 

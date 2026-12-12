@@ -48,7 +48,7 @@ This `simulation-id` must exist as a key in one topic registry object.
 
 1. Create component in the appropriate `src/components/visualization/<topic>/` directory.
 2. Register id in the topic `*Simulations.tsx` export map: `'simulation-id': SimulationComponent`
-3. Add a description to the `*_DESCRIPTIONS` export.
+3. Add a caption to the topic’s `*_DESCRIPTIONS` object in `src/lib/simulation-descriptions.ts`. Registries re-export these objects.
 4. Ensure topic registry module is included in `registryGroups` in `simulation-manifest.ts`.
 5. Reference placeholder in markdown lesson: `[[simulation simulation-id]]`
 6. Run: `npm run check:simulations` and `npm test`

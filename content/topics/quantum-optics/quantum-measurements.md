@@ -1,8 +1,8 @@
 # Quantum Measurements
 
-## Every click changes the state
+## Probabilities and conditional states
 
-In quantum optics, measurement isn't passive reading. Every photon detection event irreversibly alters the quantum state of light. The post-measurement state is just as important as the probability of each outcome. This lesson closes the loop: how do you actually extract information from a quantum field, and what does the extraction cost?
+A measurement model predicts both the probability of a detector outcome and the state conditioned on observing it.
 
 ## The measurement formalism
 

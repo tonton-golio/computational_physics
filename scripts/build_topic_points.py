@@ -262,7 +262,6 @@ def build_points(output_path: Path, batch_size: int, max_chars: int) -> None:
         "lessonTitle": doc.title,
         "x": float(points_norm[i][0]),
         "y": float(points_norm[i][1]),
-        "searchText": f"{doc.title}\n{doc.content}".lower()[:max_chars],
       }
       for i, doc in enumerate(docs)
     ],

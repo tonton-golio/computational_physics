@@ -31,6 +31,7 @@ export async function generateMetadata({ params }: TopicPageProps): Promise<Meta
 
   return {
     title: topicMeta.title,
+    alternates: { canonical: topicHref(route.routeSlug) },
     description: topicMeta.description,
     openGraph: {
       title: topicMeta.title,
@@ -58,7 +59,7 @@ export default async function TopicPage({ params }: TopicPageProps) {
   if (!lesson) notFound();
 
   return (
-    <div className="min-h-screen px-4 py-6 md:px-6">
+    <div className="page-shell reader-page">
       <CollapsibleTopicLayout
         sidebar={
           <TopicSidebar
@@ -69,15 +70,20 @@ export default async function TopicPage({ params }: TopicPageProps) {
           />
         }
       >
-        <article className="rounded-xl border border-[var(--border-strong)] bg-[var(--surface-1)] p-5 md:p-7">
-          <div className="mb-6 flex flex-wrap items-center gap-3 border-b border-[var(--border-strong)] pb-4">
+        <article className="reader-article">
+          <nav aria-label="Breadcrumb" className="breadcrumbs">
             <Link href="/topics" className="text-xs text-[var(--accent)] hover:text-[var(--accent-strong)]">
-              /topics
+              Topics
             </Link>
             <span className="text-xs text-[var(--text-soft)]">/</span>
             <span className="text-xs text-[var(--text-strong)]">{topicMeta.title}</span>
-          </div>
+          </nav>
           <MarkdownContent content={lesson.content} />
+          {lessons.length > 0 && (
+            <Link className="reading-link lesson-next" href={topicHref(route.routeSlug, lessons[0].slug)}>
+              Start with {lessons[0].title} <span aria-hidden="true">→</span>
+            </Link>
+          )}
         </article>
       </CollapsibleTopicLayout>
     </div>

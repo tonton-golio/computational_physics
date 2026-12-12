@@ -1,140 +1,73 @@
 "use client";
 
-import React, { useRef, useState, useCallback, useEffect, useMemo } from 'react';
-import { Canvas, useFrame, useThree } from '@react-three/fiber';
-import * as THREE from 'three';
+import React, { useRef, useState, useCallback, useEffect } from 'react';
 import { Slider } from '@/components/ui/slider';
 import { SimulationPanel, SimulationSettings, SimulationConfig, SimulationResults, SimulationLabel, SimulationButton } from '@/components/ui/simulation-panel';
 import type { SimulationComponentProps } from '@/shared/types/simulation';
 import { SimulationMain } from '@/components/ui/simulation-main';
 import { useTheme } from '@/lib/use-theme';
 
-// ---------------------------------------------------------------------------
-// GLSL Shaders
-// ---------------------------------------------------------------------------
-
-const mandelbrotVertexShader = /* glsl */ `
-  varying vec2 vUv;
-  void main() {
-    vUv = uv;
-    gl_Position = vec4(position, 1.0);
-  }
-`;
-
-const mandelbrotFragmentShader = /* glsl */ `
-  precision highp float;
-
-  uniform vec2 uCenter;
-  uniform float uZoom;
-  uniform int uMaxIter;
-  uniform float uTime;
-  uniform vec2 uResolution;
-
-  varying vec2 vUv;
-
-  vec3 palette(float t) {
-    // Multi-stop neon / psychedelic palette
-    vec3 a = vec3(0.5, 0.5, 0.5);
-    vec3 b = vec3(0.5, 0.5, 0.5);
-    vec3 c = vec3(1.0, 1.0, 1.0);
-    vec3 d = vec3(0.00, 0.10, 0.20);
-    return a + b * cos(6.28318 * (c * t + d));
-  }
-
-  void main() {
-    // Map UV to complex plane, correcting for aspect ratio
-    float aspect = uResolution.x / uResolution.y;
-    vec2 uv = vUv * 2.0 - 1.0;
-    uv.x *= aspect;
-
-    // Scale by zoom and translate to center
-    vec2 c = uv / uZoom + uCenter;
-
-    // Mandelbrot iteration
-    vec2 z = vec2(0.0);
-    int n = 0;
-    for (int i = 0; i < 1000; i++) {
-      if (i >= uMaxIter) break;
-      float x2 = z.x * z.x;
-      float y2 = z.y * z.y;
-      if (x2 + y2 > 256.0) break;
-      z = vec2(x2 - y2 + c.x, 2.0 * z.x * z.y + c.y);
-      n++;
-    }
-
-    if (n >= uMaxIter) {
-      // Interior of the set: deep black
-      gl_FragColor = vec4(0.0, 0.0, 0.0, 1.0);
-    } else {
-      // Smooth iteration count for continuous coloring
-      float smoothVal = float(n) - log2(log2(dot(z, z))) + 4.0;
-
-      // Apply palette with time-based color cycling
-      float t = smoothVal * 0.02 + uTime * 0.08;
-      vec3 col = palette(t);
-
-      gl_FragColor = vec4(col, 1.0);
-    }
-  }
-`;
-
-// ---------------------------------------------------------------------------
-// Inner R3F scene component: fullscreen quad with the Mandelbrot shader
-// ---------------------------------------------------------------------------
-
-interface MandelbrotQuadProps {
-  centerRef: React.RefObject<[number, number]>;
-  zoomRef: React.RefObject<number>;
-  maxIter: number;
-}
-
-function MandelbrotQuad({ centerRef, zoomRef, maxIter }: MandelbrotQuadProps) {
-  const materialRef = useRef<THREE.ShaderMaterial>(null!);
-  const { size } = useThree();
-
-  const uniforms = useMemo(
-    () => ({
-      uCenter: { value: new THREE.Vector2(centerRef.current![0], centerRef.current![1]) },
-      uZoom: { value: zoomRef.current! },
-      uMaxIter: { value: maxIter },
-      uTime: { value: 0 },
-      uResolution: { value: new THREE.Vector2(size.width, size.height) },
-    }),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [],
-  );
+// Paint in short batches so a pan or iteration change can cancel a costly view.
+function EscapeTimePlot({ center, zoom, limit }: {
+  center: [number, number]; zoom: number; limit: number;
+}) {
+  const ref = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
-    if (materialRef.current) {
-      materialRef.current.uniforms.uResolution.value.set(size.width, size.height);
-    }
-  }, [size]);
+    const canvas = ref.current;
+    const context = canvas?.getContext("2d");
+    if (!canvas || !context) return;
+    let frame = 0;
+    const draw = () => {
+      cancelAnimationFrame(frame);
+      const rect = canvas.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      const scale = Math.min(window.devicePixelRatio || 1, 960 / rect.width, 720 / rect.height);
+      const width = canvas.width = Math.max(1, Math.round(rect.width * scale));
+      const height = canvas.height = Math.max(1, Math.round(rect.height * scale));
+      const unit = 2 / (height * zoom);
+      let row = 0;
 
-  useFrame(({ clock }) => {
-    const mat = materialRef.current;
-    if (!mat) return;
-    mat.uniforms.uCenter.value.set(centerRef.current![0], centerRef.current![1]);
-    mat.uniforms.uZoom.value = zoomRef.current!;
-    mat.uniforms.uMaxIter.value = maxIter;
-    mat.uniforms.uTime.value = clock.getElapsedTime();
-  });
+      function paint() {
+        const rows = Math.min(12, height - row);
+        const strip = context!.createImageData(width, rows);
+        for (let dy = 0; dy < rows; dy++) {
+          const ci = center[1] + (height / 2 - row - dy - 0.5) * unit;
+          for (let x = 0; x < width; x++) {
+            const cr = center[0] + (x + 0.5 - width / 2) * unit;
+            // The main cardioid and period-two bulb are known interior points.
+            const q = (cr - 0.25) ** 2 + ci * ci;
+            let n = 0, real = 0, imag = 0;
+            if (q * (q + cr - 0.25) <= ci * ci / 4 || (cr + 1) ** 2 + ci * ci <= 1 / 16) n = limit;
+            while (n < limit && real * real + imag * imag <= 4) {
+              const nextReal = real * real - imag * imag + cr;
+              imag = 2 * real * imag + ci;
+              real = nextReal;
+              n++;
+            }
+            const escaped = real * real + imag * imag > 4;
+            const smooth = n + 1 - Math.log2(Math.log2(Math.hypot(real, imag) || 2));
+            const band = escaped ? (1 - Math.cos(4 * Math.log1p(Math.max(0, smooth)))) / 2 : 0;
+            const offset = (dy * width + x) * 4;
+            strip.data[offset] = 8 + 236 * band ** 2;
+            strip.data[offset + 1] = 26 + 191 * band;
+            strip.data[offset + 2] = 30 + 137 * band;
+            strip.data[offset + 3] = 255;
+          }
+        }
+        context!.putImageData(strip, 0, row);
+        row += rows;
+        if (row < height) frame = requestAnimationFrame(paint);
+      }
+      paint();
+    };
+    const observer = new ResizeObserver(draw);
+    observer.observe(canvas);
+    return () => { observer.disconnect(); cancelAnimationFrame(frame); };
+  }, [center, zoom, limit]);
 
-  return (
-    <mesh frustumCulled={false}>
-      <planeGeometry args={[2, 2]} />
-      <shaderMaterial
-        ref={materialRef}
-        vertexShader={mandelbrotVertexShader}
-        fragmentShader={mandelbrotFragmentShader}
-        uniforms={uniforms}
-      />
-    </mesh>
-  );
+  return <canvas ref={ref} className="block h-full w-full" role="img" aria-label="Mandelbrot escape times in the complex plane" />;
 }
-
-// ---------------------------------------------------------------------------
-// Default view parameters
-// ---------------------------------------------------------------------------
 
 const DEFAULT_CENTER: [number, number] = [-0.5, 0.0];
 const DEFAULT_ZOOM = 1.0;
@@ -183,6 +116,7 @@ export default function MandelbrotFractal({}: SimulationComponentProps) {
   }, []);
 
   const handlePointerMove = useCallback((e: React.PointerEvent<HTMLDivElement>) => {
+    if (!pointersRef.current.has(e.pointerId)) return;
     pointersRef.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
 
     if (pointersRef.current.size === 2 && pinchStartDistRef.current !== null && containerRef.current) {
@@ -192,7 +126,7 @@ export default function MandelbrotFractal({}: SimulationComponentProps) {
       const pts = Array.from(pointersRef.current.values());
       const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
       const scale = dist / pinchStartDistRef.current;
-      const newZoom = pinchStartZoomRef.current * scale;
+      const newZoom = Math.max(0.3, Math.min(16384, pinchStartZoomRef.current * scale));
 
       // Center of pinch in normalized coords
       const midX = ((pts[0].x + pts[1].x) / 2 - rect.left) / rect.width * 2.0 - 1.0;
@@ -264,7 +198,7 @@ export default function MandelbrotFractal({}: SimulationComponentProps) {
     const beforeY = centerRef.current[1] + my / zoomRef.current;
 
     const factor = e.deltaY < 0 ? ZOOM_SPEED : 1.0 / ZOOM_SPEED;
-    zoomRef.current *= factor;
+    zoomRef.current = Math.max(0.3, Math.min(16384, zoomRef.current * factor));
 
     const afterX = centerRef.current[0] + (mx * aspect) / zoomRef.current;
     const afterY = centerRef.current[1] + my / zoomRef.current;
@@ -300,7 +234,7 @@ export default function MandelbrotFractal({}: SimulationComponentProps) {
       {/* Canvas container */}
       <SimulationMain
         className="relative w-full rounded-lg overflow-hidden border border-[var(--border-strong)]"
-        style={{ height: 600, background: isDark ? '#000' : '#f0f4ff', cursor: 'grab' }}
+        style={{ height: 'clamp(240px, 42vw, 460px)', background: isDark ? '#000' : '#f0f4ff', cursor: 'grab' }}
         scaleMode="fill"
       >
         <div
@@ -313,27 +247,20 @@ export default function MandelbrotFractal({}: SimulationComponentProps) {
           onPointerLeave={handlePointerLeave}
           onPointerCancel={handlePointerUp}
         >
-          <Canvas
-            orthographic
-            camera={{ left: -1, right: 1, top: 1, bottom: -1, near: 0, far: 1 }}
-            gl={{ antialias: false, preserveDrawingBuffer: true }}
-            style={{ width: '100%', height: '100%' }}
-            resize={{ scroll: false }}
-          >
-            <MandelbrotQuad
-              centerRef={centerRef}
-              zoomRef={zoomRef}
-              maxIter={maxIter[0]}
-            />
-          </Canvas>
+          <EscapeTimePlot center={displayCenter} zoom={displayZoom} limit={maxIter[0]} />
         </div>
       </SimulationMain>
 
       {/* Controls */}
       <SimulationSettings>
         <SimulationButton variant="secondary" onClick={handleReset}>
-          Reset View
+          Whole set
         </SimulationButton>
+        <SimulationButton onClick={() => {
+          centerRef.current = [-0.745, 0.11];
+          zoomRef.current = 40;
+          syncDisplay();
+        }}>Boundary detail</SimulationButton>
       </SimulationSettings>
       <SimulationConfig>
           <div>
@@ -341,6 +268,7 @@ export default function MandelbrotFractal({}: SimulationComponentProps) {
               Max Iterations: {maxIter[0]}
             </SimulationLabel>
             <Slider
+              aria-label="Iteration limit"
               value={maxIter}
               onValueChange={setMaxIter}
               min={100}

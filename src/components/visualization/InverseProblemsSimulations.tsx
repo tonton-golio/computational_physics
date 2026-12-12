@@ -41,32 +41,6 @@ export const INVERSE_PROBLEMS_SIMULATIONS: Record<string, React.ComponentType<Si
 
 // ============ CO-LOCATED DESCRIPTIONS ============
 
-export const INVERSE_DESCRIPTIONS: Record<string, string> = {
-  "entropy-demo": "Shannon entropy — measuring the information content of a probability distribution and how it changes with uniformity.",
-  "kl-divergence": "Kullback–Leibler divergence — quantifying how one probability distribution differs from a reference distribution.",
-  "steepest-descent": "Steepest descent optimization — iteratively minimizing a function by following the negative gradient direction.",
-  "linear-tomography": "Linear tomography — reconstructing an internal structure from projection data using Tikhonov regularization.",
-  "monte-carlo-integration": "Monte Carlo integration — estimating definite integrals by random sampling and averaging function evaluations.",
-  "tikhonov-regularization": "Tikhonov regularization — stabilizing ill-posed inverse problems by adding a penalty term to the objective function.",
-  "vertical-fault-mcmc": "Vertical fault inversion with MCMC — sampling the posterior distribution of fault parameters using Markov Chain Monte Carlo.",
-  "glacier-thickness-mcmc": "Glacier thickness estimation with MCMC — inferring ice depth from surface observations using Bayesian inversion.",
-  "sphere-in-cube-mc": "Sphere-in-cube Monte Carlo — estimating the volume ratio by randomly sampling points inside a cube.",
-  "prior-likelihood-posterior": "Bayesian update — visualizing how a Gaussian prior and likelihood combine into a posterior distribution.",
-  "conjugate-gradient-race": "Conjugate gradients vs steepest descent — comparing convergence on an elliptical quadratic objective.",
-  "l-curve-construction": "L-curve method — sweeping regularization strength and finding the optimal corner that balances data fit against model complexity.",
-  "ray-smearing-explorer": "Ray smearing explorer — visualizing how seismic ray geometries sample a tomographic model and where coverage gaps create blind spots.",
-  "posterior-walker-arena": "Posterior walker arena — MCMC walkers exploring a bimodal 2D posterior, showing burn-in, convergence, and mode-switching behavior.",
-  "tradeoff-cloud": "Trade-off cloud — depth-slip anti-correlation in a 2-parameter inverse problem, showing how noise stretches the posterior along trade-off directions.",
-  "entropy-kl-calculator": "Entropy and divergence calculator — interactive computation of Shannon entropy, KL divergence (both directions), cross-entropy, and Jensen-Shannon divergence for two discrete distributions.",
-};
+export { INVERSE_DESCRIPTIONS } from "@/lib/simulation-descriptions";
 
-export const INVERSE_FIGURES: Record<string, { src: string; caption: string }> = {
-  'vertical-fault-diagram': {
-    src: '/figures/vertical-fault-diagram.svg',
-    caption: 'Simplified geometry used in vertical-fault inversion.',
-  },
-  'glacier-valley-diagram': {
-    src: '/figures/glacier-valley-diagram.svg',
-    caption: 'Glacier valley cross-section used in thickness inversion.',
-  },
-};
+export { INVERSE_FIGURES } from "@/lib/figure-definitions";

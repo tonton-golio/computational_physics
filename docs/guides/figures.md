@@ -42,10 +42,10 @@ Supported formats: SVG, PNG, JPG, WebP (images); MP4, WebM (videos).
 
 ### Step 2: Register in the topic registry (recommended)
 
-Each topic has a figures export in its `*Simulations.tsx` registry file:
+Edit the topic’s figure object in `src/lib/figure-definitions.ts`. Simulation registries re-export these objects.
 
 ```tsx
-// src/components/visualization/InverseProblemsSimulations.tsx
+// src/lib/figure-definitions.ts
 
 export const INVERSE_FIGURES: Record<string, { src: string; caption: string }> = {
   'vertical-fault-diagram': {
@@ -63,7 +63,7 @@ If the topic doesn't already export a figures object, add one and wire it into t
 
 ```tsx
 // figure-definitions.ts
-import { MY_TOPIC_FIGURES } from '@/components/visualization/MyTopicSimulations';
+// Define MY_TOPIC_FIGURES in this module.
 
 export const FIGURE_DEFS: Record<string, { src: string; caption: string }> = {
   ...MY_TOPIC_FIGURES,
@@ -119,7 +119,7 @@ Clicking an image (or the expand button) opens `FigureLightbox`:
 | `public/figures/` | Static figure assets (images, videos) |
 | `src/lib/figure-definitions.ts` | Aggregator — merges all topic figure exports |
 | `src/components/visualization/*Simulations.tsx` | Per-topic figure registries (`*_FIGURES` exports) |
-| `src/components/content/MarkdownContent.tsx` | Renders `[[figure]]` placeholders as `FigureBlock` |
+| `src/components/content/LessonEmbed.tsx` | Renders `[[figure]]` placeholders as `FigureBlock` |
 | `src/components/ui/figure-lightbox.tsx` | Fullscreen lightbox overlay |
 
 ## Currently Registered Figures

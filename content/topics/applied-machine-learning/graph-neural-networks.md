@@ -1,8 +1,6 @@
 # Graph Neural Networks
 
-What if your data has friendships?
-
-Not all data fits neatly into a table or a sequence. Molecules are atoms connected by bonds. Social networks are people connected by relationships. Protein structures are amino acids connected in 3D space. In all these cases, the connections carry as much information as the entities themselves. Graph neural networks learn on this structure directly, without forcing relational data into a flat grid.
+In a molecule, atoms with the same element can play different roles depending on their bonds. A graph neural network updates each node using information from its neighbors.
 
 ## Why graphs
 

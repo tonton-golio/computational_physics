@@ -1,7 +1,5 @@
 # Signal Transduction
 
-> *The universe is not just stranger than we suppose; when it comes to cells, it is stranger than we can suppose -- until we write the equations.*
-
 ## Where we are headed
 
 Watch this tiny bug. An *E. coli* bacterium -- no brain, no eyes, no map -- swims through a sugar gradient doing calculus with its body. It detects a concentration change of one extra molecule per cell volume per micron, across five orders of magnitude of background. It's the most sensitive navigation system in nature, and you're about to understand exactly how it works.

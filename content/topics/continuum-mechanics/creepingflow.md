@@ -1,8 +1,8 @@
 # Creeping Flow
 
-## The World Where Nothing Coasts
+## Low Reynolds number
 
-Imagine swimming through honey. You push forward, but the moment you stop pushing, you stop dead. No gliding, no coasting. The honey is so viscous it instantly kills any momentum. The fluid *forgets its own history*.
+In slow viscous flow around a small particle, the viscous force can dominate inertia. In the steady limit the velocity field follows the applied forces without a significant inertial delay.
 
 This is **creeping flow** (Stokes flow): the regime where viscosity completely dominates over inertia, Re $\ll 1$. It describes heavy oils, cellular-scale biology, magma oozing through rock, and glaciers.
 

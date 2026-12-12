@@ -1,17 +1,8 @@
 # Bounding Errors
 
-## Big Ideas
+A finite binary representation stores $1/2$ exactly but must round $1/3$. Rounding is one source of numerical error. Others arise when a method approximates a continuous equation or measurements contain noise.
 
-* Every number in a computer is a rounded approximation — the machine is always lying to you a tiny bit, and understanding that lie is the first step to controlling it.
-* Total error splits cleanly into computational error (the algorithm's fault) and propagated data error (the input's fault); you need to track both.
-* The condition number belongs to the *problem*, not the algorithm — an ill-conditioned problem will defeat even a perfect computer.
-* Truncation error and rounding error pull in opposite directions as you shrink a step size, so there's always a sweet spot, and blindly making $h$ smaller eventually makes things *worse*.
-
-## The first surprise
-
-Suppose you try to compute $\sqrt{2}$ on a calculator. You punch in 2, hit the square root button, and get 1.41421356... Looks pretty good. But here's the thing: your calculator is lying to you. Not maliciously — it's doing its best with a finite number of digits. The true $\sqrt{2}$ goes on forever, and the calculator has to stop somewhere. Every number it gives you is a tiny lie.
-
-The whole game of scientific computing starts right here: **understanding how much your computer is lying, and making sure the lies stay small enough that your answers are still useful.**
+Conditioning describes how sensitive the exact answer is to the input. Stability describes how the algorithm handles errors during the computation.
 
 ## Sources of Error
 
@@ -62,8 +53,6 @@ Is a bad condition number the computer's fault? No! Conditioning is a property o
 **Floating point**: 32-bit floats use 1 sign bit, 8 exponent bits, and 23 mantissa bits. Machine epsilon: $\epsilon \approx 2^{-23} \approx 1.2 \times 10^{-7}$ for single precision.
 
 ## Example: Finite Difference Error Trade-off
-
-Here's the gorgeous part — watch what happens when two types of error fight each other.
 
 $$ f'(x) \approx \frac{f(x+h) - f(x)}{h} \equiv \hat{f'}(x) $$
 

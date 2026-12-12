@@ -7,7 +7,7 @@ interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
 }
 
 const variants = {
-  primary: "bg-primary-600 text-white hover:bg-primary-700",
+  primary: "bg-[var(--accent)] text-[var(--accent-ink)] hover:bg-[var(--accent-strong)]",
   secondary: "bg-[var(--surface-3)] text-[var(--text-strong)] hover:bg-[var(--border-strong)]",
   outline: "border border-[var(--border-strong)] text-[var(--text-muted)] hover:bg-[var(--surface-2)]",
   ghost: "text-[var(--text-muted)] hover:bg-[var(--surface-2)]",

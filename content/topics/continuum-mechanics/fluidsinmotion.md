@@ -1,8 +1,8 @@
 # Fluids in Motion
 
-## The Garden Hose Experiment
+## Flow through a constriction
 
-Imagine holding a garden hose with water flowing steadily. Now pinch the hose partway shut with your thumb. The water speeds up -- a narrow, fast jet shoots out.
+In steady incompressible flow through a pipe with impermeable walls, the same volume crosses each section per unit time. The mean speed rises where the cross section narrows.
 
 *Why?* The same amount of water has to get through a smaller opening in the same time. That simple observation -- **what goes in must come out** -- is all the continuity equation is saying.
 

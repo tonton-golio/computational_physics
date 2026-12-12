@@ -1,8 +1,8 @@
 # Interferometry and Single-Photon Experiments
 
-## The beam splitter: quantum optics' favorite toy
+## Beam splitter transformations
 
-A beam splitter does something deceptively simple: it partially reflects and partially transmits light. But feed it single photons and you get some of the most stunning demonstrations of quantum mechanics ever performed.
+A lossless beam splitter mixes two incoming modes into two outgoing modes. The relative phases of the reflected and transmitted amplitudes determine the interference.
 
 Quantum mechanically, a lossless beam splitter transforms the input mode operators as:
 

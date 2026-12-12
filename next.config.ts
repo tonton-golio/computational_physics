@@ -1,7 +1,26 @@
+import { createHash } from "node:crypto";
+import { readFileSync, readdirSync } from "node:fs";
+import { join } from "node:path";
 import type { NextConfig } from "next";
 import { BundleAnalyzerPlugin } from "webpack-bundle-analyzer";
 
+// Next's persistent data cache tracks function arguments, but our course lives on disk.
+// Include the inputs in the key so a rebuild immediately serves the edited lessons.
+function courseRevision() {
+  const root = "content/topics";
+  const files = readdirSync(root, { recursive: true, encoding: "utf8" })
+    .filter(file => /\.(md|txt)$/.test(file))
+    .map(file => join(root, file));
+  files.push("src/lib/topic-config.ts", "src/lib/topic-navigation.server.ts");
+  const hash = createHash("sha256");
+  for (const file of files.sort()) {
+    hash.update(file).update("\0").update(readFileSync(file)).update("\0");
+  }
+  return hash.digest("hex");
+}
+
 const nextConfig: NextConfig = {
+  env: { KOALA_COURSE_REVISION: courseRevision() },
   images: {
     // No remote images are consumed via next/image (only local /figures/* paths,
     // and the profile/leaderboard avatars use plain <img>). Avoid an open optimizer

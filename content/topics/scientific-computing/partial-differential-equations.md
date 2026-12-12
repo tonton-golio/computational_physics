@@ -1,6 +1,6 @@
 # Partial Differential Equations
 
-> *This is the summit. Everything comes together here: finite differences ([error analysis](./bounding-errors)), [linear systems](./linear-equations), [eigenvalues](./eigen-systems) for stability, the [FFT](./fft) for spectral methods, and [ODE solvers](./initial-value-problems) via method of lines.*
+Discretizing space can turn a partial differential equation into a system for an [ODE solver](./initial-value-problems). The spatial grid and the time step together determine stability.
 
 ## Big Ideas
 
@@ -101,7 +101,7 @@ The **Lax equivalence theorem**: for a consistent finite difference scheme on a 
 
 **Von Neumann analysis**: substitute a Fourier mode $u_j^n = g^n e^{ij\theta}$ and require $|g| \leq 1$ for all wave numbers. The standard tool for CFL-type restrictions.
 
-> **Challenge.** Here's a toy you can play with right now: implement FTCS for the 1D heat equation with $u(x,0) = \sin(\pi x)$ on $[0,1]$. Run with $r = 0.4$ (stable) and $r = 0.6$ (unstable). Watch the stable one smoothly decay while the unstable one explodes. The CFL condition $r \leq 0.5$ is the thin line between success and chaos.
+> **Challenge.** Implement FTCS for the 1D heat equation with $u(x,0) = \sin(\pi x)$ on $[0,1]$. Run with $r = 0.4$ (stable) and $r = 0.6$ (unstable). Watch the stable one smoothly decay while the unstable one explodes. The CFL condition $r \leq 0.5$ is the thin line between success and chaos.
 
 ## Summary
 

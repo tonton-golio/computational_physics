@@ -1,12 +1,6 @@
 # Econophysics
 
-Remember the sandpile? You drop grains one at a time, mostly nothing happens, then occasionally a massive avalanche rearranges the whole pile. The same mathematics shows up in stock prices.
-
-Remember scale-free networks? A few hubs dominate, degree distribution follows a power law. Same pattern in stock returns: small fluctuations are common, but extreme moves -- crashes and rallies -- are far more frequent than a normal distribution would predict.
-
-Remember the Ising model? Spins interact with neighbors and collectively decide to align -- a phase transition. Traders interact through news, rumors, herding, and collectively decide to sell -- a market crash.
-
-**Econophysics** applies statistical mechanics to financial markets. The central discovery: markets aren't the well-behaved random walks that classical finance assumes. They're complex systems with heavy tails, long-range correlations, and avalanche-like dynamics.
+Price returns can have heavier tails than a Gaussian distribution, while large changes tend to cluster in time. Statistical physics provides tools to measure these two effects separately.
 
 ## Big Ideas
 

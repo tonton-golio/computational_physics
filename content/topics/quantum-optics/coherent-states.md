@@ -1,10 +1,8 @@
 # Coherent States
 
-## The closest thing to a classical wave
+## A field with a classical amplitude
 
-Number states are weird. They have a definite photon count but zero average electric field -- they don't look anything like a laser beam or a radio wave. So what quantum state *does* look classical? What state gives you a nice, oscillating electric field with minimum quantum fuzz?
-
-The answer: **coherent states**. They're the quantum states that lasers actually produce, and they're the bridge between the quantum and classical descriptions of light.
+A number state has definite photon number and zero mean electric field. A coherent state can have an oscillating mean field and vacuum-level quadrature noise.
 
 ## Definition: eigenstates of annihilation
 

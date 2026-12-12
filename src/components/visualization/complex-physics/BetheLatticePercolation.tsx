@@ -350,19 +350,19 @@ export default function BetheLatticePercolation({}: SimulationComponentProps) {
       <SimulationConfig>
         <div>
           <SimulationLabel>Generations: {effectiveGens}</SimulationLabel>
-          <Slider value={[effectiveGens]} onValueChange={([v]) => setGenerations(v)} min={1} max={maxGens} step={1} />
+          <Slider aria-label="Tree generations" value={[effectiveGens]} onValueChange={([v]) => setGenerations(v)} min={1} max={maxGens} step={1} />
         </div>
         <div>
           <SimulationLabel>Degree z: {degree}</SimulationLabel>
-          <Slider value={[degree]} onValueChange={([v]) => setDegree(v)} min={2} max={6} step={1} />
+          <Slider aria-label="Neighbors per site" value={[degree]} onValueChange={([v]) => setDegree(v)} min={2} max={6} step={1} />
         </div>
         <div>
           <SimulationLabel>p: {p.toFixed(2)}</SimulationLabel>
-          <Slider value={[p]} onValueChange={([v]) => setP(v)} min={0.01} max={1} step={0.01} />
+          <Slider aria-label="Occupation probability" value={[p]} onValueChange={([v]) => setP(v)} min={0.01} max={1} step={0.01} />
         </div>
         <div>
           <SimulationLabel>Seed: {seed}</SimulationLabel>
-          <Slider value={[seed]} onValueChange={([v]) => setSeed(v)} min={1} max={200} step={1} />
+          <Slider aria-label="Random seed" value={[seed]} onValueChange={([v]) => setSeed(v)} min={1} max={200} step={1} />
         </div>
       </SimulationConfig>
       <SimulationResults>

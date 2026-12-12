@@ -111,6 +111,13 @@ describe("markdownToHtml", () => {
       expect(html).toContain("<ul");
     });
 
+    it("preserves emphasis inside star-bulleted lesson lists", () => {
+      const { html } = markdownToHtml("* Measure *both* axes.\n* Repeat.", noKatex);
+      expect(html).toContain("<ul");
+      expect(html).toContain("<em>both</em>");
+      expect(html.match(/<li /g)).toHaveLength(2);
+    });
+
     it("converts numbered list items into an ordered list", () => {
       const md = "1. First\n2. Second";
       const { html } = markdownToHtml(md, noKatex);
@@ -120,6 +127,15 @@ describe("markdownToHtml", () => {
       expect(html).toContain("Second");
       expect(html).not.toContain("<ul");
     });
+  });
+
+  it("passes quoted display equations to KaTeX without quote prefixes", () => {
+    let equation = "";
+    const { html } = markdownToHtml("> $$\n> a=b\n> $$", {
+      renderToString(math) { equation = math; return "<span>equation</span>"; },
+    });
+    expect(equation).toBe("a=b");
+    expect(html).toContain("<blockquote>");
   });
 
   describe("horizontal rule", () => {

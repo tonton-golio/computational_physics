@@ -1,7 +1,5 @@
 # Feedback Loops in Biological Systems
 
-> *The universe is not just stranger than we suppose; when it comes to cells, it is stranger than we can suppose -- until we write the equations.*
-
 ## Where we are headed
 
 In [transcriptional regulation](./transcriptional-regulation) you saw how the Hill function lets a cell turn a gene up or down. That's powerful, but it's a one-way street. Now we close the loop. What happens when a gene product influences its *own* production? This simple act -- feedback -- gives cells memory, decision-making, and the ability to keep time.

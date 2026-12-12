@@ -1,10 +1,8 @@
 # Elasticity
 
-## The Cheese Test
+## Coupled deformations
 
-Imagine squeezing a block of gouda. It doesn't just compress downward -- it *bulges outward*. Stretch a rubber band lengthwise and it gets thinner in the middle. Forces and deformations couple across dimensions, and a simple spring constant $k$ isn't enough anymore.
-
-Why cheese? Because it's perfect for intuition. Solid enough to hold its shape (unlike honey), soft enough to *see* the deformation with your eyes (unlike steel). A one-cubic-meter block of gouda is our mental laboratory. Put a weight on top and watch.
+Compress a block vertically and its sides can bulge outward. A constitutive law connects all stress components to the resulting strains.
 
 ## Young's Modulus -- How Stiff Is Your Cheese?
 

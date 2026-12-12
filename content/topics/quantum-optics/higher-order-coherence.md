@@ -1,8 +1,8 @@
 # Higher-Order Coherence
 
-## The quantum fingerprint
+## Photon correlations
 
-First-order coherence tells you about interference. But it can't tell you whether your light is quantum or classical -- both coherent states and number states give $|g^{(1)}(\tau)| = 1$. To see the quantum, you need to look at **photon-photon correlations**: do photons tend to arrive in pairs, or do they space themselves out?
+Sources with the same first-order coherence can produce different counting statistics. Coincidences between two detectors reveal whether photons tend to arrive together or apart.
 
 That's what the second-order correlation function measures.
 

@@ -73,13 +73,59 @@ interface SimState {
 }
 
 function createSimState(size: number, seed: number): SimState {
+  const rng = mulberry32((size * 97 + seed * 131) >>> 0);
   return {
-    grid: Array.from({ length: size }, () => Array(size).fill(0)),
-    rng: mulberry32((size * 97 + seed * 131) >>> 0),
+    grid: Array.from({ length: size }, () => Array.from({ length: size }, () => 1 + Math.floor(rng() * 3))),
+    rng,
     step: 0,
     avalanches: [],
     avalancheCount: 0,
   };
+}
+
+function addGrains(sim: SimState, count: number) {
+  const size = sim.grid.length;
+  for (let n = 0; n < count; n++) {
+    const row = Math.floor(sim.rng() * size);
+    const col = Math.floor(sim.rng() * size);
+    sim.grid[row][col]++;
+    const topplings = topple(sim.grid, row, col, size);
+    if (topplings) {
+      sim.avalanches.push(topplings);
+      sim.avalancheCount++;
+    }
+    sim.step++;
+  }
+}
+
+const grainColors = ['#152e32', '#376b6c', '#9ec5a7', '#f4c27e'];
+
+function SandpileMap({ sim, playing, speed, onStep }: {
+  sim: SimState; playing: boolean; speed: number;
+  onStep: (step: number, avalanches: number) => void;
+}) {
+  const ref = useRef<HTMLCanvasElement>(null);
+  useEffect(() => {
+    const ctx = ref.current?.getContext('2d');
+    if (!ctx) return;
+    let frame = 0;
+    function draw() {
+      if (playing) addGrains(sim, speed);
+      sim.grid.forEach((row, y) => row.forEach((height, x) => {
+        ctx!.fillStyle = grainColors[height];
+        ctx!.fillRect(x, y, 1, 1);
+      }));
+      onStep(sim.step, sim.avalancheCount);
+      if (playing) frame = requestAnimationFrame(draw);
+    }
+    draw();
+    return () => cancelAnimationFrame(frame);
+  }, [sim, playing, speed, onStep]);
+  return (
+    <canvas ref={ref} width={sim.grid.length} height={sim.grid.length}
+      className="mx-auto block h-full max-w-full object-contain" style={{ imageRendering: 'pixelated', aspectRatio: '1' }}
+      aria-label="Sandpile viewed from above, colored by number of grains per site" role="img" />
+  );
 }
 
 /* ------------------------------------------------------------------ */
@@ -156,20 +202,7 @@ function AnimatedSandpileGrid({
     const sim = simRef.current;
     const spd = speedRef.current;
 
-    for (let s = 0; s < spd; s++) {
-      const i = Math.floor(sim.rng() * size);
-      const j = Math.floor(sim.rng() * size);
-      sim.grid[i][j] += 1;
-
-      if (sim.grid[i][j] >= 4) {
-        const a = topple(sim.grid, i, j, size);
-        if (a > 0) {
-          sim.avalanches.push(a);
-          sim.avalancheCount++;
-        }
-      }
-      sim.step++;
-    }
+    addGrains(sim, spd);
 
     updateMesh();
 
@@ -180,7 +213,7 @@ function AnimatedSandpileGrid({
     }
   });
 
-  // Initial render of empty grid
+  // Draw the stable starting configuration before the first grain falls.
   useEffect(() => {
     updateMesh();
   }, [updateMesh]);
@@ -191,7 +224,6 @@ function AnimatedSandpileGrid({
       <meshStandardMaterial
         roughness={0.45}
         metalness={0.15}
-        vertexColors
         toneMapped={false}
       />
     </instancedMesh>
@@ -223,17 +255,19 @@ function GroundPlane({ size, theme }: { size: number; theme: Theme }) {
 export default function SandpileModel({}: SimulationComponentProps) {
   const theme = useTheme();
   const isDark = theme === 'dark';
-  const [size, setSize] = useState(35);
+  const [view3D, setView3D] = useState(false);
+  const [viewMessage, setViewMessage] = useState('');
+  const [size, setSize] = useState(25);
   const [speed, setSpeed] = useState(5);
   const [playing, setPlaying] = useState(false);
   const [stepCount, setStepCount] = useState(0);
   const [avalancheCount, setAvalancheCount] = useState(0);
   const [rerun, setRerun] = useState(0);
-  const simRef = useRef<SimState>(createSimState(35, 0));
+  const simRef = useMemo(() => ({ current: createSimState(size, rerun) }), [size, rerun]);
 
   // Reset simulation when size or rerun changes
   useEffect(() => {
-    simRef.current = createSimState(size, rerun);
+
     setStepCount(0);
     setAvalancheCount(0);
   }, [size, rerun]);
@@ -244,13 +278,13 @@ export default function SandpileModel({}: SimulationComponentProps) {
   }, []);
 
   // Snapshot avalanche data for chart — recompute every 200 steps or when paused
-  const chartEpoch = Math.floor(stepCount / 200);
+  const chartEpoch = playing ? Math.floor(stepCount / 200) : stepCount;
   const chartAvalanches = useMemo(() => {
     return simRef.current.avalanches.filter(v => v > 0);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [chartEpoch, playing]);
+  }, [chartEpoch, playing, simRef]);
 
-  const camDist = size * 0.7;
+  const camDist = size * 1.18;
 
   return (
     <SimulationPanel title="Abelian Sandpile Model">
@@ -259,24 +293,37 @@ export default function SandpileModel({}: SimulationComponentProps) {
         <SimulationButton variant="secondary" onClick={() => setRerun(v => v + 1)}>
           Reset
         </SimulationButton>
+        <SimulationButton aria-pressed={view3D} onClick={() => {
+          if (!view3D) {
+            const gl = document.createElement('canvas').getContext('webgl2');
+            if (!gl) {
+              setViewMessage('The 3D view requires WebGL 2. The map shows the same pile.');
+              return;
+            }
+            gl.getExtension('WEBGL_lose_context')?.loseContext();
+          }
+          setViewMessage('');
+          setView3D(!view3D);
+        }}>3D view</SimulationButton>
+        {viewMessage && <span role="status" className="text-sm">{viewMessage}</span>}
       </SimulationSettings>
       <SimulationConfig>
         <div>
           <SimulationLabel>Grid Size: {size}</SimulationLabel>
-          <Slider value={[size]} onValueChange={([v]) => setSize(v)} min={15} max={80} step={5} className="w-48" />
+          <Slider aria-label="Grid side length" value={[size]} onValueChange={([v]) => setSize(v)} min={15} max={80} step={5} className="w-48" />
         </div>
         <div>
           <SimulationLabel>Speed: {speed} grains/frame</SimulationLabel>
-          <Slider value={[speed]} onValueChange={([v]) => setSpeed(v)} min={1} max={50} step={1} className="w-48" />
+          <Slider aria-label="Grains added per frame" value={[speed]} onValueChange={([v]) => setSpeed(v)} min={1} max={50} step={1} className="w-48" />
         </div>
       </SimulationConfig>
 
       {/* 3D Height-Field Visualization */}
       <SimulationMain
         className="w-full rounded-lg overflow-hidden"
-        style={{ height: 420, background: isDark ? '#08080c' : '#f0f4ff' }}
+        style={{ height: 'clamp(250px, 38vw, 420px)', background: isDark ? '#08080c' : '#f0f4ff' }}
       >
-        <Canvas
+        {view3D ? <Canvas
           key={`${size}-${rerun}-${theme}`}
           camera={{
             position: [camDist * 0.7, camDist * 0.55, camDist * 0.7],
@@ -325,11 +372,16 @@ export default function SandpileModel({}: SimulationComponentProps) {
               />
             </EffectComposer>
           )}
-        </Canvas>
+        </Canvas> : <SandpileMap sim={simRef.current} playing={playing} speed={speed} onStep={handleStep} />}
       </SimulationMain>
       <SimulationResults>
+        {!view3D && <div className="flex flex-wrap gap-3 text-xs" aria-label="Map legend">
+          {grainColors.map((color, height) => <span key={color} className="inline-flex items-center gap-1">
+            <span className="size-3 rounded-sm border border-[var(--border-strong)]" style={{ backgroundColor: color }} />{height} {height === 1 ? 'grain' : 'grains'}
+          </span>)}
+        </div>}
         <div className="text-sm text-[var(--text-muted)]">
-          Step: {stepCount.toLocaleString()} | Avalanches: {avalancheCount.toLocaleString()}
+          Grains added: {stepCount.toLocaleString()} · Avalanches: {avalancheCount.toLocaleString()}
         </div>
       </SimulationResults>
 
