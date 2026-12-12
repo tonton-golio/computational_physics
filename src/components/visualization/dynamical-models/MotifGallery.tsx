@@ -10,6 +10,7 @@ import {
   CanvasChart,
   swatch,
 } from '@/components/ui/simulation-standard';
+import { bisect } from '@/lib/math';
 import type { SimulationComponentProps } from '@/shared/types/simulation';
 
 /**
@@ -84,17 +85,9 @@ function simulateNAR(tMax: number, dt: number): { t: number[]; x: number[]; xNoF
   let xCurr = 0;
   let xNoFBCurr = 0;
 
-  // Effective beta for no-feedback comparison: same steady state
-  // NAR steady state: solve beta/(1+(X/K)^n) = gamma*X numerically
-  // For simplicity, compute it
-  const xSS = (() => {
-    let xg = 0;
-    for (let i = 0; i < 1000; i++) {
-      xg = beta / (gamma * (1 + Math.pow(xg / K, n)));
-      if (xg < 0) xg = 0;
-    }
-    return xg;
-  })();
+  // The net rate decreases from positive to negative across this interval.
+  const rate = (value: number) => beta / (1 + (value / K) ** n) - gamma * value;
+  const xSS = bisect(rate, 0, beta / gamma);
   const betaEff = gamma * xSS;
 
   for (let i = 0; i <= nSteps; i++) {
@@ -103,7 +96,7 @@ function simulateNAR(tMax: number, dt: number): { t: number[]; x: number[]; xNoF
     xNoFB.push(xNoFBCurr);
 
     // Step signal: production on after t=0 (always on in this sim)
-    const dxNAR = (beta / (1 + Math.pow(xCurr / K, n)) - gamma * xCurr) * dt;
+    const dxNAR = rate(xCurr) * dt;
     const dxNoFB = (betaEff - gamma * xNoFBCurr) * dt;
 
     xCurr = Math.max(0, xCurr + dxNAR);

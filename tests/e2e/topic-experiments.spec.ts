@@ -46,3 +46,17 @@ for (const width of [375, 1440]) {
     }
   });
 }
+
+test('the error model moves the optimal step without changing the derivative', async ({ page }) => {
+  await page.goto('/topics/scientific-computing');
+  const figure = page.locator('[data-simulation="error-vs-h"]');
+  await figure.scrollIntoViewIfNeeded();
+  const error = figure.getByRole('slider', { name: /Model error/ });
+  const forward = figure.locator('[data-sim-slot="readout"]').filter({ hasText: 'h* (forward)' });
+  const derivative = figure.locator('[data-sim-slot="readout"]').filter({ hasText: 'True' });
+  await expect(forward).toContainText('2.2e-8');
+  await expect(derivative).toContainText('0.540302');
+  for (let i = 0; i < 4; i++) await error.press('ArrowRight');
+  await expect(forward).toContainText('2.2e-6');
+  await expect(derivative).toContainText('0.540302');
+});

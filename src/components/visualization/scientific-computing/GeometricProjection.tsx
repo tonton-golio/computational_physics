@@ -15,6 +15,7 @@ import {
 } from '@/components/ui/simulation-standard';
 import { useTheme } from '@/lib/use-theme';
 import { getCanvasTheme, canvasFamily } from '@/lib/canvas-theme';
+import { projectOntoPlane } from '@/domain/simulation/scientific-computing';
 import type { SimulationComponentProps } from '@/shared/types/simulation';
 
 type Vec3 = [number, number, number];
@@ -94,22 +95,7 @@ function Arrow3D({ from, to, color, label, lineWidth = 2.5, dashed = false, labe
   );
 }
 
-/* ------------------------------------------------------------------ */
-/*  Projection result type                                            */
-/* ------------------------------------------------------------------ */
-
-interface ProjectionResult {
-  a1: number[];
-  a2: number[];
-  b: number[];
-  bHat: number[];
-  r: number[];
-  rNorm: number;
-  rDotA1: number;
-  rDotA2: number;
-  x0: number;
-  x1: number;
-}
+type ProjectionResult = ReturnType<typeof projectOntoPlane>;
 
 /* ------------------------------------------------------------------ */
 /*  Faint axis lines for spatial orientation                          */
@@ -281,47 +267,7 @@ export default function GeometricProjection({}: SimulationComponentProps) {
   const [theta, setTheta] = useState(30);
   const [bAngle, setBAngle] = useState(50);
 
-  const result = useMemo<ProjectionResult>(() => {
-    const thetaRad = (theta * Math.PI) / 180;
-    const bRad = (bAngle * Math.PI) / 180;
-
-    const a1 = [1, 0, 0];
-    const a2 = [Math.cos(thetaRad), Math.sin(thetaRad), 0];
-
-    const bMag = 2.0;
-    const inPlane = bMag * Math.cos(bRad * 0.5);
-    const outPlane = bMag * Math.sin(bRad * 0.5);
-    const b = [
-      inPlane * Math.cos(thetaRad / 2),
-      inPlane * Math.sin(thetaRad / 2),
-      outPlane,
-    ];
-
-    const ata00 = a1[0] * a1[0] + a1[1] * a1[1] + a1[2] * a1[2];
-    const ata01 = a1[0] * a2[0] + a1[1] * a2[1] + a1[2] * a2[2];
-    const ata11 = a2[0] * a2[0] + a2[1] * a2[1] + a2[2] * a2[2];
-
-    const atb0 = a1[0] * b[0] + a1[1] * b[1] + a1[2] * b[2];
-    const atb1 = a2[0] * b[0] + a2[1] * b[1] + a2[2] * b[2];
-
-    const det = ata00 * ata11 - ata01 * ata01;
-    const x0 = (ata11 * atb0 - ata01 * atb1) / det;
-    const x1 = (-ata01 * atb0 + ata00 * atb1) / det;
-
-    const bHat = [
-      x0 * a1[0] + x1 * a2[0],
-      x0 * a1[1] + x1 * a2[1],
-      x0 * a1[2] + x1 * a2[2],
-    ];
-
-    const r = [b[0] - bHat[0], b[1] - bHat[1], b[2] - bHat[2]];
-    const rNorm = Math.sqrt(r[0] * r[0] + r[1] * r[1] + r[2] * r[2]);
-
-    const rDotA1 = r[0] * a1[0] + r[1] * a1[1] + r[2] * a1[2];
-    const rDotA2 = r[0] * a2[0] + r[1] * a2[1] + r[2] * a2[2];
-
-    return { a1, a2, b, bHat, r, rNorm, rDotA1, rDotA2, x0, x1 };
-  }, [theta, bAngle]);
+  const result = useMemo(() => projectOntoPlane(theta, bAngle), [theta, bAngle]);
 
   return (
     <SimulationPanel title="Least Squares as Geometric Projection" caption="The least-squares solution projects b onto the column space of A. The residual r = b − Ax̂ is perpendicular to Col(A). Drag to rotate the 3D view.">

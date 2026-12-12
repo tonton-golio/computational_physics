@@ -1,7 +1,8 @@
 "use client";
 
 import { useState, useMemo } from 'react';
-import { mulberry32 } from '@/lib/math';
+import { gaussianPair, linspace, mulberry32 } from '@/lib/math';
+import { fitLineOnGrid } from '@/domain/simulation/chi-square';
 import {
   SimulationPanel,
   SimulationConfig,
@@ -25,87 +26,25 @@ export default function AppliedStatsSim5({}: SimulationComponentProps) {
   const [nSamples, setNSamples] = useState(15);
   const [seed, setSeed] = useState(42);
 
+  const noiseStd = 0.3;
+  const { x, y } = useMemo(() => {
+    const rng = mulberry32(seed);
+    const x = linspace(-1, 1, nSamples);
+    const y = x.map((xi) => 2 * xi + 4 + noiseStd * gaussianPair(rng)[0]);
+    return { x, y };
+  }, [nSamples, seed]);
+
   const result = useMemo(() => {
-    const seededRandom = mulberry32(seed);
-    const seededNormal = () => {
-      const u1 = seededRandom();
-      const u2 = seededRandom();
-      return Math.sqrt(-2 * Math.log(u1 + 1e-10)) * Math.cos(2 * Math.PI * u2);
-    };
-
-    const aTrue = 2;
-    const bTrue = 4;
-
-    // Generate data: y = a*x + b + noise
-    const x: number[] = [];
-    const yGt: number[] = [];
-    for (let i = 0; i < nSamples; i++) {
-      const xi = -1 + (2 * i) / (nSamples - 1);
-      x.push(xi);
-      yGt.push(aTrue * xi + bTrue + seededNormal() * 0.3);
-    }
-
-    // Chi2 grid search
-    const aList: number[] = [];
-    const bList: number[] = [];
-    for (let i = 0; i < resolution; i++) {
-      aList.push(-2 + (7 * i) / (resolution - 1));
-      bList.push(2 + (4 * i) / (resolution - 1));
-    }
-
-    const Z: number[][] = [];
-    for (let i = 0; i < resolution; i++) {
-      const row: number[] = [];
-      for (let j = 0; j < resolution; j++) {
-        const a = aList[i];
-        const b = bList[j];
-        let chi2 = 0;
-        for (let k = 0; k < nSamples; k++) {
-          const predicted = a * x[k] + b;
-          const diff = predicted - yGt[k];
-          chi2 += (diff * diff) / Math.max(Math.abs(yGt[k]), 0.01);
-        }
-        row.push(chi2);
-      }
-      Z.push(row);
-    }
-
-    // Find optimal (a, b) from grid
-    let minChi2 = Infinity;
-    let bestA = aList[0];
-    let bestB = bList[0];
-    for (let i = 0; i < resolution; i++) {
-      for (let j = 0; j < resolution; j++) {
-        if (Z[i][j] < minChi2) {
-          minChi2 = Z[i][j];
-          bestA = aList[i];
-          bestB = bList[j];
-        }
-      }
-    }
-
-    // Fitted line
-    const xFit: number[] = [];
-    const yFit: number[] = [];
-    for (let i = 0; i <= 50; i++) {
-      const xi = -1 + (2 * i) / 50;
-      xFit.push(xi);
-      yFit.push(bestA * xi + bestB);
-    }
-
-    // RMSE
-    let sse = 0;
-    for (let k = 0; k < nSamples; k++) {
-      const diff = yGt[k] - (bestA * x[k] + bestB);
-      sse += diff * diff;
-    }
-    const rmse = Math.sqrt(sse);
-
-    return { x, yGt, xFit, yFit, aList, bList, Z, bestA, bestB, rmse };
-  }, [resolution, nSamples, seed]);
+    const slopes = linspace(-2, 5, resolution);
+    const intercepts = linspace(2, 6, resolution);
+    return fitLineOnGrid(x, y, noiseStd, slopes, intercepts);
+  }, [resolution, x, y]);
 
   return (
-    <SimulationPanel title="Chi-squared grid search">
+    <SimulationPanel
+      title="Chi-squared grid search"
+      caption="Fit y = ax + b to observations with independent Gaussian errors (σ = 0.3)."
+    >
       <SimulationConfig>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div>
@@ -130,16 +69,16 @@ export default function AppliedStatsSim5({}: SimulationComponentProps) {
           <CanvasChart
             data={[
               {
-                x: result.x,
-                y: result.yGt,
+                x,
+                y,
                 type: 'scatter',
                 mode: 'markers',
                 marker: { color: swatch.cyan, size: 8, symbol: 'x' },
                 name: 'Data',
               },
               {
-                x: result.xFit,
-                y: result.yFit,
+                x: [-1, 1],
+                y: [result.intercept - result.slope, result.intercept + result.slope],
                 type: 'scatter',
                 mode: 'lines',
                 line: { color: swatch.red, width: 2 },
@@ -158,9 +97,9 @@ export default function AppliedStatsSim5({}: SimulationComponentProps) {
           <CanvasHeatmap
             data={[
               {
-                z: result.Z,
-                x: result.bList,
-                y: result.aList,
+                z: result.chiSquare,
+                x: result.intercepts,
+                y: result.slopes,
                 type: 'heatmap',
                 colorscale: 'Hot',
                 reversescale: true,
@@ -179,7 +118,8 @@ export default function AppliedStatsSim5({}: SimulationComponentProps) {
       </SimulationMain>
       <SimulationResults>
         <div className="text-sm text-[var(--text-muted)]">
-          Best fit: a = {result.bestA.toFixed(3)}, b = {result.bestB.toFixed(3)} | RMSE = {result.rmse.toFixed(4)}
+          Best fit · a = {result.slope.toFixed(3)}, b = {result.intercept.toFixed(3)} · χ² ={' '}
+          {result.minimum.toFixed(3)} · RMSE = {result.rmse.toFixed(4)}
         </div>
       </SimulationResults>
     </SimulationPanel>

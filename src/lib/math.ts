@@ -70,3 +70,21 @@ export function gaussPdf(x: number, mu: number, sigma: number): number {
   return (1 / (sigma * Math.sqrt(2 * Math.PI))) *
     Math.exp(-0.5 * ((x - mu) / sigma) ** 2);
 }
+
+/** Find a zero of a continuous function bracketed by endpoints of opposite sign. */
+export function bisect(f: (x: number) => number, lo: number, hi: number): number {
+  const left = f(lo);
+  const right = f(hi);
+  if (left === 0) return lo;
+  if (right === 0) return hi;
+  if (Math.sign(left) === Math.sign(right)) throw new RangeError('Root must be bracketed');
+
+  for (let i = 0; i < 50; i++) {
+    const mid = (lo + hi) / 2;
+    const value = f(mid);
+    if (value === 0) return mid;
+    if (Math.sign(value) === Math.sign(left)) lo = mid;
+    else hi = mid;
+  }
+  return (lo + hi) / 2;
+}

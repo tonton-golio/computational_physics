@@ -1,6 +1,11 @@
 "use client";
 
-import { useState, useMemo, useCallback } from 'react';
+import { useState, useMemo } from 'react';
+import {
+  rosenbrock,
+  rosenbrockGradient,
+  stepRosenbrock,
+} from '@/domain/simulation/scientific-computing';
 import { clamp } from '@/lib/math';
 import {
   SimulationPanel,
@@ -31,24 +36,6 @@ export default function RosenbrockBanana({}: SimulationComponentProps) {
   const [y0, setY0] = useState(1.5);
   const [maxSteps, setMaxSteps] = useState(100);
 
-  // Rosenbrock function: f(x,y) = (1-x)^2 + 100*(y - x^2)^2
-  const rosenbrock = useCallback((x: number, y: number) => {
-    return (1 - x) ** 2 + 100 * (y - x * x) ** 2;
-  }, []);
-
-  const grad = useCallback((x: number, y: number): [number, number] => {
-    const gx = -2 * (1 - x) + 200 * (y - x * x) * (-2 * x);
-    const gy = 200 * (y - x * x);
-    return [gx, gy];
-  }, []);
-
-  const hessian = useCallback((x: number, y: number): [[number, number], [number, number]] => {
-    const hxx = 2 + 800 * x * x - 400 * (y - x * x) * 2;
-    const hxy = -400 * x;
-    const hyy = 200;
-    return [[hxx, hxy], [hxy, hyy]];
-  }, []);
-
   // Compute optimizer trajectories
   const gdPath = useMemo(() => {
     if (method !== 'gd' && method !== 'both') return [];
@@ -56,7 +43,7 @@ export default function RosenbrockBanana({}: SimulationComponentProps) {
     let px = x0, py = y0;
 
     for (let i = 0; i < maxSteps; i++) {
-      const [gx, gy] = grad(px, py);
+      const [gx, gy] = rosenbrockGradient(px, py);
       const gnorm = Math.sqrt(gx * gx + gy * gy);
       if (gnorm < 1e-8) break;
 
@@ -70,53 +57,18 @@ export default function RosenbrockBanana({}: SimulationComponentProps) {
       path.push([px, py]);
     }
     return path;
-  }, [x0, y0, lr, maxSteps, method, grad]);
+  }, [x0, y0, lr, maxSteps, method]);
 
   const newtonPath = useMemo(() => {
     if (method !== 'newton' && method !== 'both') return [];
     const path: [number, number][] = [[x0, y0]];
-    let px = x0, py = y0;
-
-    for (let i = 0; i < Math.min(maxSteps, 50); i++) {
-      const [gx, gy] = grad(px, py);
-      const gnorm = Math.sqrt(gx * gx + gy * gy);
-      if (gnorm < 1e-10) break;
-
-      const [[hxx, hxy], [, hyy]] = hessian(px, py);
-      const det = hxx * hyy - hxy * hxy;
-
-      let dx, dy;
-      if (Math.abs(det) > 1e-12) {
-        dx = (hyy * (-gx) - hxy * (-gy)) / det;
-        dy = (hxx * (-gy) - hxy * (-gx)) / det;
-      } else {
-        // Fall back to gradient descent
-        dx = -gx * 0.001;
-        dy = -gy * 0.001;
-      }
-
-      // Line search with backtracking
-      let alpha = 1.0;
-      const fCurrent = rosenbrock(px, py);
-      for (let ls = 0; ls < 20; ls++) {
-        const nx = px + alpha * dx;
-        const ny = py + alpha * dy;
-        if (rosenbrock(nx, ny) < fCurrent - 1e-4 * alpha * (gx * dx + gy * dy)) {
-          break;
-        }
-        alpha *= 0.5;
-      }
-
-      px += alpha * dx;
-      py += alpha * dy;
-
-      px = clamp(px, -3, 3);
-      py = clamp(py, -2, 4);
-
-      path.push([px, py]);
+    for (let i = 0; i < maxSteps; i++) {
+      const next = stepRosenbrock(...path[path.length - 1]);
+      if (!next) break;
+      path.push(next);
     }
     return path;
-  }, [x0, y0, maxSteps, method, grad, hessian, rosenbrock]);
+  }, [x0, y0, maxSteps, method]);
 
   // Contour data
   const contourData = useMemo(() => {
@@ -137,20 +89,20 @@ export default function RosenbrockBanana({}: SimulationComponentProps) {
       z.push(row);
     }
     return { xgrid, ygrid, z };
-  }, [rosenbrock]);
+  }, []);
 
   // Convergence plot: f(x_k) vs iteration
   const convergenceData = useMemo(() => {
     const gdVals = gdPath.map(([x, y]) => rosenbrock(x, y));
     const newtonVals = newtonPath.map(([x, y]) => rosenbrock(x, y));
     return { gdVals, newtonVals };
-  }, [gdPath, newtonPath, rosenbrock]);
+  }, [gdPath, newtonPath]);
 
-  const gdFinal = gdPath.length > 0 ? gdPath[gdPath.length - 1] : [x0, y0];
-  const newtonFinal = newtonPath.length > 0 ? newtonPath[newtonPath.length - 1] : [x0, y0];
+  const gdFinal = gdPath.at(-1);
+  const newtonFinal = newtonPath.at(-1);
 
   return (
-    <SimulationPanel title="Rosenbrock Banana Function: Optimizer Comparison" caption="The Rosenbrock function f(x,y) = (1-x)^2 + 100(y-x^2)^2 has a narrow curved valley. Gradient descent zigzags; Newton's method follows the curvature.">
+    <SimulationPanel title="Rosenbrock Banana Function: Optimizer Comparison" caption="The Rosenbrock function f(x,y) = (1-x)^2 + 100(y-x^2)^2 has a narrow curved valley. Compare fixed learning rates with damped Newton steps. The GD path is clipped at the simulation bounds.">
       <SimulationSettings>
         <div>
           <SimulationLabel>Method</SimulationLabel>
@@ -280,30 +232,26 @@ export default function RosenbrockBanana({}: SimulationComponentProps) {
 
       <SimulationResults>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-          <SimulationReadout>
-            <div className="text-xs text-[var(--text-muted)]">GD final f</div>
-            <div className="text-sm font-mono font-semibold text-[var(--sim-blue)]">
-              {rosenbrock(gdFinal[0], gdFinal[1]).toExponential(2)}
-            </div>
-          </SimulationReadout>
-          <SimulationReadout>
-            <div className="text-xs text-[var(--text-muted)]">GD final (x,y)</div>
-            <div className="text-sm font-mono font-semibold text-[var(--text-strong)]">
-              ({gdFinal[0].toFixed(3)}, {gdFinal[1].toFixed(3)})
-            </div>
-          </SimulationReadout>
-          <SimulationReadout>
-            <div className="text-xs text-[var(--text-muted)]">Newton final f</div>
-            <div className="text-sm font-mono font-semibold text-[var(--sim-red)]">
-              {rosenbrock(newtonFinal[0], newtonFinal[1]).toExponential(2)}
-            </div>
-          </SimulationReadout>
-          <SimulationReadout>
-            <div className="text-xs text-[var(--text-muted)]">Newton final (x,y)</div>
-            <div className="text-sm font-mono font-semibold text-[var(--text-strong)]">
-              ({newtonFinal[0].toFixed(3)}, {newtonFinal[1].toFixed(3)})
-            </div>
-          </SimulationReadout>
+          {(['GD', 'Newton'] as const).map((name) => {
+            const point = name === 'GD' ? gdFinal : newtonFinal;
+            if (!point) return null;
+            return (
+              <div key={name} className="contents">
+                <SimulationReadout>
+                  <div className="text-xs text-[var(--text-muted)]">{name} final f</div>
+                  <div className="text-sm font-mono font-semibold" style={{ color: name === 'GD' ? swatch.blue : swatch.red }}>
+                    {rosenbrock(...point).toExponential(2)}
+                  </div>
+                </SimulationReadout>
+                <SimulationReadout>
+                  <div className="text-xs text-[var(--text-muted)]">{name} final (x,y)</div>
+                  <div className="text-sm font-mono font-semibold text-[var(--text-strong)]">
+                    ({point[0].toFixed(3)}, {point[1].toFixed(3)})
+                  </div>
+                </SimulationReadout>
+              </div>
+            );
+          })}
         </div>
       </SimulationResults>
     </SimulationPanel>

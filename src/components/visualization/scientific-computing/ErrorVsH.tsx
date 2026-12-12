@@ -14,6 +14,7 @@ import {
   CanvasChart,
   swatch,
 } from '@/components/ui/simulation-standard';
+import { differenceErrorModel } from '@/domain/simulation/finite-differences';
 import type { SimulationComponentProps } from '@/shared/types/simulation';
 
 const FUNCTIONS = [
@@ -21,21 +22,21 @@ const FUNCTIONS = [
     label: 'sin(x) at x = 1',
     f: (x: number) => Math.sin(x),
     fprime: Math.cos(1),
-    fpp: Math.abs(Math.sin(1)),
+    x0: 1, second: -Math.sin(1), third: -Math.cos(1), fifth: Math.cos(1),
     name: 'sin(x)',
   },
   {
     label: 'exp(x) at x = 0',
     f: (x: number) => Math.exp(x),
     fprime: 1,
-    fpp: 1,
+    x0: 0, second: 1, third: 1, fifth: 1,
     name: 'exp(x)',
   },
   {
     label: 'x^3 at x = 1',
     f: (x: number) => x * x * x,
     fprime: 3,
-    fpp: 6,
+    x0: 1, second: 6, third: 6, fifth: 0,
     name: 'x^3',
   },
 ];
@@ -44,12 +45,12 @@ export default function ErrorVsH({}: SimulationComponentProps) {
   const [funcIdx, setFuncIdx] = useState(0);
   const [epsExponent, setEpsExponent] = useState(-16);
 
-  const machineEps = Math.pow(10, epsExponent);
+  const modelError = Math.pow(10, epsExponent);
   const chosen = FUNCTIONS[funcIdx];
 
   const data = useMemo(() => {
-    const { f, fprime } = chosen;
-    const x0 = funcIdx === 1 ? 0 : 1;
+    const { f, fprime, x0 } = chosen;
+    const model = differenceErrorModel(chosen, modelError);
     const trueDeriv = fprime;
 
     const hValues: number[] = [];
@@ -80,14 +81,14 @@ export default function ErrorVsH({}: SimulationComponentProps) {
       const richErr = Math.abs(rich - trueDeriv);
       richardsonErrors.push(Math.max(richErr, 1e-20));
 
-      // Theoretical slopes with roundoff
-      const M = chosen.fpp || 1;
-      hTheoryO1.push(Math.max(M * h / 2 + 2 * machineEps / h, 1e-20));
-      hTheoryO2.push(Math.max(M * h * h / 6 + 2 * machineEps / h, 1e-20));
-      hTheoryO4.push(Math.max(M * h * h * h * h / 120 + 2 * machineEps / h, 1e-20));
+      hTheoryO1.push(model.forward(h));
+      hTheoryO2.push(model.centered(h));
+      hTheoryO4.push(model.richardson(h));
     }
 
     return {
+      optimalForward: model.optimalForward,
+      optimalCentered: model.optimalCentered,
       hValues,
       forwardErrors,
       centeredErrors,
@@ -96,20 +97,10 @@ export default function ErrorVsH({}: SimulationComponentProps) {
       hTheoryO2,
       hTheoryO4,
     };
-  }, [chosen, funcIdx, machineEps]);
-
-  const optimalH_fwd = useMemo(() => {
-    const M = chosen.fpp || 1;
-    return 2 * Math.sqrt(machineEps / M);
-  }, [chosen, machineEps]);
-
-  const optimalH_ctr = useMemo(() => {
-    const M = chosen.fpp || 1;
-    return Math.pow(3 * machineEps / M, 1 / 3);
-  }, [chosen, machineEps]);
+  }, [chosen, modelError]);
 
   return (
-    <SimulationPanel title="Numerical Error vs Step Size h" caption="Compare the error minima for three finite differences. At very small h, cancellation can magnify roundoff.">
+    <SimulationPanel title="Numerical Error vs Step Size h" caption="Solid lines show the error measured in your browser. The dashed estimates assume an absolute error of at most ε per function evaluation. Change ε to move the predicted minima.">
       <SimulationSettings>
         <div>
           <SimulationLabel>Function</SimulationLabel>
@@ -123,7 +114,7 @@ export default function ErrorVsH({}: SimulationComponentProps) {
       <SimulationConfig>
         <div>
           <SimulationLabel>
-            Machine epsilon: 10^{epsExponent} = {machineEps.toExponential(1)}
+            Model error ε: 10^{epsExponent} = {modelError.toExponential(1)}
           </SimulationLabel>
           <Slider
             value={[epsExponent]}
@@ -205,21 +196,21 @@ export default function ErrorVsH({}: SimulationComponentProps) {
       <SimulationResults>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
           <SimulationReadout>
-            <div className="text-xs text-[var(--text-muted)]">Machine eps</div>
+            <div className="text-xs text-[var(--text-muted)]">Model ε</div>
             <div className="text-sm font-mono font-semibold text-[var(--text-strong)]">
-              {machineEps.toExponential(1)}
+              {modelError.toExponential(1)}
             </div>
           </SimulationReadout>
           <SimulationReadout>
             <div className="text-xs text-[var(--text-muted)]">h* (forward)</div>
             <div className="text-sm font-mono font-semibold text-[var(--accent)]">
-              {optimalH_fwd.toExponential(1)}
+              {data.optimalForward.toExponential(1)}
             </div>
           </SimulationReadout>
           <SimulationReadout>
             <div className="text-xs text-[var(--text-muted)]">h* (centered)</div>
             <div className="text-sm font-mono font-semibold text-[var(--accent)]">
-              {optimalH_ctr.toExponential(1)}
+              {data.optimalCentered.toExponential(1)}
             </div>
           </SimulationReadout>
           <SimulationReadout>

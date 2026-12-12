@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { mulberry32, parkMiller, unitBallFraction } from './math';
+import { bisect, mulberry32, parkMiller, unitBallFraction } from './math';
 
 describe('unit ball inside a cube', () => {
   it.each([
@@ -27,5 +27,20 @@ describe('reproducible simulation streams', () => {
     const expected = [16807, 282475249, 1622650073].map((n) => n / 2147483647);
     expect(expected.map(() => first())).toEqual(expected);
     expect(second()).toBe(expected[0]);
+  });
+});
+
+describe('bisection', () => {
+  it('matches the feedback and reference equilibria even for steep repression', () => {
+    const netRate = (x: number) => 10 / (1 + x ** 4) - x;
+    const equilibrium = bisect(netRate, 0, 10);
+    expect(equilibrium).toBeCloseTo(1.533, 3);
+    expect(netRate(equilibrium)).toBeCloseTo(0, 12);
+  });
+
+  it('accepts a root at either endpoint and rejects an unbracketed interval', () => {
+    expect(bisect((x) => x, 0, 1)).toBe(0);
+    expect(bisect((x) => x, -1, 0)).toBe(0);
+    expect(() => bisect((x) => x ** 2 + 1, -1, 1)).toThrow(RangeError);
   });
 });

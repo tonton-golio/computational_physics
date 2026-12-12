@@ -300,3 +300,12 @@ experiment at 375 and 1440 pixels, change themes and check the page and figure b
 Set `CAPTURE_TOPIC_SCREENSHOTS=1` to save images under `test-results/`. Inspect the
 images for clipped labels, low contrast and obscured controls. On pushes to main,
 CI runs against the production build and retains the images for one day.
+
+## Checking numerical changes
+
+Keep numerical kernels independent of React in `src/domain/simulation/`. Test a known
+limit or conserved quantity alongside representative inputs. For example, QR iteration
+preserves the trace and the infinite Ising chain has zero magnetization at zero field
+for finite positive temperature. Distinguish model parameters from measured quantities
+in the controls and legends. The error-versus-step experiment changes its error model
+while the browser keeps the same arithmetic.

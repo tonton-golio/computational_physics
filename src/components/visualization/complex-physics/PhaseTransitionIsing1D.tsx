@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from 'react';
+import { chainMagnetization } from '@/domain/simulation/ising-chain';
 import { mulberry32 } from '@/lib/math';
 import {
   SimulationPanel,
@@ -14,21 +15,6 @@ import {
   swatch,
 } from '@/components/ui/simulation-standard';
 import type { SimulationComponentProps } from '@/shared/types/simulation';
-
-function transferMatrixMagnetization(beta: number, h: number, J = 1): number {
-  const a = Math.exp(beta * J + beta * h);
-  const b = Math.exp(-beta * J);
-  const c = Math.exp(beta * J - beta * h);
-  const trace = a + c;
-  const det = a * c - b * b;
-  const disc = Math.sqrt(Math.max(trace * trace - 4 * det, 0));
-  const lambda = 0.5 * (trace + disc);
-  const dLambdaDh =
-    0.5 *
-    (beta * (a - c) +
-      (trace * beta * (a - c) - 2 * beta * (a * c + b * b)) / (disc || 1e-10));
-  return dLambdaDh / (beta * lambda);
-}
 
 function runMonteCarlo1D(size: number, beta: number, nsteps: number, runSeed: number): number[] {
   const rand = mulberry32((size * 1009 + Math.floor(beta * 1000) * 9176 + runSeed * 131) >>> 0);
@@ -62,7 +48,7 @@ export default function PhaseTransitionIsing1D({}: SimulationComponentProps) {
     const mExact: number[] = [];
     for (let b = 0.1; b <= 3.0; b += 0.05) {
       betas.push(Number(b.toFixed(2)));
-      mExact.push(Math.abs(transferMatrixMagnetization(b, 0.1)));
+      mExact.push(chainMagnetization(b, 0.1));
     }
     return { betas, mExact };
   }, []);
@@ -96,7 +82,7 @@ export default function PhaseTransitionIsing1D({}: SimulationComponentProps) {
             { y: mcSeries, type: 'scatter', mode: 'lines', line: { color: swatch.amber, width: 1.5 }, name: '|m| Monte Carlo' },
           ]}
           layout={{
-            title: { text: '1D Ising Monte Carlo: |m| vs Step', font: { size: 13 } },
+            title: { text: 'Finite chain · h = 0', font: { size: 13 } },
             xaxis: { title: { text: 'Step' } },
             yaxis: { title: { text: '|m|' } },
             showlegend: false,
@@ -109,7 +95,7 @@ export default function PhaseTransitionIsing1D({}: SimulationComponentProps) {
             { x: betaSweep.betas, y: betaSweep.mExact, type: 'scatter', mode: 'lines', line: { color: swatch.blue, width: 2 }, name: 'Transfer matrix (h=0.1)' },
           ]}
           layout={{
-            title: { text: '1D Ising (Transfer Matrix) Magnetization', font: { size: 13 } },
+            title: { text: 'Infinite chain · h = 0.1', font: { size: 13 } },
             xaxis: { title: { text: 'Beta (1/T)' } },
             yaxis: { title: { text: '|m|' } },
             showlegend: false,

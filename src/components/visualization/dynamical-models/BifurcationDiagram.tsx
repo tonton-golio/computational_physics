@@ -12,6 +12,7 @@ import {
   CanvasChart,
   swatch,
 } from '@/components/ui/simulation-standard';
+import { bisect } from '@/lib/math';
 import type { SimulationComponentProps } from '@/shared/types/simulation';
 
 /**
@@ -33,7 +34,6 @@ const X_STEP = 0.005;
 const GAMMA_MIN = 0.01;
 const GAMMA_MAX = 4;
 const GAMMA_STEP = 0.02;
-const BISECTION_ITER = 40;
 
 function f(X: number, n: number, gamma: number): number {
   if (X <= 0) return BETA0; // At X=0, Hill term is 0
@@ -45,25 +45,6 @@ function dfdx(X: number, n: number, gamma: number): number {
   // Numerical derivative via central difference
   const h = 1e-6;
   return (f(X + h, n, gamma) - f(X - h, n, gamma)) / (2 * h);
-}
-
-function bisect(
-  xLo: number,
-  xHi: number,
-  n: number,
-  gamma: number,
-): number {
-  let lo = xLo;
-  let hi = xHi;
-  for (let i = 0; i < BISECTION_ITER; i++) {
-    const mid = (lo + hi) / 2;
-    if (f(mid, n, gamma) * f(lo, n, gamma) <= 0) {
-      hi = mid;
-    } else {
-      lo = mid;
-    }
-  }
-  return (lo + hi) / 2;
 }
 
 interface SteadyState {
@@ -82,7 +63,7 @@ function findSteadyStates(n: number, gamma: number): SteadyState[] {
     const curF = f(curX, n, gamma);
 
     if (prevF * curF < 0 || curF === 0) {
-      const root = bisect(prevX, curX, n, gamma);
+      const root = bisect((x) => f(x, n, gamma), prevX, curX);
       const deriv = dfdx(root, n, gamma);
       roots.push({ x: root, stable: deriv < 0 });
     }
