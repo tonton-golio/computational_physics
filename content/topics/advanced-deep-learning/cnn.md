@@ -1,18 +1,30 @@
 # Convolutional Neural Networks
 
+Take a picture of a bright cross on a dark background. How would you tell a computer to find the edges without telling it where the cross is?
+
 ## Seeing edges by hand
 
-Slide the **Sobel kernel** $[[-1, 0, 1], [-2, 0, 2], [-1, 0, 1]]$ over an image. Sum the elementwise products in each patch. Large responses mark sharp horizontal changes in intensity, such as vertical edges.
+A **kernel** is a small table of weights. Multiply each entry by the pixel underneath it and add the products. Slide the table one pixel and repeat. For the edge detector below, each output pixel is
 
-A convolutional network learns kernel weights by backpropagation.
+$$
+y=8\,I_{\rm center}-\sum_{\rm eight\ neighbors}I.
+$$
+
+On a uniform patch, the two terms cancel. On a bright pixel with four bright neighbors and four dark ones, the response is $8-4=4$ when bright means 1 and dark means 0.
+
+Select **Cross** and **Edge Detection** on a $10\times10$ grid. Enable **Step-by-step mode** and set both output indices to 5 to check the prediction. Keep the row fixed and move the column to 2. Only two bright neighbors remain, so the response rises to 6.
+
+[[simulation adl-convolution-demo]]
+
+Now choose **Gradient**. Across the interior, opposite neighbors balance on a linear ramp. At the border, the filter sees zeros outside the image and can report an edge produced by the padding itself.
 
 ## Why convolutions?
 
-Convolutional layers exploit three properties of image data.
+Think about what happens as you slide the same filter across an image.
 
-* **Translation equivariance**: A pattern detected in one part of the image can be recognized elsewhere. An edge is an edge, whether it's in the top-left or bottom-right.
-* **Parameter sharing**: The same kernel weights apply at every spatial location, dramatically slashing the parameter count.
-* **Locality**: Each output depends only on a small region, capturing local patterns before combining them into global features.
+* Away from the edges, shifting the input by one pixel shifts the response by one pixel at stride one. This is **translation equivariance**.
+* **Parameter sharing** lets you reuse the same nine weights at every position.
+* **Locality** means each output depends on a small patch. Stacking layers lets you combine information from more distant pixels.
 
 Ignoring biases, a dense map between two $28\times28$ arrays has $784^2=614{,}656$ weights. A single $3\times3$ filter on a single input channel has nine.
 
@@ -29,17 +41,24 @@ Key parameters:
 * **Padding** extends the input boundary. With stride one and an odd kernel, zero padding of $(k-1)/2$ on each side preserves length.
 * **Dilation**: Inserting gaps between kernel elements to increase the receptive field without adding parameters.
 
-## Feature hierarchies
+## How a filter learns
 
-* **Early layers** learn edges and color gradients -- much like V1.
-* **Middle layers** combine these into textures, object parts, and shapes.
-* **Deep layers** recognize whole objects and scenes -- much like IT cortex.
+A convolutional network learns the kernel entries by backpropagation. Since the same weight $K_{mn}$ appears in every patch, all those uses contribute to its gradient. For the unit-stride operation above,
 
-That's why transfer learning works: the lowest layers are basically universal visual primitives. Swap out the final classification head and the same edge detectors serve a completely different task.
+$$
+\frac{\partial L}{\partial K_{mn}}
+=\sum_{i,j}\frac{\partial L}{\partial y_{ij}}I[i+m,j+n].
+$$
+
+*Each location votes on the same weight.* If the same edge helps at many locations, their contributions can reinforce each other. Later layers can combine several edges into corners or larger shapes.
+
+Move **Illustrative epoch** from 0 to 100. Compare the signs on opposite sides of the horizontal and vertical filters. These weights interpolate toward fixed targets. In a trained model the task loss determines what emerges.
+
+[[simulation adl-filter-evolution]]
 
 ## Pooling layers
 
-**Pooling** reduces spatial dimensions and provides translation invariance:
+**Pooling** summarizes a window of values. Moving a bright point within a max-pooling window may leave its output unchanged. Crossing into the next window can change two outputs at once.
 
 * **Max pooling**: Takes the maximum in each window -- preserves the strongest feature in each region.
 * **Average pooling**: Takes the mean. Smoother but may lose sharp features.
@@ -86,18 +105,15 @@ CLASS ConvolutionalNetwork:
         RETURN x
 ```
 
-## Modern architectures
-
 ## Receptive field
 
-The **receptive field** of a neuron is the region of the input image that can influence its activation. It grows with depth:
+How much of a detector image can one output see? Its **receptive field** includes all input pixels that can affect it. At unit stride and dilation, the next $k$-wide filter combines $k$ overlapping neighborhoods. Their centers are one pixel apart, so the span grows by $k-1$ pixels along each axis.
 
-* One 3x3 conv layer: 3x3 receptive field.
-* Two stacked: 5x5.
-* Three stacked: 7x7.
-* Pooling and strided convolutions expand it more aggressively.
+$$
+R_0=1,\qquad R_L=1+L(k-1).
+$$
 
-The **effective receptive field** is typically much smaller than the theoretical one, concentrated in the center following a Gaussian distribution.
+Try three $3\times3$ layers, then one $7\times7$ layer. Both cover a $7\times7$ region. With one channel throughout and no biases, the stack uses 27 weights and the single filter uses 49. Equal reach doesn't mean equal functions, especially if you add nonlinearities between the small filters.
 
 [[simulation adl-receptive-field-growth]]
 
@@ -108,10 +124,14 @@ Training a CNN from scratch on a small dataset often overfits. **Transfer learni
 * **Feature extraction**: Freeze pre-trained convolutional layers, train only a new classification head.
 * **Fine-tuning**: Unfreeze some or all layers, train with a small learning rate to adapt features while retaining general knowledge.
 
-The lower layers (edges, textures) transfer well across almost any image domain. Only the higher layers need task-specific adaptation. This is one of the most impactful practical techniques in deep learning.
+Check the transfer on held-out images from your own detector. A filter useful for natural photographs may need retraining when the resolution, noise or contrast changes.
 
-## Key results
+## Big Ideas
 
-* Translation equivariance means the same edge detector works in every corner of the image -- no reason to learn a separate one for each location.
-* Stacking small 3x3 kernels achieves the same receptive field as a large kernel but with fewer parameters and more nonlinearities -- depth is cheaper than width for spatial context.
-* Transfer learning works because the visual hierarchy is genuinely universal -- the same filters that recognize dog fur recognize cat fur.
+* A shared kernel collects gradient contributions from every place it is used.
+* Padding can introduce artificial boundaries, and downsampling can make a one-pixel shift matter.
+* Receptive field measures which pixels can influence an output. The learned weights determine how much they actually do.
+
+## What Comes Next
+
+A convolutional classifier can recognize a pattern. Can a second network learn to generate patterns that the classifier accepts? [Generative Adversarial Networks](./gan) turns that question into a training rule.

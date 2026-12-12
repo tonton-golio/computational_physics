@@ -4,7 +4,7 @@ Widely separated decay rates in the [Jacobian spectrum](./eigen-systems) can for
 
 ## Key results
 
-* Every ODE solver is a trade-off: explicit methods are cheap per step but require tiny steps near stiff eigenvalues; implicit methods pay per step to solve a nonlinear equation but can take arbitrarily large steps.
+* Implicit methods can take larger stable steps on stiff systems. Accuracy and the cost of each solve still limit the useful step size.
 * Stiffness is a property of the equation *relative to the time scale you care about*. A problem is stiff when fast modes are irrelevant but still force your step size.
 * RK4 samples the slope four times within each step and combines them with carefully chosen weights — it's not an improved guess, it's a weighted average of four local slopes.
 * Adaptive step-size control is a real-time error estimator: embed two methods, measure their disagreement, and use that to set the next step.
@@ -66,7 +66,7 @@ $$
 
 RK4: local error $O(h^5)$, global error $O(h^4)$. The workhorse for non-stiff problems.
 
-Why not RK8? Diminishing returns. Going from order 1 to 4 is a huge accuracy gain. Going from 4 to 8 requires many more evaluations per step, and you usually do better with RK4 at a smaller step size.
+Higher-order methods take more slope evaluations per step. On a smooth problem with a strict error tolerance they can still be cheaper overall. Compare the number of evaluations needed to achieve the same accuracy.
 
 ## Multistep Methods
 
@@ -87,7 +87,13 @@ Apply any method to the test equation $y' = \lambda y$. The **stability region**
 
 Forward Euler: the disk $|1 + h\lambda| \leq 1$. Backward Euler: the complement of $|1 - h\lambda| < 1$, covering the entire left half-plane. **A-stable** methods contain the entire left half-plane.
 
-*Explicit methods have small safe zones. Implicit methods have huge ones. That's why implicit handles stiff problems.*
+Set **Stiffness ratio** to 4. With $h=1$, the test eigenvalue $-4$ puts a cross at $z=h\lambda=-4$. A real decay mode should shrink by $e^{-4}\approx0.018$ in one step. Compare three numerical multipliers there.
+
+* Forward Euler gives $1+z=-3$. Errors alternate and triple in magnitude.
+* Backward Euler gives $1/(1-z)=0.2$. The mode decays too slowly.
+* Crank–Nicolson gives $(1+z/2)/(1-z/2)=-1/3$. The amplitude shrinks, but the sign flips.
+
+Select **Count stable methods**. The map counts multipliers with magnitude at most 1. Which of the stable methods above comes closer to the true decay?
 
 [[simulation stability-regions]]
 
@@ -97,15 +103,13 @@ A problem is **stiff** when it has both fast-decaying and slow-varying component
 
 *It's like driving behind a car that brakes suddenly, then cruises steadily for hours. An explicit method is a nervous driver who keeps braking long after the car ahead has settled. An implicit method relaxes and matches the cruise speed.*
 
-The Lorenz system illustrates sensitivity to initial conditions.
-
 For stiff problems, use **implicit methods**: backward Euler, implicit Runge-Kutta, or BDF methods (the backbone of production codes like LSODA and SUNDIALS).
 
 ## Adaptive Step Size Control
 
 Fixed step sizes are wasteful. **Adaptive methods** estimate local error and adjust $h$.
 
-The **Dormand-Prince** method (behind `ode45` and `solve_ivp`) pairs a 4th-order and 5th-order method sharing the same evaluations. The difference estimates error:
+The **Dormand-Prince** method (behind `ode45` and `solve_ivp`) pairs a 4th-order and 5th-order method sharing the same evaluations. The difference estimates the local error of the lower-order method. If its order is $p=4$, that error scales as $h^{p+1}$, giving a first guess for the next step.
 
 $$
 h_{\text{new}} = h \left(\frac{\text{tol}}{\text{err}}\right)^{1/(p+1)}

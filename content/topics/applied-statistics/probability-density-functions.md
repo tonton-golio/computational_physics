@@ -50,7 +50,7 @@ $$
 
 [[simulation poisson-to-gaussian]]
 
-The Poisson's mean and variance are both $\lambda$. So the error on a count is just $\sqrt{N}$. A histogram bin with 100 events has uncertainty $\pm 10$. You'll use this constantly.
+The Poisson mean and variance are both $\lambda$. If you observe $N$ events, $\sqrt{N}$ estimates the standard deviation of repeated counts. For 100 events that gives about 10. For an empty bin the estimate breaks down. Observing zero events still leaves room for a small positive rate.
 
 The sum of independent Poissons is itself Poisson: $\lambda = \lambda_a + \lambda_b$. And when $\lambda$ gets large ($\gtrsim 20$), it approaches a Gaussian. Nature keeps converging on that bell curve.
 
@@ -65,6 +65,14 @@ $$
 Sums of many independent contributions with finite variances can be approximately Gaussian when no single contribution dominates.
 
 [[simulation applied-stats-sim-2]]
+
+### What changes when you collect more data?
+
+Set **Binomial n** to 100 and **Binomial p** to 0.2. Each sample counts successes in 100 trials. Predict where the histogram should peak and how far a typical count strays from the center. You should get a mean of 20 and a standard deviation of $\sqrt{100(0.2)(0.8)}=4$.
+
+[[simulation applied-stats-sim-7]]
+
+Raise **Samples** from 50 to 5,000. The relative heights of the bars settle down, yet the spread of individual counts stays near 4. The *mean* of the counts gets more precise. Its standard error falls by a factor of ten. Can you spot the slightly wider distribution with the same mean in the Poisson panel?
 
 ### Student's t-Distribution
 

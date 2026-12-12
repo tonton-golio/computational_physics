@@ -1,12 +1,10 @@
 # Fluids in Motion
 
-## Flow through a constriction
-
-Steady incompressible flow conserves volume flux along a sealed pipe. Mean speed increases as the cross section narrows.
+Water speeds up in the narrow section of a pipe, even when the flow is steady. If the speed at each point stays the same all day, what accelerates a parcel as it travels through the pipe?
 
 ## Ideal Flows
 
-Start with the most idealized fluid: **incompressible**, **inviscid**, and **irrotational**. Real fluids are never this perfect, but ideal flow gives surprisingly useful results.
+Consider inviscid flow at constant density $\rho$, with gravity as the only body force. We'll allow the fluid to rotate locally.
 
 For an ideal fluid, the only stress is pressure: $\sigma = -p\,\mathbf{I}$. Plug into Cauchy's equation with incompressibility ($\nabla \cdot \mathbf{v} = 0$) and you get the **Euler equations**:
 $$
@@ -15,13 +13,11 @@ $$
 
 Four equations, four unknowns ($v_x$, $v_y$, $v_z$, $p$). The system is closed.
 
-[[simulation elastic-wave]]
-
-One striking consequence: pressure is *non-local*. Change it somewhere and it instantly adjusts everywhere. That's because incompressibility makes pressure waves travel at infinite speed (in reality, at the speed of sound -- very fast but not infinite).
+In this incompressible model pressure adjusts across the whole flow to keep $\nabla\cdot\mathbf v=0$. In a real fluid, pressure disturbances travel at a finite speed.
 
 ## Bernoulli's Theorem
 
-Back to the hose. The water speeds up when you pinch. Where does the kinetic energy come from? The pressure drops. This trade-off is **Bernoulli's theorem**.
+In a horizontal constriction the pressure upstream exceeds the pressure ahead of the parcel. The resulting force speeds it up. **Bernoulli's theorem** lets us calculate the pressure drop from the speed change.
 
 The **Bernoulli function**:
 $$
@@ -42,11 +38,27 @@ $$
 
 In steady, irrotational flow, $\nabla H = 0$ everywhere -- $H$ is constant not just along streamlines but throughout the entire flow. That's the strongest Bernoulli.
 
+### Predict the pressure at the throat
+
+A sealed pipe carries the same volume per second through every section. In a one-dimensional model that means $Av$ is constant. Set the **Constriction ratio** to 0.50 and **Inlet velocity** to 2 m/s. Halving the area doubles the speed to 4 m/s. For water with $\rho=1000$ kg/m³, Bernoulli gives
+
+$$
+p_\mathrm{in}-p_\mathrm{min}
+=\frac{\rho}{2}(4^2-2^2)=6000\,\mathrm{Pa}.
+$$
+
+Look for a 6 kPa dip at the throat. Double the inlet speed. Will the dip double or quadruple?
+
+[[simulation bernoulli-streamline]]
+
+Pressure recovers downstream in this lossless model. [Viscous flow](./viscousflow) dissipates mechanical energy, so a real pipe can have a net pressure drop even when the inlet and outlet areas agree.
+
 ## Vorticity
 
-Imagine dropping a tiny ice skater into a flowing river. At some points the current is uniform and she glides straight. At other points the flow is faster on one side, and she starts to **spin**. That spin rate is the **vorticity**:
+Imagine a tiny paddle wheel drifting with the water. A velocity gradient across it can make it spin. The **vorticity** is twice the local angular velocity of a fluid element,
+
 $$
-\boldsymbol{\omega} = \nabla \times \mathbf{v}
+\boldsymbol{\omega} = \nabla \times \mathbf{v}.
 $$
 
 If vorticity is zero everywhere, the flow is **irrotational** and things simplify enormously. If nonzero, the flow has internal structure -- swirling eddies behind rocks.
@@ -56,7 +68,7 @@ $$
 \frac{\partial \boldsymbol{\omega}}{\partial t} = \nabla \times (\mathbf{v} \times \boldsymbol{\omega})
 $$
 
-**if a flow starts irrotational, it stays irrotational** (for an ideal fluid). You need viscosity or boundaries to create vorticity. This is **Kelvin's circulation theorem**.
+If $\boldsymbol{\omega}=0$ everywhere, the right side vanishes. A smooth flow that starts irrotational stays irrotational under our assumptions.
 
 ## Circulation and Stokes' Theorem
 
@@ -69,13 +81,13 @@ Circulation is the "total spin" enclosed by a loop. Kelvin's theorem says that f
 
 ## Key results
 
-* Bernoulli's theorem is energy conservation along a streamline: fast flow means low pressure, slow flow means high pressure. It explains garden hoses, airplane wings, and venturi meters.
+* Along one streamline in steady, inviscid flow of constant density, faster flow at the same elevation means lower pressure.
 * Vorticity $\omega = \nabla \times \mathbf{v}$ measures local spin; Kelvin's theorem says it can't spontaneously appear in an ideal fluid.
 * Pressure in an incompressible fluid is non-local: it adjusts everywhere instantly.
 
 ## Questions
 
-1. Water flows through a pipe that narrows from diameter 4 cm to 2 cm. If the velocity in the wide section is 1 m/s, what is the velocity in the narrow section? What is the pressure difference? (Use Bernoulli and $\rho = 1000$ kg/m^3.)
+1. Water flows steadily through a horizontal, lossless pipe that narrows from diameter 4 cm to 2 cm. If the velocity in the wide section is 1 m/s, what is the velocity in the narrow section? What is the pressure difference? (Use Bernoulli and $\rho = 1000$ kg/m^3.)
 2. Bernoulli's function $H = \frac{1}{2}v^2 + gz + p/\rho$ is constant along a streamline in steady flow. Under what stronger condition is it constant throughout the entire flow field?
 
 ## Challenge

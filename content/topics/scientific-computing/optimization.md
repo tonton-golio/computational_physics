@@ -13,12 +13,11 @@ At an interior smooth minimum the gradient vanishes. Quasi-Newton methods infer 
 
 Compare the cost of gradients, the number of variables and the curvature of the objective.
 
-**Rules of thumb:**
-* **Low dimensions, fast evaluations:** Grid search + Newton-Raphson. Works even for ugly landscapes.
-* **Medium dimensions (~100):** BFGS if landscape is simple. BFGS + exploration if it's not.
-* **High dimensions (up to millions):** Conjugate gradients. Slower convergence per step than BFGS, but you don't need to store a massive Hessian matrix.
+On a small grid you can try many starting points. For a smooth objective with many unknowns, it may be cheaper to keep a few recent gradients than to store every second derivative.
 
-Steepest descent zigzags in narrow valleys. Curvature information helps BFGS and conjugate gradients choose more efficient directions.
+Look at the Rosenbrock function $f(x,y)=(1-x)^2+100(y-x^2)^2$. Both squares vanish at $(1,1)$. Moving away from the parabola $y=x^2$ is expensive, but once you're close to it, progress along the valley can be slow.
+
+Select **Both** and start at $(-1,1.5)$. Compare the final values after 10 steps and after 100. Halve the GD learning rate. Which path changes? The Newton method uses curvature to propose a direction and shortens the step until the loss falls. When that direction points uphill, the simulation falls back to the negative gradient.
 
 [[simulation rosenbrock-banana]]
 
@@ -67,27 +66,23 @@ The direction update costs $O(n)$ for nonlinear CG and $O(n^2)$ for dense BFGS. 
 
 1. Perturb $x$ by random $\Delta x$
 2. Compute $\Delta E = f(x+\Delta x) - f(x)$
-3. Accept with probability $P = e^{-\Delta E/k_BT}$
+3. For a symmetric proposal, accept with probability $P=\min(1,e^{-\Delta E/(k_BT)})$
 4. Cool: $T_{k+1} = \alpha T_k$
 
-*The trick: sometimes accept a worse solution. This lets you escape local minima early on, then settle into the global minimum as temperature drops.*
+*Downhill moves always pass. The colder the system, the less likely it is to accept a fixed uphill cost.* Cooling too quickly can leave the search in a local minimum.
 
 ## Particle Swarm Optimization
 
-Maintain a swarm of particles $x_1, \dots, x_m \in \mathbb{R}^n$. Each step:
-1. Pick a "free will" direction $\delta$ for each particle
-2. Compute pairwise energy differences
-3. Follow particles with better solutions
-4. Update: $\Delta x_i = \sum_j \alpha_{ij}\phi_{ij}d_{ij} + \iota\delta_i$
+Each particle keeps its position $x_i$, its velocity $v_i$ and the best position $p_i$ it has visited. The entire swarm shares the best position $g$ found so far. A typical update combines momentum with two random pulls.
 
-Vectorize the calculation across samples.
+$$
+\begin{aligned}
+v_i &\gets wv_i+c_1r_1(p_i-x_i)+c_2r_2(g-x_i),\\
+x_i &\gets x_i+v_i.
+\end{aligned}
+$$
 
-```python
-fs = array([f(x) for x in xs])
-F = fs[:, np.newaxis] - fs[np.newaxis, :]   # all pairwise energy differences at once
-Phi = (1 - np.sign(F)) / 2                  # who's better than whom?
-X += np.sum(alpha[:,:,np.newaxis] * phi[:,:,np.newaxis] * d, axis=1)  # swarm update
-```
+Here $w$ controls momentum, $c_1$ and $c_2$ set the strength of the pulls, and $r_1,r_2$ are fresh independent uniform draws on $[0,1]$. Evaluate the objective after the move and update the two records. If every particle starts at the same point with zero velocity, what will make the first one move?
 
 ## Genetic Algorithms
 

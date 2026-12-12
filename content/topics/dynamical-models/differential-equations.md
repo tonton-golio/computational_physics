@@ -1,16 +1,12 @@
 # Differential Equations in a Nutshell
 
-With production rate $k$ and per-molecule removal rate $\Gamma$, the mean count $n$ obeys
+A tap runs into a bathtub with the drain open. As the water rises, it drains faster. The water level eventually stops changing even though the tap is still running. How can we predict both the final level and how long it takes to get close?
 
-$$
-\dot n = k - \Gamma n.
-$$
-
-At steady state, production balances loss and $n = k/\Gamma$.
+The same balance describes a simple counting model. Let $n(t)$ be the mean number of molecules at time $t$. Individual counts are integers, but an average over many copies of the system can vary smoothly.
 
 ## Creation: molecules appearing at a constant rate
 
-Suppose mRNA is created at a constant rate $k$ (molecules per unit time). After a short time $\Delta t$, the count goes from $n(t)$ to
+Suppose mRNA is created at a constant rate $k$ (molecules per unit time). With no losses, the mean count after a short time $\Delta t$ goes from $n(t)$ to
 
 $$
 n(t+\Delta t) = n(t) + k \, \Delta t.
@@ -28,7 +24,7 @@ The solution is $n(t) = n(0) + kt$ -- a straight line. Molecules pile up forever
 
 ## Degradation: molecules falling apart
 
-Now suppose molecules are degraded at rate $\Gamma$ per unit time. The number destroyed in $\Delta t$ is $\Gamma \, n(t) \, \Delta t$ -- it depends on how many are around:
+Suppose each molecule has the same chance per unit time $\Gamma$ of disappearing. In a short interval $\Delta t$, the mean number lost is approximately $\Gamma n(t)\Delta t$. With the tap off, the rate equation becomes
 
 $$
 \frac{\mathrm{d} n(t)}{\mathrm{d} t} = -\Gamma \, n(t).
@@ -48,36 +44,55 @@ $$
 
 > *Rate of change = what's being made minus what's falling apart.*
 
-At **steady state** nothing changes, so set the left side to zero:
+At **steady state** the mean stays fixed because the two rates balance. Set the left side to zero.
 
 $$
 0 = k - \Gamma \, n_\mathrm{ss} \quad \Longrightarrow \quad n_\mathrm{ss} = \frac{k}{\Gamma}.
 $$
 
-> At steady state, the mean count equals the production rate divided by the first-order degradation rate.
+Measure the gap from this level, $u(t)=n(t)-n_\mathrm{ss}$. Substitute $n=u+n_\mathrm{ss}$ in the equation. The constant terms cancel because $k=\Gamma n_\mathrm{ss}$, leaving $\dot u=-\Gamma u$. We already know how to solve that one.
 
-Start with zero molecules? The system climbs toward $n_\mathrm{ss}$ on a timescale set by $1/\Gamma$. Start above? The excess decays on the same timescale.
+$$
+n(t)=n_\mathrm{ss}+[n(0)-n_\mathrm{ss}]e^{-\Gamma t}.
+$$
+
+*The gap shrinks by the same fraction in the same time whether you start above or below the final level.*
+
+Set $k=10$ and $\Gamma=0.2$. All three curves start at zero with slope 10. The default curve approaches 50. Its faster neighbor doubles the loss rate and approaches 25, while the slower one approaches 100. Turn on the analytical labels to check.
 
 [[simulation bathtub-dynamics]]
 
-Slide the production and degradation knobs yourself. Watch how fast degradation makes the system snap to its new steady state -- that's why cells keep mRNA on a short leash.
+Double both sliders to $k=20$ and $\Gamma=0.4$. The default level is still 50, yet the time constant falls from 5 to 2.5. Check the time axis carefully. The plot always spans five default time constants.
 
-## Why does nature do it this way?
+## When the loss rate has dynamics of its own
 
-You might wonder why a cell would waste energy destroying its own mRNA. The answer is speed. A cell that only produces molecules can never reduce their levels -- it's stuck. But a cell that both produces *and* degrades can change its steady state simply by adjusting the production rate. The faster the degradation, the quicker the response. That's why many bacterial mRNAs have half-lives of just a few minutes.
+Imagine that the loss rate of a prey population $x$ depends on how many predators $y$ are hunting. Each encounter can feed a predator, so the two populations change together. In the Lotka–Volterra model,
 
-## Questions
+$$
+\dot x=x(\alpha-\beta y),\qquad \dot y=y(\delta x-\gamma).
+$$
 
-* Double $k$ while keeping $\Gamma$ fixed -- what happens to steady state?
-* An mRNA has a half-life of 3 minutes. What is $\Gamma$?
-* Why does faster degradation mean faster response, even though it seems wasteful?
+For both populations to stay positive and constant, both parentheses must vanish. With the default rates, set **Initial Prey** to $\gamma/\delta=20$ and **Initial Predator** to $\alpha/\beta=10$. Both curves should stay flat.
+
+[[simulation lotka-volterra]]
+
+Drop the predator count to 5. Prey grow first. Once prey exceed 20 the predators start to grow too. Find the first prey peak and check whether the predator count is crossing 10. The exact model has closed orbits around the equilibrium. The forward Euler steps used here can slowly enlarge them, so use the first cycle to check the timing.
+
+## Big Ideas
+
+* The ratio $k/\Gamma$ fixes the steady level. Measuring that level alone cannot tell you both rates.
+* The time to close half the gap is $\ln(2)/\Gamma$. This gives you a second measurement that separates the two rates.
+
+## What Comes Next
+
+What happens when the output of one such system feeds a second? [Transcription and translation](./transcription-translation) introduces two time constants and a delay between the responses.
+
+## Check Your Understanding
+
+1. Why do the three curves have the same initial slope even though their final levels differ?
+2. Start at 80 with a steady level of 50. Where will the mean be after one half-life?
+3. A curve levels off at 30 and takes 2 minutes to close half the gap. What are the units and values of $k$ and $\Gamma$?
 
 ## Challenge
 
-A gene starts producing mRNA at $k = 10$ molecules/min from zero, with $\Gamma = 0.2$/min. Without solving the ODE, guess the steady state and the approximate time to get there. Then solve $\dot{n} = k - \Gamma n$ and check. How close were you?
-
-## Key results
-
-* The bathtub equation $\dot{n} = k - \Gamma n$ is the foundation of almost every model in this course.
-* Steady state is where production balances degradation: $n_\mathrm{ss} = k / \Gamma$.
-* The degradation rate $\Gamma$ sets the response time -- fast turnover means the cell can change its mind quickly.
+Approximate the solution with the update $n_{j+1}=n_j+\Delta t(k-\Gamma n_j)$. Subtract the steady level from both sides. For which step sizes does the gap shrink smoothly, change sign, or grow? Compare with the exact curve. Which oscillations come from your numerical method?

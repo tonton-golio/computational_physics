@@ -1,6 +1,6 @@
 # Introduction and General Concepts
 
-Repeated measurements scatter. A useful estimate reports both the center and its uncertainty, accounting for differences in precision.
+You time a pendulum five times and get 2.0, 2.1, 2.0, 1.9 and 4.0 seconds. The mean is 2.4 seconds. Did the pendulum slow down, or did you count two swings on the last trial? Before choosing an average, ask what could have produced each reading.
 
 ## Measures of central tendency
 
@@ -11,6 +11,8 @@ $$
 $$
 
 The **median** is the middle ordered value, or the average of the two middle values for even $N$. A single extreme value can move the mean arbitrarily far while barely changing the median. The **mode** is the most frequent value. For continuous samples, the peak of a histogram estimates it and depends on the bin width.
+
+Start with **Skewness** at zero. Then raise it to 2. The simulation keeps the population mean at 5. Watch the median and the tallest bar shift as a few large observations carry more of the total.
 
 [[simulation which-average]]
 
@@ -60,7 +62,15 @@ $$
 \qquad \sigma_{\hat\mu}=\frac{1}{\sqrt{\sum_i 1/\sigma_i^2}}.
 $$
 
-The first reading carries 25 times the weight of the second. Change one uncertainty while keeping all three measured lengths fixed.
+Why the square? Combine two independent readings as $a x_1+(1-a)x_2$. The weights sum to one, so the estimate stays unbiased. Its variance is
+
+$$
+V(a)=a^2\sigma_1^2+(1-a)^2\sigma_2^2.
+$$
+
+At the minimum, $V'(a)=0$, giving $a\sigma_1^2=(1-a)\sigma_2^2$. The first reading gets 25 times the weight of the second because its standard deviation is five times smaller.
+
+In the plot, make all three uncertainties 0.20 cm. The two means should coincide, and the combined uncertainty should be $0.20/\sqrt3\approx0.115$ cm. Then halve only the second uncertainty. Which way does the solid line move?
 
 [[simulation weighted-mean]]
 
@@ -77,8 +87,21 @@ For nonzero, finite variances, $-1\leq\rho_{xy}\leq1$. A value of zero rules out
 
 **Spearman correlation** applies Pearson correlation to ranks and measures monotonic association. A scatter plot can reveal a curved or nonmonotonic relationship that either coefficient misses. Mutual information and distance correlation can detect more general dependence.
 
-## Questions
+## Big Ideas
+
+* The mean uses every value. The median depends on rank. A long tail can pull them apart.
+* Inverse-variance weights reward precision, but a shared calibration shift moves every weighted average by that same amount.
+
+## What Comes Next
+
+[Probability density functions](./probability-density-functions) describe the whole distribution behind a set of readings. They let you ask how often a value far from the center should occur.
+
+## Check Your Understanding
 
 1. A commute survey includes a few trips lasting three hours. Which average answers “How long does a typical commuter travel?” Which one gives total travel time divided by the number of commuters?
 2. Two samples have the same mean and standard deviation. Sketch two different histograms consistent with those summaries.
 3. How does doubling one reading's standard uncertainty change its weight in the combined estimate?
+
+## Challenge
+
+Give each of three independent measurements a standard deviation of 0.20 cm. Add the same random calibration offset to all three readings in each trial, with standard deviation 0.10 cm. Simulate many trials. How does the spread of the mean compare with the uncertainty predicted by the independent formula? Repeat with 30 readings sharing one offset.

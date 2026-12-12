@@ -1,6 +1,6 @@
 # Linear Tomography
 
-Travel time integrates slowness along a ray. Tomography reconstructs a spatial map from many such path integrals.
+A pulse crosses two rock layers and arrives a millisecond late. Which layer slowed it down? A second pulse following the same path gives you a better clock reading. A second pulse crossing just one layer can tell you where the delay occurred.
 
 ## Forward Model: Rays Through the Earth
 
@@ -10,9 +10,7 @@ $$
 t_\gamma = \int_\gamma s(u)\,du,
 $$
 
-where $s(u)$ is the slowness anomaly along the path. Slow region? The integral is large. Fast region? Small.
-
-It's like asking a tourist who walked through 50 cities which ones slowed them down. Each tourist only knows about the cities they actually visited — and each answer only lights up a few boxes on the map. But if you have *hundreds* of tourists taking different routes, you can piece together the whole map.
+Slowness is the reciprocal of speed. Here $s(u)$ is the difference from a reference slowness, in seconds per meter. A positive contribution means a delay. A faster region contributes a negative time anomaly and can cancel a delay elsewhere on the ray.
 
 ---
 
@@ -36,7 +34,17 @@ Most entries of $\mathbf{G}$ are zero — each ray only crosses a small fraction
 
 ## Building the Sensitivity Matrix
 
-Each row of $\mathbf{G}$ is literally one ray's footprint on the grid — the non-zero entries mark which cells that ray passes through, weighted by path length inside each cell.
+Imagine two cells of equal width. A ray crosses 100 m of each. With slowness anomalies $m_1$ and $m_2$, a 1 ms delay tells you
+
+$$
+100m_1+100m_2=0.001.
+$$
+
+A second ray crosses 100 m of the first cell alone and arrives 0.4 ms late. Its row is $(100,0)$, so $m_1=4\times10^{-6}$ s/m. The other cell accounts for the remaining 0.6 ms, giving $m_2=6\times10^{-6}$ s/m.
+
+In the explorer, compare **surface to surface** and **combined** coverage. Look for deep cells that acquire new crossings. The heatmap counts samples along paths. A high count can still come from nearly parallel rays that measure much the same combination of cells.
+
+[[simulation ray-smearing-explorer]]
 
 ---
 
@@ -61,15 +69,9 @@ $$
 \hat{\mathbf{m}} = (\mathbf{G}^T\mathbf{G} + \epsilon^2\mathbf{I})^{-1}\mathbf{G}^T\mathbf{d}_{\text{obs}}.
 $$
 
-The target is a model that:
+The [penalty](./regularization) here shrinks poorly constrained amplitudes. Each ray in this simplified grid model assigns unit weight to every cell it visits. A cell that no ray touches has a zero column in $\mathbf G$, so the penalty places its estimate at zero.
 
-* fits the data within its uncertainty
-* stays stable under noise
-* avoids unrealistic spatial oscillations
-
-If you've been following along, this should feel familiar — it's exactly the Tikhonov formula from the [regularization lesson](./regularization), applied to a concrete problem.
-
-[[simulation ray-smearing-explorer]]
+Set **Grid Size** to 12 and **Anomaly Col** to 5. Compare rows 8 and 2. At row 2 the entire patch lies between the ray families. Even taking **Smoothing** down to 0.01 can't recover a signal that never reached a receiver.
 
 [[simulation linear-tomography]]
 
@@ -77,11 +79,27 @@ If you've been following along, this should feel familiar — it's exactly the T
 
 For fixed rays, $\mathbf{G}$ is independent of slowness. Each row of $\mathbf{G}$ records a ray’s path lengths. If rays bend with the model, $\mathbf{G}$ must be updated.
 
-## Questions
+## Big Ideas
+
+* Coverage tells you where rays go. Resolution tells you which nearby features you can distinguish.
+* For noiseless synthetic data, substitute $\mathbf d=\mathbf G\mathbf m$ into the inversion. The resulting **model resolution matrix** maps the true grid to the reconstructed grid.
+
+$$
+\mathbf R=(\mathbf G^T\mathbf G+\epsilon^2\mathbf I)^{-1}\mathbf G^T\mathbf G.
+$$
+
+*Column $j$ is the image of a unit spike in cell $j$. Its diagonal entry measures how much returns to the original cell. The other entries show where the rest spreads.*
+
+## What Comes Next
+
+When rays bend or several models fit equally well, a single reconstruction can hide uncertainty. [Monte Carlo methods](./monte-carlo-methods) let you explore alternative maps.
+
+## Let's Make Sure You Really Got It
+
 1. In the matrix $\mathbf{G}$ for 2D tomography, what is the physical meaning of the entry $G_{ij}$? Why are most entries zero for typical ray geometries, and why is this sparsity computationally useful?
 2. You run a delta-function spike test and find that the recovered image is a horizontal smear rather than a compact blob. What does this tell you about the ray geometry in that region of the model?
 3. Explain why a checkerboard pattern that recovers cleanly in the top-left of your image but degrades into a homogeneous gray in the bottom-right is useful information, even if you are primarily interested in a different part of the model.
 
 ## Challenge
 
-Design a cross-borehole tomography survey in 2D with a $20 \times 20$ cell grid. Place sources on the left borehole and receivers on the right, then add a second set with sources on the top and receivers on the bottom. Construct $\mathbf{G}$ for each configuration and compute the resolution matrix $\mathbf{R} = \mathbf{G}(\mathbf{G}^T\mathbf{G} + \epsilon^2\mathbf{I})^{-1}\mathbf{G}^T$ for a fixed $\epsilon$. Compare the diagonal of $\mathbf{R}$ (which measures local resolution) between the single-geometry and combined-geometry surveys. How much does adding the second acquisition direction improve resolution in the center versus the edges of the model?
+Design a cross-borehole tomography survey in 2D with a $20 \times 20$ cell grid. Place sources on the left borehole and receivers on the right, then add a second set with sources on the top and receivers on the bottom. Construct $\mathbf{G}$ for each configuration and compute the model resolution matrix above for a fixed $\epsilon$. Compare the diagonal of $\mathbf{R}$ (which measures local resolution) between the single-geometry and combined-geometry surveys. How much does adding the second acquisition direction improve resolution in the center versus the edges of the model?

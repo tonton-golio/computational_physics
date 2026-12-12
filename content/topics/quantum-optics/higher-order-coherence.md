@@ -10,7 +10,14 @@ $$
 g^{(2)}(0) = \frac{\langle\hat{a}^\dag\hat{a}^\dag\hat{a}\hat{a}\rangle}{\langle\hat{a}^\dag\hat{a}\rangle^2}
 $$
 
-For a single mode with nonzero mean intensity, the zero-delay correlation measures the relative rate of coincidences.
+How many ways can two detectors click using photons from the same pulse? With $n$ photons, the first click has $n$ choices and the second has $n-1$. The two annihilation operators give exactly this factor when you square the amplitude. For nonzero mean photon number $\bar n$,
+
+$$
+g^{(2)}(0)=\frac{\langle n(n-1)\rangle}{\bar n^2}
+=1+\frac{\operatorname{Var}(n)-\bar n}{\bar n^2}.
+$$
+
+A pulse with exactly two photons gives $2(2-1)/2^2=1/2$. A coherent pulse with the same mean gives 1. A few photon-rich pulses carry a lot of weight when you're counting pairs.
 
 | Source | $g^{(2)}(0)$ | Character |
 |---|---|---|
@@ -45,7 +52,7 @@ $$
 Q = \frac{\langle(\Delta n)^2\rangle - \langle n\rangle}{\langle n\rangle} = \langle n\rangle(g^{(2)}(0) - 1)
 $$
 
-$Q = 0$ for coherent light, $Q > 0$ for classical (super-Poissonian) light, $Q < 0$ for non-classical (sub-Poissonian) light. Number states have $Q = -1$ -- the minimum possible.
+Coherent light has $Q=0$. A negative $Q$ proves nonclassical statistics, with $Q=-1$ for any nonvacuum number state. Positive $Q$ only tells you the count variance exceeds the mean. Both a thermal mode and a squeezed vacuum can do that.
 
 ## Higher-order correlations
 

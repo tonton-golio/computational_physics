@@ -44,9 +44,19 @@ This is the **Hagen-Poiseuille law**: flow rate scales with the *fourth power* o
 
 At fixed pressure drop a 10% reduction in radius lowers the Poiseuille flow rate by about 34%.
 
-The Reynolds number for pipe flow: Re $= UD/\nu$. Below about 2300, the flow is laminar and Poiseuille holds. Above that, turbulence takes over.
+Use the mean speed $U$ and diameter $D$ to check $\mathrm{Re}=UD/\nu$. Near 2300, disturbances can trigger transition to turbulence. The precise onset depends on inlet conditions and how strongly the flow is disturbed.
 
-[[simulation bernoulli-streamline]]
+## What changes the profile?
+
+Consider a cylinder of fluid with radius $r$ and length $\ell$ inside the pipe. Pressure pushes on the ends with net force $G\ell\pi r^2$. Shear on the curved surface resists with force $2\pi r\ell\tau$. Balancing them gives $\tau=Gr/2$.
+
+For a power-law fluid $\tau=K|dv_z/dr|^n$, so the slope's magnitude scales as $r^{1/n}$. Integrate from the no-slip wall to find the normalized profile
+
+$$
+\frac{v_z(r)}{v_z(0)}=1-\left(\frac{r}{a}\right)^{1+1/n}.
+$$
+
+Set **Power-law index** to 1. The curves for the power-law fluid and the Newtonian fluid coincide. At half the radius the speed is 75% of the center speed. Lower $n$ to 0.5 and predict the new fraction. How does it compare with the curve for ice?
 
 [[simulation poiseuille-vs-power-law]]
 
@@ -54,7 +64,7 @@ The Reynolds number for pipe flow: Re $= UD/\nu$. Below about 2300, the flow is 
 
 * For steady, fully developed flow, Navier-Stokes becomes a simple ODE -- solvable by hand.
 * Both pressure-driven and gravity-driven flows produce parabolas for Newtonian fluids. The parabola sharpens ($n > 1$) or blunts ($n < 1$) for non-Newtonian materials.
-* The Hagen-Poiseuille law $Q \propto a^4$ is one of the most consequential scaling laws in biology: a 10% reduction in artery radius cuts blood flow by more than a third.
+* The fourth-power law assumes a rigid tube, a Newtonian fluid and a fixed pressure gradient. Blood cells and flexible vessel walls can change that prediction.
 
 ## Questions
 

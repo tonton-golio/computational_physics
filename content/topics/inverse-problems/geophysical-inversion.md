@@ -1,131 +1,92 @@
 # Geophysical Inversion Examples
 
-Surface measurements constrain a range of possible fault geometries or glacier bed profiles.
+Imagine walking across a buried fault with a sensor that measures how gravity changes from place to place. The rocks stay hidden. You get a row of numbers. Could a thin layer with a large density contrast produce the same signal as a thick layer with a smaller contrast?
 
-## Example 1: Vertical Fault Inversion
+To find out, build a **forward model** that predicts the signal for each proposed underground structure. Then use [Monte Carlo sampling](./monte-carlo-methods) to explore several structures that fit the measurements.
 
-### The Problem
+## A buried fault
 
-An earthquake ruptures along a fault buried beneath the surface. The rupture displaces the ground — GPS stations and satellite radar measure how much the surface moved. The question: what is the geometry of the fault? How deep does it go? How much did it slip?
+Picture a vertical boundary separating two rock formations. The density difference across that boundary can vary with depth.
 
 [[figure vertical-fault-diagram]]
 
-### The Forward Model
+The first simulation divides the rock into five stacked slabs. Each has a height and a density contrast $\Delta\rho$. The heights determine the depths of the slab tops and bases. At horizontal distance $x$ from the fault, one slab contributes a gravity gradient
 
-For a vertical strike-slip fault in an elastic half-space, the surface displacement at a point $x$ depends on:
+$$
+d(x)=G\,\Delta\rho\,
+\ln\!\left(\frac{x^2+z_{\rm base}^2}{x^2+z_{\rm top}^2}\right),
+$$
 
-* **Fault depth** $D$: how deep the top of the fault is
-* **Fault slip** $s$: how much the two sides moved past each other
-* **Fault dip** $\delta$: the angle of the fault plane
+where $G$ is the gravitational constant. Add the five contributions to predict a reading at each of the 18 stations.
 
-The displacement is a nonlinear function of these parameters. Given the geometry, we can compute what the surface *should* look like — that's the forward model. But given the surface measurements, multiple fault configurations can produce nearly identical displacements.
+*Doubling the density contrast doubles that slab's signal. Changing its height also shifts the slabs underneath it.* This makes height harder to infer. In fact, if adjacent slabs have the same density contrast, their logarithms add and the shared boundary cancels out entirely.
 
-### The Data
+### Read the traces before trusting the fit
 
-Suppose we measured surface displacements at 20 stations along a profile perpendicular to the fault:
+Each walker starts from a different stack and proposes changes to heights and densities. The **loss** sums the squared differences between predicted and observed readings, each scaled by the noise variance.
 
-* Station 1 (0.5 km from fault): 3.1 cm displacement
-* Station 5 (2.5 km): 2.4 cm
-* Station 10 (5.0 km): 1.2 cm
-* Station 15 (7.5 km): 0.4 cm
-* Station 20 (10.0 km): 0.1 cm
+$$
+L=\frac12\sum_j\left(\frac{d_j^{\rm obs}-d_j^{\rm pred}}{\sigma}\right)^2.
+$$
 
-The displacements decay with distance — but *how* they decay encodes the fault geometry. A shallow fault produces a sharp near-field signal. A deep fault produces a broader, gentler pattern. A steeply dipping fault looks different from a gently dipping one.
-
-### Running the MCMC
-
-We set up a Metropolis sampler (see [Monte Carlo Methods](./monte-carlo-methods) for the algorithm) to explore the posterior over fault parameters — starting from an initial guess, proposing random perturbations, and accepting or rejecting via the likelihood ratio. After 50,000 iterations, the chain has mapped out the posterior.
+A move that lowers the loss is accepted. If it raises the loss by $\Delta L$, the walker accepts with probability $\exp(-\beta\Delta L)$. Leave **Beta** at 1 and compare **Density step** values of 10 and 150. Which setting lets the walkers move often? Which brings the loss down faster?
 
 [[simulation vertical-fault-mcmc]]
 
+Inspect the observed and predicted curves for a systematic gap. Then change **Seed** and compare the scatter of height and density for the first slab. If different runs settle in different places or the loss is still falling after burn-in, the sample spread is a poor guide to uncertainty. These short runs also clip proposals at fixed bounds, which can distort the distribution near the edges.
+
+## A separate experiment with depth and slip
+
+Can two parameters compensate for each other? The next experiment uses a simpler synthetic signal. For depth $D$ and slip $s$ it predicts
+
+$$
+u(x)=\frac{sD}{D^2+x^2}.
+$$
+
+Near the fault, where $x\ll D$, you mainly measure $s/D$. Double both parameters and that ratio stays the same. Far away, where $x\gg D$, you mainly measure $sD/x^2$. The same change now quadruples the signal. Stations at different distances help distinguish the two explanations.
+
+Set **Samples** to 800 and raise **Noise** from 0.05 to 0.20. Compare the ranges on the axes. Can you see which pairs occur together from the two individual histograms alone?
+
 [[simulation tradeoff-cloud]]
 
-### What the Cloud of Answers Actually Says
+## Ice hiding the bedrock
 
-Watch the simulation carefully. The chain doesn't settle on a single answer — it wanders through a cloud of plausible fault configurations. Some things are well-determined: the total seismic moment (roughly, depth times slip) is tightly constrained because it controls the total amount of surface displacement. But there's a **trade-off**: a shallow fault with large slip can produce similar surface displacements as a deeper fault with smaller slip.
-
-This shows up as an elongated, tilted cloud in the depth-vs-slip scatter plot. The data alone cannot break this trade-off. You'd need additional information — maybe InSAR data from a different viewing angle, or teleseismic waveforms — to shrink the posterior further.
-
-The Earth doesn't care which of these fault models you pick — they all explain the surface measurements equally well. The whole cloud is the honest answer. A single "best" model would hide this fundamental ambiguity.
-
----
-
-## Example 2: Glacier Bed Topography
-
-### The Problem
-
-A glacier flows down a valley, and we want to know the shape of the bedrock underneath. Why? Because bed topography controls ice flow, determines how the glacier will respond to climate warming, and governs whether meltwater can drain or gets trapped.
-
-But the bed is buried under hundreds of meters of ice. We can't see it directly.
+A glacier's surface elevation is easy to map from above. Subtract the ice thickness and you have the bed elevation. But how do you estimate the thickness?
 
 [[figure glacier-valley-diagram]]
 
-### What We Can Measure
+Ice is less dense than the rock it displaces. A thicker column of ice can produce a more negative gravity anomaly. Gravity also responds to nearby columns. In the simplified model below, each station sees a weighted average of thicknesses $h_i$.
 
-We have two types of data:
+$$
+d_j=-a\sum_i K_{ji}h_i,\qquad \sum_i K_{ji}=1.
+$$
 
-* **Surface velocity**: ice flows faster where it's thicker — roughly proportional to the fourth power of thickness (for $n = 3$ in Glen's flow law, the shallow-ice approximation gives velocity $\sim h^{n+1} = h^4$). Measured by tracking features in satellite images.
-* **Surface elevation**: precisely measured by GPS or lidar. The bed elevation equals surface elevation minus ice thickness.
+The scale $a$ converts thickness to anomaly. For a uniform thickness of 200 m and the default scale of 0.16, every prediction is $-32$. Widening the averaging kernel leaves this uniform prediction alone. What happens to a narrow trench?
 
-The forward model connects bed topography to surface observables through the equations of ice flow. It's nonlinear — the relationship between bed shape and surface velocity involves a power law and depends on the local slope.
+The inversion penalizes squared second differences $(h_{i+1}-2h_i+h_{i-1})^2$. A straight slope costs nothing, while an abrupt bend costs a lot. This is a choice about which beds you consider plausible.
 
-### Running the MCMC
-
-We parameterize the bed as a smooth curve (control points with interpolation) and explore the posterior with the same Metropolis algorithm from [Monte Carlo methods](./monte-carlo-methods): propose perturbations to each control point, run the forward model, accept or reject. After 30,000 iterations, we have a family of plausible bed profiles.
+Compare **Kernel width** at 120 m and 700 m with **Smoothness** fixed. Then return to 320 m and change only **Smoothness**. The first control changes which features the sensor can detect. The second changes which profiles the inversion favors.
 
 [[simulation glacier-thickness-mcmc]]
 
-Compare the spread of inferred bed profiles across the glacier. Wide intervals mark regions weakly constrained by the surface data under the assumed prior.
+The 10th to 90th percentiles describe the predicted gravity anomalies across retained samples. Check the separate thickness plot for the best sample and the mean profile. Similar predictions can hide differences between the profiles that generated them.
 
-The smoothness prior keeps the bed shapes geologically realistic while the likelihood pulls them toward the observations. You could create a bumpy bed that fits the data marginally better, but it would be geologically absurd.
+## Big Ideas
 
----
+* A boundary between layers with identical density contrast leaves no signal in this fault model.
+* The joint scatter plot shows which parameter combinations survive. Separate histograms lose that pairing.
+* A smooth reconstruction may reflect the sensor's averaging, a penalty on curvature, or both.
 
-## The Lesson: The Answer Is Always a Distribution
+## What Comes Next
 
-Look at both examples one more time. In neither case did we produce "the answer." We produced a collection of answers — a posterior distribution — and that distribution tells us:
+[Information and entropy](./information-entropy) asks how much a measurement changed the range of plausible models. That gives you a way to compare proposed experiments before installing any sensors.
 
-* **What's well-determined:** features that appear in every sample
-* **What's uncertain:** features that vary wildly between samples
-* **What trade-offs exist:** which parameters can compensate for each other
+## Let's Make Sure You Really Got It
 
-This is the payoff of the entire course. [Regularization](./regularization) stabilized the inversion. The [Bayesian framework](./bayesian-inversion) gave it probabilistic meaning. [Iterative methods](./tikhonov) scaled it up. [Tomography](./linear-tomography) showed the complete linear workflow. And [Monte Carlo](./monte-carlo-methods) gave us the computational machinery to explore nonlinear posteriors.
-
-A posterior distribution describes parameter uncertainty and trade-offs that a single fitted model can hide.
-
----
-
-## Resolution and Coverage
-
-Both examples raise a practical question: where in the model can the data actually resolve structure, and where is it effectively blind?
-
-Two standard diagnostic tests answer this:
-
-**Spike test.** Place a single compact anomaly at one location in the model. Generate synthetic data and invert. If the recovered anomaly is sharp and localized, that region is well-resolved. If it smears into a broad blob, the data geometry there is poor.
-
-**Checkerboard test.** Create an alternating pattern of positive and negative anomalies across the model grid. Generate synthetic data and invert. Where the checkerboard recovers cleanly, you have good resolution. Where it degrades into gray mush, you don't.
-
-The smearing pattern tells you exactly what the data can and cannot see — and this depends on the acquisition geometry, not on the inversion algorithm. You can't fix bad survey design with clever math.
-
----
-
-## Connection to Regularization
-
-Recall from [Bayesian Inversion](./bayesian-inversion) that Tikhonov regularization corresponds to a Gaussian prior (under Gaussian noise and a quadratic penalty). MCMC generalizes this — instead of finding a single regularized optimum, we explore the full posterior distribution. These examples show why that matters:
-
-* The posterior is **multimodal**: the fault example can have distinct solution families
-* Parameter **trade-offs** create elongated or curved posterior shapes that a point estimate would miss
-* **Uncertainty estimates** are as scientifically important as the best-fit model itself
-
----
-
-Different parameter combinations can predict similar surface signals. Inspect joint posterior samples before interpreting any single estimate.
-
-## Questions
-1. In the fault inversion example, the total seismic moment (proportional to depth times slip) is well-constrained while depth and slip individually are not. Explain geometrically why this happens using the shape of the posterior in the depth-slip plane.
-2. In the glacier example, uncertainty in the reconstructed bed is largest where the ice is thickest. What is the physical reason for this — what property of the forward model causes thick ice to be harder to constrain?
-3. The fault inversion uses a nonlinear forward model, which means the posterior cannot be computed analytically. Explain in your own words why nonlinearity of the forward model destroys the possibility of an analytical closed-form posterior, even if the prior and noise model are both Gaussian.
+1. Add the two slab logarithms when the first base and second top share a depth. Why does that depth drop out for equal density contrasts?
+2. If every station in the depth and slip experiment is close to the fault, where would you put one more station? Why?
+3. Can the glacier's prediction band be narrow while the thickness profile remains uncertain? Give two changes to nearby thicknesses that might cancel in the weighted average.
 
 ## Challenge
 
-Design a synthetic "survey design" experiment for the glacier problem. Given a fixed budget of $N = 10$ velocity measurement points along the glacier surface, determine the optimal placement of those points to minimize the posterior uncertainty in the bed topography. Define a scalar measure of total uncertainty (for example, the average posterior variance over bed control points), implement the MCMC workflow for each proposed survey design, and compare several designs — uniform spacing, clustering near the glacier center, clustering near the edges. Can you find a placement that substantially outperforms uniform spacing? What does the optimal design tell you about which part of the forward model carries the most information about the bed?
+Build two synthetic glacier profiles, one flat and one with a narrow trench. Use the same stations and noise level to predict observations from each. Widen the averaging kernel until the difference between the predictions becomes comparable to the measurement noise. Repeat with a trench twice as wide. Which change helps you detect the original trench more, adding a nearby station or halving the noise?

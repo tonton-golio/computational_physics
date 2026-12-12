@@ -4,10 +4,10 @@ A matrix scales each eigenvector by its eigenvalue. A real matrix can lack real 
 
 ## Key results
 
-* An eigenvector is a direction the matrix refuses to rotate — it only stretches. Every stable physical system whispers its eigenvectors to you through its natural modes.
-* The power method is the laziest eigenvalue finder: multiply and normalize until the biggest voice drowns out the rest. Convergence rate = ratio of the two largest eigenvalues.
+* Multiplying a real eigenvector by its matrix can stretch it, reverse it or send it to zero.
+* A unique dominant eigenvalue in magnitude can make repeated multiplication reveal its direction, provided the initial vector has a component along it.
 * Rayleigh quotient iteration converges locally at least cubically near a simple eigenpair of a Hermitian matrix.
-* The QR algorithm finds *all* eigenvalues simultaneously via repeated similarity transformations that preserve the spectrum while driving off-diagonal entries to zero.
+* QR iteration preserves the eigenvalues as it changes the basis. In real arithmetic, a conjugate pair can remain in a two-by-two block.
 
 $$
 Ax = \lambda x
@@ -74,6 +74,8 @@ The ratios $(\lambda_i/\lambda_1)^k \to 0$, so only the dominant eigenvector sur
 [[simulation power-method-animation]]
 
 ```python
+import numpy as np
+
 def power_iterate(A, x0, tol=1e-10, max_iter=1000):
     """
     The laziest eigenvalue finder: just keep multiplying and normalizing.
@@ -86,7 +88,7 @@ def power_iterate(A, x0, tol=1e-10, max_iter=1000):
 
         eigenvalue = x_new.conj() @ A @ x_new  # Rayleigh quotient
 
-        if np.linalg.norm(x_new - x) < tol or np.linalg.norm(x_new + x) < tol:
+        if np.linalg.norm(A @ x_new - eigenvalue * x_new) < tol:
             return eigenvalue, x_new, i + 1
 
         x = x_new
@@ -116,9 +118,9 @@ def inverse_iterate(A, sigma, x0, tol=1e-10, max_iter=1000):
     for i in range(max_iter):
         y = np.linalg.solve(A_shifted, x)  # solve instead of invert
         x_new = y / np.linalg.norm(y)
-        eigenvalue = x_new @ A @ x_new
+        eigenvalue = x_new.conj() @ A @ x_new
 
-        if np.linalg.norm(x_new - x) < tol or np.linalg.norm(x_new + x) < tol:
+        if np.linalg.norm(A @ x_new - eigenvalue * x_new) < tol:
             return eigenvalue, x_new, i + 1
         x = x_new
 
@@ -135,7 +137,7 @@ The **Rayleigh quotient** $\lambda_R(x)=x^H A x/(x^H x)$ minimizes $\|Ax-\lambda
 
 *Project $A$ onto the direction of $x$ to get your best guess for the eigenvalue.*
 
-Use the Rayleigh quotient of the current iterate as the next shift.
+Use the Rayleigh quotient of the current iterate as the next shift. Check the residual $\|Ax-\lambda x\|$ first. A singular shifted matrix by itself doesn't prove success. For $A=\operatorname{diag}(1,2,3)$, the direction $(1,0,1)$ has quotient 2 even though it isn't an eigenvector. If a solve fails before the residual is small, try a nearby shift.
 
 Near a simple eigenpair of a Hermitian matrix the eigenvalue error is quadratic in the angle error. The shifted inverse step multiplies the angle error by a factor of that same quadratic order.
 
@@ -146,20 +148,15 @@ def rayleigh_quotient_iteration(A, x0, tol=1e-12, max_iter=100):
     """
     n = len(A)
     x = x0 / np.linalg.norm(x0)
-    eigenvalue = x @ A @ x
+    eigenvalue = x.conj() @ A @ x
 
     for i in range(max_iter):
+        if np.linalg.norm(A @ x - eigenvalue * x) < tol:
+            return eigenvalue, x, i
         A_shifted = A - eigenvalue * np.eye(n)
-        try:
-            y = np.linalg.solve(A_shifted, x)
-        except np.linalg.LinAlgError:
-            return eigenvalue, x, i    # singular = we nailed it
-
+        y = np.linalg.solve(A_shifted, x)
         x_new = y / np.linalg.norm(y)
-        eigenvalue_new = x_new @ A @ x_new
-
-        if abs(eigenvalue_new - eigenvalue) < tol:
-            return eigenvalue_new, x_new, i + 1
+        eigenvalue_new = x_new.conj() @ A @ x_new
 
         x = x_new
         eigenvalue = eigenvalue_new
@@ -175,6 +172,12 @@ def rayleigh_quotient_iteration(A, x0, tol=1e-12, max_iter=100):
 | Inverse Iteration | Linear | $\lambda$ near shift |
 | Rayleigh Quotient | **Cubic** (Hermitian) | Single $\lambda$ |
 
+Why do the first two curves below look straight on a logarithmic axis? Multiplying the error by a fixed factor $c$ adds the same $\log c$ at each step. Cubing the error triples its logarithm instead. An error of $10^{-2}$ becomes $10^{-6}$ and then $10^{-18}$ in that idealized model.
+
+[[simulation convergence-comparison]]
+
+These are model sequences. On a real symmetric problem, cubic convergence requires a good starting vector near a simple eigenpair. A Rayleigh step also involves solving a new shifted system. How would you compare the three methods if your budget were measured in seconds?
+
 ---
 
 ## Part II: Fancy Methods (all eigenvalues at once)
@@ -185,9 +188,13 @@ The industry workhorse — the method behind `numpy.linalg.eig`.
 
 $$A_k = Q_k R_k, \qquad A_{k+1} = R_k Q_k$$
 
-Each iteration is a similarity transformation: $A_{k+1} = Q_k^T A_k Q_k$. Same eigenvalues, but the off-diagonal entries gradually shrink to zero. When they vanish, eigenvalues appear on the diagonal.
+For a real matrix, $Q_k^T A_k Q_k=R_kQ_k$ because $Q_k^T Q_k=I$. Each step therefore preserves the eigenvalues and their sum, the **trace**.
+
+Press **Step** once. The starting diagonal sums to $4+3+2=9$. Check the new sum, allowing for rounding. After several steps, the two entries below the first diagonal entry shrink toward zero and the top left entry approaches 6.14. Why does the lower block keep changing?
 
 [[simulation qr-algorithm-animation]]
+
+The other two eigenvalues form a complex conjugate pair. A real diagonal matrix could never display them. Instead, read the pair from the characteristic polynomial of the lower two-by-two block. The short code below only returns eigenvalues when the matrix reaches triangular form. Try it on a symmetric positive definite matrix with distinct eigenvalues.
 
 ```python
 def qr_algorithm(A, max_iter=1000, tol=1e-12):
@@ -200,8 +207,8 @@ def qr_algorithm(A, max_iter=1000, tol=1e-12):
         A_k = R @ Q
         off_diag = np.sum(np.abs(np.tril(A_k, -1)))
         if off_diag < tol:
-            break
-    return np.diag(A_k), A_k, i + 1
+            return np.diag(A_k), A_k, i + 1
+    raise RuntimeError("QR did not reach triangular form")
 ```
 
 **Practical speedups:** Hessenberg reduction first, Wilkinson shifts, implicit QR.

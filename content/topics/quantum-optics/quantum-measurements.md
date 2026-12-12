@@ -42,9 +42,13 @@ For optical fields, the standard approach is **homodyne tomography**: measure th
 
 Alternatively, use **maximum likelihood estimation** to find the density matrix that best explains all your data, subject to the constraint that $\hat{\rho}$ is positive semidefinite with unit trace.
 
+## Can you trust a negative patch?
+
+Select **Coherent** and start with 320 samples. The simulation shares them across 32 angles, giving just ten observations per angle. Compare the reconstruction with the true Wigner function. Any negative patches here must come from the reconstruction, since the true Gaussian is positive everywhere.
+
 [[simulation homodyne-tomography]]
 
-> **Computational Note.** You can simulate homodyne tomography in Python: generate quadrature samples from a known Wigner function at random angles, then reconstruct the state using the inverse Radon transform (available in `scikit-image`). Start with a coherent state (Gaussian blob) and then try a Fock state $\Ket{1}$ (which has negative Wigner values). About 40 lines of code.
+Raise **Samples** to 3,200 and repeat the comparison with **Cat**. Which stripes agree with the true pattern? The grid cosine similarity compares the two arrays as vectors. A score close to one means their patterns line up, but multiplying every pixel by two would leave that score unchanged. Check the normalization separately.
 
 ## Quantum non-demolition measurements
 
@@ -54,7 +58,7 @@ In cavity QED, the dispersive interaction shifts the atomic phase by an amount p
 
 ## Back-action and the standard quantum limit
 
-Every measurement has **back-action**. Learn about $\hat{X}$, and you necessarily increase the uncertainty in $\hat{P}$.
+A measurement can change the state. This **back-action** matters when the changed state affects the next reading. For instance, a momentum kick changes where a freely moving mirror will be a moment later.
 
 For continuously monitoring the position of a free mass, the **standard quantum limit** is:
 
@@ -66,7 +70,7 @@ This comes from the trade-off between measurement imprecision (not enough photon
 
 ## Key results
 
-* Every detection event changes the quantum state. The post-measurement state matters as much as the outcome probability.
+* Outcome probabilities tell you what to expect on the first reading. The conditional state tells you what to expect on the next one.
 * POVMs capture realistic detectors: threshold detectors, homodyne, heterodyne -- each corresponds to different POVM elements.
 * Quantum state tomography reconstructs the full density matrix from quadrature histograms via the inverse Radon transform -- same math as CT scanning.
 * Back-action is unavoidable: learning about $\hat{X}$ disturbs $\hat{P}$. Beating the SQL requires correlating the disturbance, not eliminating it.

@@ -15,7 +15,11 @@ $$
 \frac{\Delta \rho}{\rho} = \frac{\Delta N}{N} = \frac{1}{\sqrt{N}}
 $$
 
-Want a relative precision of $\epsilon = 10^{-3}$? You need at least $N > \epsilon^{-2} = 10^6$ molecules in your box. The side length of the smallest box that gives you that precision is:
+Look at the same 600 particles through three grids. A fine grid has $20^2$ cells, so each contains just 1.5 particles on average. The coarsest grid has nine cells with about 67 particles each. Where would one extra particle change your density estimate the most?
+
+[[simulation density-fluctuations]]
+
+You pay for the smoother map by losing detail. A density gradient inside a cell disappears into the average. For a relative precision of $\epsilon = 10^{-3}$, the Poisson estimate calls for $N \geq \epsilon^{-2} = 10^6$ molecules in your box. The smallest cube that meets this condition has side length
 $$
 L_{\text{micro}} = \epsilon^{-2/3} L_{\text{mol}}
 $$

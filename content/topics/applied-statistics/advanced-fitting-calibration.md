@@ -1,10 +1,6 @@
 # Advanced Fitting and Calibration
 
-## Beyond Simple Fitting
-
-Detector drift, uncertain efficiency and background counts can bias a fit. Model these effects alongside the signal.
-
-In [chi-square fitting](./chi-square-method), you fit models with a few parameters and Gaussian errors. Real data is messier: overlapping signals, correlated parameters, systematic uncertainties, competing models. This section handles those complications.
+A detector records a narrow peak above a slowly changing background. Raise the assumed background and the peak immediately looks smaller. How much of the apparent precision in the peak height comes from treating that background as known?
 
 ## Multi-Component Models
 
@@ -16,7 +12,7 @@ $$
 
 Think of hearing a conversation in a noisy room. Model both the conversation and the noise simultaneously. Model the noise poorly, and it leaks into your signal estimate.
 
-When background shape is known from control measurements, its parameters can be **constrained** by adding penalty terms. This is Bayesian fitting with informative priors on background parameters -- the connection to [Bayesian statistics](./bayesian-statistics) is deliberate.
+If an independent measurement constrains the background, include its likelihood alongside the signal measurement. Then a candidate background must explain both data sets.
 
 ## Profile Likelihood
 
@@ -27,6 +23,16 @@ The **profile likelihood** handles this. For each value of the interesting param
 $$
 L_p(\boldsymbol{\psi}) = \max_{\boldsymbol{\lambda}} L(\boldsymbol{\psi}, \boldsymbol{\lambda})
 $$
+
+The plot below uses a Gaussian model with unknown mean $\mu$ and standard deviation $\sigma$. For each trial mean the fit chooses the width that maximizes the likelihood,
+
+$$
+\hat\sigma^2(\mu)=\frac{1}{n}\sum_i(x_i-\mu)^2.
+$$
+
+Moving $\mu$ away from the sample mean increases this fitted variance. The model can partly accommodate a poor guess by making the distribution wider. The width costs likelihood too, because spreading out the density lowers its peak.
+
+Compare **Number of data points** at 20 and 80. The plot measures how far the log likelihood falls from its best value. Look at where the curve crosses 1 and 3.84. Which interval is wider? How does each width change with sample size?
 
 [[simulation profile-likelihood]]
 
@@ -77,28 +83,27 @@ It's like recording room noise in an empty room, then using that when you try to
 
 ## Systematic Uncertainties
 
-Systematics don't shrink with more data -- they reflect fundamental limitations. The modern approach introduces **nuisance parameters** with constraint terms:
+A shared calibration offset can persist through thousands of readings. An independent calibration experiment can reduce its uncertainty. For independent Gaussian calibration readings $\hat\lambda_k$ with known standard deviations $\sigma_{\lambda_k}$, the joint fit uses
 
 $$
 -2\ln L_{\text{constrained}} = -2\ln L(\boldsymbol{\theta}, \boldsymbol{\lambda}) + \sum_k \frac{(\lambda_k - \hat{\lambda}_k)^2}{\sigma_{\lambda_k}^2}
 $$
 
-Each nuisance parameter is profiled out. The resulting uncertainty automatically includes systematic contributions.
+Each extra term measures the disagreement with a calibration reading. A Gaussian prior can produce the same quadratic expression. The distinction lies in what varies across repetitions. A new calibration experiment produces new observations, while a prior represents a distribution over parameter values.
 
-Those constraint terms $(\lambda_k - \hat{\lambda}_k)^2/\sigma_{\lambda_k}^2$ are Gaussian priors on the nuisance parameters. This is [Bayesian reasoning](./bayesian-statistics) inside a frequentist framework. The two philosophies converge where it matters most. Nuisance parameters *are* priors in disguise -- and understanding this makes the bridge between frequentist and Bayesian fitting feel less like two separate worlds and more like old friends who speak different dialects.
+## Big Ideas
 
-> **Challenge.** Explain statistical vs. systematic uncertainty. Statistical: the wobble in your measurements -- take more, it shrinks. Systematic: a ruler that's slightly wrong -- no matter how many times you measure, the bias stays. One minute.
+* Profiling lets other parameters adjust to each proposed signal value. Holding them fixed can make an interval too narrow.
+* Near a quadratic optimum, the inverse Hessian of the full negative log likelihood already reflects correlations. Profiling also reveals asymmetry away from the optimum.
+* A control measurement can constrain the background even when it contains no signal.
 
-## Key results
+## What Comes Next
 
-* The profile likelihood honestly reports uncertainty after letting everything else float -- the covariance diagonal misses parameter correlations.
-* AIC and BIC trade fitted likelihood against the number of free parameters.
-* Constraint terms on nuisance parameters are Gaussian priors in disguise -- frequentist and Bayesian converge here.
-* Control channels pin down the background using signal-free data. Not optional in serious analysis.
+[Machine learning and data analysis](./machine-learning-data-analysis) asks a different question about model complexity. What happens to your predictions on measurements the model has never seen?
 
-## Questions
+## Check Your Understanding
 
-1. Model with 5 parameters, 2 nuisance. Why does the covariance diagonal give wrong uncertainty on your parameter of interest? What does the profile likelihood do differently?
+1. Why might fixing the background at its best value give a narrower interval for the signal than profiling it? When could the two intervals agree?
 2. Model A: 3 parameters, $\ln L = -120$. Model B: 5 parameters, $\ln L = -118$. Compute AIC for both. Which wins? Does BIC with $n = 200$ agree?
 3. $\chi^2_\nu = 0.6$. Good? What might cause reduced chi-squared significantly below 1?
 

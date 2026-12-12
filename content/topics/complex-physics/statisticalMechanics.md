@@ -31,12 +31,14 @@ $$
     = \frac{\Omega_\mathrm{s}(E_\mathrm{s}) \, \Omega_\mathrm{r}(E_\mathrm{r})}{\Omega(E_\mathrm{t})}.
 $$
 
-At the maximum of the combined multiplicity, the two inverse temperatures agree.
+Suppose the cup takes a little energy $\delta E$ from the room. The room loses exactly that much. To first order, the total entropy changes by
+
 $$
-    \frac{1}{T_\mathrm{s}} = \frac{1}{T_\mathrm{r}}.
+\delta S_\mathrm{t} =
+\left(\frac{1}{T_\mathrm{s}}-\frac{1}{T_\mathrm{r}}\right)\delta E.
 $$
 
-In equilibrium, system and reservoir have the same temperature. We didn't assume this -- it *followed* from counting states. Temperature equality is the most probable outcome, and for large systems it's overwhelmingly probable.
+If the cup is colder, its gain in entropy outweighs the room's loss. That energy transfer opens up more arrangements. At the most probable split, a tiny transfer in either direction gives no first-order gain, so the temperatures agree.
 
 ### Boltzmann distribution
 
@@ -82,7 +84,7 @@ $$
     - \frac{\partial}{\partial \beta} \ln Z.
 $$
 
-The **specific heat** (how much energy changes when you nudge the temperature) is
+The **heat capacity at fixed volume** (how much energy changes when you nudge the temperature) is
 $$
     C
     =
@@ -101,7 +103,7 @@ $$
     (\Delta E)^2.
 $$
 
-Why does your coffee behave itself? The energy of $N$ particles scales as $\langle E \rangle \sim N k_\mathrm{B} T$, and the specific heat as $C \sim N k_\mathrm{B}$. So the fluctuation goes as $\Delta E \sim \sqrt{N}$. The *relative* fluctuation is $\Delta E / \langle E \rangle \sim 1/\sqrt{N}$. For a teaspoon of water ($N \sim 10^{23}$), that's about one part in $10^{11.5}$. That's why your coffee doesn't spontaneously boil in one half and freeze in the other. The law of large numbers isn't just a theorem -- it's the reason thermodynamics works.
+Why does your coffee behave itself? The energy of $N$ particles scales as $\langle E \rangle \sim N k_\mathrm{B} T$, and the heat capacity as $C \sim N k_\mathrm{B}$. So the fluctuation goes as $\Delta E \sim \sqrt{N}$. The *relative* fluctuation is $\Delta E / \langle E \rangle \sim 1/\sqrt{N}$. For a teaspoon of water ($N \sim 10^{23}$), that's about one part in $10^{11.5}$. That's why your coffee doesn't spontaneously boil in one half and freeze in the other. The law of large numbers isn't just a theorem -- it's the reason thermodynamics works.
 
 From the free energy you can also extract:
 
@@ -120,24 +122,33 @@ $$
     \chi_T = - \left.\frac{\partial^2 F}{\partial H^2} \right|_T.
 $$
 
-[[simulation two-level-system]]
+When the energy contains a term $-HM$, differentiating the Boltzmann weights with respect to the field gives a second fluctuation–response relation.
 
-Just as the specific heat is the variance of energy, the susceptibility is the **variance of magnetization**:
 $$
     k_\mathrm{B} T \chi_T
     =
-    \langle M^2 \rangle - \langle M \rangle^2
-    =
-    (\Delta M)^2.
+    \langle M^2 \rangle - \langle M \rangle^2.
 $$
 
-This equilibrium fluctuation–response relation connects the heat capacity to the variance of energy in the canonical ensemble.
+## A heat capacity peak with just two levels
+
+Give one particle a choice of energies $0$ and $\epsilon$. The upper level has probability $p=e^{-\beta\epsilon}/(1+e^{-\beta\epsilon})$. Since $\langle E\rangle=\epsilon p$ and $\langle E^2\rangle=\epsilon^2 p$, we get
+
+$$
+\frac{C_V}{k_\mathrm{B}}=(\beta\epsilon)^2p(1-p).
+$$
+
+At low temperature the particle almost always sits in the ground state. At high temperature the two levels are nearly equally populated, so heating barely changes their populations. Between those extremes, the steepest part of the mean energy curve lines up with a peak in heat capacity.
+
+Change **Energy gap** from 1 to 2 below. The simulation uses $k_\mathrm{B}=1$. Doubling both the gap and the temperature leaves $\beta\epsilon$ unchanged. Where should the peak move? Should its height change?
+
+[[simulation two-level-system]]
 
 Computing $Z$ directly is expensive. For an Ising lattice, $Z$ sums over $2^N$ states. [Metropolis sampling](metropolisAlgorithm) uses ratios in which $Z$ cancels.
 
 ## Questions
 
-1. The specific heat equals the variance of energy: $k_\mathrm{B} T^2 C = \langle E^2 \rangle - \langle E \rangle^2$. What does it mean physically that a system with large energy fluctuations also has a large heat capacity?
+1. Energy fluctuations obey $k_\mathrm{B} T^2 C = \langle E^2 \rangle - \langle E \rangle^2$. What does it mean physically that a system with large energy fluctuations also has a large heat capacity?
 2. Two systems at different temperatures are placed in thermal contact. Explain, in terms of counting microstates, why energy flows from the hotter system to the cooler one.
 
 ## Challenge

@@ -28,23 +28,35 @@ Here's a powerful recipe for inventing algorithms:
 
 **Step 3:** Keep the half that still brackets the root.
 
-(Note: use $m = a + \frac{b-a}{2}$, not $\frac{a+b}{2}$, to avoid floating-point overflow.)
+The code below handles a root at either endpoint, an exact midpoint hit, and a starting interval that is already narrow enough. Assume finite function values and an interval width that fits in floating point.
 
 ```python
 def bisection(f, a, b, tolerance):
-    n_steps = int(np.ceil(np.log2((b - a) / tolerance)))
-    S_a = np.sign(f(a))
-    for i in range(n_steps):
-        m = a + (b - a) / 2      # midpoint without overflow
-        S_m = np.sign(f(m))
-        if S_m == S_a:
-            a = m                 # root is in right half
+    if not a < b or not tolerance > 0:
+        raise ValueError("Check interval and tolerance")
+    fa, fb = f(a), f(b)
+    if fa == 0:
+        return a
+    if fb == 0:
+        return b
+    if (fa > 0) == (fb > 0):
+        raise ValueError("Expected opposite signs at the endpoints")
+
+    while (b - a) / 2 > tolerance:
+        mid = a + (b - a) / 2
+        if mid == a or mid == b:
+            raise ArithmeticError("No representable midpoint")
+        fm = f(mid)
+        if fm == 0:
+            return mid
+        if (fm > 0) == (fa > 0):
+            a, fa = mid, fm
         else:
-            b = m                 # root is in left half
-    return m
+            b = mid
+    return a + (b - a) / 2
 ```
 
-Each bisection halves the bracket width and the worst-case midpoint error bound.
+After $k$ cuts the bracket has width $(b_0-a_0)/2^k$. Its midpoint is at most half that distance from a root still inside. The code stops as soon as this bound meets your tolerance.
 
 ## Conditioning
 
@@ -86,6 +98,14 @@ You have to start close enough, but once you do it converges like wildfire.
 > **Challenge.** Implement Newton's method in 3 lines of Python and find $\sqrt{2}$ by solving $f(x) = x^2 - 2 = 0$. Start from $x_0 = 1$. Print the error at each step and verify it roughly squares each time.
 
 ---
+
+What if the starting point is complex? For $z^3-1=0$, Newton's update simplifies to
+
+$$
+z_{\rm next}=\frac{2z}{3}+\frac{1}{3z^2}.
+$$
+
+Near zero the second term can send a point far away in one step. The map colors each starting point by the root it reaches. Compare **Max iterations** at 10 and 50. Previously unresolved points can acquire a color when the solver has more time. Now try $z^4-1$. Can you predict the rotational symmetry of the new basins?
 
 [[simulation basins-of-attraction]]
 

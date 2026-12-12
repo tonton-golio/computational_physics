@@ -1,6 +1,8 @@
 # Linear Least Squares
 
-For a full-column-rank matrix, the normal equations square the two-norm [condition number](./bounding-errors). QR avoids that amplification.
+Suppose three sensors measure a moving object's position at different times. Two readings determine a straight line. The third reading usually misses it. Can you choose the line that makes the total squared error as small as possible?
+
+For constant velocity, the prediction at time $t_i$ is $x_0+vt_i$. Collect the rows $(1,t_i)$ into a matrix $A$. Then $Ax$ contains all three predictions for $x=(x_0,v)^T$. The measured positions form a vector $b$.
 
 ## Key results
 
@@ -17,7 +19,7 @@ You can only reach vectors in $Im(A)$. If $b$ isn't in the image, you're stuck �
 
 Orthogonal decomposition separates the fitted component from the residual.
 
-**Write** $\mathbb{C}^m = Im(A) \oplus Im(A)^\perp$
+**Write** $\mathbb{R}^m = Im(A) \oplus Im(A)^\perp$
 
 **Means** $b = \tilde{b} + b^\perp$, with $\tilde{b} \in Im(A)$ and $b^\perp \perp Im(A)$
 
@@ -28,20 +30,30 @@ $$ = ||\tilde{b}-Ax||^2 + || b^\perp ||^2$$
 
 *The total error splits into a part we can control (by choosing x) and a part we can't. Minimize the first, accept the second.*
 
-**So:** the residual of least squares is perpendicular to $Im(A)$.
+In the simulation, $b$ has length 2. Set **b out-of-plane** to $30^\circ$. The component perpendicular to the plane has length $2\sin(30^\circ)=1$. Change the angle between the columns. Their coefficients change, yet the residual length stays at 1. Check that the two dot products with the residual stay close to zero.
 
 [[simulation geometric-projection]]
+
+### Can a better fit teach you less?
+
+Set **Noise** to zero and **Degree** to 1. All the points lie on $y=2.5x+1$. Turn on **Show Residuals**, then add noise. Each vertical segment represents one component of $r=y-Ac$. Squaring and adding their lengths gives the objective you just minimized.
+
+[[simulation least-squares-demo]]
+
+Keep the points fixed and raise **Degree** to 4. The quartic can always reproduce the line by setting its last three coefficients to zero, so its best training error can only stay the same or fall. Press **New Data** a few times. Which bends in the fitted curve survive? The data generator still uses the same straight line.
 
 ## The Normal Equations — and Why They're Dangerous
 
 The residual being perpendicular to the image gives us:
 $$A^T(b-Ax)=0 \implies A^TAx = A^Tb$$
 
-$A^TA$ is a nice small square matrix. But here's the catch: $\text{COND}(A^TA) = \text{COND}(A)^2$.
+Why worry about solving this smaller system? The singular values of $A$ measure the stretch along special input directions. The eigenvalues of $A^TA$ are their squares. For full column rank, the ratio of largest to smallest gives
 
-For full column rank, $\kappa_2(A^TA)=\kappa_2(A)^2$. If $\kappa_2(A)\approx10^8$, forming the normal equations can lose all the meaningful digits in double precision. QR avoids forming this product.
+$$
+\kappa_2(A^TA)=\kappa_2(A)^2.
+$$
 
-Why does multiplying by $Q^T$ not mess up the condition number, but multiplying by $A^T$ does? Because $Q$ is orthogonal — it's a pure rotation that doesn't stretch anything. Multiplying by $Q^T$ is like turning your head to look at the problem from a different angle. Multiplying by $A^T$ is like squishing the problem through a funnel.
+At $\kappa_2(A)\approx10^8$, forming the normal equations can exhaust the precision of double arithmetic. QR uses rotations and reflections instead. An orthogonal matrix preserves lengths because $\|Q^T v\|^2=v^T QQ^T v=v^Tv$. This lets us simplify the equations while keeping every residual length unchanged.
 
 ## Building a Least Squares Algorithm
 

@@ -1,10 +1,10 @@
 # Koala Brain
 
-> Computational physics you can touch — 150+ interactive simulations across statistics, complex systems, quantum optics, ML, and more. Ising, Mandelbrot, sandpiles, Lorenz, percolation...
+> Computational physics you can touch — 191 interactive simulations and diagrams across statistics, complex systems, quantum optics, ML, and more. Ising, Mandelbrot, sandpiles, Lorenz, percolation...
 
 **Live at [koalabrain.org](https://koalabrain.org)**
 
-An open, self-evolving learning platform: **10 topics · 114 lessons · 150+ interactive simulations**, built with Next.js 16, React 19, TypeScript (strict), and Tailwind 4, and deployed on Vercel.
+An open, self-evolving learning platform: **10 topics · 104 lessons · 191 interactive simulations and diagrams**, built with Next.js 16, React 19, TypeScript (strict), and Tailwind 4, and deployed on Vercel.
 
 ## Quickstart
 
@@ -19,8 +19,8 @@ No environment variables required — auth and analytics are optional, and the a
 
 ## What's inside
 
-- **114 Markdown lessons** across 10 topics (`content/topics/<topic>/<slug>.md`), with LaTeX via KaTeX and a placeholder syntax for embedding interactives.
-- **150+ interactive simulations** on Canvas/p5.js, Three.js (`@react-three/fiber`), and SVG — lazy-loaded through `SimulationHost` with per-registry error isolation.
+- **114 Markdown pages** covering 10 topic introductions and 104 lessons (`content/topics/<topic>/<slug>.md`), with LaTeX via KaTeX and a placeholder syntax for embedding interactives.
+- **191 gallery entries** rendered with Canvas, Three.js (`@react-three/fiber`) and SVG. The 192 registered IDs include two names for the LU decomposition demo. Each ID appears in a lesson.
 - **Optional accounts** (Supabase OAuth) powering community suggestions and a contributor leaderboard.
 - **Production plumbing** — structured JSON logging, health/readiness probes, correlation IDs, Web Vitals, and per-route JS bundle budgets.
 
@@ -53,7 +53,7 @@ Lessons embed interactives with a placeholder syntax — `[[simulation <id>]]`, 
 | `npm run perf:budget` · `npm run perf:analyze` | Enforce route bundle budgets · bundle analysis |
 | `npm run build:points` | Rebuild the Topics 2D point cloud (needs [`uv`](https://docs.astral.sh/uv/) + `OPENAI_API_KEY`) |
 
-**CI** (Node 22): `lint → check:simulations → test → build → perf:budget`.
+**CI** (Node 22) runs `lint → check:simulations → test → build → perf:budget`. Pushes to main also run Chromium against the production build and retain screenshots for one day.
 
 ## Configuration
 

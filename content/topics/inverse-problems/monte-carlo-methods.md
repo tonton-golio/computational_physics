@@ -1,6 +1,6 @@
 # Monte Carlo Methods
 
-Markov chain Monte Carlo estimates posterior expectations using correlated samples from transitions that preserve the target distribution.
+How likely is a buried fault to extend deeper than 5 km? If you could draw 1,000 plausible fault models from the posterior, you could simply count how many cross that depth. The difficulty is drawing the models in the right proportions.
 
 ## Why Sampling?
 
@@ -28,7 +28,11 @@ For independent draws with $\operatorname{Var}_p(f)<\infty$, the standard error 
 
 Before full inversion, let's build intuition. Suppose you want to estimate the volume of a sphere inscribed in a cube. Throw random darts at the cube. Count how many land inside the sphere. The ratio estimates the volume fraction.
 
+Try two dimensions first. The disk covers $\pi/4$ of the square. At 1,024 points, expect roughly 804 hits. The hit count has standard deviation $\sqrt{Np(1-p)}\approx13$, with $p=\pi/4$. Change **Seed** a few times to see how much the count varies.
+
 [[simulation sphere-in-cube-mc]]
+
+In the next plot, keep two dimensions and change **Exponent p** from 2 to 1. The accepted region becomes $|x|+|y|\le1$, a diamond with diagonals of length 2. Its area is 2. Can you predict the new fraction before moving the slider?
 
 [[simulation monte-carlo-integration]]
 
@@ -48,9 +52,7 @@ $$
 p_{\text{accept}} = \frac{p(\mathbf{x}_{\text{cand}})}{M\,q(\mathbf{x}_{\text{cand}})}.
 $$
 
-This works fine in low dimensions. But in high dimensions, the acceptance rate plummets. Think about it: in 100 dimensions, almost all the volume of the cube is in the corners, far from the target distribution. You'd throw billions of darts and accept almost none.
-
-We need a smarter strategy.
+Here $M$ must satisfy $p(x)\le Mq(x)$ everywhere. When both densities are normalized, averaging this probability over proposals gives an acceptance rate of $1/M$. The cube is a poor proposal for the ball in high dimensions. A proposal that closely matches the target can still work well.
 
 ---
 
@@ -64,7 +66,9 @@ $$
 p_{\text{accept}} = \min\left(1, \frac{p(\mathbf{m}_{\text{new}})}{p(\mathbf{m}_{\text{current}})}\right)
 $$
 
-That tiny chance of going downhill is what lets the walker escape local valleys and explore the entire mountain range. After enough steps, the chain "forgets" where it started and its samples are drawn from the true posterior. The histogram of visited models *is* the posterior distribution.
+If a proposal is rejected, record the current model again. Suppose two models have probabilities 0.8 and 0.2 and each always proposes the other. The first moves to the second with probability $1/4$. The reverse move always succeeds. At equilibrium the flow each way is $0.8/4=0.2$.
+
+*If you keep only accepted moves, the two states alternate and your estimate becomes 50–50.* The repeated states account for the time the chain spends in each region.
 
 ---
 
@@ -72,15 +76,23 @@ That tiny chance of going downhill is what lets the walker escape local valleys 
 
 Running MCMC is easy. Knowing whether it *worked* is the hard part.
 
-**Burn-in.** The chain starts wherever you initialized it, which might be far from the posterior. The initial samples are garbage — discard them. How many? Plot the chain's trajectory and look for where it "settles down."
+**Burn-in.** Start several chains far apart. Compare their traces before and after discarding the initial transient. Agreement is useful evidence, but all the chains could miss a distant peak.
 
-**Acceptance rate.** If you accept everything (rate ~100%), your steps are too tiny and you're barely moving. If you accept almost nothing (rate ~1%), your steps are too big and you keep proposing implausible models. For Gaussian targets, optimal acceptance is around 23% in high dimensions, 44% in one dimension.
+**Acceptance rate.** Tiny random-walk proposals can get accepted almost every time while barely moving. Very large moves may be rejected for long stretches. Compare how often chains cross between plausible regions, as in the [posterior walker experiment](./bayesian-inversion).
 
----
+**Effective sample size.** For the fault question, record 1 when the depth exceeds 5 km and 0 otherwise. Long stretches of similar values make the average less precise than the same number of independent draws. A different quantity, such as slip, can have a different effective sample size on the very same chain.
 
-Autocorrelation reduces the effective sample size for many observables. Compare chains from dispersed starting points and check whether each visits the relevant modes.
+## Big Ideas
 
-## Questions
-1. Why does rejection sampling fail in high dimensions, even when the proposal distribution is reasonable? Describe what happens geometrically as dimension increases.
+* A count estimates a probability when the samples represent the intended distribution.
+* For a Markov chain, rejected proposals matter. Record every state and check how much of the distribution the chain explores.
+
+## What Comes Next
+
+[Geophysical inversion](./geophysical-inversion) puts these diagnostics to work on a buried fault and a glacier.
+
+## Let's Make Sure You Really Got It
+
+1. Why do the corners of a high-dimensional cube make it a poor proposal for a ball?
 2. You run 100,000 Metropolis steps and compute the acceptance rate as 78%. Should you be worried, and if so, what should you change? What if the rate is 2%?
 3. Two independent Markov chains are started from very different initial points. After 10,000 steps they have converged to the same stationary distribution. What does this tell you — and what does it still not guarantee?

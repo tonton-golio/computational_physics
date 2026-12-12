@@ -43,6 +43,13 @@ author: Team
 - If frontmatter `title` is missing, title falls back to first `#` heading, then slug.
 - Landing pages use special slugs: `home`, `intro`, `introduction`, or `landingPage` (sorted before regular lessons).
 
+## Guiding an experiment
+
+- Ask readers to predict a specific quantity before they touch a control.
+- Use the control labels and units shown in the figure. Give values within the slider range and say what to keep fixed.
+- Follow the figure with a check the reader can perform. Explain what changes with sampling noise, a finite grid or a numerical approximation.
+- Topic introductions already have a figure assigned by `topicExperiment` in `src/app/topics/[topic]/page.tsx`. Refer to that experiment in the introduction without embedding it twice.
+
 ## Supported Placeholders
 
 - simulation: `[[simulation simulation-id]]`
@@ -60,7 +67,7 @@ author: Team
 After content edits:
 
 1. Run `npm run check:simulations` if any simulation placeholder changed.
-2. Run `npm test` for content gateway and domain behavior safety.
+2. Run `npm test`. The rendering tests check each published page for math errors, broken sibling links and dropped simulation markers.
 3. Open at least one modified lesson route in local dev (`/topics/<topic>/<slug>`).
 
 ## Do / Don't

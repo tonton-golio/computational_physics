@@ -1,21 +1,12 @@
 # Random Effects and Mixed Models
 
-## Fixed vs Random Effects
+Suppose five laboratories each measure the same physical constant four times. You have 20 numbers, but only five instrument calibrations. Would a fifth reading from the first lab tell you as much as the first reading from a new lab?
 
-In a study across schools, a common teaching effect can be fixed while classroom and school effects vary across the population.
+## Fixed and random effects
 
-* **Fixed effect**: specific levels are of direct interest.
-* **Random effect**: levels are sampled from a population. You estimate the *variance* across levels.
+A **fixed effect** can represent the difference between two measurement methods you want to compare. A **random effect** can represent the offset of each lab from a population of labs. Readings from one lab share an offset even when their individual measurement errors are independent.
 
-If you test a drug in several hospitals, the drug is fixed (you chose it) but the hospital is random (each is one sample from many). Different hospitals have different patients, equipment, practices -- variability that's not about the drug but about the context.
-
-## The Mice-in-Cages Story
-
-Here's a cautionary tale that has invalidated entire research programs. A researcher tests a treatment on mice. Four mice per cage, 5 cages per treatment. The researcher analyzes 20 mice per treatment as if they're independent. But mice in the same cage share food, temperature, social stress -- they're correlated. The real sample size is closer to 5 (cages), not 20 (mice). The "significant" treatment effect vanishes when cage is treated as a random effect.
-
-This is **pseudo-replication** -- treating correlated observations as independent. It makes weak effects look real. And it's one of the most common mistakes in applied statistics.
-
-The solution is a **mixed model**.
+Treating those readings as independent is **pseudoreplication**. It can make the estimated uncertainty of the overall mean too small.
 
 ## The Mixed-Effects Model
 
@@ -25,9 +16,9 @@ $$
 Y_{ij} = \mu + \beta x_{ij} + u_i + \varepsilon_{ij},
 $$
 
-where $\beta$ is a fixed effect (the treatment), $u_i \sim \mathcal{N}(0, \sigma_u^2)$ is a random intercept for group $i$ (each group starts at a different baseline), and $\varepsilon_{ij} \sim \mathcal{N}(0, \sigma_\varepsilon^2)$ is residual error.
+where $\beta$ is a fixed effect (the method comparison), $u_i \sim \mathcal{N}(0, \sigma_u^2)$ is a random intercept for group $i$ (each group starts at a different baseline), and $\varepsilon_{ij} \sim \mathcal{N}(0, \sigma_\varepsilon^2)$ is residual error.
 
-The random effect captures what makes each group different. It's like accounting for family traits in a height study -- members of the same family share genetic and environmental factors.
+Assume lab offsets are independent and the individual errors are independent of one another and of all offsets. Two readings in the same lab share $u_i$, giving covariance $\sigma_u^2$. Readings from different labs have covariance zero.
 
 ## Intraclass Correlation Coefficient (ICC)
 
@@ -37,10 +28,13 @@ $$
 \text{ICC} = \frac{\sigma_u^2}{\sigma_u^2 + \sigma_\varepsilon^2}
 $$
 
-* ICC $\approx 0$: grouping doesn't matter. Standard methods are fine.
-* ICC $\approx 1$: nearly all variability is between groups.
+Suppose $k$ labs each make $m$ readings with the same method. Averaging over all observations gives each lab offset weight $1/k$ and each individual error weight $1/(km)$. The variance is therefore
 
-When the ICC is above 0.05-0.10, ignoring the grouping produces incorrect standard errors and misleading p-values. Mixed models become necessary, not optional.
+$$
+\operatorname{Var}(\bar Y)=\frac{\sigma_u^2}{k}+\frac{\sigma_\varepsilon^2}{km}.
+$$
+
+*More readings in each lab shrink only the second term.* Compared with $km$ independent measurements of the same marginal variance, the variance is inflated by a factor $1+(m-1)\mathrm{ICC}$. For four readings per lab and an ICC of 0.5, the factor is 2.5. The 20 readings give the same precision for this mean as 8 independent ones.
 
 ## Variance Components
 
@@ -54,32 +48,26 @@ where $a_i \sim \mathcal{N}(0, \sigma_a^2)$ and $b_{j(i)} \sim \mathcal{N}(0, \s
 
 ### Estimating with REML
 
-Ordinary maximum likelihood underestimates variance components -- the same issue Bessel's correction fixes for the sample variance. **REML** (Restricted Maximum Likelihood) is just Bessel's correction for mixed models. It separates the likelihood into two parts: one for fixed effects, one for variances. By estimating variances only from the second part, REML produces unbiased estimates.
+**Restricted maximum likelihood** (REML) estimates variance components from contrasts that remove the fixed effects. In the simplest model with just an unknown mean and independent Gaussian errors, REML divides the residual sum of squares by $n-1$, recovering the usual sample variance. More complicated models need their own analysis.
 
-For large datasets, ML and REML are nearly identical. For small datasets (where getting the variance right matters most), REML is noticeably better.
+### An independent baseline
 
-## Applications to Clustered Data
-
-Mixed models are essential when data is hierarchical:
-
-* Students in classrooms in schools.
-* Patients in hospitals.
-* Cells in wells in plates.
-
-Ignoring the structure leads to underestimated standard errors, inflated type I error, and misleading p-values. The mixed model correctly partitions variability across hierarchy levels.
+The simulation below fits a single Gaussian to independent draws. Keep the true standard deviation at 1 and compare sample sizes 30 and 120. Change the seed several times and watch how much the fitted mean moves. With independent data, quadrupling the sample size halves the standard error.
 
 [[simulation applied-stats-sim-6]]
 
-Now you know how to handle grouped data at a single time point. But what happens when you follow the same subjects over time? Each person becomes a cluster of their own repeated measurements, and time ordering carries information. That's longitudinal data, and random effects are exactly what makes it tractable.
+Now imagine that all 120 measurements came from the same instrument. A shared shift moves the whole histogram together. Its width alone cannot tell you the variance of that shift across instruments.
 
-## Key results
+## Big Ideas
 
-* Fixed vs. random is about the science, not the math. Care about specific levels? Fixed. Levels sampled from a population? Random.
-* Pseudo-replication inflates your sample size and makes weak effects look real. The mice-in-cages mistake has killed entire research programs.
-* REML is Bessel's correction for mixed models -- fixing the bias that plain ML introduces.
-* ICC above 0.05-0.10 means you can't safely ignore grouping structure.
+* What counts as an independent replicate depends on how the data were collected.
+* The effect of within-group correlation depends on group size. Even a small correlation can matter in a large group.
 
-## Questions
+## What Comes Next
+
+[Longitudinal data](./longitudinal-data) adds a time axis. Observations of the same subject can share a baseline and also depend on how far apart the visits were.
+
+## Check Your Understanding
 
 1. A drug study uses 5 hospitals, 30 patients each. The 150 patients are analyzed as independent. Why is this wrong? What's the effective sample size if ICC = 0.20?
 2. In what sense is REML doing the same thing as Bessel's correction?

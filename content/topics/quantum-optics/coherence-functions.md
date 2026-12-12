@@ -24,12 +24,15 @@ $$
 G^{(1)}(\mathbf{r}_1, t_1; \mathbf{r}_2, t_2) = \langle\hat{E}^{(-)}(\mathbf{r}_1, t_1)\,\hat{E}^{(+)}(\mathbf{r}_2, t_2)\rangle
 $$
 
-Different quantum states have different coherence:
-* **Coherent state** $\Ket{\alpha}$: $|g^{(1)}(\tau)| = 1$ -- perfect first-order coherence, just like a classical wave.
-* **Number state** $\Ket{n}$: also $|g^{(1)}(\tau)| = 1$ -- perfect coherence in first order!
-* **Thermal state**: $|g^{(1)}(\tau)|$ decays with $\tau$.
+For a single, perfectly monochromatic mode, $\hat a(t+\tau)=\hat a(t)e^{-i\omega\tau}$. Divide the correlation by the mean intensity and the photon number cancels,
 
-Wait -- a number state and a coherent state look the same in first-order coherence? Yes. First-order coherence alone **cannot** distinguish quantum from classical light. The real quantum signatures show up at higher orders.
+$$
+g^{(1)}(\tau)
+=\frac{\langle\hat a^\dag(t)\hat a(t+\tau)\rangle}{\langle \hat n\rangle}
+=e^{-i\omega\tau}.
+$$
+
+This holds for **any** state of that ideal mode with nonzero mean intensity, including a number state and a thermal state. A thermal source with a spread of frequencies loses coherence as their phases drift apart. To distinguish different photon statistics at the same spectrum, count [pairs of clicks](./higher-order-coherence).
 
 ## Young's interference with quantum fields
 
@@ -39,13 +42,22 @@ $$
 I(\mathbf{r}) \propto G^{(1)}(\mathbf{r}_1, \mathbf{r}_1) + G^{(1)}(\mathbf{r}_2, \mathbf{r}_2) + 2\operatorname{Re}[G^{(1)}(\mathbf{r}_1, \mathbf{r}_2)\,e^{i\phi}]
 $$
 
-The fringe visibility is simply $\mathcal{V} = |g^{(1)}(\mathbf{r}_1, \mathbf{r}_2)|$.
+Let $I_1$ and $I_2$ be the intensities with each slit open alone. The interference term swings between $\pm 2\sqrt{I_1 I_2}|g^{(1)}|$ as the phase varies. The **visibility** is therefore
+
+$$
+\mathcal V=\frac{I_\mathrm{max}-I_\mathrm{min}}{I_\mathrm{max}+I_\mathrm{min}}
+=\frac{2\sqrt{I_1 I_2}}{I_1+I_2}|g^{(1)}|.
+$$
+
+With equal intensities, visibility directly measures $|g^{(1)}|$. If one slit delivers four times the intensity of the other, even perfect coherence gives a visibility of only 0.8.
 
 And yes, single photons produce interference fringes too -- detected one at a time, they build up the pattern statistically. Each photon interferes with itself.
 
 ## Photodetection theory
 
 The probability of detecting a photon at $(\mathbf{r}, t)$ is proportional to $G^{(1)}(\mathbf{r}, t; \mathbf{r}, t)$ -- which is why normal ordering matters. If you naively computed $\langle\hat{E}^2\rangle$ without normal ordering, the vacuum would give a nonzero detection probability. Normal ordering ensures that "no photons" means "no clicks."
+
+Set both components of $\alpha$ to zero below. The Wigner function still has a finite width, yet the mean photon count vanishes. Now compare $\alpha=2$ with $\alpha=2i$. The peak rotates a quarter turn, but both states give $\langle\hat n\rangle=4$. A direct count cannot tell those phases apart. Interference with a reference field can.
 
 [[simulation wigner-coherent]]
 
@@ -57,7 +69,7 @@ The probability of detecting a photon at $(\mathbf{r}, t)$ is proportional to $G
 
 ## Questions
 
-1. A thermal source and a laser both have $|g^{(1)}(0)| = 1$. How does $g^{(1)}(\tau)$ differ as $\tau$ increases?
+1. A broadband thermal source and a narrow-linewidth laser both have $|g^{(1)}(0)|=1$. How do their coherence times compare?
 2. Single photons make fringes in Young's experiment. How does a single particle "go through both slits"?
 
 ## Challenge

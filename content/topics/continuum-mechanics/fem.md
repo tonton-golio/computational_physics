@@ -25,9 +25,9 @@ $$
 \int_\Omega r^N(x) \, \phi_i(x) \, dx = 0, \qquad i = 1, \ldots, N
 $$
 
-The intuition: making the residual orthogonal to the approximation space produces the *best* approximation within that space. This gives $N$ equations for $N$ unknowns.
+Each basis function tests one independent direction in the approximation space. With piecewise linear functions, derivatives can jump at nodes. Use the [weak form](./weakstokes) to transfer one derivative onto the test function before assembling the equations.
 
-Other approaches exist -- least squares, collocation -- but Galerkin dominates because it preserves operator symmetry and connects to energy minimization.
+For a symmetric, positive definite stiffness matrix, the resulting Galerkin solution minimizes the error in the energy norm. Other equations can require different stability arguments.
 
 ## What Makes It "Finite Element"
 
@@ -48,18 +48,43 @@ $$
 
 The Galerkin equations are exactly the optimality conditions. Nature chooses the energy-minimizing configuration; FEM finds the best approximation within the element space.
 
-## See It Work
+## Why do the nodes look exact?
 
-The simulation below solves a 1D bar fixed at one end under a uniform load. Watch piecewise-linear elements converge to the exact parabolic solution as you add more elements. Toggle the basis functions to see how local hat functions combine into the global solution.
+Take a unit bar fixed at $x=0$ and free at $x=1$. Choose units so that the axial stiffness and distributed load are both one. The equation $-u''=1$ with $u(0)=0$ and $u'(1)=0$ gives $u=x-x^2/2$.
+
+A linear element of length $h$ has two basis functions with slopes $-1/h$ and $1/h$. Integrating products of slopes gives the stiffness matrix. Each basis function covers a triangle of area $h/2$, so the load splits equally,
+
+$$
+K_e=\frac1h\begin{pmatrix}1&-1\\-1&1\end{pmatrix},
+\qquad f_e=\frac h2\begin{pmatrix}1\\1\end{pmatrix}.
+$$
+
+Set **Elements** to 1. The only unknown is the right endpoint, so the entire system reduces to $1\cdot u(1)=1/2$. The tip lands exactly on the parabola. Halfway along the bar the straight line predicts $1/4$, while the exact displacement is $3/8$.
 
 [[simulation fem-1d-bar-sim]]
+
+Try 2 and 4 elements. Why do the dots stay on the curve? On a uniform mesh, adding the two contributions at an interior node gives
+
+$$
+2u_i-u_{i-1}-u_{i+1}=h^2.
+$$
+
+Substitute the exact parabola at the nodes. It satisfies every row, including the free end where $u_N-u_{N-1}=h^2/2$. A test that checks only the nodes would miss all the error.
+
+## Measure between nodes
+
+At distance $s$ from an element's left end the gap between the parabola and its chord is $s(h-s)/2$. The largest gap is $h^2/8$. The root mean square error over the unit bar also scales as $h^2$.
+
+Increase **Max elements** below. Each doubling should cut the error by a factor of four. The horizontal axis counts elements, so the slope on the log-log plot is $-2$ even though the rate in powers of $h$ is positive.
+
+[[simulation fem-convergence]]
 
 ## Key results
 
 * FEM approximates the solution itself (as local basis functions), not the derivatives -- this gives it flexibility with irregular geometries that finite differences can't match.
 * Galerkin's method: require the residual to be orthogonal to every basis function. $N$ equations for $N$ unknowns.
 * Local basis functions give sparse stiffness matrices because functions with disjoint support do not couple in the local bilinear form.
-* Nature minimizes energy; FEM finds the best approximation within the element space -- a projection onto a finite-dimensional subspace.
+* An exact match at every node can still hide substantial error between nodes.
 
 ## Questions
 
@@ -68,4 +93,4 @@ The simulation below solves a 1D bar fixed at one end under a uniform load. Watc
 
 ## Challenge
 
-Consider the 1D Poisson equation $-d^2u/dx^2 = 1$ on $[0,1]$ with $u(0) = u(1) = 0$, whose exact solution is $u = x(1-x)/2$. Implement a 1D FEM solver by hand (no libraries): set up the weak form, build the stiffness matrix and load vector for $n = 2, 4, 8, 16$ linear elements, solve each system, and plot the error $\|u - u^N\|$ as a function of $n$. Verify that the error decreases as $h^2$ (where $h = 1/n$). Now repeat with quadratic elements ($n = 2, 4, 8$) and confirm the error scales as $h^3$. What is the computational cost (in terms of matrix size and solve time) of achieving the same error level with linear versus quadratic elements?
+Solve $-u''=1$ again using quadratic elements. With exact integration the true solution belongs to your approximation space, so expect only roundoff error. To measure convergence, change the load to $\pi^2\sin(\pi x)$ and fix both ends at zero. Verify $u=\sin(\pi x)$ and compare the $L^2$ errors for linear and quadratic elements as you halve the mesh spacing. Use enough integration points to measure the error inside each element.

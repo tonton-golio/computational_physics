@@ -1,8 +1,6 @@
 # Transformers and Attention Mechanisms
 
-## Why attention?
-
-A recurrent network passes information through successive states. Self-attention connects distant tokens in a single layer.
+A detector shows a second flash long after the first. Is it an echo? A recurrent network has to carry information about the first flash through every intermediate step. **Self-attention** lets the later reading draw directly on the earlier one.
 
 ## The attention mechanism
 
@@ -12,9 +10,9 @@ $$
 \text{Attention}(Q, K, V) = \text{softmax}\!\left(\frac{QK^T}{\sqrt{d_k}}\right) V.
 $$
 
-The scaling factor $\sqrt{d_k}$ prevents dot products from growing too large, which would push softmax into saturated regions with tiny gradients.
+For one query, suppose the scaled scores for two readings are $0$ and $\log 3$. Exponentiation gives 1 and 3. Dividing by their sum gives weights $1/4$ and $3/4$. If the values are 2 and 10, the output is $2/4+30/4=8$.
 
-Each row of attention weights sums to one.
+Why divide by $\sqrt{d_k}$? Imagine the query and key components are independent, with zero mean and variance one. The dot product sums $d_k$ independent products of variance one. Its standard deviation grows as $\sqrt{d_k}$. Dividing by that factor keeps the score spread comparable as you widen the head. Otherwise softmax can concentrate almost all the weight on one reading before training begins.
 
 ```pseudocode
 FUNCTION scaled_dot_product_attention(Q, K, V, mask=None):
@@ -26,13 +24,19 @@ FUNCTION scaled_dot_product_attention(Q, K, V, mask=None):
     RETURN MATMUL(weights, V)
 ```
 
-## What if we didn't have attention?
+## Which readings are allowed?
 
-Without attention, a recurrent network passes information from word 1 to word 100 through 99 sequential steps. Long-range dependencies become almost impossible to learn. Attention gives every word a direct phone line to every other word -- no intermediaries, no signal loss. And because all the lookups happen in parallel, it's also vastly faster to compute.
+When predicting the next reading, seeing future measurements would give the model the answer. A **causal mask** replaces disallowed scores with negative infinity before softmax. Their exponentials vanish, and the remaining weights still sum to one.
+
+Set **Token count** to 6 and move **Focus position** from 0 to 1. Read across the query row for *The*. Its only allowed key is itself, so that weight stays at one. Now follow *warm*, which can use all six keys. Compare the two rows again with three heads.
+
+[[simulation adl-attention-heatmap]]
+
+The demo uses preset peaks of different widths to isolate the effect of masking. A trained model derives scores from the tokens. A direct connection can carry very little information if the weight is tiny. Dense attention also needs a score for every pair of positions, so doubling sequence length quadruples the number of scores.
 
 ## Multi-head attention
 
-A single attention function captures one type of relationship at a time. But language is rich -- words relate syntactically, semantically, positionally, and logically. **Multi-head attention** runs several attention functions in parallel, each looking for a different pattern:
+**Multi-head attention** runs several attention functions in parallel. Each head learns its own projections for queries, keys and values. The model joins their outputs and mixes them with a learned matrix $W^O$.
 
 $$
 \text{MultiHead}(Q, K, V) = \text{Concat}(\text{head}_1, \ldots, \text{head}_h) W^O.
@@ -62,13 +66,11 @@ $$
 \text{PE}_{(pos, 2i)} = \sin(pos / 10000^{2i/d}), \qquad \text{PE}_{(pos, 2i+1)} = \cos(pos / 10000^{2i/d}).
 $$
 
-[[simulation adl-attention-heatmap]]
-
-## The architecture zoo (briefly)
+## Transformer variants
 
 **BERT** uses the encoder stack with masked language modeling -- randomly mask 15% of tokens and predict them from context. Bidirectional attention lets each token see both left and right.
 
-**GPT** uses the decoder stack with causal attention -- predict the next word given all previous words. Autoregressive generation, scaled to enormous size.
+**GPT** uses a decoder-only stack with causal self-attention. It predicts one token at a time from the available prefix, without a separate encoder for cross-attention.
 
 **Vision Transformers** (ViT) split images into patches, embed each patch as a "word," and process them through a standard transformer encoder. They proved that CNN-style inductive biases aren't strictly necessary -- with enough data, transformers match or exceed CNN performance on images.
 
@@ -76,13 +78,12 @@ $$
 
 Scaling laws describe empirical trends over measured ranges. Extrapolation depends on the training data, model family and compute budget.
 
-## Beyond transformers
+## Big Ideas
 
-* **Diffusion models** have surpassed GANs for image generation by iteratively denoising random noise.
-* **State space models** (Mamba, S4) offer linear scaling in sequence length, showing strong performance where the quadratic cost of attention becomes prohibitive.
+* A row of attention weights describes how one query combines the available values.
+* The mask sets which keys are available. The scores determine their relative influence.
+* Short paths between distant readings come at the cost of a quadratic number of pairwise scores in dense attention.
 
-## Key results
+## What Comes Next
 
-* Attention replaces the sequential telephone chain with a direct connection between every pair of positions -- constant-depth path between any two tokens, regardless of distance.
-* The query-key-value abstraction is a soft database lookup: retrieve a weighted blend of all records, where the weights are learned from context.
-* Positional encodings distinguish token order in otherwise permutation-equivariant self-attention.
+A model with many heads can fit intricate patterns. Which ones carry over to new data? [Analysis and Theory of Deep Learning](./analysis-and-theory) asks why fitting the training set perfectly can lead to very different test errors.

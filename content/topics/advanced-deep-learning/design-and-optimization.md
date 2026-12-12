@@ -1,8 +1,6 @@
 # Design and Optimization of Deep Learning
 
-## The optimization problem
-
-Gradient descent moves parameters downhill on the loss surface. The learning rate sets the step size, and momentum carries information from previous gradients.
+Imagine fitting a curve to thousands of noisy measurements. Two runs start from exactly the same weights. One barely moves and the other jumps across the valley. Before changing the model, how could you tell whether the step size or the gradient estimate caused the difference?
 
 ## Stochastic gradient descent
 
@@ -12,7 +10,7 @@ $$
 \theta_{t+1} = \theta_t - \eta \, \hat{g}_t, \qquad \hat{g}_t = \frac{1}{|B|} \sum_{i \in B} \nabla_\theta \mathcal{L}_i(\theta_t).
 $$
 
-Why mini-batches instead of the full dataset? Two reasons: it's faster (you update after 100 examples instead of 60,000), and the noise in the mini-batch gradient actually *helps* escape shallow local minima -- like shaking a ball on a bumpy surface helps it roll into deeper valleys.
+Pick a batch uniformly at random. Its mean gradient estimates the gradient of the full dataset. If the examples are independent and each contributes variance $\sigma^2$ to one component, the variance of their average is $\sigma^2/|B|$. Four times as many examples halve the typical fluctuation. Correlated frames from one experiment give less of a reduction.
 
 **SGD with momentum** adds a velocity term. Think of a heavy ball rolling downhill: it picks up speed in the consistent downhill direction and resists being deflected by small bumps:
 
@@ -24,18 +22,15 @@ Typical $\mu = 0.9$.
 
 ## Adaptive learning rate methods
 
-The history of optimizers follows a clean arc. AdaGrad gave each parameter its own learning rate. RMSProp fixed AdaGrad's tendency to shrink rates to zero. **Adam** combined the best of both worlds -- momentum for direction plus adaptive rates for scale -- and became the default for most of deep learning.
+When one parameter changes the loss much faster than another, a single step size can be awkward. **RMSProp** divides each gradient component by a running estimate of its root mean square, with a small constant to avoid division by zero. **Adam** also smooths the gradient in the numerator. **AdamW** applies weight decay separately from this rescaling.
 
-Adam estimates first and second moments of the gradient to adapt each parameter’s step.
+Compare the paths on the same quadratic surface below. Set **Momentum** to zero. The two SGD paths should coincide because the previous velocity drops out of the update. Raise momentum to 0.9 and look for turns after the path crosses the minimum. The demo uses exact gradients so you can isolate the update rule from sampling noise.
 
-There was one remaining flaw: in standard Adam, weight decay gets scaled by the adaptive learning rate, weakening regularization for parameters with large gradients. **AdamW** fixes this by decoupling weight decay from the gradient update. This simple change measurably improves generalization and makes AdamW the go-to optimizer in modern practice.
+[[simulation adl-optimizer-trajectories]]
 
 ## Which optimizer to choose
 
-* **Default choice**: AdamW with weight decay 0.01-0.1. Works well across most architectures.
-* **Vision (CNNs)**: SGD with momentum 0.9 + cosine schedule often matches or beats Adam with proper tuning.
-* **Transformers / NLP**: AdamW is strongly preferred. SGD converges too slowly for attention-based models.
-* **Large batch**: LAMB or LARS for scaling to very large batch sizes (>8K).
+Try SGD with momentum and AdamW on the same training and validation split. Tune the learning rate separately for each. Compare validation loss after equal compute budgets, then repeat with fresh initial weights. A small advantage on a single run may vanish across seeds.
 
 ```python
 # AdamW with weight decay
@@ -88,7 +83,11 @@ $$
 
 It's like telling the network: "If you can't figure out what to do, at least copy what was already there." If the optimal transformation is close to identity, the network only needs to learn a small residual $F \approx 0$, which is far easier than learning the full mapping from scratch.
 
-Skip connections also let the gradient flow directly through the identity path, preventing vanishing gradients even in very deep networks. They show up everywhere -- ResNets, U-Nets, transformers.
+Differentiate that update. Its Jacobian is $I+J_F$, so even when the derivatives of $F$ are small, the identity term passes a signal backward. This can help preserve gradients through many blocks. The two terms can also cancel, so the shortcut alone is no guarantee.
+
+Compare depths of 8 and 40 at the same learning rate. In the illustrated model the gradient scale without shortcuts contains a factor $0.85^L$ for depth $L$. Predict which curve will change more before moving the slider. These synthetic curves isolate a possible failure mechanism.
+
+[[simulation adl-skip-connection-ablation]]
 
 ## Learning rate schedules
 
@@ -98,10 +97,16 @@ The learning rate is arguably the single most important hyperparameter. Too high
 * **Warmup**: Linearly increase $\eta$ from zero over the first few thousand steps. Without warmup, the initial random gradients can push parameters far from their initialization before the model has learned anything useful. Essential for large batches and transformers.
 * **One-cycle policy**: Warmup then cosine decay; often yields faster convergence.
 
-And here's a trick that saves enormous time: the **learning rate finder**. Sweep the learning rate from very small to very large over one epoch, plotting loss vs. learning rate. Choose a rate just below where the loss starts increasing. Ten minutes of sweeping can save days of guessing.
+Enable **Warmup + Cosine** and **One-Cycle**. With 100 epochs and a warmup fraction of 0.10, the first schedule peaks after ten epochs. Set the fraction to 0.30. The two curves now coincide because the demo uses the same cosine decay and places the one-cycle peak 30% of the way through.
+
+[[simulation adl-lr-schedule-comparison]]
+
+A **learning rate range test** sweeps the rate upward during a short run. Compare batch sizes of 8 and 128 below. Look at the scatter around the smoothed loss and find the range where the loss begins to fall. The suggested rate is a candidate. Restore your starting weights and compare several nearby rates on validation data.
+
+[[simulation adl-lr-finder]]
 
 ```python
-# Cosine annealing with warmup
+# Cosine annealing
 scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(optimizer, T_max=100, eta_min=1e-6)
 
 # One-cycle policy
@@ -132,7 +137,11 @@ Benefits: smoother loss landscapes, faster training, reduced sensitivity to init
 
 **Data augmentation** enlarges the effective training set through transformations -- rotations, crops, color jitter. It forces the network to learn that a cat rotated 15 degrees is still a cat.
 
-**Weight decay** adds an $L_2$ penalty $\lambda \|\theta\|^2$, shrinking parameters toward zero.
+**Weight decay** shrinks parameters toward zero. With plain gradient descent, adding $\lambda\|\theta\|^2/2$ to the loss contributes $-\eta\lambda\theta$ to each update. AdamW applies that shrinkage directly so its adaptive gradient scaling leaves the decay term alone.
+
+Keep **Weight decay** at zero and increase **Dropout rate** from 0 to 0.5. Compare the final training and validation losses with the baseline. A smaller gap can come from making the training fit worse. Which curve tells you whether predictions on unseen examples actually improved?
+
+[[simulation adl-regularization-effects]]
 
 ## The hyperparameter search
 
@@ -144,8 +153,12 @@ You've built a network, picked an optimizer, added regularization. Now the harde
 
 **Bayesian optimization** got even cleverer: it builds a surrogate model of the validation loss as a function of hyperparameters, then picks the next configuration to try by maximizing expected improvement. Each experiment teaches the model something about the landscape.
 
-## Key results
+## Big Ideas
 
-* The learning rate controls the step size. Decay schedules can reduce fluctuations near a minimum.
-* Dropout's real power is that it forces the network to distribute knowledge across many pathways, preventing any single neuron from becoming irreplaceable.
-* Residual connections reframe the problem: instead of learning a transformation, learn a correction to the identity, which turns out to be much easier.
+* Batch size changes the noise in the gradient estimate. The optimizer controls how that estimate moves the weights.
+* An identity shortcut gives gradients a direct path through a block.
+* A small training–validation gap can occur when both losses are high.
+
+## What Comes Next
+
+A dense layer learns a separate weight for every input and output pair. [Convolutional Neural Networks](./cnn) asks how many weights you can reuse when the same pattern appears in many places.

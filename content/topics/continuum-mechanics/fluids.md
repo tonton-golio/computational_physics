@@ -9,7 +9,7 @@ $$
 \sigma_{ij} = -p \, \delta_{ij}
 $$
 
-Negative pressure (compression) equally on every face of every tiny cube.
+Positive pressure gives a negative normal stress because we count tension as positive. Every face of a tiny cube feels the same inward push per unit area.
 
 ## Pressure
 
@@ -38,33 +38,33 @@ For an ideal gas: $p = \rho R T / M_{\text{mol}}$. For liquids, the **bulk modul
 
 ## Buoyancy
 
-A floating body displaces exactly its own weight of fluid -- full stop.
+Imagine replacing the underwater part of a boat with water. The surrounding pressure would support that water exactly. Put the boat back and the surrounding water pushes just as hard on the same submerged surface.
 
-Here's why. Drop an object into a fluid. Gravity pulls it down. But pressure on the bottom surface exceeds pressure on the top (because pressure increases with depth). The net upward force is:
+Let $V_\mathrm{sub}$ be the submerged volume in a fluid of uniform density $\rho_f$. Neglecting air buoyancy, the upward force is $\rho_f g V_\mathrm{sub}$. A boat of mass $m$ floats in equilibrium when that equals its weight,
+
 $$
-\mathbf{F} = \int_V (\rho_{\text{body}} - \rho_{\text{fluid}}) \, \mathbf{g} \, dV
+\rho_f V_\mathrm{sub}=m.
 $$
 
-Less dense than the fluid? It floats. Denser? It sinks.
-
-The pressure forces on a submerged object equal those on the fluid it displaces. At hydrostatic equilibrium these forces balance the displaced fluid’s weight.
+For a uniform rectangular block of height $H$ and density $\rho_b$, the cross-sectional area cancels. Its draft $d$ satisfies $d/H=\rho_b/\rho_f$. Does making the block wider make it float higher?
 
 ## Stability
 
 Floating isn't enough. A floating body must be *stable* -- nudge it, and it rocks back upright rather than capsizing.
 
-Gravity acts through the **center of gravity** $\mathbf{x}_G$. Buoyancy acts through the **center of buoyancy** $\mathbf{x}_B$:
+Gravity pulls down through the **center of gravity** $G$. Buoyancy pushes up through the **center of buoyancy** $B$, the centroid of the displaced water. Tilt the block and the lower side displaces more water. The upward force shifts toward that side.
+
+For a small tilt, the new buoyancy line meets the original centerline of the block at the **metacentre** $M$. If $M$ is above $G$, buoyancy tends to roll the block upright again. For a uniform rectangular block of width $W$, their signed separation is
 
 $$
-\mathbf{x}_G = \frac{1}{M}\int_V \mathbf{x} \, \rho_{\text{body}} \, dV, \qquad \mathbf{x}_B = \frac{1}{M_{\text{displaced}}}\int_V \mathbf{x} \, \rho_{\text{fluid}} \, dV
+GM=\frac{d}{2}+\frac{W^2}{12d}-\frac{H}{2}.
 $$
 
-The total moment:
-$$
-\mathbf{M}_{\text{total}} = (\mathbf{x}_G - \mathbf{x}_B) \times M \, \mathbf{g}_0
-$$
+The first and last terms locate $B$ and $G$ above the base. The middle term measures how far the buoyancy line shifts per radian of tilt. It grows quickly with width because the outer edges both sweep through more water and act farther from the center.
 
-A small tilt must produce a restoring moment. The metacentre is where the tilted line of buoyancy intersects the original vertical centreline in the limit of small tilt.
+At **Density ratio** 0.60, the 2 m tall block has a draft of 1.20 m. Increase **Body width** from 2 to 3 m. Watch the sign of $GM$ as you go. The draft stays fixed even as the stability changes.
+
+[[simulation archimedes-stability]]
 
 ## Key results
 
@@ -80,4 +80,4 @@ A small tilt must produce a restoring moment. The metacentre is where the tilted
 
 ## Challenge
 
-A rectangular barge (length $L$, width $W$, height $H$) is made of material with uniform density $\rho_b < \rho_w$. It floats with draft $d$ (depth below waterline). Derive an expression for $d$ in terms of the given quantities. Now tilt the barge by a small angle $\theta$ about its long axis. Find the new centers of gravity and buoyancy as functions of $\theta$, compute the restoring moment, and determine the condition on $H$, $W$, and $d$ for the barge to be stable. What happens to stability as you load the barge with cargo (increasing $\rho_b$ toward $\rho_w$)?
+Derive the width term in $GM$. Tilt a rectangular barge of length $L$ through a small angle $\theta$. At transverse position $x$ the change in submerged depth is approximately $x\theta$. Integrate the first moment $x(x\theta)L\,dx$ across the width, then divide by the displaced volume to find the shift of $B$. What changes if you raise the cargo without changing the total mass?

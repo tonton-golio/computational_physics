@@ -1,11 +1,11 @@
 # Partial Differential Equations
 
-Spatial discretization gives an [ODE system](./initial-value-problems). For time-dependent equations, stability can depend on both mesh spacing and time step.
+Heat a metal plate along a thin ring. Can the center warm up while the hottest part cools down? To predict both temperatures, replace the plate with a grid and let each point exchange heat with its neighbors. That turns a time-dependent partial differential equation into a system of [ordinary differential equations](./initial-value-problems).
 
 ## Key results
 
 * PDEs come in three flavors — elliptic (equilibrium), parabolic (diffusion), hyperbolic (waves) — and each demands a different numerical strategy.
-* The CFL condition is not a numerical artifact but a physical constraint: the scheme must keep up with information propagating through the domain.
+* For an explicit wave solver, the numerical stencil must reach far enough to include the physical sources of each update.
 * For a consistent linear finite difference approximation to a well-posed linear initial-value problem, stability and convergence are equivalent.
 * Fourier spectral differentiation can converge exponentially for analytic periodic data.
 
@@ -37,7 +37,7 @@ $$
 
 *First derivative = slope between neighbors. Second derivative = curvature: how much a point deviates from the average of its neighbors.*
 
-Halving $\Delta x$ quarters the error but quadruples the equations. Smooth solutions need fewer points; sharp gradients need more.
+For smooth data, halving $\Delta x$ cuts the leading spatial error by a factor of four. On a fixed interval you need roughly twice as many points. On a square, halving both spacings takes roughly four times as many.
 
 ## The Heat Equation
 
@@ -47,7 +47,13 @@ $$
 u_i^{n+1} = u_i^n + r(u_{i+1}^n - 2u_i^n + u_{i-1}^n), \qquad r = \alpha \Delta t / \Delta x^2.
 $$
 
-The one-dimensional FTCS scheme is stable for $0\le r\le1/2$. On a square two-dimensional mesh with equal spacings the upper limit is $1/4$.
+Rewrite this as a weighted average. The center keeps a fraction $1-2r$, and each neighbor contributes $r$. For $0\le r\le1/2$ the weights are nonnegative and sum to one, so the hottest point can't get hotter.
+
+On a square mesh each point has four neighbors. Its own weight is now $1-4r$, giving the stability limit $r\le1/4$. Why does exceeding that limit matter? Imagine a checkerboard of alternating $+1$ and $-1$ errors. All four neighbors have the opposite sign, so one step multiplies each interior error by $1-8r$. Above $1/4$ this factor is less than $-1$. The error flips sign and grows.
+
+Select **Ring** and run the solver. Watch the center fill in while the maximum temperature falls. Heat also leaves through the edges held at zero, so the integrated temperature can fall too. Reset and double the diffusivity. Compare the patterns at equal step counts.
+
+[[simulation heat-equation-2d]]
 
 **Backward Euler** (implicit): unconditionally stable, but requires solving a tridiagonal system each step.
 
@@ -55,9 +61,14 @@ The one-dimensional FTCS scheme is stable for $0\le r\le1/2$. On a square two-di
 
 ## The Wave Equation
 
-1D wave equation $u_{tt} = c^2 u_{xx}$, central differences in both time and space:
+For the 1D wave equation $u_{tt}=c^2u_{xx}$, take a centered second difference in time as well as space. With $C=c\Delta t/\Delta x$, solve for the newest value.
 
-Stable when the **Courant number** $C = c\Delta t/\Delta x \leq 1$.
+$$
+u_i^{n+1}=2u_i^n-u_i^{n-1}
++C^2(u_{i+1}^n-2u_i^n+u_{i-1}^n).
+$$
+
+The stability limit for this scheme is $C\le1$.
 
 *Information travels at speed $c$. Your time step must be small enough that the scheme can keep up. If the wave moves faster than one grid cell per time step, the scheme misses information and explodes.*
 
@@ -87,9 +98,13 @@ $$\frac{\partial u}{\partial x} \longleftrightarrow ik\hat{u}_k$$
 
 Fourier coefficients of analytic periodic functions decay exponentially. Finite smoothness or jumps can slow convergence. Chebyshev methods are an option on nonperiodic intervals.
 
-[[simulation reaction-diffusion]]
+## When diffusion competes with reactions
 
-[[simulation heat-equation-2d]]
+The next simulation uses the same five-point spatial differences as the plate, with periodic edges. Two concentrations, $p$ and $q$, diffuse at different rates. A local reaction adds $p^2q$ to the rate of change of $p$ and subtracts it from that of $q$. A patch rich in $p$ can grow faster while it has enough $q$ to draw on.
+
+Start with **Standard** at resolution 64 and $dt=0.005$. Watch where high values of $p$ coincide with low values of $q$. Then reset and try $dt=0.001$ at the same resolution. Compare at the same simulated time. Each reset adds fresh random perturbations, so individual spots can move. Compare typical feature sizes and contrast.
+
+[[simulation reaction-diffusion]]
 
 ## Stability and Convergence
 
@@ -105,8 +120,8 @@ Nonlinear conservation laws need additional analysis. For example, an entropy co
 
 | PDE Type | Example | Stable Explicit Scheme | Implicit Alternative |
 |----------|---------|----------------------|---------------------|
-| Parabolic | Heat equation | FTCS ($r \leq 1/2$) | Crank-Nicolson |
-| Hyperbolic | Wave equation | Leapfrog ($C \leq 1$) | Implicit leapfrog |
+| Parabolic | 1D heat equation | FTCS ($r \leq 1/2$) | Crank-Nicolson |
+| Hyperbolic | 1D wave equation | Leapfrog ($C \leq 1$) | Implicit leapfrog |
 | Elliptic | Laplace equation | N/A (no time) | Direct solve or SOR |
 
 ---

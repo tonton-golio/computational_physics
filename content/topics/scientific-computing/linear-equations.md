@@ -49,6 +49,10 @@ Now the real question: even when exact solutions exist, are they *stable*?
 
 ## Condition Number Interactive Demo
 
+Imagine two unit columns, $a_1$ and $a_2$, separated by an angle $\theta$. Add $t$ to the first solution coefficient and subtract $t$ from the second. The change in the predicted data is $t(a_1-a_2)$, with length $2|t|\sin(\theta/2)$. Nearly parallel columns let very different solutions produce almost identical readings.
+
+Set **Perturbation size** to 0.01 and reduce the angle from $90^\circ$ to $1^\circ$. Here the original data point along $a_1+a_2$ and the perturbation points along $a_1-a_2$. The amplification is $\cos(\theta/2)/\sin(\theta/2)$, rising from 1 to about 115. Compare that with the readout.
+
 [[simulation condition-number-demo]]
 
 ## Sensitivity of a Linear System
@@ -57,7 +61,11 @@ Nearly parallel rows make a square system ill-conditioned. Row scaling matters t
 
 ## Interactive Gaussian Elimination and LU Decomposition
 
+Press **Reset** to inspect the first pivot. Why is it a problem? Step through the row operations and watch the right-hand side change along with the coefficients. Once the bottom row contains only one unknown, which variable can you solve next?
+
 [[simulation gaussian-elim-demo]]
+
+The next example keeps a record of each elimination. With the default matrix, removing the 5 below the first pivot requires subtracting five times the first row. Look for that multiplier in $L$ as the corresponding entry in $U$ becomes zero.
 
 [[simulation lu-decomp-demo]]
 

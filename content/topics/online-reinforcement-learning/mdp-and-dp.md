@@ -1,8 +1,8 @@
 # MDPs and Dynamic Programming
 
-## State transitions
+Imagine steering a rover toward a sample site. Two moves offer the same immediate reward of zero. One takes you closer to the site, the other leaves you further away. How do you put a number on that difference?
 
-In a Markov decision process, each action affects both the immediate reward and the distribution of the next state.
+In a **Markov decision process** (MDP), the current state and action determine the distribution of the next state and reward. If battery charge affects which moves work, position alone is an incomplete state.
 
 ## The MDP tuple
 
@@ -32,15 +32,25 @@ $$
 
 ## The Bellman equation
 
-The optimal value satisfies the Bellman optimality equation.
+Split the discounted sum into the first reward and everything that follows, $G_t=r_t+\gamma G_{t+1}$. After the first move you can make the best choice from wherever you land. Average that future value over possible landing sites, then choose the best first action.
 
 $$
 V^*(s)=\max_a\left[r(s,a)+\gamma\sum_{s'}P(s'|s,a)V^*(s')\right].
 $$
 
+Call the right-hand side applied to a candidate value function $V$ the **Bellman update** $BV$. Suppose two guesses differ by at most $\epsilon$ in every state. Averaging over landing sites cannot enlarge that gap. Discounting shrinks it to at most $\gamma\epsilon$, and taking the maximum over the same actions preserves that bound.
+
 For bounded rewards in a finite MDP with $0\le\gamma<1$, the Bellman optimality operator is a contraction in the maximum norm with factor $\gamma$. It has a unique fixed point $V^*$.
 
 Discounting weights a reward $t$ steps ahead by $\gamma^t$. Undiscounted returns can be finite in terminating tasks. In continuing tasks the sum can diverge, and average reward is a separate objective.
+
+## A grid you can solve by hand
+
+Give the goal a fixed terminal value of 1, with zero reward on the moves themselves. Each step discounts the remaining value by $\gamma=e^{-0.45}$. A cell $d$ moves away along a shortest path is therefore worth $\gamma^d$.
+
+Compare the cells at row 5, column 3 and row 4, column 4. Both are two moves from the goal and have value $e^{-0.9}\approx0.41$. Trace the ten moves from the opposite corner. How many different shortest paths could replace the one shown?
+
+[[simulation gridworld-mdp]]
 
 ## Dynamic programming
 
@@ -52,12 +62,25 @@ Given the transition probabilities and expected rewards, compute values by repea
 
 **Policy evaluation** computes $V^\pi$ for a fixed policy by iterating the Bellman backup, or by solving the linear system $V^\pi = r^\pi + \gamma P^\pi V^\pi$ directly for small problems.
 
-These updates require the reward and transition model.
+In value iteration, the **Bellman residual** is the largest change one more update would make, $\|BV-V\|_\infty$. The contraction argument above gives a useful stopping rule. If the change is at most $\epsilon$, all remaining changes sum to at most $\epsilon/(1-\gamma)$.
 
-[[simulation gridworld-mdp]]
+Compare that continuous measure with the number of policy changes in the illustrative curves below. Increase **Iterations** from 10 to 40. Can the best action be clear even while its value is still changing?
+
 [[simulation dp-convergence]]
+
+## Comparing policies by simulation
+
+Imagine a queue of orders. Each period you can pay a setup cost $K$ to clear a nonempty queue or wait and pay $c$ per outstanding order. With backlog $b$, processing is cheaper *this period* if $K<bc$. Waiting, though, might let you clear several new orders for the same setup cost next time.
+
+Keep the cost per unfilled order fixed and increase the setup cost from 0.5 to 2. Watch where the average cost reaches its minimum. The demo compares policies that process a nonempty queue with a fixed probability. Its marker picks the cheapest sampled probability over repeated trials. A policy that can see the backlog could choose differently at each queue length.
+
 [[simulation mdp-simulation]]
 
-## Challenge
+## Big Ideas
 
-Design a small MDP (5 states, 2 actions) where policy iteration converges in exactly 2 improvement steps but value iteration requires many sweeps to reach the same accuracy. Compute the exact optimal policy and the number of value-iteration sweeps needed to get within $\epsilon = 0.01$ of $V^*$ in the $\ell^\infty$ norm. What does this reveal about the relationship between policy and value convergence rates?
+* A Bellman update separates the immediate reward from the value of the state you reach.
+* With discounting, a small residual bounds the remaining value error. The bound weakens as $\gamma$ approaches one.
+
+## What Comes Next
+
+What if the transition probabilities are unknown but you can run repeated trials? [Monte Carlo Methods for RL](./monte-carlo-rl) estimates values from completed episodes.

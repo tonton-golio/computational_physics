@@ -11,11 +11,15 @@ At the Curie temperature a ferromagnet loses spontaneous magnetization. Local mo
 
 ## Ising Model Simulation
 
-Watch the Ising model in action. At high temperature, the spins are a random mess. As you cool toward $T_c$, domains of aligned spins start forming and growing. At $T_c$ itself, the system can't decide which way to point. Below $T_c$, one direction wins.
+Set **Size** to 20 and **Steps** to 40,000. Each step attempts one flip, so each of the 400 sites gets about 100 attempts on average. That's 100 **sweeps**. Double the side length at fixed step count and each site gets only a quarter as many attempts.
+
+The slider controls inverse temperature $\beta=1/T$ in units with $J=k_\mathrm{B}=1$. Compare 0.20, 0.44 and 0.70. Each change starts a fresh random lattice. Use **Snapshot** to follow a single run, then **Re-run** to see how much the result varies.
 
 [[simulation ising-model]]
 
-You're watching millions of spins make a collective decision -- no leader, no blueprint, just nearest-neighbor interactions. The fact that global order emerges from purely local rules is one of the deepest surprises in physics.
+Look for patches of aligned spins near $\beta_c\approx0.44$. At larger $\beta$, two large patches pointing opposite ways can survive a long time. Inside each patch most bonds already have their lowest energy. If the patches are similar in size, their magnetizations nearly cancel. A low energy and a small total $|M|$ can tell a consistent story.
+
+The plot shows the magnitude of the total spin. Divide by the site count to compare $|m|$ across sizes. Taking the absolute value keeps the two equally likely directions from cancelling when you average over runs.
 
 ## Mean-Field Hamiltonian
 
@@ -43,7 +47,7 @@ $$
 
 We dropped the $\delta s_i \, \delta s_j$ term -- that's the mean-field approximation. We're saying correlated fluctuations between two spins are small enough to ignore. (Good when each spin has many neighbors. Terrible in low dimensions.)
 
-Substituting into the Hamiltonian:
+Each of $N$ spins has $z$ neighbors, so there are $Nz/2$ distinct bonds. Substitution gives
 
 $$
 \begin{align*}

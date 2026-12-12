@@ -1,6 +1,6 @@
 # Neural Network Fundamentals
 
-A neural network learns features by adjusting the weights of successive layers to reduce prediction error.
+Imagine trying to estimate a particle's energy from two sensor readings. A straight line works at low energies, but one sensor starts saturating. How can a model learn to change its slope when it reaches that bend?
 
 ## The multilayer perceptron
 
@@ -18,7 +18,7 @@ Why does stacking layers help? Each layer composes a new set of features from th
 
 Without a nonlinear activation, stacking layers would be pointless -- a chain of linear transformations is just one big linear transformation. The activation function is what gives neural networks their power.
 
-**ReLU** ($\max(0,x)$) is the workhorse. Simple, fast, gradient is either 0 or 1. The downside: if a neuron's input is always negative, its output is permanently zero -- a "dead neuron" that never recovers.
+**ReLU** returns $\max(0,x)$. Its slope is 1 on the positive side and 0 on the negative side. If the input stays negative for every training example, the unit receives no gradient through this activation.
 
 **Leaky ReLU** ($\max(\alpha x, x)$ with small $\alpha>0$) fixes dead neurons by giving a small slope to negative inputs.
 
@@ -32,17 +32,32 @@ Start with ReLU for hidden layers unless you have a specific reason to choose ot
 
 [[figure aml-activation-gallery]]
 
-## Backpropagation: the telephone game of blame
+Compare **ReLU** with **Leaky ReLU** in the derivative plot at $x=-2$. The first has slope zero, while the second passes through 10% of an incoming gradient in this example. Now compare **Sigmoid** with **Tanh** near zero.
 
-Here is the key question: the network has thousands (or millions) of parameters, and the loss is a single number. How do we figure out which parameters to adjust, and by how much?
+[[simulation aml-activation-gallery]]
+
+## Backpropagation by hand
+
+Follow one hidden unit with preactivation $z=w_1x_1+w_2x_2+b$, output $h=\max(0,z)$ and outgoing weight $v$. Let the final prediction $\hat y$ be the sum of all the weighted hidden outputs plus a bias. For a target of one and loss $L=(\hat y-1)^2/2$, the chain rule gives
 
 $$
-\frac{\partial\mathcal{L}}{\partial W^{(1)}}=\frac{\partial\mathcal{L}}{\partial\mathbf{h}^{(2)}}\cdot\frac{\partial\mathbf{h}^{(2)}}{\partial\mathbf{h}^{(1)}}\cdot\frac{\partial\mathbf{h}^{(1)}}{\partial W^{(1)}}
+\frac{\partial L}{\partial w_1}
+=(\hat y-1)\,v\,\mathbf 1_{\{z>0\}}\,x_1.
 $$
 
-That chain of multiplications is the chain rule in action. And it is why gradients can vanish or explode -- if one of those terms is consistently less than 1, the blame signal dies before it reaches the early layers. If it is greater than 1, the signal blows up. Modern frameworks (PyTorch, JAX) compute these gradients automatically, but understanding the chain structure still matters for diagnosing training failures.
+Read the factors from left to right. How far off is the output? How strongly does it depend on this hidden unit? Is that unit active? How much does its input change when you adjust the weight? We've taken the ReLU derivative at zero to be zero.
 
 [[figure aml-numeric-forward-backward]]
+
+Set both inputs below to zero. The hidden biases are $0.1,-0.1,0.2$, so the hidden outputs are $0.1,0,0.2$. With outgoing weights $0.7,-0.5,0.4$ and bias $0.1$, the prediction is $0.07+0+0.08+0.1=0.25$. Check the half squared error of $0.28125$ against the rounded readout. Press **Backward**. Which incoming weights have zero derivative even though the loss is positive?
+
+[[simulation aml-forward-backward-pass]]
+
+Across many layers these local factors multiply. Toggle the two hidden activations from ReLU to sigmoid below. Compare how much signal reaches the input. This model uses representative slopes to illustrate the product. A real network also multiplies by learned weight matrices.
+
+[[simulation aml-backprop-blame]]
+
+Stopping a gradient at a layer's output cuts the path to earlier layers. Freezing the layer's weights alone still allows differentiation with respect to its input.
 
 ## Regularization
 
@@ -50,7 +65,7 @@ Neural networks have many parameters, and given enough capacity they will happil
 
 **Dropout** randomly zeroes out a fraction of activations during training, forcing the network to learn redundant representations. It acts as an implicit ensemble: each training step uses a different random sub-network.
 
-**Weight decay** ($L_2$ regularization) adds $\lambda\|\theta\|_2^2$ to the loss, penalizing large weights and encouraging smoother functions.
+An **quadratic penalty** adds $\lambda\|\theta\|_2^2$ to the loss. With plain gradient descent this shrinks the weights at every step.
 
 **Batch normalization** normalizes activations within each mini-batch to zero mean and unit variance, stabilizing training and allowing higher learning rates.
 
@@ -58,21 +73,22 @@ Neural networks have many parameters, and given enough capacity they will happil
 
 ## Universal approximation
 
-A remarkable theorem says that a single hidden layer with enough neurons can approximate any continuous function on a compact set. So why use deep networks? Because a single wide layer may need an astronomically large number of neurons. Depth is a Swiss Army knife -- deep networks learn more efficiently because each layer composes features hierarchically. Width is a sledgehammer; depth is elegance.
-
-Change the wiring and you get CNNs for pictures, RNNs for sequences, GNNs for relationships -- same Lego bricks, different shapes.
-
-[[simulation aml-activation-gallery]]
+With a suitable activation and enough hidden units, a single hidden layer can approximate any continuous function on a compact domain to arbitrary accuracy. Think of adding more bends to a piecewise linear fit. Each new ReLU can place a bend at another point. The theorem leaves open how many units you'll need and whether training will find the right weights.
 
 ## So what did we really learn?
 
-Backpropagation is just the chain rule, applied systematically and automatically. The mystery dissolves once you see it as blame propagating backward through a chain of decisions.
+* A hidden unit can introduce a bend in a prediction curve. A stack of affine layers alone cannot.
+* Backpropagation multiplies local sensitivities. One zero factor can silence a whole path.
+* For some functions, reusing intermediate features lets a deep network do the same work with fewer units.
 
-Nonlinearity is not a detail -- it is the *entire point*. Without an activation function, you have an expensive way to do linear regression. With one, you have a universal function approximator.
+## What Comes Next
 
-Regularization and capacity are two sides of the same dial. Before you make the network bigger, ask whether regularization is already failing; before you add dropout, ask whether the model has enough capacity to fit the training data at all.
+If your inputs describe atoms and bonds, how do you keep a prediction consistent when someone renumbers the atoms? [Graph Neural Networks](./graph-neural-networks) shares a single update rule across a whole molecule.
 
-And depth buys efficiency in representation: what an exponentially wide single-layer network can represent, a polynomial-depth network can represent with far fewer parameters. That is why the field went deep.
+## Check Your Understanding
+
+1. With both inputs zero, can the output bias still receive a gradient?
+2. How could a ReLU unit that is inactive for one example still learn during a batch update?
 
 ## Challenge
 

@@ -23,7 +23,7 @@ $$
 
 For a resonant emitter at a field antinode with its dipole aligned to the mode, the added decay rate in this limit is $\Gamma_\text{cav}\approx4g^2/\kappa$.
 
-Flip the setup -- detune the cavity far from the atomic transition -- and the emission is *inhibited*. The cavity suppresses the density of states at the transition frequency. Kleppner demonstrated this in 1981 with Rydberg atoms between conducting plates. Spontaneous emission isn't a fixed property of the atom. It's a property of the atom-plus-environment system. Change the environment, change the decay rate.
+Increasing $Q=\omega_c/\kappa$ keeps a photon in the cavity longer. Decreasing the mode volume $V$ concentrates its electric field and increases $g$. Those two changes improve the chance of reabsorption in different ways. Once repeated exchanges become visible, the simple bad-cavity decay formula no longer applies.
 
 ## Experimental platforms
 
@@ -33,21 +33,34 @@ Flip the setup -- detune the cavity far from the atomic transition -- and the em
 
 **Circuit QED**: superconducting qubits coupled to microwave transmission-line resonators. Here the "atom" is an engineered circuit with a dipole moment thousands of times larger than a natural atom, giving $g/2\pi \sim 100$ MHz. Strong coupling is easy. This is the dominant platform for quantum computing today (IBM, Google, and others).
 
+## One photon going back and forth
+
+The simulation isolates the exchange by setting both loss rates to zero. Starting with an excited atom and an empty cavity, the ground-state probability is
+
+$$
+P_g(t)=\frac{4g^2}{\Omega^2}\sin^2\left(\frac{\Omega t}{2}\right),
+\qquad \Omega^2=\Delta^2+4g^2.
+$$
+
+Keep the coupling at $g=0.05$ rad/s and increase the detuning $\Delta$ from 0 to 0.10 rad/s. The oscillations speed up but only half the population can now reach the ground state. Check the **Period** readout as well as the peak height. The plot always fits ten periods into the available width.
+
 [[simulation vacuum-rabi-oscillation]]
 
 ## Cat states in a cavity
 
-A **Schrodinger cat state** is a superposition of two macroscopically distinct coherent states:
+A **Schrödinger cat state** combines two coherent states with opposite amplitudes. The two choices of relative sign give
 
 $$
 \Ket{\text{cat}_\pm} = \mathcal{N}_\pm(\Ket{\alpha} \pm \Ket{-\alpha})
 $$
 
-The even cat contains only even photon numbers; the odd cat only odd.
+In the [number basis](./coherent-states), replacing $\alpha$ with $-\alpha$ multiplies the amplitude of $\Ket{n}$ by $(-1)^n$. Adding the two states cancels every odd term. Subtracting them cancels every even term.
 
 In cavity QED, cat states are generated using the dispersive interaction. Start with an atom in a superposition $(|e\rangle + |g\rangle)/\sqrt{2}$ interacting dispersively with $\Ket{\alpha}$. At time $\chi t = \pi/2$, the atom and field become entangled. A subsequent $\pi/2$ pulse and measurement on the atom projects the cavity into a cat state.
 
 At zero bath temperature the initial loss of coherence between $\Ket{\alpha}$ and $\Ket{-\alpha}$ has rate $2\kappa|\alpha|^2$. Greater separation makes the states easier for the environment to distinguish.
+
+Leave the imaginary part of $\alpha$ at zero and switch $\Phi$ from 0° to 180°. The central Wigner fringe flips sign as the state changes from even to odd. Now lower the real part of $\alpha$ toward zero. The odd state loses its vacuum term, so the first surviving amplitude is proportional to $\alpha\Ket{1}$. After normalization, the limiting picture is the one-photon state.
 
 [[simulation wigner-cat-state]]
 
@@ -72,7 +85,7 @@ In a photon-counting description, the conditional state evolves under a non-Herm
 
 ## Questions
 
-1. Why does small mode volume $V$ enhance the coupling? Why does high $Q$? What would a "perfect" Purcell cavity look like?
+1. Two cavities have the same $Q/V$ but different values of $Q$. Must they show the same number of visible oscillations before the photon escapes?
 2. Cat state decoherence scales as $2\kappa|\alpha|^2$. Why do bigger superpositions die faster? Relate this to the distinguishability of $\Ket{\alpha}$ and $\Ket{-\alpha}$.
 
 ## Challenge

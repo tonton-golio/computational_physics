@@ -56,6 +56,12 @@ A nonlinear stress–strain curve can still describe reversible deformation.
 
 Yielding marks the onset of permanent **plastic deformation**. The von Mises criterion predicts yielding in many ductile metals.
 
+How much longer will a loaded bar be after you let go? Read the marked point below at $0.30$ GPa. Unloading along a line of slope $E=200$ GPa recovers a strain of $0.30/200=0.0015$. The total strain there is $0.0035$.
+
+[[simulation hookes-law-diagram]]
+
+Subtract the recoverable part. A strain of $0.002$ remains, or 2 mm on a one-meter bar. This is how the **0.2% offset** convention defines a reproducible yield stress even when the curve bends gradually.
+
 ## Work and Energy in a Deformed Material
 
 For a linearly elastic material loaded from zero stress, integrating stress over strain gives the stored energy per unit volume.
@@ -88,6 +94,19 @@ $$
 
 P-waves are always faster ($c_P > c_S$). For $\nu = 1/3$, $c_P = 2\,c_S$. The time delay between them tells seismologists how far away the earthquake was -- it's your tape measure for distance through rock.
 
+## A wave in a slender bar
+
+A thin bar whose sides can contract freely has a different longitudinal speed from a bulk P-wave. Write $u(x,t)$ for axial displacement. Hooke's law gives $\sigma_{xx}=E\,\partial_x u$. The difference in stress across a short slice accelerates it, so for a uniform bar
+
+$$
+\rho\,\partial_t^2u=E\,\partial_x^2u,
+\qquad c_\mathrm{bar}=\sqrt{E/\rho}.
+$$
+
+In the plot, reduce **Young's Modulus** from 200 to 50 GPa at fixed density. Check that the speed halves. Now press play and follow the fixed right end. The reflected and incident waves cancel there at every instant. Where do they reinforce each other?
+
+[[simulation elastic-wave]]
+
 ## Key results
 
 * Young's modulus and Poisson's ratio completely characterize an isotropic elastic solid -- everything else follows from them.
@@ -101,4 +120,4 @@ P-waves are always faster ($c_P > c_S$). For $\nu = 1/3$, $c_P = 2\,c_S$. The ti
 
 ## Challenge
 
-A seismograph records two distinct arrivals from an earthquake. The P-wave arrives at 09:00:00 and the S-wave arrives at 09:01:30. The crust beneath the seismograph has $E = 70$ GPa, $\nu = 0.25$, and $\rho = 2700$ kg/m^3. Compute the P- and S-wave speeds, estimate the distance to the earthquake, and determine the origin time of the quake. Now suppose a second seismograph 200 km away also records both arrivals -- at what times does each wave arrive there?
+A seismograph records two distinct arrivals from an earthquake. The P-wave arrives at 09:00:00 and the S-wave arrives at 09:01:30. The crust beneath the seismograph has $E = 70$ GPa, $\nu = 0.25$, and $\rho = 2700$ kg/m^3. Compute the P- and S-wave speeds, estimate the distance to the earthquake, and determine the origin time of the quake. A second station sits 200 km from the first. Without knowing the direction to the source, what bounds can you put on its arrival times?

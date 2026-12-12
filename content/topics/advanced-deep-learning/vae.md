@@ -1,5 +1,7 @@
 # Variational Autoencoders
 
+Imagine compressing a detector image to two numbers, then decoding those numbers back into pixels. You can check how well the image survives. But where should you put a new point in that two-dimensional space if you want to generate a plausible image?
+
 ## Standard autoencoders
 
 An **autoencoder** encodes $\mathbf{x}$ as a latent vector $\mathbf{z}$ and decodes it to reconstruct the input.
@@ -10,29 +12,42 @@ $$
 
 Training minimizes reconstruction loss: $\mathcal{L} = \|\mathbf{x} - \hat{\mathbf{x}}\|^2$.
 
-Reconstruction loss alone places no constraint on the distribution of latent codes. A continuous decoder can still produce implausible outputs in regions rarely visited during training.
+Start with a linear example. Principal component analysis (PCA) chooses a line through the data mean that minimizes the sum of squared perpendicular distances. Turn on **Show Projection onto PC1**. Each projected point can be stored using one coordinate along the line. The segment back to the original point shows its reconstruction error. Increase **Cluster Spread**. Which clusters become hard to distinguish from the projected points alone?
+
+[[simulation adl-pca-demo]]
+
+A nonlinear decoder can bend that line into a curve. Reconstruction loss alone leaves the distribution of latent codes unspecified. A continuous decoder can still produce implausible outputs in regions rarely visited during training.
 
 ## The VAE idea
 
-A **variational autoencoder** (VAE) fixes this by changing one thing: instead of mapping each input to a single point in latent space, the encoder outputs the parameters of a probability distribution -- a little cloud of uncertainty around where the input *should* be:
+A **variational autoencoder** (VAE) represents an input by a distribution of possible codes. The encoder predicts a mean and a variance for each coordinate. With independent Gaussian coordinates,
 
 $$
-q_\phi(\mathbf{z} | \mathbf{x}) = \mathcal{N}(\mathbf{z}; \boldsymbol{\mu}_\phi(\mathbf{x}), \text{diag}(\boldsymbol{\sigma}^2_\phi(\mathbf{x}))).
+q_\phi(\mathbf z\mid\mathbf x)=
+\mathcal N\!\left(\boldsymbol\mu_\phi(\mathbf x),
+\mathrm{diag}(\boldsymbol\sigma_\phi^2(\mathbf x))\right).
 $$
 
-By forcing these clouds to stay close to a standard normal prior $p(\mathbf{z}) = \mathcal{N}(\mathbf{0}, \mathbf{I})$, the VAE ensures the latent space is smooth and well-organized. Every region decodes to something meaningful. Walking smoothly through latent space produces smooth transformations in the output.
+During training we draw a code from this distribution and ask the decoder to reconstruct the image. When generating a fresh example, we have no image to encode. We draw from a simple **prior** $p(\mathbf z)$, typically a standard normal. How can we encourage the decoder to work on those draws too?
 
-## The ELBO
+## The evidence lower bound
 
-We want to maximize $\log p_\theta(\mathbf{x})$ -- the probability our model assigns to the data we observe. But computing this directly requires integrating over all possible latent codes, which is intractable.
-
-The trick: derive a tractable lower bound. The **Evidence Lower Bound** (ELBO) decomposes into two terms:
+The model assigns a likelihood to the image by averaging over every possible code. Write $q$ for the encoder distribution. Multiply and divide the integrand by $q$ to express that average using samples we can draw
 
 $$
-\mathcal{L}_{\text{VAE}} = -\mathbb{E}_{q_\phi}[\log p_\theta(\mathbf{x}|\mathbf{z})] + D_{\text{KL}}(q_\phi(\mathbf{z}|\mathbf{x}) \| p(\mathbf{z})).
+p_\theta(\mathbf x)
+=\mathbb E_q\left[\frac{p_\theta(\mathbf x\mid\mathbf z)p(\mathbf z)}{q(\mathbf z)}\right].
 $$
 
-The first term says "reconstruct well." The second says "don't stray too far from the prior." Together they produce a model that generates well and has a smooth latent space.
+The log of a positive average is at least the average of the logs. Applying this inequality and expanding the logarithm gives the **evidence lower bound** (ELBO)
+
+$$
+\log p_\theta(\mathbf x)\ge
+\mathbb E_q[\log p_\theta(\mathbf x\mid\mathbf z)]
+-D_{\mathrm{KL}}(q\|p).
+$$
+
+*The first term rewards accurate reconstruction. The second charges the encoder for deviating from the prior.* Here $D_{\mathrm{KL}}(q\|p)=\mathbb E_q[\log(q/p)]$. Training usually **minimizes the negative ELBO**, so the divergence enters the loss with a plus sign.
 
 ## Reconstruction vs KL: Beta-VAE
 
@@ -42,19 +57,17 @@ $$
 \mathcal{L}_{\beta\text{-VAE}} = \mathbb{E}[-\log p_\theta(\mathbf{x}|\mathbf{z})] + \beta \cdot D_{\text{KL}}(q_\phi \| p).
 $$
 
-$\beta > 1$ forces more disentangled latent representations at the cost of blurrier reconstructions. $\beta < 1$ gives better reconstruction but a messier latent space. You can't have perfect fidelity and perfect organization at the same time -- that tension is baked into the architecture.
+Increasing $\beta$ makes it more expensive to carry information about a particular input. If every input maps to the prior, the penalty is zero and the code tells the decoder nothing about which image to reconstruct. This failure is called **posterior collapse**. Increasing $\beta$ alone gives no guarantee that separate coordinates will encode distinct physical quantities.
 
 ## The reparameterization trick
 
-Here's the problem: the encoder outputs a distribution, and the decoder needs a sample from it. But backprop can flow through addition and multiplication -- not through "sample from $\mathcal{N}(\mu, \sigma)$." The gradient of "pick a random number" with respect to the distribution parameters is undefined.
-
-The trick: we sneak the randomness *outside* so the gradient can still flow through. Instead of sampling directly from the learned distribution, we sample a frozen piece of noise $\boldsymbol{\epsilon}$ from a fixed standard normal, and then *deterministically* transform it:
+How can you differentiate through a random draw? Draw standard normal noise independently of the encoder, then shift and stretch it using the predicted parameters.
 
 $$
 \mathbf{z} = \boldsymbol{\mu} + \boldsymbol{\sigma} \odot \boldsymbol{\epsilon}, \qquad \boldsymbol{\epsilon} \sim \mathcal{N}(\mathbf{0}, \mathbf{I}).
 $$
 
-All the randomness lives in $\boldsymbol{\epsilon}$, which doesn't depend on any learnable parameters. The gradient flows cleanly through $\boldsymbol{\mu}$ and $\boldsymbol{\sigma}$, and we train the whole system end-to-end with standard backprop. We rewrote the sampling step so backprop never even sees the random node. That's it. That's the whole trick.
+Hold one noise sample fixed during the backward pass. In a single coordinate, $\partial z/\partial\mu=1$ and $\partial z/\partial\sigma=\epsilon$. Backpropagation can now update both parameters from the reconstruction error. Draw fresh noise for the next sample.
 
 ## KL divergence term
 
@@ -64,7 +77,7 @@ $$
 D_{\text{KL}}(q_\phi \| p) = -\frac{1}{2} \sum_{j=1}^{d} \left(1 + \log \sigma_j^2 - \mu_j^2 - \sigma_j^2\right).
 $$
 
-What's this term actually doing? It's the universe telling the network "don't be too sure of yourself." Without it, the encoder would collapse each input to a single point at some arbitrary location -- perfectly memorizing each training example but creating a latent space full of gaps. The KL penalty forces each encoding to be a spread-out cloud that overlaps with the prior, filling the latent space with meaning.
+Try one coordinate with $\mu=0$ and $\sigma=1$. The penalty vanishes. Moving the mean to 2 while keeping unit variance costs $2^2/2=2$ nats. Squeezing the variance toward zero makes $-\log\sigma^2$ diverge. Both the position and the width of the cloud matter.
 
 ## VAE model
 
@@ -125,7 +138,7 @@ CLASS VAE:
         RETURN DECODE(z), mu, logvar
 ```
 
-The VAE loss combines reconstruction and KL terms:
+For binary pixels, the decoder outputs Bernoulli probabilities. Binary cross-entropy sums the negative log likelihood of the observed pixels for one sampled code. Add the exact Gaussian divergence to estimate the negative ELBO.
 
 ```python
 def vae_loss(recon_x, x, mu, logvar):
@@ -143,10 +156,18 @@ FUNCTION vae_loss(recon_x, x, mu, logvar):
 
 ## The latent space
 
-Interpolating between latent codes can produce gradual changes in the decoded image. Plausible intermediate images are not guaranteed.
+Turn on **Show 2D decoded grid**. Move the interpolation factor from 0.25 to 0.75. The sample crosses from $z_1=-1$ to $z_1=1$. Match its position to the same coordinates on the heatmap. Where would a small move change the decoded value most?
 
-## Key results
+[[simulation adl-latent-interpolation]]
 
-* The reparameterization trick moves randomness out of the parameters and into a fixed noise variable -- backprop can flow through deterministic operations but not through sampling, so you change where the sampling happens.
-* The KL term is a leash on the encoder: without it, each training example retreats to its own isolated point, and the space between them becomes a wasteland.
-* A smooth latent space isn't an aesthetic preference -- it's what makes interpolation and generation meaningful.
+The grid uses a fixed smooth decoder with a single output. Smooth variation alone cannot tell you whether the intermediate codes resemble anything seen in training. For a detector model you could test the decoded images against a physical constraint, such as a known range of total deposited energy.
+
+## Big Ideas
+
+* A reconstruction test checks codes from the encoder. A generation test checks fresh draws from the prior.
+* Minimizing the negative ELBO balances reconstruction against the cost of encoding information.
+* Reparameterization separates a random draw from the learned shift and scale.
+
+## What Comes Next
+
+What if the output should preserve every boundary in an image? [U-Net Architecture](./unet) gives fine spatial details a direct route around the bottleneck.

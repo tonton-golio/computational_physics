@@ -1,18 +1,25 @@
 # Central Limit Theorem and Error Propagation
 
-## Random walks and the central limit theorem
+You average a hundred noisy readings. A colleague repeats the whole experiment a hundred times. Which of you makes an individual estimate more precise, and which of you gets a better picture of its variability?
 
-In a symmetric random walk, individual steps take just two values. After many independent steps the distribution of the rescaled displacement approaches a Gaussian.
+## The central limit theorem
 
-For $N$ independent, identically distributed samples with finite nonzero variance, the standardized sample mean converges in distribution to a standard Gaussian.
+Suppose one reading $X$ has mean $\mu$ and variance $\sigma^2$. For $n$ independent readings from the same distribution, adding them gives variance $n\sigma^2$. Dividing the sum by $n$ scales its variance by $1/n^2$. Together these give
+
+$$
+\operatorname{Var}(\bar X)=\frac{\sigma^2}{n},
+\qquad \sigma_{\bar X}=\frac{\sigma}{\sqrt n}.
+$$
+
+*To halve the standard deviation of an average, take four times as many readings.* This variance calculation is exact. The **central limit theorem** adds a statement about shape. For finite, nonzero variance, the distribution of $\sqrt n(\bar X-\mu)/\sigma$ approaches a standard Gaussian.
+
+Each reading in the experiment is uniform from 0 to 1, with variance $1/12$. Change **Sample size** from 4 to 16. The predicted width falls from about 0.144 to 0.072. Now increase **Samples** alone. The histogram becomes better populated while its predicted width stays fixed.
 
 [[simulation applied-stats-sim-3]]
 
 When many small, independent sources contribute to a measurement, a Gaussian error model can be a useful approximation.
 
 A dominant term can spoil the approximation. A Cauchy sample mean remains Cauchy at every sample size.
-
-> Compare the histograms of one die roll and the average of five rolls. Both center on 3.5. Which has the smaller variance?
 
 ## Error Propagation
 
@@ -54,18 +61,27 @@ In a gridiron pendulum, brass and steel rods expand together as temperature rise
 
 Linearization works when the derivatives change little over the uncertainty range. For strong curvature, sample from the joint input distribution and compute the output for each draw. Preserve correlations between inputs.
 
+The rectangle below gives you an exact check. Let the independent, zero-mean errors in the two sides be $u$ and $v$. Expanding $(W+u)(L+v)$ gives an area error of $Lu+Wv+uv$. The three terms have zero covariance with each other, so their variances add.
+
+$$
+\sigma_A^2=L^2\sigma_W^2+W^2\sigma_L^2+\sigma_W^2\sigma_L^2.
+$$
+
+*The last term comes from the tiny corner rectangle of signed area $uv$ that the linear approximation drops.* Set $W=L=2$ and both uncertainties to 1. Linear propagation gives $\sqrt8\approx2.83$. The exact answer is 3. Compare both with the simulated spread. Gaussian errors this large can also generate negative lengths, a warning about the measurement model.
+
 [[simulation applied-stats-sim-8]]
 
-> **Challenge.** Explain error propagation using only the example of measuring a room's area from length and width. No equations. One minute.
+## Big Ideas
 
-## Key results
+* More readings per average shrink the spread of the averages. More simulated repeats help you measure that spread.
+* A calibration offset shared by two readings cancels in their difference and adds in their sum.
+* Multiplying uncertain quantities introduces a product of errors even when the inputs are independent.
 
-* For independent, identically distributed measurements with finite, nonzero variance, the standardized sample mean approaches a standard Gaussian.
-* Error propagation asks "how steeply does my answer change when I wiggle each input?" Steep functions amplify errors; shallow ones suppress them.
-* Negative covariance reduces the variance of a sum and increases that of a difference.
-* When the function isn't smooth, the derivative formula fails -- simulation is the honest alternative.
+## What Comes Next
 
-## Questions
+[Simulation methods](./simulation-fitting) turn a model for your input errors into repeated virtual measurements. You can compare the simulated output with a formula when you have one and inspect the whole distribution when a single uncertainty is inadequate.
+
+## Check Your Understanding
 
 1. You measure $L = 10.0 \pm 0.2$ cm for the side of a square. What's the uncertainty on the area? Show how the derivative formula gives a factor of 2, and explain in words why squaring amplifies relative error.
 2. Two correlated quantities with $V_{xy} < 0$. How does this affect the uncertainty on $z = x + y$? Can the total uncertainty be smaller than either individual one?

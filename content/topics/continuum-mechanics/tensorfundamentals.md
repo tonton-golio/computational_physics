@@ -24,6 +24,12 @@ The columns are **traction vectors**: force per unit area on each face. Units: P
 
 In the absence of body couples, angular momentum balance implies $\sigma = \sigma^T$. Six independent components remain in three dimensions.
 
+Focus on the right face of the cube. Its outward normal is $\mathbf e_x$, so the force per unit area is $\mathbf t=\sigma\mathbf e_x$. Multiplication by $\mathbf e_x$ picks out the first column. Which arrow pulls straight out of the face? Which two would slide it sideways?
+
+[[simulation stress-tensor-diagram]]
+
+Now imagine cutting the cube along a diagonal with unit normal $(\mathbf e_x+\mathbf e_y)/\sqrt{2}$. The traction on the cut is the sum of the first two columns divided by $\sqrt{2}$. You can predict the force on a face you never measured.
+
 In 2D and 1D, the tensor shrinks:
 $$
 \sigma_{2D} = \begin{pmatrix}
@@ -33,7 +39,7 @@ $$
 \sigma_{1D} = \sigma_{11}
 $$
 
-**normal and shear stresses are a matter of perspective**. They depend on your coordinate system. There always exists a special basis -- the eigenbasis -- where all shear stresses vanish. The stresses in that basis are the **principal stresses**, the purest description of the stress state at that point.
+**Normal and shear stresses depend on which plane you cut.** If the normal is an eigenvector of the symmetric stress tensor, the traction is parallel to it and the shear vanishes. The three eigenvalues are the **principal stresses**.
 
 ## The Stress Deviator
 

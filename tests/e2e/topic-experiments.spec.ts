@@ -1,6 +1,19 @@
 import { expect, test, type Page, type TestInfo, type Locator } from '@playwright/test';
 import { TOPICS } from '../../src/lib/topic-config';
 
+const lessonExamples = {
+  'advanced-deep-learning': ['vae', 'adl-latent-interpolation'],
+  'applied-machine-learning': ['generative-adversarial-networks', 'aml-gan-forger-arena'],
+  'applied-statistics': ['probability-density-functions', 'applied-stats-sim-7'],
+  'complex-physics': ['fractals', 'fractal-dimension'],
+  'continuum-mechanics': ['tensorfundamentals', 'stress-tensor-diagram'],
+  'dynamical-models': ['differential-equations', 'lotka-volterra'],
+  'inverse-problems': ['bayesian-inversion', 'prior-likelihood-posterior'],
+  'online-reinforcement-learning': ['contextual-bandits-exp4', 'contextual-bandit-exp4'],
+  'quantum-optics': ['quantization-single-mode', 'wigner-number-state'],
+  'scientific-computing': ['nonlinear-systems', 'lu-decomposition'],
+} satisfies Record<keyof typeof TOPICS, [string, string]>;
+
 async function inspectThemes(
   page: Page,
   info: TestInfo,
@@ -54,14 +67,20 @@ for (const width of [375, 1440]) {
       });
     }
 
-    for (const topic of Object.keys(TOPICS)) {
-      test(topic, async ({ page }, testInfo) => {
-        await page.goto(`/topics/${topic}`);
-        const figure = page.locator('article [data-simulation]');
-        await figure.scrollIntoViewIfNeeded();
-        await expect(figure.locator('[data-sim-slot="main"]')).toBeVisible();
-        await inspectThemes(page, testInfo, topic, width, figure);
-      });
+    for (const [topic, [slug, id]] of Object.entries(lessonExamples)) {
+      for (const lesson of [false, true]) {
+        const name = lesson ? `lesson-${topic}` : topic;
+        test(name, async ({ page }, testInfo) => {
+          await page.goto(lesson ? `/topics/${topic}/${slug}` : `/topics/${topic}`);
+          const figure = page.locator(
+            lesson ? `article [data-simulation="${id}"]` : 'article [data-simulation]'
+          );
+          await figure.scrollIntoViewIfNeeded();
+          await expect(figure.locator('[data-sim-slot="main"]')).toBeVisible();
+          await expect(page.locator('.katex-error')).toHaveCount(0);
+          await inspectThemes(page, testInfo, name, width, figure);
+        });
+      }
     }
   });
 }

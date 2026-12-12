@@ -6,37 +6,27 @@ When a gene product changes its own [transcription rate](./transcriptional-regul
 
 Suppose a transcription factor $X$ represses its own promoter:
 
-> **Key Equation -- Negative Autoregulation**
-> $$
-> \frac{dX}{dt} = \frac{\beta}{1 + (X/K)^n} - \gamma X
-> $$
-> The gene product represses its own production: when $X$ is high, the Hill term shrinks, self-correcting toward steady state.
+$$
+\frac{dX}{dt}=\frac{\beta}{1+(X/K)^n}-\gamma X.
+$$
 
-> *When $X$ is low, repression is weak and production runs full blast. As $X$ builds up, it sits on its own promoter and slows itself down. The system self-corrects.*
+*Production slows as $X$ rises, while the loss rate grows.* If the concentration drifts above its equilibrium, both effects pull it back down. How fast?
 
-Negative autoregulation can have three effects.
+Write the production rate as $f(X)$ and let $X_*$ be a steady state. A small displacement $u=X-X_*$ changes production by approximately $f'(X_*)u$ and loss by $\gamma u$. Subtract the two changes.
 
-* **Faster response**: production starts at full blast when $X$ is low, then self-limits. Gets to steady state faster than a gene without feedback.
-* **Reduced noise**: fluctuations above the mean get pushed back down. Fluctuations below get a boost. It's a thermostat.
-* **Robustness**: steady state is less sensitive to parameter variations.
+$$
+\dot u\approx [f'(X_*)-\gamma]u.
+$$
+
+For a decreasing production curve, $f'(X_*)<0$. A small perturbation therefore decays faster than it would with constant production and the same loss rate.
 
 ## Finding the steady state graphically
 
-Here's a powerful trick. Draw two curves on the same paper:
+Each crossing of the production curve and the loss line is an equilibrium. The slope test above tells you whether a small displacement returns or grows. If the slopes match, you need to inspect the curves on either side.
 
-1. **Production rate** $f(X) = \beta/(1 + (X/K)^n)$ -- starts high, decreases.
-2. **Degradation rate** $\gamma X$ -- a straight line through the origin.
-3. **Where they cross is where the system is happy and stays put.**
-
-> *At the crossing, production = degradation. Below it, production wins and $X$ rises. Above it, degradation wins and $X$ falls. The system is pulled toward the crossing like a ball rolling to the bottom of a valley.*
+In the two plots below, set the Hill coefficient to 4 and the degradation rate to 0.5. Both production curves pass through $(1,0.5)$. On each side of that crossing, which curve lies above the loss line? The same concentration can be stable in one model and unstable in the other.
 
 [[simulation steady-state-regulation]]
-
-Start with low $\gamma$ and watch the curves cross at one stable point. Increase $\gamma$ -- the crossing moves. For negative feedback, you always get exactly one crossing. Switch to positive feedback and try to find three crossings. That's bistability.
-
-[[simulation production-degradation-crossings]]
-
-Equilibria occur where production equals degradation. Vary the Hill coefficient and $\gamma$ to change the number of crossings. An equilibrium is stable if net production changes from positive to negative as concentration increases.
 
 ## Positive feedback and bistability
 
@@ -50,11 +40,15 @@ where $\beta_0$ is a small basal leak.
 
 For sufficiently cooperative activation ($n \geq 2$), the S-shaped production curve can cross the degradation line at **three points**: two stable (low and high expression) and one unstable in between. This is **bistability**.
 
-> *The cell now has **memory**. It can sit in the low or high state indefinitely, even after the signal that pushed it there is gone. That's how a stem cell stays a stem cell and how a phage decides to lysogenize.*
+In the next graph, leave $\beta=5$, $\beta_0=0.1$ and $\gamma=1$. Compare $n=1$ with $n=4$. For each crossing, move slightly to the right in your head. A negative net rate brings you back. A positive rate takes you farther away.
+
+[[simulation production-degradation-crossings]]
+
+Now follow those equilibria as $\gamma$ changes. Each vertical slice of the **bifurcation diagram** shows the steady states available at one parameter value. With $n=4$, move from $\gamma=1$ to $\gamma=4$. Look for the point where a stable and an unstable branch meet and disappear.
 
 [[simulation bifurcation-diagram]]
 
-Drag the degradation slider slowly and watch stable states appear and disappear. Sweep back and forth to trace the hysteresis loop: the system doesn't jump back at the same point it jumped forward. That irreversibility is the hallmark of bistable switches.
+The diagram shows possible states. To predict **hysteresis**, imagine a trajectory following a stable branch as the parameter changes slowly. After that branch ends, the trajectory moves toward another stable state. Reversing the sweep can leave it on this second branch even when the first becomes available again.
 
 ## The genetic toggle switch
 
@@ -66,11 +60,21 @@ $$
 
 > *Gene $U$ represses $V$, and $V$ represses $U$. It's a molecular arm-wrestling match. One wins, the loser stays repressed.*
 
-Two stable states (high-$U$/low-$V$ and vice versa) separated by an unstable saddle point. Flip it with a transient pulse -- like flipping a light switch.
+Set each derivative to zero. The resulting curves are **nullclines**. At a crossing both variables stand still. Depending on the parameters, the curves can cross three times, with a saddle separating the two stable states.
+
+### Reading a phase portrait
+
+Practice the same construction on the predator–prey system below. Here $x$ counts prey and $y$ counts predators.
+
+$$
+\dot x=x(\alpha-\beta y),\qquad \dot y=y(\delta x-\gamma).
+$$
+
+For positive populations the nullclines are $y=\alpha/\beta$ and $x=\gamma/\delta$. The defaults put their crossing at $(20,10)$. Double prey growth from 1 to 2. Predict which line moves and check the new intersection.
 
 [[simulation phase-plane-portrait]]
 
-The phase portrait shows nullcline intersections and trajectory flows. In the toggle switch, the same technique reveals basins of attraction: which initial conditions lead to which steady state.
+Notice how trajectories circle the crossing. An equilibrium in two dimensions can have nearby paths that neither approach it nor move away.
 
 ## Oscillations: the repressilator
 
@@ -82,13 +86,11 @@ $$
 
 where $j$ is the upstream repressor of gene $i$.
 
-Think of it as **three friends who can never all be happy at once**. When $A$ is high, $B$ is repressed. With $B$ low, $C$ rises. When $C$ gets high, it represses $A$, which frees $B$. The system chases its own tail forever.
+An increase in $A$ lowers $B$, which lets $C$ rise. Rising $C$ pushes $A$ down. The loop gives negative feedback, and each stage takes time. Whether a disturbance dies away or repeats depends on how strongly and how quickly each stage responds.
 
-> *The deep principle: odd-numbered repression rings oscillate. Even-numbered ones switch. This same logic underlies circadian clocks and cell cycle oscillators across all of life.*
+Follow the peaks of one trace across the chart. Are successive peaks shrinking, growing or nearly equal in height? Look for a consistent time lag between the three traces.
 
 [[simulation repressilator]]
-
-Watch three proteins chase each other. At low $n$ ($n = 2$), traces may converge to a fixed point. Crank $n$ to 4+ and clear oscillations emerge. Adjust repression strength and degradation to tune the period.
 
 ## Biological examples
 
@@ -98,22 +100,22 @@ Three vivid stories show these motifs in nature:
 * **Lambda phage**: mutual repression between CI and Cro creates a toggle -- kill the cell or hide in its genome.
 * **p53-Mdm2**: negative feedback generates oscillatory pulses after DNA damage -- the cell "thinks it over" before deciding to die.
 
-## Why does nature do it this way?
+## Big Ideas
 
-Negative feedback provides stability and speed (the thermostat). Positive feedback provides commitment and memory (the switch). Odd-numbered repression rings provide timing (the clock). Together, these are the building blocks of cellular logic.
+* For a single variable, the slope of net production at a crossing predicts the fate of small disturbances when the slope is nonzero.
+* Two stable states at the same parameter value give the system a way to retain a memory of its past.
+* The sign of a feedback loop alone cannot tell you whether it will oscillate.
 
-## Questions
+## What Comes Next
 
-* Why does negative autoregulation speed up response time? (Hint: what happens at $t = 0$ when $X = 0$?)
-* Draw production and degradation curves for positive feedback with $n = 4$. How many intersections?
-* You add a fourth gene to the repressilator ring. Clock or switch?
+In [signal transduction](./signal-transduction), a sustained input can cause a brief response that fades even while the input stays high. How can feedback restore the original activity?
+
+## Check Your Understanding
+
+1. If production and loss are equal at a crossing, what else do you need to know to predict stability?
+2. How can two trajectories end at different steady levels under identical equations?
+3. Why might the first few peaks of a damped oscillation fool you into thinking the system is periodic?
 
 ## Challenge
 
-Take negative autoregulation with $\beta = 10$, $K = 1$, $n = 2$, $\gamma = 1$, starting from $X(0) = 0$. Does $X$ overshoot before settling? Compare to a no-feedback gene $\dot{X} = \beta_\mathrm{eff} - \gamma X$ with the same steady state. Which reaches steady state faster?
-
-## Key results
-
-* Negative feedback = homeostasis, speed, noise reduction. The thermostat.
-* Positive feedback = bistability and memory. The commitment switch.
-* Odd-numbered repression rings oscillate; even-numbered ones switch. Nature's clock-vs-toggle rule.
+Compare $\dot X=10/(1+X^2)-X$ and $\dot X=2-X$, both starting from zero. Verify that both have equilibrium $X=2$. Use the slope test to predict how quickly the last part of the gap closes. Check numerically and halve the time step to see whether your estimate holds up.

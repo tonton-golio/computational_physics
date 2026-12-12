@@ -13,9 +13,9 @@ Conditioning describes how sensitive the exact answer is to the input. Stability
 * Truncation/discretization
 * Rounding
 
-**Absolute error** = approx. value - true value. **Relative error** = abs. error / true value. Simple enough.
+If the true value is $y$, the **signed error** is $\hat y-y$. Its magnitude $|\hat y-y|$ is the **absolute error**. Divide by $|y|$ to get the **relative error** when $y\ne0$.
 
-**Data error and computational error**: the hats indicate an approximation;
+To separate the sources of signed error, imagine an exact calculation with your imperfect data. Add and subtract that result, $f(\hat x)$.
 
 $$
 \begin{align*}
@@ -32,7 +32,7 @@ Can these two cancel each other out? Sure, sometimes. But counting on that is li
 
 ## Truncation Error vs Rounding Error
 
-**Truncation error** comes from simplifying the math — frictionless models, finite basis sets, replacing derivatives with finite differences.
+**Truncation error** comes from stopping a series after a few terms or approximating a derivative with finite differences. Leaving friction out of the equations is a separate choice about the physical model.
 
 **Rounding error** comes from working on a finite machine — accumulated rounding from finite arithmetic.
 
@@ -40,15 +40,17 @@ Can these two cancel each other out? Sure, sometimes. But counting on that is li
 
 ## Sensitivity, Conditioning, and Floating Point
 
-Think of the condition number as an **error amplifier** built into the problem itself. Before you choose an algorithm, before you write a single line of code, the mathematics already has an opinion about how many of your input digits will survive to the output. A condition number of 1 means every digit comes through intact. A condition number of $10^6$ means you lose six decimal digits on the spot — not because the algorithm is bad, but because the problem is inherently touchy. No clever algorithm can rescue digits the problem has already destroyed.
+Imagine measuring the width of a narrow gap by subtracting two lengths. If the readings are 100.01 cm and 100.00 cm, an error of just 0.01 cm in the first can double your answer. Even exact arithmetic would give you the wrong gap.
 
-Condition number: $\text{COND}(f) \equiv \frac{|\Delta y / y|}{|\Delta x / x|} = \frac{|x \Delta y|}{|y \Delta x|}$
+For a small change $\Delta x$, a smooth function changes by about $f'(x)\Delta x$. Divide by $f(x)$ and factor out the relative input error. When both $x$ and $f(x)$ are nonzero,
 
-In the limit $\Delta x \to 0$: $\text{COND}(f) = \left|\frac{x f'(x)}{f(x)}\right|$
+$$
+\left|\frac{\Delta y}{y}\right| \approx
+\underbrace{\left|\frac{x f'(x)}{f(x)}\right|}_{\kappa(x)}
+\left|\frac{\Delta x}{x}\right|.
+$$
 
-*A condition number of 100 means a 1% input error could become a 100% output error. Yikes.*
-
-Is a bad condition number the computer's fault? No! Conditioning is a property of the *problem*. It's like trying to balance a pencil on its tip — the physics makes it hard, not your fingers.
+*The relative condition number $\kappa$ tells you how strongly a small input error affects the result.* For the gap, hold the second reading fixed and use $f(x)=x-100$. At $x=100.01$, the amplification is $10{,}001$.
 
 **Floating point**: 32-bit floats use 1 sign bit, 8 exponent bits, and 23 mantissa bits. Machine epsilon: $\epsilon \approx 2^{-23} \approx 1.2 \times 10^{-7}$ for single precision.
 
@@ -77,7 +79,9 @@ $$ |E_\text{comp}| \leq \frac{M}{2} h + \frac{2\epsilon}{h} $$
 Differentiate and set to zero:
 $$ h_\text{optimal} = 2 \sqrt{\frac{\epsilon}{M}} $$
 
-> **Challenge.** Estimate the derivative of $\sin x$ at $x=1$ for $h=10^{-1},\ldots,10^{-16}$. Plot the absolute error and locate its minimum.
+Select $\sin x$ at $x=1$ and compare the solid forward and centered curves. The centered estimate uses $x+h$ and $x-h$. Subtracting their Taylor expansions cancels the even powers of $h$, leaving an error of order $h^2$ after division by $2h$.
+
+Raise **Model error** $\epsilon$ from $10^{-16}$ to $10^{-12}$. The formula predicts a hundredfold increase in the best forward step. Check the readout. The slider changes the dashed error estimates while the solid curves still use your browser's actual arithmetic.
 
 [[simulation error-vs-h]]
 
@@ -85,9 +89,9 @@ $$ h_\text{optimal} = 2 \sqrt{\frac{\epsilon}{M}} $$
 
 The problem can either expand or contract the error from your data. Understanding which is critical.
 
-Absolute forward data error = $f(\hat{x}) - f(x) \equiv \Delta y$
+Signed forward data error = $f(\hat{x}) - f(x) \equiv \Delta y$
 
-Relative forward data error = $ \frac{\Delta y}{y} = \frac{f(\hat{x}) - f(x)}{f(x)}$
+Relative forward data error = $\frac{\Delta y}{y} = \frac{f(\hat{x}) - f(x)}{f(x)}$
 
 Here's an example that'll mess with your intuition. Consider $f(x) = x^{\frac{1}{10}}$. Taylor expand $(x + \Delta x)^{1/10}$ and you find:
 $$ \Delta y / y = \frac{1}{10} \Delta{x} /x + O\left((\Delta x / x)^2\right)$$
@@ -96,11 +100,7 @@ The leading factor of $1/10$ means the relative error *shrinks*. Start with 3 co
 
 Here's the rubber-band analogy: imagine stretching a rubber band between two marks on a ruler. Now compress it to one-tenth its length. The marks get closer together — the uncertainty shrinks. But you haven't created information; you've just compressed the range. Go the other way (stretch to 10x), and the uncertainty blows up. No free lunch, just redistribution.
 
-**In general**:
-* $\sqrt{x}$ has 1 more significant bit compared to $x$
-* $x^{1/10^n}$ has $n$ more decimal significant digits
-* $x^2$ has 1 fewer bit significant
-* $x^{10^n}$ has $n$ fewer decimal significant digits
+For $f(x)=x^n$ with $x>0$, substitution gives $\kappa=|n|$. Squaring roughly doubles small relative errors, and taking a square root roughly halves them. Both statements concern the sensitivity of the exact result. Rounding the answer adds another error.
 
 ---
 
@@ -112,4 +112,4 @@ Here's the rubber-band analogy: imagine stretching a rubber band between two mar
 
 ## Challenge
 
-Write a program that computes the condition number of $f(x) = x^n$ for $n = -10, -5, -2, -1, 0, 1, 2, 5, 10$. Then pick a single input $x$ with a known relative error of $10^{-4}$ and, for each $n$, predict the output relative error from the condition number alone. Compare your prediction against the actual error computed numerically. Where does the bound tighten, and where does it remain loose?
+Write a program that computes the condition number of $f(x) = x^n$ for $n = -10, -5, -2, -1, 0, 1, 2, 5, 10$. Then pick a single input $x$ with a known relative error of $10^{-4}$ and, for each $n$, predict the output relative error from the condition number alone. Compare your prediction against the actual error computed numerically. Increase the input error to $10^{-2}$. When does the linear approximation start to miss?

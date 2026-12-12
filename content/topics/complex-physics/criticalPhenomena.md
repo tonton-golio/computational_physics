@@ -35,7 +35,7 @@ $$
 \nu d = 2 - \alpha \qquad \text{(Josephson / hyperscaling)}.
 $$
 
-Know any two independent exponents and you can compute all the others.
+These relations let you predict exponents from one another where the scaling assumptions hold. Hyperscaling needs special care. For instance, inserting the mean-field values $\nu=1/2$ and $\alpha=0$ into $\nu d=2-\alpha$ gives $d=4$. Above four dimensions the short-range Ising model has mean-field exponents and violates this hyperscaling relation.
 
 ## Mean-Field Theory and Its Limitations
 
@@ -49,9 +49,15 @@ Mean-field gives exponents: $\beta = 1/2$, $\gamma = 1$, $\alpha = 0$, $\nu = 1/
 
 In 2D, $\beta$ drops from $1/2$ to $1/8$ -- magnetization vanishes *much* more slowly than mean-field predicts. The susceptibility diverges almost twice as fast. Fluctuations matter enormously.
 
+### Can a short chain fool you?
+
+The [one-dimensional chain](./transferMatrix) has no transition at positive temperature. Yet its correlation length can exceed the chain length. A snapshot of aligned spins then looks remarkably like an ordered phase.
+
+Set **Size** to 20 and **Steps** to 12,000. Increase **Beta** from 0.2 to 1.8 to cool the chain, then try **Re-run**. Watch how long the magnitude of the magnetization stays near one. At low temperatures a short run can also get stuck with several domains.
+
 [[simulation phase-transition-ising-1d]]
 
-Watch how the Ising model behaves near its critical point: enormous clusters form and dissolve, the correlation length grows, and the system fluctuates wildly between magnetized and unmagnetized states. This is what criticality looks like.
+Read the horizontal axes carefully. The Monte Carlo trace follows one finite chain at zero field through time. The transfer matrix curve sweeps inverse temperature for an infinite chain in a small field $h=0.1$. The field favors one direction. To test spontaneous order, you'd need the magnetization as the field tends to zero after taking the infinite-chain limit.
 
 ## The Renormalization Group
 
@@ -85,7 +91,9 @@ $$
 \chi(t, L) = L^{\gamma/\nu} \, \tilde{\chi}(t \, L^{1/\nu}),
 $$
 
-where $\tilde{\chi}$ is a universal scaling function. Plot $\chi / L^{\gamma/\nu}$ versus $t L^{1/\nu}$ for different system sizes. When the exponents are correct, all curves collapse onto a single master curve. This **data collapse** is deeply satisfying when it works.
+where $\tilde{\chi}$ is a universal scaling function. Plot $\chi / L^{\gamma/\nu}$ versus $t L^{1/\nu}$ for different system sizes. When the exponents are correct, all curves collapse onto a single master curve. This **data collapse** gives us two separate predictions. Doubling $L$ in the 2D Ising model makes the peak about $2^{7/4}\approx3.36$ times taller and half as wide.
+
+The curves below are synthetic, generated with those powers. Hold $1/\nu=1$ and lower $\gamma/\nu$ from 1.75 to 1. Which size now stands tallest in the rescaled plot? Restore 1.75 and change only $1/\nu$ to see the widths separate.
 
 [[simulation data-collapse]]
 
@@ -99,4 +107,4 @@ In [percolation](percolation), the occupation probability $p$ controls connectiv
 
 ## Challenge
 
-Here is raw susceptibility data from 2D Ising simulations at system sizes $L = 16, 32, 64, 128$. Your task: find the critical exponents $\gamma/\nu$ and $1/\nu$ that make the data collapse. Plot $\chi / L^{\gamma/\nu}$ versus $(T - T_c) L^{1/\nu}$ for all four sizes. Start by guessing $\gamma/\nu = 1.75$ and $1/\nu = 1.0$ (the known 2D Ising values), then try deliberately wrong values to see the collapse fail. Use the interactive data-collapse simulation above to explore.
+Imagine you only have the four unscaled curves. Estimate $\gamma/\nu$ from the ratio of peak heights for two sizes and $1/\nu$ from the ratio of widths at half maximum. Repeat with the two largest sizes. How would a coarse temperature grid bias the estimates for the narrowest peak?

@@ -38,23 +38,25 @@ The **optical equivalence theorem** makes the P function enormously useful: for 
 
 ## The Wigner function
 
-The **Wigner function** is the Goldilocks distribution -- more informative than Q, less pathological than P:
+The **Wigner function** gives a direct way to predict quadrature measurements. For a conjugate pair $q,p$ with $[\hat q,\hat p]=i\hbar$, it is
 
 $$
 W(q, p) = \frac{1}{2\pi\hbar}\int_{-\infty}^\infty dx\,\langle q + \tfrac{x}{2}|\hat{\rho}|q - \tfrac{x}{2}\rangle\,e^{-ipx/\hbar}
 $$
 
-It's always real and normalized. Its marginals give the correct position and momentum distributions:
+Integrate over $p$ and the oscillating exponential gives $2\pi\hbar\,\delta(x)$. Only the diagonal of the density matrix remains,
 
 $$
-\int W(q,p)\,dp = |\psi(q)|^2, \qquad \int W(q,p)\,dq = |\tilde{\psi}(p)|^2
+\int W(q,p)\,dp=\langle q|\hat\rho|q\rangle.
 $$
 
-**the Wigner function can go negative**. Negative values are a smoking gun for non-classicality:
+That is a real measurement probability density, even when some contributions to the integral are negative. Those negative regions rule out a classical mixture of coherent states. A positive Wigner function alone leaves the question open. A squeezed vacuum, for instance, has a positive Gaussian Wigner function and can still beat the vacuum noise in one quadrature.
 
-* **Coherent states**: positive Gaussian. Classical behavior.
-* **Fock states** ($n \ge 1$): oscillating $W$ with negative regions. No classical analogue.
-* **Cat states**: interference fringes between two coherent blobs -- visible only in $W$, invisible in $Q$.
+## One state, two pictures
+
+Choose **Number** with $n=1$. The Wigner function dips below zero at the center. Switch to **Q function**. Probing the origin asks how much the state overlaps the vacuum. Since $\langle0|1\rangle=0$, you see a hole with a nonnegative ring around it. Check the photon histogram. Does anything about the count change?
+
+Next choose **Cat** and set the real part of $\alpha$ to 2. Compare the interference stripes in the two pictures. The Q function smooths fine detail, so fringes can be hard to resolve. Both representations encode the same state.
 
 [[simulation phase-space-explorer]]
 
@@ -62,7 +64,7 @@ $$
 
 * A coherent state is a fuzzy dot in phase space; a number state is a ring with no angular localization -- it knows photon count but not phase.
 * The P function is the classicality test: $P \ge 0$ and no worse than a delta means classical; anything else is genuinely quantum.
-* The Wigner function is the most informative quasi-probability: its marginals are real probabilities, but its negativity is the clearest signature of non-classical light.
+* A negative Wigner value signals nonclassical light. Integrating across a quadrature still yields an ordinary probability density.
 
 ## Questions
 
@@ -71,4 +73,10 @@ $$
 
 ## Challenge
 
-Write a Python script to compute and plot the Wigner function for Fock states $\Ket{0}$, $\Ket{1}$, and $\Ket{3}$ using the formula $W(q,p) \propto (-1)^n L_n(4(q^2+p^2))\,e^{-2(q^2+p^2)}$ (with Laguerre polynomials from `scipy.special`). Verify that $\Ket{0}$ is a positive Gaussian, $\Ket{1}$ is negative at the origin, and $\Ket{3}$ has three oscillating rings. Plot cross-sections through $p=0$.
+Reproduce the explorer's number states using dimensionless coordinates $[\hat q,\hat p]=i$ and $r^2=q^2+p^2$. With $L_n$ the Laguerre polynomial, use
+
+$$
+W_n(q,p)=\frac{(-1)^n}{\pi}L_n(2r^2)e^{-r^2}.
+$$
+
+Plot the cross-section at $p=0$ for $n=0,1,3$. Check the sign at the origin and numerically integrate over the plane. If the integral differs from one, how can you tell whether your grid is too coarse or too small?

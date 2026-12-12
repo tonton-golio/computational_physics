@@ -32,15 +32,13 @@ where we've defined $p(t) = \dot{q}(t)$. The reason for these symbols is about t
 
 ## The energy is a harmonic oscillator
 
-[[simulation wigner-number-state]]
-
 For a cavity of volume $V = \sigma L$, use $\int_0^L \sin^2(m\pi z/L)\,dz = L/2$ to obtain the total field energy.
 
 $$
 H = \frac{1}{2}\omega^2 q^2(t) + \frac{1}{2}p^2(t)
 $$
 
-That's the Hamiltonian of a unit-mass harmonic oscillator. The symbol $q$ is playing the role of "position" and $p$ is "momentum." But be careful -- **these are not the position and momentum of a photon**. This is pure mathematical analogy. There is no "position of a photon" in any meaningful sense.
+That's the Hamiltonian of a unit-mass harmonic oscillator. Here $q$ measures the electric field amplitude and $p$ sets the magnetic field amplitude. Both describe the whole standing wave across the cavity.
 
 ## Climbing the ladder
 
@@ -75,6 +73,14 @@ $$
 $$
 
 The vacuum carries the zero-point energy $\hbar\omega/2$.
+
+## What does one extra photon change?
+
+The **Wigner function** below maps the two field amplitudes in scaled units. Its sign at the center records photon-number parity. Step **Photon number** through 0, 1, 2 and 3. Each added photon flips the sign at the center. The pattern stays circular because a number state has no preferred oscillation phase.
+
+[[simulation wigner-number-state]]
+
+How can the map take negative values? The [phase-space lesson](./phase-space-representations) shows how to integrate it to recover the probabilities of individual measurements.
 
 ## The quantized fields
 

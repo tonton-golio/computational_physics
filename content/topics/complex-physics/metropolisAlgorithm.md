@@ -5,9 +5,8 @@ With 100 Ising spins there are $2^{100}$ configurations. Metropolis sampling est
 ## Key results
 
 * The Metropolis algorithm converts the impossible task of summing $2^N$ states into a random walk through configuration space -- you never need to know $Z$, only energy differences.
-* Detailed balance is the key: it's like making sure every doorway between two rooms is equally easy to walk through in both directions -- then the crowd settles into the most probable arrangement automatically.
+* Detailed balance matches the two-way traffic between states in equilibrium. Rare states can have a much higher probability of leaving on each visit.
 * At each step, a spin "decides" whether to flip based on energy change and temperature -- the same competition between order and randomness that governs every real phase transition.
-* Watching the Ising simulation cool through $T_c$ is worth more than a hundred equations: the moment correlated domains erupt from random noise is the moment you understand why phase transitions are surprising.
 
 ## Ising Model
 
@@ -67,20 +66,18 @@ The Metropolis algorithm turns this into a dead-simple recipe:
 
 1. **Propose** a random move (e.g., flip a random spin).
 2. **Calculate** the energy difference $\Delta E$.
-3. **If** $\Delta E \leq 0$ (move lowers energy): accept. Always.
+3. **Accept** every move with $\Delta E \leq 0$, including moves that leave the energy unchanged.
 4. **If** $\Delta E > 0$ (move raises energy): accept with probability $e^{-\beta \Delta E}$. Draw $r \in [0,1]$; if $r < e^{-\beta \Delta E}$, accept. Otherwise keep the old state.
 
 For symmetric proposals the acceptance rule satisfies detailed balance with the Boltzmann distribution. Convergence from arbitrary initial states also requires an irreducible, aperiodic chain on the finite state space.
 
-## Watching the Simulation
+## What counts as a sample?
 
-Run the Metropolis algorithm on a two-dimensional Ising lattice.
+Suppose a spin agrees with all four neighbors at zero field. Flipping it changes each bond energy from $-J$ to $+J$, so the total cost is $8J$. At $\beta J=0.5$ the chance of accepting that move is $e^{-4}\approx0.018$. At a boundary with two neighbors of each sign, the cost is zero and the flip always succeeds.
 
-At **high temperature** the spins flip like mad -- thermal energy overwhelms the coupling, and you see pure noise, a salt-and-pepper mess. Magnetization bounces around zero.
+A rejected proposal still occupies a step. If you record only successful moves, you undercount the time spent in low-energy configurations. Record every step, then allow for the fact that consecutive samples share nearly all their spins.
 
-Now **cool it down slowly**. At first, nothing dramatic. But as you approach $T_c \approx 2.27 \, J/k_\mathrm{B}$, something remarkable happens: **whole regions of aligned spins appear**. Domains form, grow, merge. The fluctuations become huge. The susceptibility shoots up.
-
-Cool it further below $T_c$, and the entire system snaps into alignment. That sudden appearance of global order from local interactions is a **phase transition**, and you just watched it happen in real time.
+In the [phase transitions experiment](./phaseTransitions), compare the energy trace with the spin snapshots. Can you spot a region whose boundary keeps moving while its interior barely changes?
 
 ## Questions
 

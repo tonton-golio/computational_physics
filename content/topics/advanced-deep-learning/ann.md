@@ -1,5 +1,7 @@
 # Artificial Neural Networks
 
+A camera gives you 784 numbers for each handwritten digit. A classifier turns those numbers into ten scores. If it mistakes a 3 for an 8, how can one mistake tell you what to do with thousands of weights?
+
 ## A single neuron
 
 A neuron applies an **activation function** to a biased, weighted sum.
@@ -21,7 +23,10 @@ $$
 When it gets a prediction wrong, it adjusts its weights toward the mistake:
 
 $$
-\mathbf{w} \leftarrow \mathbf{w} + \eta \, (y - \hat{y}) \, \mathbf{x}.
+\begin{aligned}
+\mathbf{w} &\leftarrow \mathbf{w} + \eta (y - \hat{y})\,\mathbf{x}, \\
+b &\leftarrow b+\eta(y-\hat y).
+\end{aligned}
 $$
 
 This converges for linearly separable data but can't solve nonlinear problems like XOR. That limitation is what forced people to invent multilayer networks.
@@ -89,7 +94,7 @@ CLASS MultilayerPerceptron:
         x = RELU(fc1(x))
         x = RELU(fc2(x))
         x = out(x)
-        RETURN LOG_SOFTMAX(x, dim=1)
+        RETURN x
 ```
 
 ## Loss functions
@@ -122,6 +127,17 @@ $$
 
 One-sided finite differences require a baseline evaluation and one additional forward pass per parameter. Reverse-mode differentiation computes the gradient of a scalar loss in one forward and one backward pass.
 
+Work through one path in the smaller graph below. Suppose the hidden unit computes $h=\max(0,w_1x+b_1)$ and the output score is $s=w_2h+b_2$. With $x=2$, $w_1=1$, $b_1=0$ and $w_2=3$, the hidden unit is active. If the loss slope at the output is $-0.1$, the chain rule gives
+
+$$
+\frac{\partial L}{\partial w_1}
+=(-0.1)\times3\times1\times2=-0.6.
+$$
+
+Choose **Backward Pass** and follow the path from the loss to the first weight. Where would the gradient vanish if you changed $b_1$ to $-3$? The hidden unit would see $2-3=-1$, where ReLU has zero slope.
+
+[[simulation adl-backprop-flow]]
+
 ## The full training loop
 
 Now let's put all the pieces together. Each training step does four things: forward pass, loss computation, backward pass, parameter update:
@@ -142,8 +158,12 @@ FOR epoch = 1 TO 10:
 
 Training iterates over the dataset in **epochs**, processing **mini-batches** at each step. When validation loss stops decreasing while training loss keeps falling, the model is overfitting -- time to stop training or add regularization.
 
-## Key results
+## Big Ideas
 
-* Without nonlinearity, a million-layer network is still just a straight line -- activations are what make depth matter.
+* Without a nonlinear activation, composing affine layers gives another affine map.
 * Backpropagation reuses intermediate derivatives across all parameters.
-* The universal approximation theorem promises width is enough, but depth is what makes fitting *efficient*.
+* A negative preactivation can cut off one gradient path even when the network makes a large error.
+
+## What Comes Next
+
+A gradient tells you the local slope. How far should you move along it? [Design and Optimization of Deep Learning](./design-and-optimization) compares update rules and learning rates.

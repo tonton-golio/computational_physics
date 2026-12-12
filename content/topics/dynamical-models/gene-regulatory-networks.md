@@ -17,35 +17,23 @@ $$
 A \rightarrow B \rightarrow C \dashv A
 $$
 
-gives $(+1)(+1)(-1) = -1$: **negative feedback**. An odd number of repressions makes the loop negative (homeostatic or oscillatory). Even makes it positive (bistable).
+gives $(+1)(+1)(-1)=-1$, so a small increase in $A$ returns as a decrease. This is negative feedback. An even number of repressions gives positive feedback. The sign tells you the direction of the returning change. Whether it grows or dies away depends on its size and timing.
 
-## The motif zoo
-
-Certain subpatterns appear far more often in real networks than chance would predict. Evolution discovered these motifs are *useful* and keeps reusing them. Each has its own personality:
+## Recurring motifs
 
 ### Negative autoregulation
 
-A gene represses itself. The most common motif in *E. coli* -- about half of all TFs do this.
-
-**Personality**: stability and speed. Locks protein to a set point and gets there fast.
+A decreasing production rate opposes a rise in concentration. In a one-variable system, the [slope at the crossing](./feedback-loops) tells you how quickly a small deviation dies away.
 
 ### Positive autoregulation
 
-A gene activates itself. With cooperativity, this creates bistability.
-
-**Personality**: memory and irreversibility. *B. subtilis* uses this for competence -- once a cell commits, it stays committed.
+An increasing production rate reinforces a rise in concentration. If production rises faster than loss near one crossing, that crossing is unstable. The same equations can have stable states on either side.
 
 ### The feed-forward loop
 
-> **Key Equation -- Feed-Forward Loop Logic**
-> $$
-> X \rightarrow Y \rightarrow Z, \qquad X \rightarrow Z
-> $$
-> Gene X activates Z through a fast direct path and a slow indirect path via Y; with AND logic, only sustained signals pass through.
+A signal $X$ affects $Z$ by two paths, directly and through an intermediate $Y$. If the paths have the same sign, the loop is **coherent**. When the output requires both inputs, the slow buildup of $Y$ can delay the response and attenuate brief signals.
 
-The **coherent type-1**: $X$ activates $Z$ two ways -- directly (fast) and through $Y$ (slow). If $Z$ requires *both* $X$ and $Y$ (AND logic), a brief pulse of $X$ does nothing. Only sustained signals get through. It's a spam filter for your genes.
-
-The **incoherent type-1**: $X$ activates $Z$ directly but also activates $Y$ which *represses* $Z$. Result: a pulse -- $Z$ spikes fast then comes back down.
+If the paths have opposite signs, the loop is **incoherent**. A fast positive response followed by slower inhibition can give a pulse even when the input stays high.
 
 ### The toggle switch
 
@@ -53,15 +41,11 @@ $$
 U \dashv V, \qquad V \dashv U.
 $$
 
-Mutual repression = binary memory. The cell can sit in "high-$U$" or "high-$V$" and remember which. Lambda phage lysis-lysogeny (CI vs. Cro) is the textbook case.
+Two negative links give positive feedback. Under suitable conditions a high value of $U$ keeps $V$ low, which in turn allows $U$ to stay high. A second stable state can have the roles reversed.
 
-### The single input module
-
-One TF controls a set of targets $Z_1, Z_2, \ldots, Z_n$, each with a different threshold. As the TF rises, targets turn on one by one in order. That's how *E. coli* builds its flagellum.
+In the gallery compare **PF** with **FFL**. The first shows two paths with different starting values. The second shows three variables along the same path. Follow the input signal, the intermediate and the output in turn. Which responds first when the signal rises?
 
 [[simulation motif-gallery]]
-
-Click through the four motifs to see their step responses. Negative autoregulation reaches steady state fast. Positive feedback shows two trajectories landing at different steady states. The feed-forward loop delays output until the intermediate accumulates. The toggle switch flips and stays -- biological memory.
 
 ## Simplifying the equations
 
@@ -81,32 +65,28 @@ $$
 
 ## Graphical analysis
 
-Plot production and degradation on the same graph:
-
-* **Production curve**: S-shaped for activation, decreasing for repression.
-* **Degradation line**: $\gamma P$ -- straight through the origin.
-* **Where they cross = steady state.** One crossing = monostable. Three = bistable.
+The plots below show the normalized production functions before subtracting the loss term. At $P=K$, both curves equal $1/2$ for every Hill coefficient $H$. Compare $H=1$ and $H=4$. What changes near the midpoint?
 
 [[simulation hill-function]]
 
-Switch between positive and negative regulation. Negative always gives one crossing. Positive with high $n$ -- adjust $\gamma$ until three crossings appear. The outer two are stable; the middle one unstable. That's bistability.
+To locate the steady states, imagine adding the straight line $\gamma P/\beta$ to each graph. At $K=1$ and $\gamma/\beta=1/2$, the line passes through the common midpoint. For activation the slope there is $H/(4K)$. Increasing $H$ from 1 to 4 takes that slope from 0.25 to 1. The crossing stays put while its stability changes.
 
-## Why does nature do it this way?
+## Big Ideas
 
-Every principle from earlier lessons -- degradation for speed, the Hill function for switching, feedback for memory and timing -- reappears here as a motif. Nature builds complex behavior from a small reusable toolkit. Learn the motifs and you can read the wiring diagram of any cell.
+* The sign of a loop and the stability of an equilibrium answer different questions.
+* Following the intermediate variable can explain why a response is delayed.
+* An equilibrium can change stability even when its location stays fixed.
 
-## Questions
+## What Comes Next
 
-* Given $A \dashv B \dashv C \rightarrow A$: positive or negative feedback? Oscillate or switch?
-* Why does the coherent feed-forward loop filter brief signals? What if you replace AND with OR?
-* What's the advantage of coordinating flagellar genes through one master regulator?
+[Bacterial growth](./bacterial-growth) adds a resource constraint to these dynamic models. Several processes now share a finite budget.
+
+## Check Your Understanding
+
+1. What sign does $A\dashv B\dashv C\rightarrow A$ have? What information is missing if you want to predict a trajectory?
+2. Why can a coherent feed-forward loop attenuate a brief signal? What if either input is sufficient?
+3. For the activation curve above, at what $H$ does the slope test at the midpoint become inconclusive?
 
 ## Challenge
 
 For the toggle switch with $\dot{U} = \alpha_1/(1+V^n) - U$ and $\dot{V} = \alpha_2/(1+U^n) - V$ ($\alpha_1 = \alpha_2 = 5$, $n = 2$), find the nullclines by setting each derivative to zero. Plot them in the $(U,V)$ plane. Where do they cross? Why does mutual repression create two stable states and one unstable saddle?
-
-## Key results
-
-* Networks are built from recurring motifs, each with a personality: thermostat, commitment device, delay timer, memory bank, temporal program.
-* The multiplication rule (multiply $\pm 1$ around a loop) instantly tells you positive vs. negative feedback.
-* Graphical analysis reveals steady states for any motif without solving equations.

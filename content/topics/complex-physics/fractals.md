@@ -28,6 +28,20 @@ The experiment counts boxes touching the **filled set**. At exponent two the Man
 
 [[simulation fractal-dimension]]
 
+## How can a smooth path draw a fractal?
+
+The Lorenz equations describe a simplified model of convection. Each point in the plot is a state of the whole model. Its coordinates record the strength of circulation and two temperature differences.
+
+$$
+\dot x=\sigma(y-x),\qquad \dot y=x(\rho-z)-y,\qquad \dot z=xy-\beta z.
+$$
+
+Leave $\rho=28$ and change **Trails** from one to two. The initial states differ by just 0.01 in $x$. Rotate the view. The paths can separate and visit different lobes while still tracing the same folded structure.
+
+[[simulation lorenz-attractor]]
+
+Each finite trajectory is a smooth curve. The fractal structure belongs to the **attractor**, the set the dynamics approach over long times. Neighboring states stretch apart in some directions while the flow compresses them in others. Repeated folding packs those stretched layers back into a bounded region. How would the thickness of the drawn trails bias a box count at the smallest scales?
+
 ## Challenge
 
 Generate a critical percolation cluster on a large square lattice. Fit its box-counting slope between the pixel scale and the system size. Change the fitting interval and compare your estimates with $91/48$.

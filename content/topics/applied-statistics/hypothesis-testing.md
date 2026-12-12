@@ -1,5 +1,7 @@
 # Hypothesis Testing and Limits
 
+Two detectors disagree by one count on average. Is that a large discrepancy? If their readings usually vary by ten counts, you might shrug. If they usually vary by a tenth of a count, you'd check the calibration.
+
 ## The Logic of Hypothesis Testing
 
 A hypothesis test asks whether the data are compatible with a specified null model. Failing to reject that model leaves other explanations open.
@@ -14,39 +16,38 @@ Reject $H_0$ when the p-value falls below the prespecified significance level $\
 
 ### One-Sample Z Test
 
-Rarely used in practice (requires knowing the population $\sigma$), but it illustrates the skeleton every test follows:
-
-1. State $H_0$: $\mu = 100$.
-2. State $H_1$: $\mu > 100$.
-3. Choose $\alpha = 0.05$.
-4. Compute:
+Suppose the readings are independent and normally distributed, with known standard deviation $\sigma$. To test the null hypothesis $\mu=100$ against an increase, choose a one-sided significance level of 0.05 before looking at the data. Under the null,
 
 $$
-Z = \frac{\bar{x} - \mu_0}{\sigma / \sqrt{n}}
+Z=\frac{\bar x-100}{\sigma/\sqrt n}
 $$
 
-5. If $Z$ exceeds the critical value, reject $H_0$.
+has a standard normal distribution. Only 5% of that distribution lies above about 1.645. That gives you the rejection threshold for this particular test.
 
-Learn this skeleton once. Apply it everywhere.
+### Comparing two samples
 
-### Student's t-Test
+The two-sample **t-test** below estimates a shared variance from two independent groups. For normally distributed observations with equal population variances, the pooled estimate and test statistic are
 
-In practice, you estimate $\sigma$ from the data, which introduces extra uncertainty. The **t-test** uses the heavier-tailed $t$-distribution instead of the Gaussian.
+$$
+\begin{aligned}
+s_p^2&=\frac{(n_1-1)s_1^2+(n_2-1)s_2^2}{n_1+n_2-2},\\
+t&=\frac{\bar x_1-\bar x_2}{s_p\sqrt{1/n_1+1/n_2}}.
+\end{aligned}
+$$
 
-Two flavors:
+*The denominator is the standard error of the difference.* Under equal means, $t$ follows a Student distribution with $n_1+n_2-2$ degrees of freedom.
 
-* **One-sample**: Is this batch of lightbulbs lasting the claimed 1000 hours?
-* **Two-sample**: Do patients on drug A recover faster than drug B?
+With the default groups, the means are 3 and 4. Each sample variance is 2.5, so the standard error is 1 and $t=-1$. Replace Group 2 with `4, 5, 6, 7, 8`. Can you explain why the standard error stays the same while $t$ becomes $-3$?
 
 [[simulation applied-stats-sim-4]]
 
 ### Non-Parametric Tests
 
-What if your data clearly aren't normal? Stop trusting means, start trusting ranks.
+The **Kolmogorov–Smirnov test** measures the largest gap between a sample's cumulative distribution and a specified continuous reference distribution.
 
-The **Kolmogorov-Smirnov test** compares a sample with a reference distribution by measuring the maximum distance between CDFs.
+A **runs test** counts consecutive stretches of the same sign. Long clusters or unusually frequent alternation can be evidence against random ordering. For example, the signs $+,+,-,-,+$ form three runs.
 
-The **Runs test** checks whether a sequence is random. Given $+ + + + - - - + + + - - + + + + + + - - - -$, it counts "runs" of the same value. Too few runs = clustering. Too many = alternation. Either way, not random.
+In the residual plot, hold Noise at 0.5 and increase Curvature from 0 to 0.3. Look at the signs near both ends and compare them with the middle. Fitting a straight line to a curve can leave a visible pattern even when the residuals average to zero.
 
 [[simulation residual-pattern]]
 
@@ -70,18 +71,21 @@ A two-sided 5% test rejects values outside the corresponding 95% confidence inte
 
 ## A Warning: Simpson's Paradox
 
-Here's how smart people get fooled. In 1973, UC Berkeley was accused of gender bias -- overall admission rates were higher for men. But department by department, women were admitted at *equal or higher* rates. The paradox: women disproportionately applied to the most competitive departments.
+Two algorithms solve easy and hard problems. On easy cases A solves 9 of 10 and B solves 80 of 100. On hard cases A solves 30 of 100 and B solves 2 of 10. A wins in each category. Yet overall A solves only 39 of 110 while B solves 82 of 110. How did B win?
 
-The lesson: aggregated data can reverse the true trend. Whenever you test a hypothesis, ask whether a lurking variable could be confounding the results. This is the strongest argument for careful experimental design, which is next.
+A saw mostly hard problems and B saw mostly easy ones. The pooled rates answer a question about each algorithm's actual workload. For a fair comparison on a common workload, give both algorithms the same mix of cases.
 
-## Key results
+## Big Ideas
 
-* A p-value is the probability of data this extreme if $H_0$ were true -- not the probability $H_0$ is true. Confusing them is one of the most common errors in published science.
-* For independent normal observations, estimating the unknown population standard deviation leads to a t statistic for the sample mean.
-* Inverting a family of tests gives a confidence set.
-* Simpson's paradox is a warning: aggregated data can reverse the real trend.
+* A p-value describes how unusual a statistic would be under a specified model. It gives no probability for the model itself.
+* The same mean difference can be compelling or unremarkable depending on the standard error.
+* Changing the mix of groups can reverse an aggregate comparison.
 
-## Questions
+## What Comes Next
+
+[Experimental design](./design-of-experiments) asks how to arrange a comparison so that differences in workload, location or timing don't get mistaken for a treatment effect.
+
+## Check Your Understanding
 
 1. You get $p = 0.04$. A colleague says "4% chance the null is true." Why is this wrong, and what's the correct interpretation?
 2. You build a 95% CI from 12.3 to 18.7. "So the true value is almost certainly in there?" How do you answer correctly?

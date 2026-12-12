@@ -1,8 +1,8 @@
 # Fast Fourier Transform
 
-The FFT computes the discrete Fourier coefficients of a finite sequence by reusing smaller transforms.
+A sensor records a vibrating string 20 times a second. Your plot shows eight cycles per second. Could the string actually be vibrating twelve times a second? Even a perfect recording at that rate can leave you guessing.
 
-For a sampled piano chord, the coefficients identify which frequencies contribute and with what amplitudes and phases. A finite observation window limits frequency resolution. Frequencies between bins spread power across neighboring bins.
+The **discrete Fourier transform** (DFT) measures how strongly each sampled wave matches your data. The **fast Fourier transform** (FFT) computes the same coefficients by reusing smaller transforms.
 
 ## The Discrete Fourier Transform
 
@@ -20,19 +20,24 @@ $$
 x_n = \frac{1}{N} \sum_{k=0}^{N-1} X_k \, e^{2\pi i \, kn/N}.
 $$
 
-The **power spectrum** $|X_k|^2$ reveals the dominant frequencies.
+The **power spectrum** $|X_k|^2$ reveals the dominant frequencies. Bin $k$ fits $k$ cycles into the record of duration $T=N/f_s$, where $f_s$ is the sampling rate. Adjacent bins are $1/T$ hertz apart. For real samples the bins above $N/2$ mirror the negative frequencies, so a single sine usually makes a pair of peaks.
 
 Why complex exponentials instead of sines and cosines? Because $e^{i\theta} = \cos\theta + i\sin\theta$ packages both into one expression. The math becomes cleaner — like writing coordinates as $(x, y)$ instead of "x units east and y units north."
 
 ## The FFT Algorithm
 
-Computing the DFT directly: $O(N^2)$. The Cooley-Tukey algorithm: $O(N \log N)$. Here's the trick — split into even and odd samples:
+Write the sum for even $N$ in two piles, one for even sample indices and one for odd. Substituting $n=2m$ gives a DFT of length $N/2$, which we'll call $E_k$. Substituting $n=2m+1$ gives another one, $O_k$, with an extra phase factor $w_k=e^{-2\pi i k/N}$.
+
+Both smaller transforms repeat after $N/2$ bins, but the phase factor flips sign. For $0\le k<N/2$ you get two answers from the same pair of numbers.
 
 $$
-X_k = \underbrace{\sum_{m=0}^{N/2-1} x_{2m} \, e^{-2\pi i \, k(2m)/N}}_{\text{even-indexed DFT}} + e^{-2\pi i \, k/N} \underbrace{\sum_{m=0}^{N/2-1} x_{2m+1} \, e^{-2\pi i \, k(2m)/N}}_{\text{odd-indexed DFT}}.
+\begin{aligned}
+X_k &= E_k + w_k O_k,\\
+X_{k+N/2} &= E_k - w_k O_k.
+\end{aligned}
 $$
 
-*One big DFT = two half-size DFTs + $N$ multiplications. Apply recursively: $N^2 \to N \log N$.*
+*One addition and one subtraction give you both bins once you've computed the product.* For a power of two, you can keep splitting until each transform has one sample. Each of the $\log_2 N$ levels costs $O(N)$ work, down from $O(N^2)$ for the direct sum.
 
 For $N=10^6$, the ratio $N^2/(N\log_2 N)$ is about $50{,}000$. This compares growth terms. Execution time also depends on implementation, memory access and transform length.
 
@@ -50,8 +55,8 @@ The DFT product represents circular convolution. For linear convolution of two l
 
 * **Spectral analysis**: periodic components in time series (tides, heartbeats, seismic signals)
 * **Filtering**: multiply the spectrum by a transfer function to remove noise
-* **Interpolation**: zero-padding refines frequency resolution
-* **Image processing**: 2D DFT for compression (JPEG) and enhancement
+* **Interpolation** by zero-padding samples the same spectrum more densely. To separate nearby tones, record for longer.
+* **Image processing** uses two-dimensional transforms to identify repeating patterns in space.
 
 ## Aliasing and the Nyquist Frequency
 
@@ -59,7 +64,13 @@ If you don't sample fast enough, high frequencies disguise themselves as low fre
 
 The **Nyquist frequency** is $f_s/2$. Ideal uniform samples determine a bandlimited signal if $f_s>2f_{\max}$. At equality, a sinusoid can vanish at every sample.
 
-At 20 samples per second, a 12 Hz sine produces the same samples as a phase-inverted 8 Hz sine. Compare both curves at the sample points.
+Set the signal to 12 Hz and the sampling rate to 20 Hz. At the $n$th sample, subtracting $n$ complete cycles changes nothing.
+
+$$
+\sin(2\pi\,12n/20)=-\sin(2\pi\,8n/20).
+$$
+
+*Both waves pass through every sample.* The apparent frequency is 8 Hz and the minus sign flips the phase. Raise the sampling rate to 24 Hz, then 25 Hz. Why does the spectrum vanish at exactly 24? Each sample catches this sine wave at a zero crossing.
 
 [[simulation aliasing-slider]]
 

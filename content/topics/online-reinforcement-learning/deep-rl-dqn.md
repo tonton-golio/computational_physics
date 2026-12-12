@@ -1,41 +1,58 @@
 # Function Approximation and Deep Q-Learning
 
-## When the lookup table doesn't fit
+A cart balances a pole by moving left or right. Every moment brings a new combination of position, velocity, angle and angular velocity. If you have learned how to recover from a tilt of 0.10 radians, do you have to start over at 0.101?
 
-A table needs a separate entry for each state–action pair. A **function approximator** shares parameters across states, making value estimation feasible for large inputs such as images.
+A **deep Q-network** (DQN) estimates the return for every possible action using one network $Q(s,a;\theta)$. Nearby states share parameters, so experience in one state can help in another. Updating a prediction can also disturb many others.
 
-## Moving targets
+## Predicting a value
 
-The idea is elegant: train a network $Q(s,a;\theta)$ to approximate $Q^*(s,a)$. Collect experience, minimize the TD error -- the gap between the network's prediction and the bootstrap target $r + \gamma \max_{a'} Q(s',a';\theta)$.
+A hidden layer needs a nonlinear response to capture interactions between angle and velocity. Look at the slopes in the plot below. Which functions flatten for large positive inputs? The softmax curve treats the whole grid as one vector of scores. A standard DQN leaves its output scores unnormalized because expected returns can be negative or greater than one.
 
-But then the network starts hallucinating. Values diverge. Training blows up. Why?
+[[simulation activation-functions]]
 
-The data is **correlated**. Consecutive transitions barely change -- the game shifts one frame. The network keeps replaying the same five seconds, overfitting to recent experience and forgetting everything else.
+## Learning from a moving target
 
-The target is **alive**. In supervised learning the label "cat" never changes. Here, the target $r + \gamma \max_{a'} Q(s',a';\theta)$ moves every time you update $\theta$. The network keeps chasing its own tail -- you're teaching a student while rewriting the answer key.
+The Q-learning update combines the observed reward with a prediction about the next state. Use the same network on both sides and an update to today's prediction also changes tomorrow's target. In addition, consecutive frames can be nearly identical. Fitting the last few seconds of one trajectory may undo what the network learned on earlier ones.
 
-And you're combining function approximation, bootstrapping, and off-policy learning -- the **[deadly triad](./td-sarsa-qlearning)**.
+These problems become especially important when you combine function approximation, bootstrapping and off-policy learning, the [deadly triad](./td-sarsa-qlearning).
 
-## DQN: the two heroes
+A **target network** holds a separate copy of the weights $\theta^-$ fixed between periodic updates. For a transition from $s$ to $s'$ with reward $r$, train the current network toward
 
-DQN (Deep Q-Network) was the breakthrough that showed deep RL can work. It solves the problems above with two tricks.
+$$
+y=\begin{cases}
+r & \text{if the episode terminates},\\
+r+\gamma\max_{a'}Q(s',a';\theta^-) & \text{otherwise}.
+\end{cases}
+$$
 
-**The replay buffer** fixes correlated data. Instead of training on transitions in order, you store every transition $(s, a, r, s')$ in a big memory buffer. At training time, sample a random mini-batch. You might get a transition from episode 1, another from episode 50, another from episode 200 -- all in the same batch. Decorrelated, diverse diet of experience. The buffer also solves **catastrophic forgetting** -- without it, the network learns the current level and forgets everything before.
+With $r=1$, $\gamma=0.9$ and a best next value of 4, the target is 4.6. If the pole has fallen and the episode is over, the target is just 1. Treat the target as constant when differentiating the loss.
 
-**The target network** fixes moving targets. Instead of using the current network for the bootstrap target, maintain a *separate* copy and only update it periodically (say, every 10,000 steps). Between updates, the target is fixed, so optimization looks more like supervised learning. You're still bootstrapping, but the target holds still long enough for gradient descent to make progress.
+## Reusing experience
 
-Additional stabilizers: **gradient clipping** (preventing giant gradients), **Huber loss** (robust to outliers), and **Double-Q learning** (using two networks to reduce overestimation -- one selects the best action, the other evaluates it).
+A **replay buffer** stores recent transitions, including whether each led to a terminal state. Draw a random batch for each update. This reduces the tendency to learn from a string of nearly identical frames. Once the buffer fills, older experiences start dropping out.
 
-## Beyond DQN
+Set **Training steps** to 300 and **Buffer size** to 50. Only transitions 251 through 300 remain. Select **Re-sample** with a batch of 8. Which steps change color? Now request 64. This demo draws without replacement, so you get only 50 distinct transitions and resampling cannot recover a single earlier one.
 
-DQN opened the floodgates. **Policy gradient methods** skip Q-values entirely and directly adjust action probabilities based on whether episodes went well. **Actor-critic methods** combine both: a critic estimates values while an actor adjusts the policy using the critic's guidance.
+[[simulation replay-buffer-explorer]]
+
+## Reading a learning curve
+
+Compare the solid reward curves and the dotted loss curves separately. Loss is rescaled for display. In this illustration both replay and the target network change together. How would you isolate which one helps more?
 
 [[simulation dqn-stability]]
 
-[[simulation replay-buffer-explorer]]
-[[simulation activation-functions]]
+For CartPole, each step balanced gives one more reward. Increase **Noise level** while watching the 20-episode moving average. One long episode can be lucky. Consecutive moving averages can also look deceptively consistent because they share 19 episodes.
+
 [[simulation cartpole-learning-curves]]
 
-## Challenge
+These curves use simulated trends. To test a real implementation, compare all four combinations of replay and target networks at equal training budgets. Repeat each combination with independent random seeds and evaluate the resulting policies on fresh episodes.
 
-Implement a minimal DQN on CartPole-v1. Train two versions: standard DQN (replay buffer + target network) and naive neural Q-learning (neither). Plot training curves and measure episodes to reach a score of 195 averaged over 100 episodes. Then ablate: add back one component at a time (buffer only, target only). Which contributes more to stability? Write a paragraph explaining what your ablation reveals about the deadly triad.
+## Big Ideas
+
+* Shared weights let a value estimate generalize across nearby states. They also let updates interfere.
+* A target network slows changes in the bootstrap target. Replay changes which experiences contribute to each step.
+* Neither technique guarantees convergence. Check the policy's performance as well as the training loss.
+
+## What Comes Next
+
+What if the machine runs all day, with no episode boundary? [Online RL in Average-Reward and Discounted Settings](./average-reward-online-rl) compares the objectives you can use to judge a continuing controller.

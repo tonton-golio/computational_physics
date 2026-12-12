@@ -18,9 +18,11 @@ $$
 
 For **geometric Brownian motion** with volatility $\sigma$, nonoverlapping log returns are independent Gaussian variables and $\operatorname{Var}(R_\tau)=\sigma^2\tau$.
 
+The ticker names below select **simulated** drift and volatility parameters. Keep one ticker and increase **Noise Scale** from 1 to 2. That doubles $\sigma$, so at a fixed lag you expect four times the variance. Use **Re-simulate** several times. Why is the prediction harder to see at long lags?
+
 [[simulation stock-variance]]
 
-Run this with real data and compare with geometric Brownian motion. You'll see two major deviations: **heavy tails** (large moves far more frequent than Gaussian) and **volatility clustering** (large changes follow large changes, calm follows calm). The market has memory.
+Two successive ten-step returns share nine increments. Even with independent steps, many of your observations contain almost the same information. A bend in one simulated variance curve can come from sampling alone.
 
 ## The Hurst Exponent
 
@@ -64,9 +66,7 @@ Jensen’s inequality gives $\exp(\langle\ln r_t\rangle)\le\mu$. The left side i
 
 [[simulation bet-hedging]]
 
-Compare accumulated log growth across strategies and repeat the simulation to measure variability between runs.
-
-The math is the same whether you're a bacterium hedging against environmental shifts or a portfolio manager hedging against crashes. In a calm, predictable world, specialize. In a noisy, uncertain world, diversify.
+Set **Fear probability** and **Noise** to zero and **Invest fraction** to 1. With the default multipliers, a win and a loss in either order leave $1.5\times0.5=0.75$ of the starting capital. Each round is fair in arithmetic expectation, yet a typical long run shrinks. Reduce the fraction to 0.5 and work out the new two-round factor before you re-run.
 
 ## Questions
 

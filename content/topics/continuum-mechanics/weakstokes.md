@@ -34,7 +34,16 @@ This is a **saddle-point system**: $\mathbf{K}$ handles viscosity, $\mathbf{G}$ 
 
 For an unstabilized mixed method, the discrete inf-sup condition controls spurious pressure modes. A common choice uses quadratic velocity and linear pressure on suitable triangular meshes.
 
-[[simulation fem-convergence]]
+### A pressure test for your solver
+
+Suppose you prescribe the velocity on the entire boundary. Add a constant $c$ to every pressure. In the strong form the gradient stays the same. In the weak form the extra term vanishes too,
+
+$$
+-c\int_\Omega\nabla\cdot\mathbf w\,dV
+=-c\int_{\partial\Omega}\mathbf w\cdot\mathbf n\,dS=0,
+$$
+
+because $\mathbf w$ vanishes there. The discrete system inherits this ambiguity. You can fix the mean pressure to zero. If pressure still oscillates between neighboring elements, check whether your discrete spaces admit extra pressure patterns that the velocity tests can't detect.
 
 ## Key results
 

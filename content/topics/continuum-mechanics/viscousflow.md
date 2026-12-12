@@ -60,7 +60,7 @@ $$
 
 * **Re $\ll$ 1**: Viscosity dominates. Smooth, predictable creeping flow. Bacteria in mucus.
 * **Re $\sim$ 1**: A fair fight.
-* **Re $\gg$ 1**: Inertia dominates. Chaos and turbulence. Smoke, boat wakes.
+* **Re $\gg$ 1**. Inertia dominates on the scale $L$. A thin region near a wall can still be controlled by viscosity.
 
 | System | Re |
 |--------|----|
@@ -70,6 +70,21 @@ $$
 | Water in a pipe | $\sim 10^3$ |
 | Airplane wing | $\sim 10^7$ |
 | Ocean currents | $\sim 10^9$ |
+
+## How far does a wall slow the flow?
+
+A stationary plate brings fluid at its surface to rest. A distance $x$ downstream, momentum has had roughly $x/U$ seconds to diffuse away from the wall. Put that time into our diffusion estimate to get the thickness of the **boundary layer**,
+
+$$
+\delta\sim\sqrt{\frac{\nu x}{U}}=\frac{x}{\sqrt{\mathrm{Re}_x}},
+\qquad \mathrm{Re}_x=\frac{Ux}{\nu}.
+$$
+
+Set $\mathrm{Re}_L$ to 100,000. On the curve for $x/L=1$, find the height where the speed reaches 9 m/s, or 90% of the incoming speed. Raise $\mathrm{Re}_L$ to 400,000. You should need only half the height. Check the axis labels as the plot rescales.
+
+[[simulation boundary-layer]]
+
+The curves assume laminar flow all along the plate. A real boundary layer can become turbulent, which changes how rapidly momentum diffuses across it.
 
 ## Newtonian vs. Non-Newtonian
 
