@@ -1,44 +1,35 @@
 import Link from 'next/link';
-import { TOPIC_ROUTES } from '@/lib/topic-navigation';
-import { getOrderedLessonSlugs, isLandingPage } from '@/features/content/topic-lessons';
-import { FeaturedSimulations } from '@/components/landing/FeaturedSimulations';
-import { Mark } from '@/components/layout/Brand';
+import { TOPICS, type TopicId } from '@/lib/topic-config';
+import { chapterNumber, topicHref, topicSections } from '@/lib/topic-navigation';
 
 export default function HomePage() {
-  const count = TOPIC_ROUTES.reduce(
-    (total, { topicId }) =>
-      total + getOrderedLessonSlugs(topicId).filter((slug) => !isLandingPage(slug)).length,
-    0
-  );
-
   return (
-    <section className="cover">
-      <div className="page-shell home-hero">
-        <div>
-          <p className="machine byline">
-            Anton Golles <span>/</span> {TOPIC_ROUTES.length} topics <span>/</span> {count} lessons
-          </p>
-          <h1 className="display-title">
-            <span>Computational</span>
-            <span>
-              physics <Mark />
-            </span>
-          </h1>
-          <p className="hero-description">
-            Interactive models and notes from my master’s in Computational Physics at the Niels Bohr
-            Institute, University of Copenhagen.
-          </p>
-          <div className="hero-links">
-            <Link className="primary-link" href="/topics">
-              Browse topics <span aria-hidden="true">→</span>
-            </Link>
-            <Link className="reading-link" href="/simulations">
-              All simulations <span aria-hidden="true">↗</span>
-            </Link>
-          </div>
-        </div>
-        <FeaturedSimulations />
+    <section className="page-shell cover">
+      <div className="cover-heading">
+        <h1 className="page-title">Computational physics</h1>
+        <Link className="primary-link" href="/simulations">
+          All simulations <span aria-hidden="true">→</span>
+        </Link>
       </div>
+      <nav aria-label="Subjects">
+        <Link className="reading-link machine" href="/topics">
+          Browse topics <span aria-hidden="true">↗</span>
+        </Link>
+        <ol className="cover-index">
+          {topicSections.flatMap(({ topics }) =>
+            topics.map((id) => (
+              <li key={id}>
+                <Link href={topicHref(id)}>
+                  <span className="machine chapter" aria-hidden="true">
+                    {String(chapterNumber(id)).padStart(2, '0')}
+                  </span>
+                  {TOPICS[id as TopicId].title}
+                </Link>
+              </li>
+            ))
+          )}
+        </ol>
+      </nav>
     </section>
   );
 }

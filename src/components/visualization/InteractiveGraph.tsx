@@ -1,11 +1,18 @@
 "use client";
 
 import React, { useMemo } from 'react';
-import { CanvasChart } from '@/components/ui/canvas-chart';
-import { CanvasHeatmap } from '@/components/ui/canvas-heatmap';
-import type { ChartTrace, ChartLayout } from '@/components/ui/canvas-chart';
-import type { HeatmapData, HeatmapLayout } from '@/components/ui/canvas-heatmap';
-import { COLORS } from '@/lib/chart-colors';
+import {
+  SimulationPanel,
+  SimulationMain,
+  CanvasChart,
+  CanvasHeatmap,
+  swatch,
+  tint,
+  type ChartTrace,
+  type ChartLayout,
+  type HeatmapData,
+  type HeatmapLayout,
+} from '@/components/ui/simulation-standard';
 
 interface GraphProps {
   type: string;
@@ -47,9 +54,9 @@ function harmonicMotion(params: Record<string, number>): GraphResult {
   return {
     kind: 'chart',
     data: [
-      { x, y, type: 'scatter', mode: 'lines', line: { color: COLORS.primary, width: 2 }, name: 'x(t)' },
-      { x, y: velocity, type: 'scatter', mode: 'lines', line: { color: COLORS.secondary, width: 1, dash: 'dash' }, name: 'v(t)' },
-      { x, y: acceleration, type: 'scatter', mode: 'lines', line: { color: COLORS.tertiary, width: 1, dash: 'dot' }, name: 'a(t)' },
+      { x, y, type: 'scatter', mode: 'lines', line: { color: swatch.blue, width: 2 }, name: 'x(t)' },
+      { x, y: velocity, type: 'scatter', mode: 'lines', line: { color: swatch.pink, width: 1, dash: 'dash' }, name: 'v(t)' },
+      { x, y: acceleration, type: 'scatter', mode: 'lines', line: { color: swatch.green, width: 1, dash: 'dot' }, name: 'a(t)' },
     ],
     layout: {
       margin: BASE_MARGIN,
@@ -73,9 +80,9 @@ function dampedOscillator(params: Record<string, number>): GraphResult {
   return {
     kind: 'chart',
     data: [
-      { x: t, y, type: 'scatter', mode: 'lines', line: { color: COLORS.primary, width: 2 }, name: 'x(t)' },
-      { x: t, y: envelope, type: 'scatter', mode: 'lines', line: { color: COLORS.danger, width: 1, dash: 'dash' }, name: 'Envelope' },
-      { x: t, y: envelope.map(e => -e), type: 'scatter', mode: 'lines', line: { color: COLORS.danger, width: 1, dash: 'dash' }, showlegend: false },
+      { x: t, y, type: 'scatter', mode: 'lines', line: { color: swatch.blue, width: 2 }, name: 'x(t)' },
+      { x: t, y: envelope, type: 'scatter', mode: 'lines', line: { color: swatch.red, width: 1, dash: 'dash' }, name: 'Envelope' },
+      { x: t, y: envelope.map(e => -e), type: 'scatter', mode: 'lines', line: { color: swatch.red, width: 1, dash: 'dash' }, showlegend: false },
     ],
     layout: {
       margin: BASE_MARGIN,
@@ -101,7 +108,7 @@ function wavePropagation(params: Record<string, number>): GraphResult {
       y: x.map(xi => Math.sin(k * xi - omega * t)),
       type: 'scatter' as const,
       mode: 'lines' as const,
-      line: { color: [COLORS.primary, COLORS.secondary, COLORS.tertiary, COLORS.warning, COLORS.accent][idx], width: 2 },
+      line: { color: [swatch.blue, swatch.pink, swatch.green, swatch.amber, swatch.purple][idx], width: 2 },
       name: `t = ${t}`,
     })),
     layout: {
@@ -250,8 +257,8 @@ function gaussianDistribution(params: Record<string, number>): GraphResult {
       type: 'scatter',
       mode: 'lines',
       fill: 'tozeroy',
-      fillcolor: 'rgba(59, 130, 246, 0.2)',
-      line: { color: COLORS.primary, width: 2 },
+      fillcolor: tint(swatch.blue, 0.2),
+      line: { color: swatch.blue, width: 2 },
     }],
     layout: {
       margin: BASE_MARGIN,
@@ -279,7 +286,7 @@ function binomialDistribution(params: Record<string, number>): GraphResult {
       x,
       y,
       type: 'bar',
-      marker: { color: COLORS.primary },
+      marker: { color: swatch.blue },
     }],
     layout: {
       margin: BASE_MARGIN,
@@ -306,7 +313,7 @@ function poissonDistribution(params: Record<string, number>): GraphResult {
       x,
       y,
       type: 'bar',
-      marker: { color: COLORS.secondary },
+      marker: { color: swatch.pink },
     }],
     layout: {
       margin: BASE_MARGIN,
@@ -360,8 +367,8 @@ function centralLimitTheorem(params: Record<string, number>): GraphResult {
   return {
     kind: 'chart',
     data: [
-      { x: binCenters, y: normalized, type: 'bar', marker: { color: COLORS.primary, opacity: 0.7 }, name: 'Sample means' },
-      { x: binCenters, y: gaussian, type: 'scatter', mode: 'lines', line: { color: COLORS.danger, width: 2 }, name: 'Gaussian fit' },
+      { x: binCenters, y: normalized, type: 'bar', marker: { color: swatch.blue, opacity: 0.7 }, name: 'Sample means' },
+      { x: binCenters, y: gaussian, type: 'scatter', mode: 'lines', line: { color: swatch.red, width: 2 }, name: 'Gaussian fit' },
     ],
     layout: {
       margin: BASE_MARGIN,
@@ -398,8 +405,8 @@ function beamDeflection(params: Record<string, number>): GraphResult {
   return {
     kind: 'chart',
     data: [
-      { x: [0, L], y: [0, 0], type: 'scatter', mode: 'lines', line: { color: COLORS.tertiary, width: 4 }, name: 'Undeformed' },
-      { x, y: scaled, type: 'scatter', mode: 'lines', line: { color: COLORS.primary, width: 3 }, name: 'Deflected' },
+      { x: [0, L], y: [0, 0], type: 'scatter', mode: 'lines', line: { color: swatch.green, width: 4 }, name: 'Undeformed' },
+      { x, y: scaled, type: 'scatter', mode: 'lines', line: { color: swatch.blue, width: 3 }, name: 'Deflected' },
     ],
     layout: {
       margin: BASE_MARGIN,
@@ -435,9 +442,9 @@ function stressStrainCurve(params: Record<string, number>): GraphResult {
       y: stress,
       type: 'scatter',
       mode: 'lines',
-      line: { color: COLORS.primary, width: 2 },
+      line: { color: swatch.blue, width: 2 },
       fill: 'tozeroy',
-      fillcolor: 'rgba(59, 130, 246, 0.1)',
+      fillcolor: tint(swatch.blue, 0.1),
     }],
     layout: {
       margin: BASE_MARGIN,
@@ -445,7 +452,7 @@ function stressStrainCurve(params: Record<string, number>): GraphResult {
       yaxis: { title: { text: 'Stress (MPa)' } },
       title: { text: 'Stress-Strain Curve' },
       shapes: [
-        { type: 'line', x0: 0, x1: yieldStress / E * 100, y0: yieldStress, y1: yieldStress, line: { color: COLORS.secondary, dash: 'dash' } },
+        { type: 'line', x0: 0, x1: yieldStress / E * 100, y0: yieldStress, y1: yieldStress, line: { color: swatch.pink, dash: 'dash' } },
       ],
     },
   };
@@ -509,7 +516,7 @@ function phasePortrait(params: Record<string, number>): GraphResult {
       y: trajY,
       type: 'scatter',
       mode: 'lines',
-      line: { color: [COLORS.primary, COLORS.secondary, COLORS.tertiary, COLORS.warning, COLORS.accent][idx], width: 2 },
+      line: { color: [swatch.blue, swatch.pink, swatch.green, swatch.amber, swatch.purple][idx], width: 2 },
       showlegend: false,
     });
   });
@@ -526,7 +533,7 @@ function phasePortrait(params: Record<string, number>): GraphResult {
       y: [y, y + v],
       type: 'scatter',
       mode: 'lines',
-      line: { color: '#444', width: 1 },
+      line: { color: swatch.gray, width: 1 },
       showlegend: false,
     });
   }
@@ -557,7 +564,7 @@ function lorenzAttractor(params: Record<string, number>): GraphResult {
   const markerColors: string[] = [];
 
   // Color palette for progress along trajectory
-  const palette = [COLORS.primary, COLORS.accent, COLORS.secondary, COLORS.danger, COLORS.warning];
+  const palette = [swatch.blue, swatch.purple, swatch.pink, swatch.red, swatch.amber];
 
   for (let i = 0; i < steps; i++) {
     const dx = sigma * (y - x);
@@ -580,7 +587,7 @@ function lorenzAttractor(params: Record<string, number>): GraphResult {
       mode: 'lines',
       x: trajX,
       y: trajY,
-      line: { color: COLORS.primary, width: 1 },
+      line: { color: swatch.blue, width: 1 },
       name: 'Lorenz (x vs y)',
     }],
     layout: {
@@ -642,41 +649,17 @@ export function InteractiveGraph({ type, params = {}, title }: GraphProps) {
     return r;
   }, [type, params, title]);
 
-  const containerClass =
-    'h-72 w-full rounded-xl border border-[var(--border-strong)] bg-[var(--surface-2)] p-1 overflow-hidden';
-
-  if (!result) {
-    return (
-      <div className={containerClass}>
-        <CanvasChart
-          data={[]}
-          layout={{ title: { text: `Unknown graph type: ${type}` }, margin: BASE_MARGIN }}
-          style={CHART_STYLE}
-        />
-      </div>
-    );
-  }
-
-  if (result.kind === 'heatmap') {
-    return (
-      <div className={containerClass}>
-        <CanvasHeatmap
-          data={result.data}
-          layout={result.layout}
-          style={CHART_STYLE}
-        />
-      </div>
-    );
-  }
-
   return (
-    <div className={containerClass}>
-      <CanvasChart
-        data={result.data}
-        layout={result.layout}
-        style={CHART_STYLE}
-      />
-    </div>
+    <SimulationPanel title={title || type}>
+      <SimulationMain>
+        {!result ? (
+          <CanvasChart data={[]} layout={{ title: { text: `Unknown graph type: ${type}` }, margin: BASE_MARGIN }} style={CHART_STYLE} />
+        ) : result.kind === 'heatmap' ? (
+          <CanvasHeatmap data={result.data} layout={result.layout} style={CHART_STYLE} />
+        ) : (
+          <CanvasChart data={result.data} layout={result.layout} style={CHART_STYLE} />
+        )}
+      </SimulationMain>
+    </SimulationPanel>
   );
 }
-

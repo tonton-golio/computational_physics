@@ -1,12 +1,16 @@
 "use client";
 
 import { useMemo, useState } from 'react';
-import { Slider } from '@/components/ui/slider';
-import { CanvasChart } from '@/components/ui/canvas-chart';
-import { SimulationPanel, SimulationLabel, SimulationConfig } from '@/components/ui/simulation-panel';
-import { SimulationMain } from '@/components/ui/simulation-main';
+import {
+  SimulationPanel,
+  SimulationConfig,
+  SimulationMain,
+  SimulationLabel,
+  Slider,
+  CanvasChart,
+  swatch,
+} from '@/components/ui/simulation-standard';
 import type { SimulationComponentProps } from '@/shared/types/simulation';
-
 
 export default function AverageRewardVsDiscounted({}: SimulationComponentProps) {
   const [horizon, setHorizon] = useState(800);
@@ -39,8 +43,8 @@ export default function AverageRewardVsDiscounted({}: SimulationComponentProps) 
       <SimulationMain>
       <CanvasChart
         data={[
-          { x, y: discounted, type: 'scatter', mode: 'lines', name: 'Discounted mean (γ = 0.99)', line: { color: '#60a5fa', width: 2 } },
-          { x, y: averageReward, type: 'scatter', mode: 'lines', name: 'Running mean', line: { color: '#4ade80', width: 2 } },
+          { x, y: discounted, type: 'scatter', mode: 'lines', name: 'Discounted mean (γ = 0.99)', line: { color: swatch.blue, width: 2 } },
+          { x, y: averageReward, type: 'scatter', mode: 'lines', name: 'Running mean', line: { color: swatch.green, width: 2 } },
         ]}
         layout={{
           title: { text: 'Continuing-task metrics emphasize different objectives' },

@@ -1,12 +1,21 @@
 "use client";
 
 import { useState, useMemo, useCallback, useEffect, useRef } from 'react';
-import { Slider } from '@/components/ui/slider';
-import { CanvasChart } from '@/components/ui/canvas-chart';
-import { SimulationPanel, SimulationSettings, SimulationConfig, SimulationResults, SimulationLabel, SimulationPlayButton, SimulationButton } from '@/components/ui/simulation-panel';
-import { SimulationMain } from '@/components/ui/simulation-main';
+import {
+  SimulationPanel,
+  SimulationSettings,
+  SimulationConfig,
+  SimulationMain,
+  SimulationResults,
+  SimulationNote,
+  SimulationLabel,
+  SimulationButton,
+  SimulationPlayButton,
+  Slider,
+  CanvasChart,
+  swatch,
+} from '@/components/ui/simulation-standard';
 import type { SimulationComponentProps } from '@/shared/types/simulation';
-
 
 export default function ElasticWave({}: SimulationComponentProps) {
   const [youngsMod, setYoungsMod] = useState(200); // GPa
@@ -99,7 +108,7 @@ export default function ElasticWave({}: SimulationComponentProps) {
           x,
           y: uTotal,
           name: 'Total displacement',
-          line: { color: '#3b82f6', width: 2.5 },
+          line: { color: swatch.blue, width: 2.5 },
         },
         {
           type: 'scatter' as const,
@@ -107,7 +116,7 @@ export default function ElasticWave({}: SimulationComponentProps) {
           x,
           y: uForward,
           name: 'Incident wave',
-          line: { color: '#10b981', width: 1.5, dash: 'dash' as const },
+          line: { color: swatch.green, width: 1.5, dash: 'dash' as const },
         },
         {
           type: 'scatter' as const,
@@ -115,7 +124,7 @@ export default function ElasticWave({}: SimulationComponentProps) {
           x,
           y: uReflected,
           name: 'Reflected wave',
-          line: { color: '#ef4444', width: 1.5, dash: 'dot' as const },
+          line: { color: swatch.red, width: 1.5, dash: 'dot' as const },
         },
       ],
       layout: ({
@@ -132,7 +141,7 @@ export default function ElasticWave({}: SimulationComponentProps) {
         },
         height: 450,
         legend: {
-          bgcolor: 'rgba(0,0,0,0)',
+          bgcolor: 'transparent',
         },
         margin: { t: 50, b: 60, l: 70, r: 30 },
         shapes: [
@@ -143,7 +152,7 @@ export default function ElasticWave({}: SimulationComponentProps) {
             x1: 0,
             y0: -2.5 * amplitude,
             y1: 2.5 * amplitude,
-            line: { color: '#f59e0b', width: 3 },
+            line: { color: swatch.amber, width: 3 },
           },
           {
             type: 'line' as const,
@@ -151,7 +160,7 @@ export default function ElasticWave({}: SimulationComponentProps) {
             x1: 1,
             y0: -2.5 * amplitude,
             y1: 2.5 * amplitude,
-            line: { color: '#f59e0b', width: 3 },
+            line: { color: swatch.amber, width: 3 },
           },
         ],
       }),
@@ -170,6 +179,8 @@ export default function ElasticWave({}: SimulationComponentProps) {
         >
           Reset
         </SimulationButton>
+      </SimulationSettings>
+      <SimulationConfig>
         {!isPlaying && (
           <div className="flex w-full max-w-sm items-center gap-2">
             <SimulationLabel className="mb-0 shrink-0 whitespace-nowrap">Time (scaled):</SimulationLabel>
@@ -186,8 +197,6 @@ export default function ElasticWave({}: SimulationComponentProps) {
             </span>
           </div>
         )}
-      </SimulationSettings>
-      <SimulationConfig>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           <div>
             <SimulationLabel>
@@ -268,14 +277,14 @@ export default function ElasticWave({}: SimulationComponentProps) {
         <div className="bg-[var(--surface-2)] rounded-lg p-3 inline-block">
           <span className="text-[var(--text-muted)] text-sm">
             Wave speed c = &radic;(E / &rho;) ={' '}
-            <span className="text-blue-400 font-mono">
+            <span className="text-[var(--sim-blue)] font-mono">
               {waveSpeed.toFixed(0)} m/s
             </span>
           </span>
         </div>
       </SimulationResults>
 
-      <div className="mt-4 text-sm text-[var(--text-muted)] space-y-1">
+      <SimulationNote>
         <p>
           <strong className="text-[var(--text-muted)]">Solid:</strong> Superposition of
           incident and reflected waves (what you would physically observe).
@@ -289,7 +298,7 @@ export default function ElasticWave({}: SimulationComponentProps) {
           At x = L the incident and reflected displacements cancel.
           Damping attenuates the wave exponentially with distance.
         </p>
-      </div>
+      </SimulationNote>
     </SimulationPanel>
   );
 }

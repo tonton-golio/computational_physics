@@ -1,10 +1,18 @@
 "use client";
 
 import { useState, useMemo } from 'react';
-import { Slider } from '@/components/ui/slider';
-import { CanvasChart } from '@/components/ui/canvas-chart';
-import { SimulationPanel, SimulationConfig, SimulationResults, SimulationLabel } from '@/components/ui/simulation-panel';
-import { SimulationMain } from '@/components/ui/simulation-main';
+import {
+  SimulationPanel,
+  SimulationReadout,
+  SimulationNote,
+  SimulationConfig,
+  SimulationMain,
+  SimulationResults,
+  SimulationLabel,
+  Slider,
+  CanvasChart,
+  swatch,
+} from '@/components/ui/simulation-standard';
 import type { SimulationComponentProps } from '@/shared/types/simulation';
 
 const N_BINS = 6;
@@ -78,11 +86,11 @@ export default function EntropyKLCalculator({}: SimulationComponentProps) {
       <SimulationConfig>
         <div className="grid grid-cols-2 gap-6">
           <div>
-            <p className="text-sm font-medium text-blue-400 mb-2">Distribution P</p>
+            <p className="text-sm font-medium text-[var(--sim-blue)] mb-2">Distribution P</p>
             <div className="grid grid-cols-3 gap-2">
               {LABELS.map((label, i) => (
                 <div key={`p-${i}`}>
-                  <SimulationLabel className="text-xs text-[var(--text-muted)]">{label}: {pWeights[i]}</SimulationLabel>
+                  <SimulationLabel>{label}: {pWeights[i]}</SimulationLabel>
                   <Slider value={[pWeights[i]]} onValueChange={([v]) => handleP(i, v)}
                     min={0} max={10} step={1} />
                 </div>
@@ -90,11 +98,11 @@ export default function EntropyKLCalculator({}: SimulationComponentProps) {
             </div>
           </div>
           <div>
-            <p className="text-sm font-medium text-red-400 mb-2">Distribution Q</p>
+            <p className="text-sm font-medium text-[var(--sim-red)] mb-2">Distribution Q</p>
             <div className="grid grid-cols-3 gap-2">
               {LABELS.map((label, i) => (
                 <div key={`q-${i}`}>
-                  <SimulationLabel className="text-xs text-[var(--text-muted)]">{label}: {qWeights[i]}</SimulationLabel>
+                  <SimulationLabel>{label}: {qWeights[i]}</SimulationLabel>
                   <Slider value={[qWeights[i]]} onValueChange={([v]) => handleQ(i, v)}
                     min={0} max={10} step={1} />
                 </div>
@@ -109,12 +117,12 @@ export default function EntropyKLCalculator({}: SimulationComponentProps) {
         data={[
           {
             x: xIdx, y: result.p,
-            type: 'bar', marker: { color: '#3b82f6' }, opacity: 0.7,
+            type: 'bar', marker: { color: swatch.blue }, opacity: 0.7,
             name: 'P',
           },
           {
             x: xIdx, y: result.q,
-            type: 'bar', marker: { color: '#ef4444' }, opacity: 0.7,
+            type: 'bar', marker: { color: swatch.red }, opacity: 0.7,
             name: 'Q',
           },
         ]}
@@ -129,7 +137,57 @@ export default function EntropyKLCalculator({}: SimulationComponentProps) {
         style={{ width: '100%' }}
       />
 
-      <div className="mt-4 border-l-4 border-blue-500 pl-4 text-sm text-[var(--text-muted)]">
+      </SimulationMain>
+      <SimulationResults>
+      <div className="mt-4 grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <SimulationReadout>
+          <div className="text-xs text-[var(--text-muted)]">H(P)</div>
+          <div className="text-lg font-mono text-[var(--sim-blue)]">{result.hP.toFixed(4)}</div>
+          <div className="text-xs text-[var(--text-muted)]">
+            / {result.maxEntropy.toFixed(2)} max
+          </div>
+        </SimulationReadout>
+        <SimulationReadout>
+          <div className="text-xs text-[var(--text-muted)]">H(Q)</div>
+          <div className="text-lg font-mono text-[var(--sim-red)]">{result.hQ.toFixed(4)}</div>
+          <div className="text-xs text-[var(--text-muted)]">
+            / {result.maxEntropy.toFixed(2)} max
+          </div>
+        </SimulationReadout>
+        <SimulationReadout>
+          <div className="text-xs text-[var(--text-muted)]">D_KL(P || Q)</div>
+          <div className="text-lg font-mono text-[var(--text-strong)]">
+            {isFinite(result.klPQ) ? result.klPQ.toFixed(4) : '\u221E'}
+          </div>
+        </SimulationReadout>
+        <SimulationReadout>
+          <div className="text-xs text-[var(--text-muted)]">D_KL(Q || P)</div>
+          <div className="text-lg font-mono text-[var(--text-strong)]">
+            {isFinite(result.klQP) ? result.klQP.toFixed(4) : '\u221E'}
+          </div>
+        </SimulationReadout>
+      </div>
+
+      <div className="mt-3 grid grid-cols-3 gap-3">
+        <SimulationReadout>
+          <div className="text-xs text-[var(--text-muted)]">Cross-entropy H(P,Q)</div>
+          <div className="font-mono text-sm text-[var(--text-strong)]">
+            {isFinite(result.crossPQ) ? result.crossPQ.toFixed(4) : '\u221E'}
+          </div>
+        </SimulationReadout>
+        <SimulationReadout>
+          <div className="text-xs text-[var(--text-muted)]">Cross-entropy H(Q,P)</div>
+          <div className="font-mono text-sm text-[var(--text-strong)]">
+            {isFinite(result.crossQP) ? result.crossQP.toFixed(4) : '\u221E'}
+          </div>
+        </SimulationReadout>
+        <SimulationReadout>
+          <div className="text-xs text-[var(--text-muted)]">Jensen-Shannon (symmetric)</div>
+          <div className="font-mono text-sm text-[var(--text-strong)]">{result.jsd.toFixed(4)}</div>
+        </SimulationReadout>
+      </div>
+      </SimulationResults>
+      <SimulationNote>
         <p className="font-medium text-[var(--text-strong)] mb-1">What to notice</p>
         <p>
           Make P and Q identical and verify all divergences go to zero. Set P to a spike (one
@@ -139,57 +197,7 @@ export default function EntropyKLCalculator({}: SimulationComponentProps) {
           D_KL(P||Q) to infinity, reflecting the severity of assigning zero probability to
           possible events.
         </p>
-      </div>
-      </SimulationMain>
-      <SimulationResults>
-      <div className="mt-4 grid grid-cols-2 lg:grid-cols-4 gap-3">
-        <div className="rounded p-3 border border-[var(--border-strong)]">
-          <div className="text-xs text-[var(--text-muted)]">H(P)</div>
-          <div className="text-lg font-mono text-blue-400">{result.hP.toFixed(4)}</div>
-          <div className="text-xs text-[var(--text-muted)]">
-            / {result.maxEntropy.toFixed(2)} max
-          </div>
-        </div>
-        <div className="rounded p-3 border border-[var(--border-strong)]">
-          <div className="text-xs text-[var(--text-muted)]">H(Q)</div>
-          <div className="text-lg font-mono text-red-400">{result.hQ.toFixed(4)}</div>
-          <div className="text-xs text-[var(--text-muted)]">
-            / {result.maxEntropy.toFixed(2)} max
-          </div>
-        </div>
-        <div className="rounded p-3 border border-[var(--border-strong)]">
-          <div className="text-xs text-[var(--text-muted)]">D_KL(P || Q)</div>
-          <div className="text-lg font-mono text-[var(--text-strong)]">
-            {isFinite(result.klPQ) ? result.klPQ.toFixed(4) : '\u221E'}
-          </div>
-        </div>
-        <div className="rounded p-3 border border-[var(--border-strong)]">
-          <div className="text-xs text-[var(--text-muted)]">D_KL(Q || P)</div>
-          <div className="text-lg font-mono text-[var(--text-strong)]">
-            {isFinite(result.klQP) ? result.klQP.toFixed(4) : '\u221E'}
-          </div>
-        </div>
-      </div>
-
-      <div className="mt-3 grid grid-cols-3 gap-3">
-        <div className="rounded p-3 border border-[var(--border-strong)]">
-          <div className="text-xs text-[var(--text-muted)]">Cross-entropy H(P,Q)</div>
-          <div className="font-mono text-sm text-[var(--text-strong)]">
-            {isFinite(result.crossPQ) ? result.crossPQ.toFixed(4) : '\u221E'}
-          </div>
-        </div>
-        <div className="rounded p-3 border border-[var(--border-strong)]">
-          <div className="text-xs text-[var(--text-muted)]">Cross-entropy H(Q,P)</div>
-          <div className="font-mono text-sm text-[var(--text-strong)]">
-            {isFinite(result.crossQP) ? result.crossQP.toFixed(4) : '\u221E'}
-          </div>
-        </div>
-        <div className="rounded p-3 border border-[var(--border-strong)]">
-          <div className="text-xs text-[var(--text-muted)]">Jensen-Shannon (symmetric)</div>
-          <div className="font-mono text-sm text-[var(--text-strong)]">{result.jsd.toFixed(4)}</div>
-        </div>
-      </div>
-      </SimulationResults>
+      </SimulationNote>
     </SimulationPanel>
   );
 }

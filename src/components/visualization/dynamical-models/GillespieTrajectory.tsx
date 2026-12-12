@@ -2,10 +2,18 @@
 
 import { useState, useMemo } from 'react';
 import { mulberry32 } from '@/lib/math';
-import { Slider } from '@/components/ui/slider';
-import { CanvasChart } from '@/components/ui/canvas-chart';
-import { SimulationPanel, SimulationConfig, SimulationResults, SimulationLabel } from '@/components/ui/simulation-panel';
-import { SimulationMain } from '@/components/ui/simulation-main';
+import {
+  SimulationPanel,
+  SimulationReadout,
+  SimulationConfig,
+  SimulationMain,
+  SimulationResults,
+  SimulationNote,
+  SimulationLabel,
+  Slider,
+  CanvasChart,
+  swatch,
+} from '@/components/ui/simulation-standard';
 import type { SimulationComponentProps } from '@/shared/types/simulation';
 
 /**
@@ -106,7 +114,7 @@ export default function GillespieTrajectory({}: SimulationComponentProps) {
       odeN.push(nSS * (1 - Math.exp(-gamma * t)));
     }
 
-    const colors = ['#e48baf', '#22c55e', '#f97316', '#a855f7', '#ec4899', '#06b6d4', '#84cc16', '#f43f5e'];
+    const colors = [swatch.blue, swatch.green, swatch.orange, swatch.purple, swatch.pink, swatch.cyan, swatch.lime, swatch.red];
     const stochasticTraces: any[] = [];
 
     for (let j = 0; j < numTrajectories; j++) {
@@ -128,7 +136,7 @@ export default function GillespieTrajectory({}: SimulationComponentProps) {
       y: odeN,
       type: 'scatter',
       mode: 'lines',
-      line: { color: '#3b82f6', width: 3 },
+      line: { color: swatch.blue, width: 3 },
       name: 'ODE mean',
     };
 
@@ -141,7 +149,7 @@ export default function GillespieTrajectory({}: SimulationComponentProps) {
     y: [nSS, nSS],
     type: 'scatter',
     mode: 'lines',
-    line: { color: '#9ca3af', width: 1.5, dash: 'dash' },
+    line: { color: swatch.gray, width: 1.5, dash: 'dash' },
     name: `n_ss = ${nSS.toFixed(0)}`,
   };
 
@@ -196,25 +204,25 @@ export default function GillespieTrajectory({}: SimulationComponentProps) {
 
       <SimulationResults>
       <div className="grid grid-cols-3 gap-3 text-sm">
-        <div className="bg-[var(--surface-2)] rounded-md p-3">
+        <SimulationReadout>
           <div className="font-medium text-[var(--text-strong)]">Steady state</div>
           <div className="text-lg font-mono">{nSS.toFixed(1)}</div>
           <div className="text-xs">k / &Gamma;</div>
-        </div>
-        <div className="bg-[var(--surface-2)] rounded-md p-3">
+        </SimulationReadout>
+        <SimulationReadout>
           <div className="font-medium text-[var(--text-strong)]">Expected CV</div>
           <div className="text-lg font-mono">{(1 / Math.sqrt(nSS)).toFixed(3)}</div>
           <div className="text-xs">1/&radic;n_ss (Poisson)</div>
-        </div>
-        <div className="bg-[var(--surface-2)] rounded-md p-3">
+        </SimulationReadout>
+        <SimulationReadout>
           <div className="font-medium text-[var(--text-strong)]">Fano factor</div>
           <div className="text-lg font-mono">1.0</div>
           <div className="text-xs">Var/Mean (Poisson)</div>
-        </div>
+        </SimulationReadout>
       </div>
       </SimulationResults>
 
-      <div className="mt-4 border-l-4 border-blue-500 pl-4 text-sm text-[var(--text-muted)]">
+      <SimulationNote>
         <p className="font-medium text-[var(--text-strong)] mb-1">What to notice</p>
         <p>
           The thick curve is the deterministic ODE solution. The colored traces are
@@ -224,7 +232,7 @@ export default function GillespieTrajectory({}: SimulationComponentProps) {
           trajectories wander far from the mean. Try setting k = 5 vs k = 100 to see the
           small-number effect in action.
         </p>
-      </div>
+      </SimulationNote>
     </SimulationPanel>
   );
 }

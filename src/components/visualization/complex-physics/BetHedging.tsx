@@ -1,10 +1,17 @@
 "use client";
 
 import { useState, useMemo } from 'react';
-import { CanvasChart } from '@/components/ui/canvas-chart';
-import { Slider } from '@/components/ui/slider';
-import { SimulationPanel, SimulationSettings, SimulationConfig, SimulationLabel, SimulationButton } from '@/components/ui/simulation-panel';
-import { SimulationMain } from '@/components/ui/simulation-main';
+import {
+  SimulationPanel,
+  SimulationSettings,
+  SimulationConfig,
+  SimulationMain,
+  SimulationLabel,
+  SimulationButton,
+  Slider,
+  CanvasChart,
+  swatch,
+} from '@/components/ui/simulation-standard';
 import type { SimulationComponentProps } from '@/shared/types/simulation';
 
 function runBetHedging(
@@ -52,7 +59,7 @@ export default function BetHedging({}: SimulationComponentProps) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [p, noise, investPerRound, nsteps, winMultiplier, lossMultiplier, seed]);
 
-  const colors = ['#8b5cf6', '#3b82f6', '#10b981', '#f59e0b', '#ef4444'];
+  const colors = [swatch.purple, swatch.blue, swatch.green, swatch.amber, swatch.red];
 
   return (
     <SimulationPanel title="Bet Hedging: Capital Over Time">

@@ -1,10 +1,17 @@
 "use client";
 
 import { useState, useMemo } from 'react';
-import { Slider } from '@/components/ui/slider';
-import { CanvasChart } from '@/components/ui/canvas-chart';
-import { SimulationPanel, SimulationConfig, SimulationLabel } from '@/components/ui/simulation-panel';
-import { SimulationMain } from '@/components/ui/simulation-main';
+import {
+  SimulationPanel,
+  SimulationConfig,
+  SimulationMain,
+  SimulationNote,
+  SimulationLabel,
+  Slider,
+  CanvasChart,
+  swatch,
+  tint,
+} from '@/components/ui/simulation-standard';
 import type { SimulationComponentProps } from '@/shared/types/simulation';
 
 /**
@@ -64,7 +71,7 @@ export default function BernoulliStreamline({}: SimulationComponentProps) {
       x: velData.x,
       y: velData.y,
       name: 'Velocity',
-      line: { color: '#3b82f6', width: 2 },
+      line: { color: swatch.blue, width: 2 },
     },
   ], [velData]);
 
@@ -75,7 +82,7 @@ export default function BernoulliStreamline({}: SimulationComponentProps) {
       x: pressData.x,
       y: pressData.y,
       name: 'Pressure',
-      line: { color: '#ef4444', width: 2 },
+      line: { color: swatch.red, width: 2 },
     },
   ], [pressData]);
 
@@ -86,9 +93,9 @@ export default function BernoulliStreamline({}: SimulationComponentProps) {
       x: areaData.x,
       y: areaData.y,
       name: 'Area ratio',
-      line: { color: '#10b981', width: 2 },
+      line: { color: swatch.green, width: 2 },
       fill: 'tozeroy' as const,
-      fillcolor: 'rgba(16,185,129,0.08)',
+      fillcolor: tint(swatch.green, 0.08),
     },
   ], [areaData]);
 
@@ -129,10 +136,10 @@ export default function BernoulliStreamline({}: SimulationComponentProps) {
           />
         </div>
       </SimulationMain>
-      <p className="mt-3 text-xs text-[var(--text-muted)]">
+      <SimulationNote>
         Top: channel cross-section area. Middle: velocity along the centreline (peaks at the throat).
         Bottom: pressure (drops at the throat). This is the Venturi effect.
-      </p>
+      </SimulationNote>
     </SimulationPanel>
   );
 }

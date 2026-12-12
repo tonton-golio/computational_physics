@@ -3,9 +3,19 @@
 import { setupCanvasDpi } from '@/lib/canvas-utils';
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Slider } from '@/components/ui/slider';
-import { SimulationPanel, SimulationSettings, SimulationConfig, SimulationLabel } from '@/components/ui/simulation-panel';
-import { SimulationMain } from '@/components/ui/simulation-main';
+import {
+  SimulationPanel,
+  SimulationCanvas,
+  SimulationNote,
+  SimulationSettings,
+  SimulationConfig,
+  SimulationMain,
+  SimulationLabel,
+  Slider,
+  tint,
+} from '@/components/ui/simulation-standard';
+import { useCanvasTheme } from '@/lib/use-theme';
+import { canvasFont } from '@/lib/canvas-theme';
 import type { SimulationComponentProps } from '@/shared/types/simulation';
 
 const DEFAULT_SENTENCE =
@@ -79,6 +89,7 @@ export default function RnnMemoryHighway({}: SimulationComponentProps): React.Re
     [effectiveSteps, highlightIdx],
   );
 
+  const theme = useCanvasTheme();
   const drawTimeline = useCallback(
     (
       canvas: HTMLCanvasElement | null,
@@ -100,7 +111,7 @@ export default function RnnMemoryHighway({}: SimulationComponentProps): React.Re
 
       // Highway line for LSTM
       if (showHighway) {
-        ctx.strokeStyle = '#10b981';
+        ctx.strokeStyle = theme.colors.green;
         ctx.lineWidth = 6;
         ctx.setLineDash([]);
         ctx.beginPath();
@@ -115,22 +126,19 @@ export default function RnnMemoryHighway({}: SimulationComponentProps): React.Re
         const intensity = states[i];
 
         // Cell background with intensity-based opacity
-        const r = parseInt(color.slice(1, 3), 16);
-        const g = parseInt(color.slice(3, 5), 16);
-        const b = parseInt(color.slice(5, 7), 16);
-        ctx.fillStyle = `rgba(${r}, ${g}, ${b}, ${Math.max(0.05, intensity)})`;
+        ctx.fillStyle = tint(color, Math.max(0.05, intensity));
         ctx.fillRect(x + 1, cellY, cellW - 2, cellH);
 
         // Border
-        ctx.strokeStyle = i === highlightIdx ? '#fbbf24' : 'rgba(148, 163, 184, 0.3)';
+        ctx.strokeStyle = i === highlightIdx ? theme.colors.amber : tint(theme.colors.gray, 0.3);
         ctx.lineWidth = i === highlightIdx ? 2 : 1;
         ctx.setLineDash([]);
         ctx.strokeRect(x + 1, cellY, cellW - 2, cellH);
 
         // Wrap long words below their cell
         if (cellW > 20 && i < words.length) {
-          ctx.fillStyle = 'rgba(226, 232, 240, 0.8)';
-          ctx.font = `${Math.min(10, cellW * 0.25)}px system-ui`;
+          ctx.fillStyle = theme.text;
+          ctx.font = canvasFont(Math.min(10, cellW * 0.25));
           ctx.textAlign = 'center';
           ctx.textBaseline = 'top';
           let word = words[i];
@@ -145,8 +153,8 @@ export default function RnnMemoryHighway({}: SimulationComponentProps): React.Re
 
         // Intensity value
         if (cellW > 25) {
-          ctx.fillStyle = intensity > (showHighway ? 0.65 : 0.9) ? 'black' : 'white';
-          ctx.font = `${Math.min(10, cellW * 0.3)}px system-ui`;
+          ctx.fillStyle = intensity > 0.6 ? theme.bg : theme.textStrong;
+          ctx.font = canvasFont(Math.min(10, cellW * 0.3));
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
           ctx.fillText(intensity.toFixed(2), x + cellW / 2, cellY + cellH / 2);
@@ -155,18 +163,18 @@ export default function RnnMemoryHighway({}: SimulationComponentProps): React.Re
 
       // Label
       ctx.fillStyle = color;
-      ctx.font = 'bold 13px system-ui';
+      ctx.font = canvasFont(13, 600);
       ctx.textAlign = 'left';
       ctx.textBaseline = 'top';
       ctx.fillText(label, startX, 6);
     },
-    [highlightIdx, words],
+    [highlightIdx, words, theme],
   );
 
   useEffect(() => {
-    drawTimeline(rnnCanvasRef.current, rnnStates, '#ef4444', 'Simple RNN (vanishing)', false);
-    drawTimeline(lstmCanvasRef.current, lstmStates, '#10b981', 'LSTM (cell-state highway)', true);
-  }, [drawTimeline, rnnStates, lstmStates]);
+    drawTimeline(rnnCanvasRef.current, rnnStates, theme.colors.red, 'Simple RNN (vanishing)', false);
+    drawTimeline(lstmCanvasRef.current, lstmStates, theme.colors.green, 'LSTM (cell-state highway)', true);
+  }, [drawTimeline, rnnStates, lstmStates, theme]);
 
   return (
     <SimulationPanel title="RNN vs LSTM: Memory Highway">
@@ -177,7 +185,7 @@ export default function RnnMemoryHighway({}: SimulationComponentProps): React.Re
             type="text"
             value={sentence}
             onChange={(e) => setSentence(e.target.value)}
-            className="w-full rounded bg-[var(--surface-2,#27272a)] px-3 py-2 text-sm text-[var(--text-strong)]"
+            className="w-full rounded bg-[var(--surface-2)] px-3 py-2 text-sm text-[var(--text-strong)]"
             placeholder="Type a sentence..."
           />
         </div>
@@ -219,27 +227,27 @@ export default function RnnMemoryHighway({}: SimulationComponentProps): React.Re
 
       <SimulationMain scaleMode="contain">
         <div className="space-y-4">
-          <canvas
+          <SimulationCanvas aria-label="Recurrent network memory over the input sequence"
             ref={rnnCanvasRef}
             width={700}
             height={120}
-            className="w-full rounded-lg bg-[#142638]"
+            className="w-full"
             style={{ maxWidth: 700 }}
           />
-          <canvas
+          <SimulationCanvas aria-label="LSTM memory over the input sequence"
             ref={lstmCanvasRef}
             width={700}
             height={120}
-            className="w-full rounded-lg bg-[#142638]"
+            className="w-full"
             style={{ maxWidth: 700 }}
           />
         </div>
 
-        <div className="mt-3 rounded bg-[var(--surface-2,#27272a)] p-3 text-sm text-[var(--text-muted)]">
+      </SimulationMain>
+      <SimulationNote>
           The two curves model decay with distance from the highlighted word.
           Here the LSTM forget gate is fixed at 0.97. A trained gate can vary at each step.
-        </div>
-      </SimulationMain>
+      </SimulationNote>
     </SimulationPanel>
   );
 }

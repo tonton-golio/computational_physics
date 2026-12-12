@@ -1,10 +1,20 @@
 "use client";
 
+import {
+  SimulationPanel,
+  SimulationCanvas,
+  SimulationSettings,
+  SimulationConfig,
+  SimulationMain,
+  SimulationNote,
+  SimulationLabel,
+  SimulationToggle,
+  Slider,
+  tint,
+} from '@/components/ui/simulation-standard';
 import { useCanvasTheme } from '@/lib/use-theme';
+import { canvasFont } from '@/lib/canvas-theme';
 import { useState, useMemo, useRef, useEffect, useCallback } from 'react';
-import { Slider } from '@/components/ui/slider';
-import { SimulationPanel, SimulationSettings, SimulationConfig, SimulationLabel, SimulationToggle } from '@/components/ui/simulation-panel';
-import { SimulationMain } from '@/components/ui/simulation-main';
 import type { SimulationComponentProps } from '@/shared/types/simulation';
 
 /**
@@ -74,7 +84,7 @@ export default function DeformationGrid({}: SimulationComponentProps) {
     const scale = Math.min(w, h) * 0.32;
 
     // Draw original grid (faint)
-    ctx.strokeStyle = 'rgba(148,163,184,0.2)';
+    ctx.strokeStyle = tint(theme.colors.gray, 0.2);
     ctx.lineWidth = 1;
     for (let i = 0; i <= GRID_N; i++) {
       const t = -0.5 + i / GRID_N;
@@ -89,7 +99,7 @@ export default function DeformationGrid({}: SimulationComponentProps) {
     }
 
     // Draw deformed grid
-    ctx.strokeStyle = '#3b82f6';
+    ctx.strokeStyle = theme.colors.blue;
     ctx.lineWidth = 1.5;
     for (let i = 0; i <= GRID_N; i++) {
       const t = -0.5 + i / GRID_N;
@@ -118,14 +128,14 @@ export default function DeformationGrid({}: SimulationComponentProps) {
     }
 
     // Mark origin
-    ctx.fillStyle = '#ef4444';
+    ctx.fillStyle = theme.colors.red;
     ctx.beginPath();
     ctx.arc(cx, cy, 4, 0, Math.PI * 2);
     ctx.fill();
 
     // Axes labels
     ctx.fillStyle = theme.text;
-    ctx.font = '12px sans-serif';
+    ctx.font = canvasFont(12);
     ctx.textAlign = 'center';
     ctx.fillText('x', cx + 0.55 * scale, cy + 16);
     ctx.fillText('y', cx - 16, cy - 0.55 * scale);
@@ -179,13 +189,13 @@ export default function DeformationGrid({}: SimulationComponentProps) {
       </SimulationConfig>
       <SimulationMain scaleMode="contain">
         <div ref={containerRef} style={{ width: '100%' }}>
-          <canvas ref={canvasRef} style={{ display: 'block', borderRadius: '4px' }} />
+          <SimulationCanvas aria-label="Reference and deformed grids" ref={canvasRef} />
         </div>
       </SimulationMain>
-      <p className="mt-3 text-xs text-[var(--text-muted)]">
+      <SimulationNote>
         Simple shear shifts x by γ<sub>xy</sub> y and leaves y unchanged.
         The pure shear preset stretches one axis and compresses the other.
-      </p>
+      </SimulationNote>
     </SimulationPanel>
   );
 }

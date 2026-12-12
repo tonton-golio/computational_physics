@@ -1,9 +1,17 @@
 import React, { useState, useMemo, useCallback } from 'react';
-import { Slider } from '@/components/ui/slider';
-import { CanvasChart } from '@/components/ui/canvas-chart';
-import { CanvasHeatmap } from '@/components/ui/canvas-heatmap';
-import { SimulationPanel, SimulationSettings, SimulationConfig, SimulationResults, SimulationLabel, SimulationButton } from '@/components/ui/simulation-panel';
-import { SimulationMain } from '@/components/ui/simulation-main';
+import {
+  SimulationPanel,
+  SimulationSettings,
+  SimulationConfig,
+  SimulationMain,
+  SimulationResults,
+  SimulationLabel,
+  SimulationButton,
+  Slider,
+  CanvasChart,
+  CanvasHeatmap,
+  swatch,
+} from '@/components/ui/simulation-standard';
 import type { SimulationComponentProps } from '@/shared/types/simulation';
 
 const Himmelblau2D: React.FC<SimulationComponentProps> = () => {
@@ -110,8 +118,8 @@ const Himmelblau2D: React.FC<SimulationComponentProps> = () => {
     y: path.slice(0, currentStep + 1).map(p => p[1]),
     type: 'scatter' as const,
     mode: 'lines+markers' as const,
-    line: {color: '#ef4444', width: 3},
-    marker: {size: 8, color: '#ef4444'},
+    line: {color: swatch.red, width: 3},
+    marker: {size: 8, color: swatch.red},
     name: 'Descent path',
   }), [path, currentStep]);
 
@@ -255,7 +263,7 @@ const Himmelblau2D: React.FC<SimulationComponentProps> = () => {
                 y: [path[0]?.[1] ?? 0],
                 type: 'scatter' as const,
                 mode: 'markers' as const,
-                marker: { size: 12, color: '#22c55e', symbol: 'diamond' },
+                marker: { size: 12, color: swatch.green, symbol: 'diamond' },
                 name: 'Start',
               },
             ]}

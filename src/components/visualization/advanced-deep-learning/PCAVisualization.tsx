@@ -2,10 +2,18 @@
 
 import { useState, useMemo } from 'react';
 import { gaussianPair } from '@/lib/math';
-import { CanvasChart } from '@/components/ui/canvas-chart';
-import { Slider } from '@/components/ui/slider';
-import { SimulationPanel, SimulationSettings, SimulationConfig, SimulationResults, SimulationLabel, SimulationCheckbox } from '@/components/ui/simulation-panel';
-import { SimulationMain } from '@/components/ui/simulation-main';
+import {
+  SimulationPanel,
+  SimulationSettings,
+  SimulationConfig,
+  SimulationMain,
+  SimulationResults,
+  SimulationLabel,
+  SimulationCheckbox,
+  Slider,
+  CanvasChart,
+  swatch,
+} from '@/components/ui/simulation-standard';
 import type { SimulationComponentProps } from '@/shared/types/simulation';
 
 function mulberry32(seed: number) {
@@ -97,7 +105,7 @@ export default function PCAVisualization({}: SimulationComponentProps) {
     };
   }, [nClusters, nPoints, spread]);
 
-  const clusterColors = ['#ff6b6b', '#4ecdc4', '#45b7d1', '#f9ca24', '#6c5ce7'];
+  const clusterColors = [swatch.red, swatch.green, swatch.blue, swatch.amber, swatch.purple];
   const totalVar = eigenvalues[0] + eigenvalues[1];
 
   const plotData: any[] = [];
@@ -174,7 +182,7 @@ export default function PCAVisualization({}: SimulationComponentProps) {
       x: [center.x - pc1.x, center.x, center.x + pc1.x],
       y: [center.y - pc1.y, center.y, center.y + pc1.y],
       mode: 'lines' as const,
-      line: { color: '#f39c12', width: 3 },
+      line: { color: swatch.amber, width: 3 },
       name: `PC1 (${(eigenvalues[0] / totalVar * 100).toFixed(1)}%)`,
     });
     plotData.push({
@@ -182,7 +190,7 @@ export default function PCAVisualization({}: SimulationComponentProps) {
       x: [center.x - pc2.x, center.x, center.x + pc2.x],
       y: [center.y - pc2.y, center.y, center.y + pc2.y],
       mode: 'lines' as const,
-      line: { color: '#e74c3c', width: 3, dash: 'dash' },
+      line: { color: swatch.red, width: 3, dash: 'dash' },
       name: `PC2 (${(eigenvalues[1] / totalVar * 100).toFixed(1)}%)`,
     });
     plotData.push({
@@ -190,7 +198,7 @@ export default function PCAVisualization({}: SimulationComponentProps) {
       x: [center.x],
       y: [center.y],
       mode: 'markers' as const,
-      marker: { color: '#ffffff', size: 12, symbol: 'x' },
+      marker: { color: swatch.ink, size: 12, symbol: 'x' },
       name: 'Mean',
       showlegend: false,
     });
@@ -205,19 +213,19 @@ export default function PCAVisualization({}: SimulationComponentProps) {
       <SimulationConfig>
         <div className="space-y-4">
           <div>
-            <SimulationLabel className="block text-sm text-[var(--text-muted)] mb-1">
+            <SimulationLabel>
               Number of Clusters: {nClusters}
             </SimulationLabel>
             <Slider min={2} max={5} step={1} value={[nClusters]} onValueChange={([v]) => setNClusters(v)} className="w-full" />
           </div>
           <div>
-            <SimulationLabel className="block text-sm text-[var(--text-muted)] mb-1">
+            <SimulationLabel>
               Total points: {nPoints}
             </SimulationLabel>
             <Slider min={30} max={200} step={10} value={[nPoints]} onValueChange={([v]) => setNPoints(v)} className="w-full" />
           </div>
           <div>
-            <SimulationLabel className="block text-sm text-[var(--text-muted)] mb-1">
+            <SimulationLabel>
               Cluster Spread: {spread.toFixed(2)}
             </SimulationLabel>
             <Slider min={0.1} max={2.0} step={0.1} value={[spread]} onValueChange={([v]) => setSpread(v)} className="w-full" />
@@ -242,7 +250,7 @@ export default function PCAVisualization({}: SimulationComponentProps) {
           <div className="space-y-2">
             <div>
               <div className="flex justify-between text-xs mb-1">
-                <span className="text-amber-800 dark:text-amber-400">PC1</span>
+                <span className="text-[var(--sim-amber)]">PC1</span>
                 <span>{totalVar > 0 ? ((eigenvalues[0] / totalVar) * 100).toFixed(1) : 0}%</span>
               </div>
               <div className="h-3 bg-[var(--surface-1)] rounded overflow-hidden">
@@ -250,14 +258,14 @@ export default function PCAVisualization({}: SimulationComponentProps) {
                   className="h-full rounded"
                   style={{
                     width: `${totalVar > 0 ? (eigenvalues[0] / totalVar) * 100 : 0}%`,
-                    backgroundColor: '#f39c12',
+                    backgroundColor: swatch.amber,
                   }}
                 />
               </div>
             </div>
             <div>
               <div className="flex justify-between text-xs mb-1">
-                <span className="text-red-400">PC2</span>
+                <span className="text-[var(--sim-red)]">PC2</span>
                 <span>{totalVar > 0 ? ((eigenvalues[1] / totalVar) * 100).toFixed(1) : 0}%</span>
               </div>
               <div className="h-3 bg-[var(--surface-1)] rounded overflow-hidden">
@@ -265,14 +273,14 @@ export default function PCAVisualization({}: SimulationComponentProps) {
                   className="h-full rounded"
                   style={{
                     width: `${totalVar > 0 ? (eigenvalues[1] / totalVar) * 100 : 0}%`,
-                    backgroundColor: '#e74c3c',
+                    backgroundColor: swatch.red,
                   }}
                 />
               </div>
             </div>
           </div>
           {showProjection && (
-            <p className="mt-2 text-xs text-blue-400">
+            <p className="mt-2 text-xs text-[var(--sim-blue)]">
               PC1 captures {totalVar > 0 ? ((eigenvalues[0] / totalVar) * 100).toFixed(1) : 0}% of total variance because the data varies most along this direction. Projecting onto PC1 preserves this information while reducing to 1D.
             </p>
           )}

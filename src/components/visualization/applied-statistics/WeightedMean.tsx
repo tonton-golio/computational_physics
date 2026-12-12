@@ -1,10 +1,16 @@
 "use client";
 
 import { useState, useMemo } from 'react';
-import { Slider } from '@/components/ui/slider';
-import { CanvasChart } from '@/components/ui/canvas-chart';
-import { SimulationPanel, SimulationConfig, SimulationResults, SimulationLabel } from '@/components/ui/simulation-panel';
-import { SimulationMain } from '@/components/ui/simulation-main';
+import {
+  SimulationPanel,
+  SimulationConfig,
+  SimulationMain,
+  SimulationResults,
+  SimulationLabel,
+  Slider,
+  CanvasChart,
+  swatch,
+} from '@/components/ui/simulation-standard';
 import type { SimulationComponentProps } from '@/shared/types/simulation';
 
 const MEASUREMENT_VALUES = [10.2, 10.5, 10.1];
@@ -27,7 +33,7 @@ export default function WeightedMean({}: SimulationComponentProps) {
   }, [sigma1, sigma2, sigma3]);
 
   const sigmas = [sigma1, sigma2, sigma3];
-  const colors = ['#3b82f6', '#f59e0b', '#10b981'];
+  const colors = [swatch.blue, swatch.amber, swatch.green];
   const markers: Array<{ x: number[]; y: number[]; type: 'scatter'; mode: string; marker: { color: string; size: number }; name: string }> = values.map((v, i) => ({
     x: [v],
     y: [i + 1],
@@ -77,8 +83,8 @@ export default function WeightedMean({}: SimulationComponentProps) {
           xaxis: { title: { text: 'Length (cm)' }, range: [9.0, 11.5] },
           yaxis: { title: { text: '' }, tickvals: [1, 2, 3], ticktext: values, range: [0.5, 3.5], showgrid: false },
           shapes: [
-            { type: 'line', x0: wMean, x1: wMean, y0: 0.5, y1: 3.5, line: { color: '#ef4444', width: 2.5, dash: 'solid' } },
-            { type: 'line', x0: arithMean, x1: arithMean, y0: 0.5, y1: 3.5, line: { color: '#94a3b8', width: 2, dash: 'dash' } },
+            { type: 'line', x0: wMean, x1: wMean, y0: 0.5, y1: 3.5, line: { color: swatch.red, width: 2.5, dash: 'solid' } },
+            { type: 'line', x0: arithMean, x1: arithMean, y0: 0.5, y1: 3.5, line: { color: swatch.gray, width: 2, dash: 'dash' } },
           ],
         }}
         style={{ width: '100%' }}

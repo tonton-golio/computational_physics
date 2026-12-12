@@ -1,12 +1,19 @@
 "use client";
 
 import { useState, useRef, useCallback, useEffect, useMemo } from 'react';
-import { CanvasHeatmap } from '@/components/ui/canvas-heatmap';
-import { Slider } from '@/components/ui/slider';
-import { SimulationPanel, SimulationSettings, SimulationConfig, SimulationResults, SimulationLabel, SimulationPlayButton, SimulationButton } from '@/components/ui/simulation-panel';
-import { SimulationMain } from '@/components/ui/simulation-main';
+import {
+  SimulationPanel,
+  SimulationSettings,
+  SimulationConfig,
+  SimulationMain,
+  SimulationResults,
+  SimulationLabel,
+  SimulationButton,
+  SimulationPlayButton,
+  Slider,
+  CanvasHeatmap,
+} from '@/components/ui/simulation-standard';
 import type { SimulationComponentProps } from '@/shared/types/simulation';
-
 
 const PRESETS: Record<string, { Dp: number; Dq: number; C: number; K: number; label: string }> = {
   standard: { Dp: 1, Dq: 8, C: 4.5, K: 9, label: "Standard" },
@@ -249,12 +256,6 @@ export default function ReactionDiffusion({}: SimulationComponentProps) {
             </select>
           </SimulationLabel>
         </div>
-
-        {!stable && (
-          <div className="bg-red-900/30 border border-red-700 rounded-lg p-3 text-red-300 text-sm">
-            Simulation became unstable (NaN detected). Try reducing dt or adjusting parameters. Press Reset to restart.
-          </div>
-        )}
       </SimulationSettings>
       <SimulationConfig>
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
@@ -350,8 +351,14 @@ export default function ReactionDiffusion({}: SimulationComponentProps) {
         <div className="flex flex-wrap gap-3 text-sm text-[var(--text-muted)]">
           <span>Steps: <span className="text-[var(--text-strong)]">{stepCount}</span></span>
           <span>Time: <span className="text-[var(--text-strong)]">{(stepCount * dt).toFixed(3)}</span></span>
-          <span>Status: <span className={stable ? 'text-green-400' : 'text-red-400'}>{stable ? 'Stable' : 'Unstable'}</span></span>
+          <span>Status: <span className={stable ? 'text-[var(--sim-green)]' : 'text-[var(--sim-red)]'}>{stable ? 'Stable' : 'Unstable'}</span></span>
         </div>
+
+        {!stable && (
+          <div className="bg-[var(--sim-red)]/30 border border-[var(--sim-red)] rounded-lg p-3 text-[var(--sim-red)] text-sm">
+            Simulation became unstable (NaN detected). Try reducing dt or adjusting parameters. Press Reset to restart.
+          </div>
+        )}
       </SimulationResults>
     </SimulationPanel>
   );

@@ -1,10 +1,15 @@
 "use client";
 
 import { useMemo, useState } from 'react';
-import { Slider } from '@/components/ui/slider';
-import { CanvasChart } from '@/components/ui/canvas-chart';
-import { SimulationPanel, SimulationConfig, SimulationLabel } from '@/components/ui/simulation-panel';
-import { SimulationMain } from '@/components/ui/simulation-main';
+import {
+  SimulationPanel,
+  SimulationConfig,
+  SimulationMain,
+  SimulationLabel,
+  Slider,
+  CanvasChart,
+  swatch,
+} from '@/components/ui/simulation-standard';
 import type { SimulationComponentProps } from '@/shared/types/simulation';
 
 function logFactorial(n: number): number {
@@ -50,7 +55,7 @@ export default function BinomialPoissonComparison({}: SimulationComponentProps) 
             y: binom,
             type: 'scatter',
             mode: 'lines+markers',
-            line: { color: '#3b82f6', width: 2 },
+            line: { color: swatch.blue, width: 2 },
             marker: { size: 5 },
             name: 'Binomial',
           },
@@ -59,7 +64,7 @@ export default function BinomialPoissonComparison({}: SimulationComponentProps) 
             y: poisson,
             type: 'scatter',
             mode: 'lines+markers',
-            line: { color: '#ec4899', width: 2, dash: 'dot' },
+            line: { color: swatch.pink, width: 2, dash: 'dot' },
             marker: { size: 5 },
             name: 'Poisson approximation',
           },

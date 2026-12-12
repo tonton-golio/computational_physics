@@ -1,11 +1,14 @@
 "use client";
 
 import { useState, useMemo } from 'react';
-import { CanvasHeatmap } from '@/components/ui/canvas-heatmap';
-import { Slider } from '@/components/ui/slider';
-import { useTheme } from '@/lib/use-theme';
-import { SimulationPanel, SimulationConfig, SimulationLabel } from '@/components/ui/simulation-panel';
-import { SimulationMain } from '@/components/ui/simulation-main';
+import {
+  SimulationPanel,
+  SimulationConfig,
+  SimulationMain,
+  SimulationLabel,
+  Slider,
+  CanvasHeatmap,
+} from '@/components/ui/simulation-standard';
 import type { SimulationComponentProps } from '@/shared/types/simulation';
 
 function computeLandscape(sharpness: number, numMinima: number, resolution: number) {
@@ -63,8 +66,6 @@ function computeLandscape(sharpness: number, numMinima: number, resolution: numb
 }
 
 export default function LossLandscape({}: SimulationComponentProps) {
-  const theme = useTheme();
-  const isDark = theme === 'dark';
   const [sharpness, setSharpness] = useState(1.5);
   const [numMinima, setNumMinima] = useState(2);
 
@@ -77,23 +78,7 @@ export default function LossLandscape({}: SimulationComponentProps) {
     x: data.x,
     y: data.y,
     z: data.z,
-    colorscale: isDark
-      ? [
-          [0, '#0d0d2b'],
-          [0.2, '#1a1a5e'],
-          [0.4, '#3b2b8e'],
-          [0.6, '#6b3fa0'],
-          [0.8, '#c05299'],
-          [1, '#f06292'],
-        ]
-      : [
-          [0, '#e8edf8'],
-          [0.2, '#c5b3e8'],
-          [0.4, '#9b6bc4'],
-          [0.6, '#8b4fb0'],
-          [0.8, '#c05299'],
-          [1, '#f06292'],
-        ],
+    colorscale: 'Flare',
     showscale: true,
   };
 
@@ -102,13 +87,13 @@ export default function LossLandscape({}: SimulationComponentProps) {
       <SimulationConfig>
         <div className="space-y-4">
           <div>
-            <SimulationLabel className="block text-sm text-[var(--text-muted)] mb-1">
+            <SimulationLabel>
               Minima sharpness: {sharpness.toFixed(1)}
             </SimulationLabel>
             <Slider min={0.3} max={3} step={0.1} value={[sharpness]} onValueChange={([v]) => setSharpness(v)} className="w-full" />
           </div>
           <div>
-            <SimulationLabel className="block text-sm text-[var(--text-muted)] mb-1">
+            <SimulationLabel>
               Gaussian wells: {numMinima}
             </SimulationLabel>
             <Slider min={2} max={3} step={1} value={[numMinima]} onValueChange={([v]) => setNumMinima(v)} className="w-full" />

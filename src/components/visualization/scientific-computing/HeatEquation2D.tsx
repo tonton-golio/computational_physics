@@ -1,10 +1,20 @@
 "use client";
 
 import React, { useState, useRef, useEffect, useCallback } from 'react';
-import { Slider } from '@/components/ui/slider';
-import { CanvasHeatmap } from '@/components/ui/canvas-heatmap';
-import { SimulationPanel, SimulationSettings, SimulationConfig, SimulationResults, SimulationLabel, SimulationToggle, SimulationPlayButton, SimulationButton } from '@/components/ui/simulation-panel';
-import { SimulationMain } from '@/components/ui/simulation-main';
+import {
+  SimulationPanel,
+  SimulationReadout,
+  SimulationSettings,
+  SimulationConfig,
+  SimulationMain,
+  SimulationResults,
+  SimulationLabel,
+  SimulationButton,
+  SimulationPlayButton,
+  SimulationToggle,
+  Slider,
+  CanvasHeatmap,
+} from '@/components/ui/simulation-standard';
 import type { SimulationComponentProps } from '@/shared/types/simulation';
 
 /**
@@ -236,24 +246,24 @@ export default function HeatEquation2D({}: SimulationComponentProps) {
 
       <SimulationResults>
         <div className="grid grid-cols-3 gap-3">
-          <div className="rounded-md border border-[var(--border)] bg-[var(--surface-2)]/50 p-2.5 text-center">
+          <SimulationReadout>
             <div className="text-xs text-[var(--text-muted)]">Max temperature</div>
             <div className="text-sm font-mono font-semibold text-[var(--accent)]">
               {stats.maxTemp.toFixed(4)}
             </div>
-          </div>
-          <div className="rounded-md border border-[var(--border)] bg-[var(--surface-2)]/50 p-2.5 text-center">
+          </SimulationReadout>
+          <SimulationReadout>
             <div className="text-xs text-[var(--text-muted)]">Integrated temperature</div>
             <div className="text-sm font-mono font-semibold text-[var(--text-strong)]">
               {stats.totalEnergy.toFixed(4)}
             </div>
-          </div>
-          <div className="rounded-md border border-[var(--border)] bg-[var(--surface-2)]/50 p-2.5 text-center">
+          </SimulationReadout>
+          <SimulationReadout>
             <div className="text-xs text-[var(--text-muted)]">Time steps</div>
             <div className="text-sm font-mono font-semibold text-[var(--text-strong)]">
               {timeStep}
             </div>
-          </div>
+          </SimulationReadout>
         </div>
       </SimulationResults>
     </SimulationPanel>

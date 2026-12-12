@@ -2,12 +2,16 @@
 
 import { useState, useMemo } from 'react';
 import { mulberry32 } from '@/lib/math';
-import { CanvasChart } from '@/components/ui/canvas-chart';
-import { Slider } from '@/components/ui/slider';
-import { SimulationPanel, SimulationConfig, SimulationLabel } from '@/components/ui/simulation-panel';
-import { SimulationMain } from '@/components/ui/simulation-main';
+import {
+  SimulationPanel,
+  SimulationConfig,
+  SimulationMain,
+  SimulationLabel,
+  Slider,
+  CanvasChart,
+  swatch,
+} from '@/components/ui/simulation-standard';
 import type { SimulationComponentProps } from '@/shared/types/simulation';
-
 
 /**
  * PDF Visualization demo.
@@ -101,7 +105,7 @@ export default function AppliedStatsSim7({}: SimulationComponentProps) {
               x: result.uniform,
               type: 'histogram',
               nbinsx: 40,
-              marker: { color: '#f97316' }, opacity: 0.7,
+              marker: { color: swatch.orange }, opacity: 0.7,
               name: 'Uniform',
             }]}
             layout={{
@@ -119,7 +123,7 @@ export default function AppliedStatsSim7({}: SimulationComponentProps) {
               x: result.poisson,
               type: 'histogram',
               nbinsx: 40,
-              marker: { color: '#ec4899' }, opacity: 0.7,
+              marker: { color: swatch.pink }, opacity: 0.7,
               name: 'Poisson',
             }]}
             layout={{
@@ -137,7 +141,7 @@ export default function AppliedStatsSim7({}: SimulationComponentProps) {
               x: result.binomial,
               type: 'histogram',
               nbinsx: 40,
-              marker: { color: '#f97316' }, opacity: 0.7,
+              marker: { color: swatch.orange }, opacity: 0.7,
               name: 'Binomial',
             }]}
             layout={{
@@ -155,7 +159,7 @@ export default function AppliedStatsSim7({}: SimulationComponentProps) {
               x: result.gaussian,
               type: 'histogram',
               nbinsx: 30,
-              marker: { color: '#ec4899' }, opacity: 0.7,
+              marker: { color: swatch.pink }, opacity: 0.7,
               name: 'Gaussian',
             }]}
             layout={{

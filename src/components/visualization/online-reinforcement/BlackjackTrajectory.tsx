@@ -1,10 +1,18 @@
 "use client";
 
 import { useState, useMemo, useCallback } from 'react';
-import { Slider } from '@/components/ui/slider';
-import { CanvasChart, type ChartTrace } from '@/components/ui/canvas-chart';
-import { SimulationPanel, SimulationLabel, SimulationButton, SimulationSettings, SimulationConfig } from '@/components/ui/simulation-panel';
-import { SimulationMain } from '@/components/ui/simulation-main';
+import {
+  SimulationPanel,
+  SimulationSettings,
+  SimulationConfig,
+  SimulationMain,
+  SimulationLabel,
+  SimulationButton,
+  Slider,
+  CanvasChart,
+  swatch,
+  type ChartTrace,
+} from '@/components/ui/simulation-standard';
 import type { SimulationComponentProps } from '@/shared/types/simulation';
 
 function mulberry32(a: number) {
@@ -79,13 +87,13 @@ export default function BlackjackTrajectory({}: SimulationComponentProps) {
 
     const valueChart: ChartTrace[] = [{
       x: playerSums, y: avgValues, type: 'bar',
-      marker: { color: '#3b82f6' }, name: 'V(player sum)',
+      marker: { color: swatch.blue }, name: 'V(player sum)',
     }];
 
     const convX = Array.from({ length: snapshots.length }, (_, i) => i + 1);
     const convergenceData: ChartTrace[] = [{
       x: convX, y: snapshots, type: 'scatter', mode: 'lines',
-      name: 'Mean |V| across states', line: { color: '#10b981', width: 2 },
+      name: 'Mean |V| across states', line: { color: swatch.green, width: 2 },
     }];
 
     return { valueChart, convergenceData };

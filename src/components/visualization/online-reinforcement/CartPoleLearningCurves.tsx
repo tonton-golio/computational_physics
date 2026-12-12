@@ -1,12 +1,16 @@
 "use client";
 
 import { useMemo, useState } from 'react';
-import { Slider } from '@/components/ui/slider';
-import { CanvasChart } from '@/components/ui/canvas-chart';
-import { SimulationPanel, SimulationLabel, SimulationConfig } from '@/components/ui/simulation-panel';
-import { SimulationMain } from '@/components/ui/simulation-main';
+import {
+  SimulationPanel,
+  SimulationConfig,
+  SimulationMain,
+  SimulationLabel,
+  Slider,
+  CanvasChart,
+  swatch,
+} from '@/components/ui/simulation-standard';
 import type { SimulationComponentProps } from '@/shared/types/simulation';
-
 
 function smooth(values: number[], window: number): number[] {
   return values.map((_, i) => {
@@ -47,8 +51,8 @@ export default function CartPoleLearningCurves({}: SimulationComponentProps) {
       <SimulationMain>
       <CanvasChart
         data={[
-          { x: Array.from({ length: raw.length }, (_, i) => i + 1), y: raw, type: 'scatter', mode: 'lines', name: 'Episode duration', line: { color: '#64748b', width: 1 } },
-          { x: Array.from({ length: avg.length }, (_, i) => i + 1), y: avg, type: 'scatter', mode: 'lines', name: '20-episode moving average', line: { color: '#4ade80', width: 3 } },
+          { x: Array.from({ length: raw.length }, (_, i) => i + 1), y: raw, type: 'scatter', mode: 'lines', name: 'Episode duration', line: { color: swatch.gray, width: 1 } },
+          { x: Array.from({ length: avg.length }, (_, i) => i + 1), y: avg, type: 'scatter', mode: 'lines', name: '20-episode moving average', line: { color: swatch.green, width: 3 } },
         ]}
         layout={{
           title: { text: 'Training curve (synthetic CartPole-like progression)' },

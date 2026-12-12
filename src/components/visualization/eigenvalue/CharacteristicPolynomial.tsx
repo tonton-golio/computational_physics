@@ -1,10 +1,15 @@
 "use client";
 
 import { useEffect, useState, useMemo } from 'react';
-import { CanvasChart, type ChartTrace } from '@/components/ui/canvas-chart';
-import { SimulationPanel, SimulationSettings, SimulationButton } from '@/components/ui/simulation-panel';
-import { SimulationMain } from '@/components/ui/simulation-main';
-import { COLORS } from '@/lib/chart-colors';
+import {
+  SimulationPanel,
+  SimulationSettings,
+  SimulationMain,
+  SimulationButton,
+  CanvasChart,
+  swatch,
+  type ChartTrace,
+} from '@/components/ui/simulation-standard';
 import type { SimulationComponentProps } from '@/shared/types/simulation';
 
 export default function CharacteristicPolynomial({}: SimulationComponentProps) {
@@ -65,7 +70,7 @@ export default function CharacteristicPolynomial({}: SimulationComponentProps) {
         y: poly,
         type: 'scatter',
         mode: 'lines',
-        line: { color: COLORS.primary, width: 2 },
+        line: { color: swatch.blue, width: 2 },
         name: 'p(\u03BB)',
       },
     ];
@@ -75,7 +80,7 @@ export default function CharacteristicPolynomial({}: SimulationComponentProps) {
         y: eigenvalues.map(() => 0),
         type: 'scatter',
         mode: 'markers',
-        marker: { size: 10, color: COLORS.secondary, symbol: 'x', line: { width: 2 } },
+        marker: { size: 10, color: swatch.pink, symbol: 'x', line: { width: 2 } },
         name: 'Roots (eigenvalues)',
       });
     }

@@ -1,10 +1,16 @@
 "use client";
 
 import { useEffect, useRef, useState, useCallback } from 'react';
-import { CanvasChart } from '@/components/ui/canvas-chart';
-import { SimulationPanel, SimulationSettings, SimulationResults, SimulationButton, SimulationPlayButton } from '@/components/ui/simulation-panel';
-import { SimulationMain } from '@/components/ui/simulation-main';
-import { COLORS } from '@/lib/chart-colors';
+import {
+  SimulationPanel,
+  SimulationSettings,
+  SimulationMain,
+  SimulationResults,
+  SimulationButton,
+  SimulationPlayButton,
+  CanvasChart,
+  swatch,
+} from '@/components/ui/simulation-standard';
 import type { SimulationComponentProps } from '@/shared/types/simulation';
 import type { Matrix2x2 } from './eigen-utils';
 
@@ -16,7 +22,7 @@ function buildPowerMethodData(xArr: number[], yArr: number[]) {
       y: [...yArr],
       type: 'scatter' as const,
       mode: 'lines+markers' as const,
-      line: { color: COLORS.primary, width: 2 },
+      line: { color: swatch.blue, width: 2 },
       marker: { size: 4, color: xArr.map((_, i) => i) as number[], colorscale: 'Viridis' },
       name: 'Iterations',
     },
@@ -26,7 +32,7 @@ function buildPowerMethodData(xArr: number[], yArr: number[]) {
       y: [-0.707, 0.707],
       type: 'scatter' as const,
       mode: 'lines' as const,
-      line: { color: COLORS.tertiary, width: 2, dash: 'dash' },
+      line: { color: swatch.green, width: 2, dash: 'dash' },
       name: 'True eigenvector',
     },
     // Current point
@@ -35,7 +41,7 @@ function buildPowerMethodData(xArr: number[], yArr: number[]) {
       y: [yArr[yArr.length - 1]],
       type: 'scatter' as const,
       mode: 'markers' as const,
-      marker: { size: 12, color: COLORS.secondary },
+      marker: { size: 12, color: swatch.pink },
       name: 'Current',
     },
   ];
@@ -127,9 +133,9 @@ export default function PowerMethodAnimation({}: SimulationComponentProps) {
       <SimulationResults>
         <div className="flex gap-6 text-sm">
           <span className="text-[var(--text-soft)]">Iteration: <span className="text-[var(--text-strong)]">{iteration}</span></span>
-          <span className="text-[var(--text-soft)]">Estimated λ: <span className="text-blue-400">{eigenvalueEst.toFixed(4)}</span></span>
-          <span className="text-[var(--text-soft)]">True λ₁: <span className="text-green-400">{trueEigenvalue.toFixed(4)}</span></span>
-          <span className="text-[var(--text-soft)]">Error: <span className="text-red-400">{Math.abs(eigenvalueEst - trueEigenvalue).toExponential(2)}</span></span>
+          <span className="text-[var(--text-soft)]">Estimated λ: <span className="text-[var(--sim-blue)]">{eigenvalueEst.toFixed(4)}</span></span>
+          <span className="text-[var(--text-soft)]">True λ₁: <span className="text-[var(--sim-green)]">{trueEigenvalue.toFixed(4)}</span></span>
+          <span className="text-[var(--text-soft)]">Error: <span className="text-[var(--sim-red)]">{Math.abs(eigenvalueEst - trueEigenvalue).toExponential(2)}</span></span>
         </div>
       </SimulationResults>
     </SimulationPanel>

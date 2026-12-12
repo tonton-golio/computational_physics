@@ -2,13 +2,18 @@
 
 import { useState, useMemo } from 'react';
 import { mulberry32 } from '@/lib/math';
-import { CanvasChart } from '@/components/ui/canvas-chart';
-import { CanvasHeatmap } from '@/components/ui/canvas-heatmap';
-import { Slider } from '@/components/ui/slider';
-import { SimulationPanel, SimulationConfig, SimulationResults, SimulationLabel } from '@/components/ui/simulation-panel';
-import { SimulationMain } from '@/components/ui/simulation-main';
+import {
+  SimulationPanel,
+  SimulationConfig,
+  SimulationMain,
+  SimulationResults,
+  SimulationLabel,
+  Slider,
+  CanvasChart,
+  CanvasHeatmap,
+  swatch,
+} from '@/components/ui/simulation-standard';
 import type { SimulationComponentProps } from '@/shared/types/simulation';
-
 
 /**
  * Chi-squared distribution demo.
@@ -129,7 +134,7 @@ export default function AppliedStatsSim5({}: SimulationComponentProps) {
                 y: result.yGt,
                 type: 'scatter',
                 mode: 'markers',
-                marker: { color: 'cyan', size: 8, symbol: 'x' },
+                marker: { color: swatch.cyan, size: 8, symbol: 'x' },
                 name: 'Data',
               },
               {
@@ -137,7 +142,7 @@ export default function AppliedStatsSim5({}: SimulationComponentProps) {
                 y: result.yFit,
                 type: 'scatter',
                 mode: 'lines',
-                line: { color: '#ef4444', width: 2 },
+                line: { color: swatch.red, width: 2 },
                 name: 'Best fit',
               },
             ]}

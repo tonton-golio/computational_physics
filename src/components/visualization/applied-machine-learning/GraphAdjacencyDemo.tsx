@@ -1,10 +1,14 @@
 "use client";
 
 import React, { useMemo, useState } from 'react';
-import { Slider } from '@/components/ui/slider';
-import { CanvasHeatmap } from '@/components/ui/canvas-heatmap';
-import { SimulationPanel, SimulationConfig, SimulationLabel } from '@/components/ui/simulation-panel';
-import { SimulationMain } from '@/components/ui/simulation-main';
+import {
+  SimulationPanel,
+  SimulationConfig,
+  SimulationMain,
+  SimulationLabel,
+  Slider,
+  CanvasHeatmap,
+} from '@/components/ui/simulation-standard';
 import type { SimulationComponentProps } from '@/shared/types/simulation';
 import { pseudoRandom } from './ml-utils';
 

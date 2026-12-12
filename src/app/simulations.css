@@ -1,23 +1,118 @@
-.sim-frame { container-type: inline-size; position: relative; width: 100%; border: 1px solid var(--border-strong); background: var(--surface-1); }
-
-.sim-panel { overflow-wrap: anywhere; }
-[data-simulation] { color: var(--foreground); }
+/* SimulationHost owns a single figure. All measurements respond to the
+   figure width, including when a lesson occupies only part of the window. */
+[data-simulation] {
+  container-type: inline-size;
+  position: relative;
+  width: 100%;
+  color: var(--foreground);
+  background: var(--surface-1);
+}
+.sim-frame { border: 1px solid var(--border-strong); }
+.sim-panel { min-width: 0; padding: clamp(.875rem, 3cqi, 1.5rem); overflow-wrap: anywhere; }
+.sim-panel [data-sim-slot] { min-width: 0; max-width: 100%; }
 .sim-panel > h3 {
   font: 450 clamp(1.55rem, 3cqi, 2.25rem)/1.15 var(--font-display);
+  color: var(--text-strong);
+  letter-spacing: -.025em;
   min-height: 44px;
-  padding-bottom: .85rem;
+  padding: 0 3rem .85rem 0;
   border-bottom: 1px solid var(--border-strong);
 }
-[data-simulation] :is(label, select, button, [data-sim-slot=results], .chart-legend) {
+.sim-panel :is([data-sim-slot=caption], [data-sim-slot=note]) {
+  padding-top: .85rem;
+  color: var(--text-muted);
+  font: 400 .925rem/1.5 var(--font-sans);
+}
+.sim-panel [data-sim-slot=note] { border-top: 1px solid var(--border); }
+.sim-panel [data-sim-slot=note] p + p { margin-top: .45rem; }
+.sim-panel button[aria-pressed=true] { background: var(--flare); color: var(--color-void); }
+.sim-panel button[aria-pressed=true] > * { color: inherit !important; }
+.sim-panel :is(label, select, input, button, [data-sim-slot=results], .chart-legend) {
   font-family: var(--font-mono);
-  font-size: .79rem;
+  font-size: .8125rem;
   font-variant-numeric: tabular-nums;
 }
-[data-simulation] select { background: var(--surface-1); border: 1px solid var(--border-strong); }
-.sim-frame :is([data-sim-slot=config], [data-sim-slot=settings]) { border-bottom: 1px solid var(--border); }
-.sim-frame [data-sim-slot=results] { padding-block: .9rem; }
+.sim-panel :is(select, input:not([type=checkbox],[type=radio],[type=hidden])) {
+  color: var(--text-strong);
+  background: var(--surface-1);
+  border: 1px solid var(--border-strong);
+  padding: .5rem;
+  max-width: 100%;
+}
+.sim-panel :is([data-sim-slot=config], [data-sim-slot=settings]) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .75rem 1.25rem;
+  padding-block: .85rem;
+  border-bottom: 1px solid var(--border);
+}
+.sim-panel :is([data-sim-slot=config], [data-sim-slot=settings]) > *,
+.sim-panel .grid > * { min-width: 0; max-width: 100%; }
+.sim-panel [data-sim-slot=config] > * { flex: 1 1 12rem; }
+.sim-panel [data-sim-slot=config] > :is(.grid, .space-y-3, .space-y-4):has([data-parameter]) {
+  display: grid;
+  flex-basis: 100%;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  align-items: end;
+  gap: .75rem 1.25rem;
+  margin: 0;
+}
+.sim-panel [data-sim-slot=config] > :is(.space-y-3, .space-y-4):has([data-parameter]) > * { margin: 0; }
+.sim-panel [data-parameter] { width: 100%; min-width: 0; max-width: none; }
 .slider-thumb { position: relative; }
 .slider-thumb::before { content: ""; position: absolute; inset: -12px -16px; }
+.sim-panel [data-sim-slot=results] { padding-block: .85rem; border-top: 1px solid var(--border); overflow-x: auto; }
+.sim-panel [data-sim-slot=results] :is(.text-sm, .text-xs) { font-size: inherit; }
+.sim-panel [data-sim-slot=results] > .flex { flex-wrap: wrap; }
+.sim-panel [data-sim-slot=readout] {
+  padding: .75rem;
+  color: var(--text-strong);
+  background: var(--surface-2);
+  font: 400 .8125rem/1.5 var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+.sim-panel [data-sim-slot=readout] > div { font-size: inherit; }
+.sim-panel [data-sim-slot=readout] > div:first-child:not(:only-child) { color: var(--text-muted); }
+.sim-panel [data-sim-slot=comparison]:has(> [data-sim-slot=aux]) {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+  align-items: center;
+  column-gap: 1rem;
+}
+.sim-panel :is([data-sim-slot=main], [data-sim-slot=aux]) { margin-block: 1rem; }
+.sim-panel :is(canvas, svg, video, .chart-stack, .plot, div:has(> canvas)) { min-width: 0; max-width: 100%; }
+.sim-panel svg[viewBox] { display: block; margin-inline: auto; height: auto; font-family: var(--font-mono); }
+.sim-panel [data-sim-slot=main] > :is(h3, h4), .sim-panel [data-sim-slot=main] :is(h3, h4) {
+  font: 500 .875rem/1.4 var(--font-mono);
+  color: var(--text-strong);
+}
+.sim-panel canvas { display: block; }
+.sim-panel canvas[role=img]:not(.absolute), .sim-panel canvas.p5Canvas { outline: 1px solid var(--border); outline-offset: -1px; }
+.sim-panel canvas.p5Canvas, .sim-panel [data-fs-scale=contain] canvas[style*="px"]:not([data-engine]) {
+  height: auto !important;
+}
+.sim-panel .square-plot { max-height: 100cqi; }
+.chart-legend {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: .35rem 1rem;
+  padding: .6rem;
+  color: var(--text-muted);
+}
+.chart-legend > span { display: inline-flex; align-items: center; gap: .45rem; min-width: 0; max-width: 100%; }
+.chart-legend > span[aria-hidden] { width: 7.5rem; height: .75rem; border: 1px solid var(--border); }
+.chart-legend i { flex: none; width: 1rem; border-width: 3px 0 0; }
+@container (max-width: 610px) {
+  .sim-panel .grid:has([data-sim-slot=main], .plot, canvas, svg[viewBox]),
+  .sim-panel [data-sim-slot=results] .grid:not(:has(input)) { grid-template-columns: minmax(0, 1fr); }
+  .sim-panel [data-sim-slot=settings] .flex { flex-wrap: wrap; }
+  .sim-panel .chart-stack > .plot { max-height: 110cqi; }
+  .sim-panel :is(select, input[type=number], input[type=text]) { font-size: 1rem; }
+}
+
 .static-plate { border: 1px solid var(--border-strong); background: var(--surface-1); }
 .static-plate img { border: 0; border-radius: 0; }
 .sim-caption {
@@ -35,372 +130,42 @@
   .plate-label { display: block; padding: 0 0 .4rem; }
   [data-simulation] :is(select,input[type=number]) { font-size: 1rem; }
 }
-.sim-frame [data-sim-slot] { min-width: 0; max-width: 100%; }
-.sim-frame :is([data-sim-slot=config], [data-sim-slot=settings]) { gap: .85rem 1.25rem; align-items: center; }
-.sim-frame [data-sim-slot=config] > .grid { width: 100%; }
-.sim-frame [data-sim-slot=config] > div:not(.grid):has([role=slider]) { flex: 1 1 11rem; }
-.sim-frame :is(input, select, video, svg, [role=slider]) { max-width: 100%; }
-.sim-frame .grid > * { min-width: 0; }
-.sim-frame [data-sim-slot=results] { font-variant-numeric: tabular-nums; }
-.sim-frame [data-sim-slot=main] { margin-block: .5rem; }
-.sim-frame .plot, .sim-frame .chart-stack { min-width: 0; max-width: 100%; }
-.sim-frame .plot canvas { outline: 1px solid var(--border); outline-offset: -1px; }
-.sim-frame canvas.p5Canvas { height: auto !important; }
-@container (max-width: 610px) {
-  .sim-panel { padding: .875rem; }
-  .sim-panel .grid:has(> [data-sim-slot=main], > .plot, > div > .plot, > div [role=slider], > label [role=slider]) { grid-template-columns: minmax(0, 1fr); }
-  .sim-panel [data-sim-slot=config] > div:has([role=slider]) { flex-basis: 100%; }
-  .sim-panel [data-sim-slot=settings] { flex-wrap: wrap; }
-  .sim-panel [data-sim-slot=settings] > * { max-width: 100%; }
-  .sim-panel [data-sim-slot=results] { overflow-x: auto; }
-}
-.sim-compact-fullscreen { height: 100%; overflow-y: auto; border-radius: 0; }
-.sim-fs-content:has([data-sim-slot="title"]) ~ .sim-fs-title { display: none; }
-.sim-frame [data-sim-slot="config"] > * { min-width: 0; max-width: 100%; }
-.sim-frame canvas { max-width: 100%; }
-.sim-frame .sim-panel [data-parameter] { width: 100%; min-width: 0; }
-.sim-frame .sim-panel :is(button, select) { min-height: 2.5rem; }
-.sim-frame .chart-legend > span { min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
-.sim-frame .chart-legend i { flex: none; }
-.sim-frame .sim-panel [data-sim-slot=main] canvas[style*="px"]:not([data-engine]) {
-  height: auto !important;
-}
-@container (max-width: 610px) {
-  .sim-panel [data-sim-slot=settings] .flex { flex-wrap: wrap; }
-  .sim-panel [data-sim-slot=results] .grid:not(:has(input)) { grid-template-columns: minmax(0, 1fr); }
-  .sim-panel .grid:has(> div > .chart-stack, > div > .plot, > div > canvas) { grid-template-columns: minmax(0, 1fr); }
-  .sim-frame .sim-panel .chart-stack > .plot:not(.square-plot) { max-height: 110cqi; }
-}
-:root[data-theme=light] [data-simulation] .text-purple-400 { color: #735591; }
-:root[data-theme=light] [data-simulation] .text-pink-400 { color: #a14061; }
-:root[data-theme=light] [data-simulation] :is(.text-green-400, .text-emerald-400) { color: #2b705a; }
-:root[data-theme=light] [data-simulation] :is(.text-blue-400, .text-cyan-400, .text-sky-400) { color: #256691; }
-:root[data-theme=light] [data-simulation] :is(.text-amber-400, .text-yellow-400, .text-orange-400, .text-red-400) { color: var(--accent); }
-/* Fullscreen simulation background */
-:fullscreen {
-  background-color: var(--surface-1);
-}
-:-webkit-full-screen {
-  background-color: var(--surface-1);
-}
+
+/* Desktop fullscreen uses a scrollable control column and an unobstructed
+   plotting area. Narrow windows keep the normal stacked reading order. */
+:fullscreen, :-webkit-full-screen { background-color: var(--surface-1); }
 [data-simulation].sim-fake-fullscreen {
   position: fixed;
   inset: 0;
   z-index: 9999;
   width: 100vw;
   height: 100dvh;
-  background-color: var(--surface-1);
 }
-
-/* ── Fullscreen simulation layout ─────────────────────────────────── */
-
-/* Wrapper fills the fullscreen container */
-.sim-fs-content {
-  position: relative;
-  width: 100%;
+.sim-compact-fullscreen { height: 100%; overflow-y: auto; }
+.sim-fs-content { position: relative; width: 100%; height: 100%; --rail: clamp(17rem, 30%, 26rem); }
+.sim-fs-content .sim-panel {
+  width: var(--rail);
   height: 100%;
-  overflow: hidden;
-}
-
-/*
- * Simulation root becomes a flex column pushed to the bottom.
- * Visual children (with canvas/video) are pulled out via position:absolute
- * so they fill the entire screen behind the flow content.
- */
-.sim-fs-content > * {
-  width: 100%;
-  height: 100%;
-  display: flex !important;
-  flex-direction: column;
-  justify-content: flex-end;
-  align-items: flex-start;
-  gap: 8px !important;
-  padding: 12px;
-  position: relative;
-  pointer-events: none;
-}
-
-/* ── Main visualization (SimulationMain): fill viewport ── */
-.sim-fs-main {
-  position: absolute;
-  top: 44px;
-  left: 0;
-  width: 100%;
-  height: calc(100% - 44px);
-  overflow: hidden;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 0;
-  pointer-events: auto;
-  border: none;
-  border-radius: 0;
-  padding: 0;
-  background: transparent;
-  backdrop-filter: none;
-}
-
-/* Contain mode: prevent square / aspect-ratio canvases from overflowing */
-.sim-fs-main[data-fs-scale="contain"] > * {
-  max-width: 100%;
-  max-height: 100%;
-  width: auto;
-  height: 100%;
-}
-
-/* Scale p5.js / 2D canvases to fill their main container.
-   Three.js canvases have data-engine and resize automatically. */
-.sim-fs-main canvas:not([data-engine]) {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-}
-
-/* ── Fallback: non-hybrid visual children (canvas/video/svg without SimulationMain) ── */
-/* Excludes elements with explicit data-fs-role (e.g. chart overlays) or data-sim-slot (e.g. aux) */
-.sim-fs-content > * > *:has(canvas):not(.sim-fs-main):not([data-fs-role]):not([data-sim-slot]),
-.sim-fs-content > * > *:has(video):not(.sim-fs-main):not([data-fs-role]):not([data-sim-slot]),
-.sim-fs-content > * > *:has(> svg[viewBox]):not(.sim-fs-main):not([data-fs-role]):not([data-sim-slot]) {
-  position: absolute;
-  top: 44px;
-  left: 0;
-  width: 100%;
-  height: calc(100% - 44px);
-  z-index: 0;
-  border-radius: 0;
-  border: none;
-  overflow: hidden;
-  pointer-events: auto;
-}
-
-/* Scale inline SVGs to fill their fallback container */
-.sim-fs-content > * > *:has(> svg[viewBox]):not(.sim-fs-main) > svg {
-  width: 100%;
-  height: 100%;
-}
-
-/* ── Grid/flex wrappers between sim root and role elements: transparent ── */
-.sim-fs-content > * > *:not([data-fs-role]):not([data-sim-slot]):not(.sim-fs-main):not(:has(canvas)):not(:has(video)):not(:has(> svg[viewBox])):not(:has([data-sim-slot])) {
-  position: relative;
-  z-index: 5;
-  max-width: min(360px, calc(100% - 24px));
-  background: var(--surface-1);
-  border: 1px solid var(--border-strong);
-  padding: 12px;
-  pointer-events: auto;
-  flex-shrink: 0;
-}
-
-/* Wrapper divs that contain chart/main children become transparent in fullscreen */
-.sim-fs-content > * > *:has([data-fs-role]):not([data-fs-role]):not(.sim-fs-main) {
-  display: contents;
-}
-
-/* ── Controls (Card, SimulationPanel): overlay bottom-left ── */
-
-.sim-fs-content [data-fs-role="controls"] {
-  position: relative;
-  z-index: 5;
-  max-width: min(360px, calc(100% - 24px));
-  background: transparent;
-  backdrop-filter: none;
-  pointer-events: auto;
-  flex-shrink: 0;
-}
-
-/* Backing via pseudo-element — provides visual backdrop without
-   creating a containing block for position:fixed children */
-.sim-fs-content [data-fs-role="controls"]::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: var(--surface-1);
-  border-radius: inherit;
-  z-index: -1;
-  pointer-events: none;
-}
-
-/* Charts inside controls escape to viewport via position:fixed */
-.sim-fs-content [data-fs-role="controls"] [data-fs-role="chart"] {
-  position: fixed;
-}
-
-/* Promoted charts (sim-fs-main) inside controls also escape */
-.sim-fs-content [data-fs-role="controls"] .sim-fs-main {
-  position: fixed;
-}
-
-/* Nested controls: outer panel becomes transparent when inner
-   SimulationControls handles controls role */
-.sim-fs-content [data-fs-role="controls"]:has([data-fs-role="controls"]) {
-  display: contents;
-}
-
-/* Hide backing on the transparent outer panel */
-.sim-fs-content [data-fs-role="controls"]:has([data-fs-role="controls"])::before {
-  display: none;
-}
-
-/* ── Charts (CanvasChart): base overlay style ── */
-.sim-fs-content [data-fs-role="chart"] {
-  position: absolute;
-  z-index: 6;
-  width: min(340px, 25vw);
-  height: min(200px, 25vh);
-  background: var(--surface-1);
-  border: 1px solid var(--border-strong);
-  padding: 8px;
-  pointer-events: auto;
-}
-
-/* Chart stacking: positioned by data-fs-chart-index (set by JS) */
-.sim-fs-content [data-fs-role="chart"][data-fs-chart-index="0"] {
-  bottom: 12px;
-  right: 12px;
-}
-.sim-fs-content [data-fs-role="chart"][data-fs-chart-index="1"] {
-  bottom: calc(12px + min(200px, 25vh) + 8px);
-  right: 12px;
-}
-.sim-fs-content [data-fs-role="chart"][data-fs-chart-index="2"] {
-  bottom: 12px;
-  right: calc(12px + min(340px, 25vw) + 8px);
-}
-.sim-fs-content [data-fs-role="chart"][data-fs-chart-index="3"] {
-  bottom: calc(12px + min(200px, 25vh) + 8px);
-  right: calc(12px + min(340px, 25vw) + 8px);
-}
-
-/* Fallback: charts without an index (JS not yet run) stack bottom-right */
-.sim-fs-content [data-fs-role="chart"]:not([data-fs-chart-index]) {
-  bottom: 12px;
-  right: 12px;
-}
-
-/* ── Fullscreen title overlay (legacy — from SimulationHost) ── */
-.sim-fs-title {
-  position: absolute;
-  top: 12px;
-  left: 12px;
-  z-index: 10;
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--text-strong);
-  background: var(--surface-1);
-  border: 1px solid var(--border-strong);
-  padding: 6px 16px;
-  white-space: nowrap;
-  pointer-events: none;
-}
-
-/* ── Fullscreen title — top center (from SimulationPanel slot) ── */
-.sim-fs-title-center {
-  position: absolute;
-  top: 12px;
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 10;
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--text-strong);
-  background: var(--surface-1);
-  border: 1px solid var(--border-strong);
-  padding: 6px 16px;
-  white-space: nowrap;
-  pointer-events: none;
-}
-
-/* ── Semantic slot boxes — fullscreen left stack ── */
-
-/* Shared base for all left-stack slots */
-.sim-fs-content [data-sim-slot="caption"],
-.sim-fs-content [data-sim-slot="settings"],
-.sim-fs-content [data-sim-slot="config"],
-.sim-fs-content [data-sim-slot="results"] {
-  position: relative;
-  z-index: 5;
-  background: transparent;
-  backdrop-filter: none;
-  border: 1px solid var(--border-strong);
-  padding: 12px;
-  pointer-events: auto;
-  flex-shrink: 0;
-}
-
-/* Settings: variable width (buttons/toggles don't need full width) */
-.sim-fs-content [data-sim-slot="settings"] {
-  max-width: min(510px, 37.5vw);
-}
-
-/* Caption, config, results: fixed width matching aux container */
-.sim-fs-content [data-sim-slot="caption"],
-.sim-fs-content [data-sim-slot="config"],
-.sim-fs-content [data-sim-slot="results"] {
-  width: min(510px, 37.5vw);
-}
-
-/* Backing via pseudo to avoid containing block issues */
-.sim-fs-content [data-sim-slot="caption"]::before,
-.sim-fs-content [data-sim-slot="settings"]::before,
-.sim-fs-content [data-sim-slot="config"]::before,
-.sim-fs-content [data-sim-slot="results"]::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: var(--surface-1);
-  border-radius: inherit;
-  z-index: -1;
-  pointer-events: none;
-}
-
-/* ── Aux — right side overlay in fullscreen ── */
-.sim-fs-content [data-sim-slot="aux"] {
-  position: absolute;
-  right: 12px;
-  bottom: 12px;
-  z-index: 6;
-  width: min(510px, 37.5vw);
-  max-height: 80vh;
   overflow-y: auto;
-  background: var(--surface-1);
-  border: 1px solid var(--border-strong);
-  padding: 8px;
-  pointer-events: auto;
+  padding: 1rem;
+  border-right: 1px solid var(--border);
 }
-
-/* ── Wrapper dissolution: grids containing slots dissolve in fullscreen ── */
-.sim-fs-content > * > *:has([data-sim-slot]):not([data-sim-slot]):not(.sim-fs-main) {
-  display: contents;
+.sim-fs-content .sim-panel > h3 { padding-right: 0; }
+.sim-fs-content .sim-panel [data-sim-slot=comparison]:has(> [data-sim-slot=main]) { display: contents; }
+.sim-fs-content .sim-panel [data-sim-slot=main] {
+  position: absolute;
+  inset: 3.75rem 1rem 1rem calc(var(--rail) + 1rem);
+  margin: 0;
+  width: auto;
+  height: auto !important;
+  max-width: none !important;
+  aspect-ratio: auto !important;
+  overflow: auto;
 }
-
-/* ── Outer panel transparent when it contains new-style slots ── */
-.sim-fs-content [data-fs-role="controls"]:has([data-sim-slot]) {
-  display: contents;
+.sim-fs-content .sim-panel :is([data-sim-slot=config], [data-sim-slot=settings], [data-sim-slot=aux], [data-sim-slot=results]) .grid:not(:has(input)) {
+  grid-template-columns: minmax(0, 1fr);
 }
-.sim-fs-content [data-fs-role="controls"]:has([data-sim-slot])::before {
-  display: none;
-}
-
-/* ── Embedded mode: no title bar offset ────────────────────────────── */
-
-[data-sim-embedded] .sim-fs-main {
-  top: 16px;
-  height: calc(100% - 16px);
-}
-
-[data-sim-embedded] .sim-fs-content > * > *:has(canvas):not(.sim-fs-main):not([data-fs-role]):not([data-sim-slot]),
-[data-sim-embedded] .sim-fs-content > * > *:has(video):not(.sim-fs-main):not([data-fs-role]):not([data-sim-slot]),
-[data-sim-embedded] .sim-fs-content > * > *:has(> svg[viewBox]):not(.sim-fs-main):not([data-fs-role]):not([data-sim-slot]) {
-  top: 16px;
-  height: calc(100% - 16px);
-}
-
-.chart-stack { min-width: 0; }
-.chart-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: .35rem 1rem; padding: .6rem; font-size: .79rem; color: var(--text-muted); }
-.sim-frame .square-plot { max-height: 100cqi; }
-.sim-fs-main > .chart-stack, .sim-fs-main > .grid:has(.plot), .sim-fs-main .grid .chart-stack { width: 100%; height: 100%; }
-.sim-fs-content .chart-stack:is([data-fs-role], .sim-fs-main *) { display: flex; flex-direction: column; }
-.sim-fs-content .chart-stack:is([data-fs-role], .sim-fs-main *) > .plot { min-height: 0; flex: 1; width: 100%; }
-@container (max-width: 610px) {
-  .sim-panel .grid:has(> .chart-stack, > div > .chart-stack, > div > div > .plot) { grid-template-columns: minmax(0, 1fr); }
-}
+.sim-fs-content [data-sim-slot=main] > .chart-stack:only-child { display: flex; flex-direction: column; height: 100%; }
+.sim-fs-content [data-sim-slot=main] > .chart-stack:only-child > .plot { flex: 1; min-height: 0; }
+.sim-fs-content [data-sim-slot=main] > .plot:only-child { height: 100% !important; max-height: none; }
+.sim-fs-content [data-sim-slot=main] > :is(svg, canvas):only-child { width: 100%; height: 100%; object-fit: contain; }

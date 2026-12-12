@@ -1,9 +1,19 @@
-"use client";
+'use client';
 
 import React, { useState, useCallback, useMemo } from 'react';
-import { SimulationMain } from '@/components/ui/simulation-main';
-import { CanvasChart } from '@/components/ui/canvas-chart';
-import { Slider } from '@/components/ui/slider';
+import {
+  SimulationPanel,
+  SimulationSettings,
+  SimulationConfig,
+  SimulationMain,
+  SimulationNote,
+  SimulationLabel,
+  SimulationCheckbox,
+  Slider,
+  CanvasChart,
+  swatch,
+  tint,
+} from '@/components/ui/simulation-standard';
 import StressStrainCurve from './continuum-mechanics/StressStrainCurve';
 import StressTensor from './continuum-mechanics/StressTensor';
 import ElasticWave from './continuum-mechanics/ElasticWave';
@@ -24,15 +34,14 @@ import FEMConvergence from './continuum-mechanics/FEMConvergence';
 import UnifiedMap from './continuum-mechanics/UnifiedMap';
 import type { SimulationComponentProps } from '@/shared/types/simulation';
 
-
 // Stress-Strain Simulation (legacy, kept for backward compatibility)
-function StressStrainSim({ }: SimulationComponentProps) {
+function StressStrainSim({}: SimulationComponentProps) {
   const [params, setParams] = useState({
     E: 200, // Young's modulus, GPa
     alpha: 0.002,
     n: 5,
     maxStrain: 0.05, // 5%
-    numPoints: 100
+    numPoints: 100,
   });
   const referenceStress = 0.25; // GPa
   // Bisection method to solve for sigma given epsilon
@@ -74,8 +83,8 @@ function StressStrainSim({ }: SimulationComponentProps) {
         mode: 'lines',
         x: epsilonValues,
         y: linearSigma,
-        name: 'Linear (Hooke\'s Law)',
-        line: { color: '#3b82f6' }
+        name: "Linear (Hooke's Law)",
+        line: { color: swatch.blue },
       },
       {
         type: 'scatter',
@@ -83,8 +92,8 @@ function StressStrainSim({ }: SimulationComponentProps) {
         x: epsilonValues,
         y: nonlinearSigma,
         name: 'Nonlinear (Ramberg-Osgood)',
-        line: { color: '#ef4444' }
-      }
+        line: { color: swatch.red },
+      },
     ];
 
     const layout = {
@@ -97,54 +106,55 @@ function StressStrainSim({ }: SimulationComponentProps) {
   }, [params, solveSigma]);
 
   return (
-    <div className="w-full bg-[var(--surface-1)] rounded-lg p-6 mb-8">
-      <h3 className="text-xl font-semibold mb-4 text-[var(--text-strong)]">Stress-Strain Simulation</h3>
-      <div className="grid grid-cols-2 gap-4 mb-4">
+    <SimulationPanel title="Stress-Strain Simulation">
+      <SimulationConfig>
         <div>
-          <label className="text-[var(--text-strong)]">Young&apos;s Modulus (E) [GPa]: {params.E}</label>
+          <SimulationLabel>Young&apos;s Modulus (E) [GPa]: {params.E}</SimulationLabel>
           <Slider
             min={50}
             max={500}
             step={10}
             value={[params.E]}
-            onValueChange={([v]) => setParams(p => ({ ...p, E: v }))}
+            onValueChange={([v]) => setParams((p) => ({ ...p, E: v }))}
             className="w-full"
           />
         </div>
         <div>
-          <label className="text-[var(--text-strong)]">Hardening Coefficient (&alpha;): {params.alpha.toFixed(3)}</label>
+          <SimulationLabel>
+            Hardening Coefficient (&alpha;): {params.alpha.toFixed(3)}
+          </SimulationLabel>
           <Slider
             min={0.001}
             max={0.01}
             step={0.001}
             value={[params.alpha]}
-            onValueChange={([v]) => setParams(p => ({ ...p, alpha: v }))}
+            onValueChange={([v]) => setParams((p) => ({ ...p, alpha: v }))}
             className="w-full"
           />
         </div>
         <div>
-          <label className="text-[var(--text-strong)]">Hardening Exponent (n): {params.n}</label>
+          <SimulationLabel>Hardening Exponent (n): {params.n}</SimulationLabel>
           <Slider
             min={1}
             max={10}
             step={0.5}
             value={[params.n]}
-            onValueChange={([v]) => setParams(p => ({ ...p, n: v }))}
+            onValueChange={([v]) => setParams((p) => ({ ...p, n: v }))}
             className="w-full"
           />
         </div>
         <div>
-          <label className="text-[var(--text-strong)]">Max Strain: {params.maxStrain.toFixed(3)}</label>
+          <SimulationLabel>Max Strain: {params.maxStrain.toFixed(3)}</SimulationLabel>
           <Slider
             min={0.01}
             max={0.1}
             step={0.005}
             value={[params.maxStrain]}
-            onValueChange={([v]) => setParams(p => ({ ...p, maxStrain: v }))}
+            onValueChange={([v]) => setParams((p) => ({ ...p, maxStrain: v }))}
             className="w-full"
           />
         </div>
-      </div>
+      </SimulationConfig>
       <SimulationMain>
         <CanvasChart
           data={generateData.data}
@@ -152,18 +162,21 @@ function StressStrainSim({ }: SimulationComponentProps) {
           style={{ width: '100%', height: 500 }}
         />
       </SimulationMain>
-      <div className="mt-4 text-sm text-[var(--text-muted)]">
+      <SimulationNote>
         <p>The linear curve follows Hooke&apos;s law: &sigma; = E&epsilon;</p>
-        <p>The nonlinear curve uses the Ramberg-Osgood model: &epsilon; = &sigma;/E + &alpha;(&sigma;/&sigma;₀)ⁿ with &sigma;₀ = {referenceStress} GPa.</p>
-      </div>
-    </div>
+        <p>
+          The nonlinear curve uses the Ramberg-Osgood model: &epsilon; = &sigma;/E +
+          &alpha;(&sigma;/&sigma;₀)ⁿ with &sigma;₀ = {referenceStress} GPa.
+        </p>
+      </SimulationNote>
+    </SimulationPanel>
   );
 }
 
 // Gaussian elimination with partial pivoting
 function gaussElim(A: number[][], b: number[]): number[] {
   const n = A.length;
-  const a = A.map(row => [...row]);
+  const a = A.map((row) => [...row]);
   const bb = [...b];
   for (let p = 0; p < n; p++) {
     let max = p;
@@ -188,7 +201,7 @@ function gaussElim(A: number[][], b: number[]): number[] {
 }
 
 // FEM 1D Bar Simulation
-function FEM1DBarSim({ }: SimulationComponentProps) {
+function FEM1DBarSim({}: SimulationComponentProps) {
   const [ne, setNe] = useState(3);
   const [showBasis, setShowBasis] = useState(true);
 
@@ -215,7 +228,10 @@ function FEM1DBarSim({ }: SimulationComponentProps) {
     }
 
     // BC: u(0) = 0
-    for (let i = 0; i < n; i++) { K[0][i] = 0; K[i][0] = 0; }
+    for (let i = 0; i < n; i++) {
+      K[0][i] = 0;
+      K[i][0] = 0;
+    }
     K[0][0] = 1;
     f[0] = 0;
 
@@ -227,14 +243,18 @@ function FEM1DBarSim({ }: SimulationComponentProps) {
   const data = useMemo(() => {
     // Exact solution at fine resolution
     const exactX = Array.from({ length: 200 }, (_, i) => i / 199);
-    const exactU = exactX.map(x => x - x * x / 2);
+    const exactU = exactX.map((x) => x - (x * x) / 2);
 
     const traces: {
-      x: number[]; y: number[];
-      mode?: string; fill?: string; fillcolor?: string;
+      x: number[];
+      y: number[];
+      mode?: string;
+      fill?: string;
+      fillcolor?: string;
       line?: { color: string; width?: number; dash?: string };
       marker?: { color: string; size?: number };
-      name?: string; showlegend?: boolean;
+      name?: string;
+      showlegend?: boolean;
     }[] = [];
 
     // Basis functions (hat functions scaled by nodal displacement)
@@ -244,15 +264,23 @@ function FEM1DBarSim({ }: SimulationComponentProps) {
         if (Math.abs(U[i]) < 1e-14) continue;
         const hx: number[] = [];
         const hy: number[] = [];
-        if (i > 0) { hx.push(X[i - 1]); hy.push(0); }
-        hx.push(X[i]); hy.push(U[i]);
-        if (i < U.length - 1) { hx.push(X[i + 1]); hy.push(0); }
+        if (i > 0) {
+          hx.push(X[i - 1]);
+          hy.push(0);
+        }
+        hx.push(X[i]);
+        hy.push(U[i]);
+        if (i < U.length - 1) {
+          hx.push(X[i + 1]);
+          hy.push(0);
+        }
         traces.push({
-          x: hx, y: hy,
+          x: hx,
+          y: hy,
           mode: 'lines',
           fill: 'tozeroy',
-          fillcolor: 'rgba(245, 158, 11, 0.12)',
-          line: { color: 'rgba(245, 158, 11, 0.45)', width: 1 },
+          fillcolor: tint(swatch.amber, 0.12),
+          line: { color: tint(swatch.amber, 0.45), width: 1 },
           showlegend: false,
         });
       }
@@ -260,18 +288,20 @@ function FEM1DBarSim({ }: SimulationComponentProps) {
 
     // Exact solution
     traces.push({
-      x: exactX, y: exactU,
+      x: exactX,
+      y: exactU,
       mode: 'lines',
-      line: { color: '#8fa3c4', width: 2, dash: 'dash' },
+      line: { color: swatch.gray, width: 2, dash: 'dash' },
       name: 'Exact',
     });
 
     // FEM solution
     traces.push({
-      x: fem.X, y: fem.U,
+      x: fem.X,
+      y: fem.U,
       mode: 'lines+markers',
-      line: { color: '#3b82f6', width: 2 },
-      marker: { color: '#3b82f6', size: 5 },
+      line: { color: swatch.blue, width: 2 },
+      marker: { color: swatch.blue, size: 5 },
       name: 'FEM',
     });
 
@@ -279,29 +309,29 @@ function FEM1DBarSim({ }: SimulationComponentProps) {
   }, [fem, showBasis]);
 
   return (
-    <div className="w-full bg-[var(--surface-1)] rounded-lg p-6 mb-8">
-      <h3 className="text-xl font-semibold mb-2 text-[var(--text-strong)]">
-        1D Bar Under Distributed Load
-      </h3>
-      <p className="text-sm text-[var(--text-muted)] mb-4">
-        Fixed at left, uniform body force. The exact displacement is a parabola &mdash;
-        linear elements approximate it with straight segments.
-      </p>
-      <div className="flex items-center gap-6 mb-4">
-        <div className="flex-1 max-w-xs">
-          <label className="text-[var(--text-strong)] text-sm">Elements: {ne}</label>
-          <Slider min={1} max={16} value={[ne]} onValueChange={([v]) => setNe(v)} className="w-full" />
-        </div>
-        <label className="flex items-center gap-2 text-sm text-[var(--text-muted)] cursor-pointer select-none">
-          <input
-            type="checkbox"
-            checked={showBasis}
-            onChange={e => setShowBasis(e.target.checked)}
-            className="rounded"
+    <SimulationPanel
+      title="1D Bar Under Distributed Load"
+      caption="Fixed at left, uniform body force. The exact displacement is a parabola. Linear elements approximate it with straight segments."
+    >
+      <SimulationSettings>
+        <SimulationCheckbox
+          checked={showBasis}
+          onChange={setShowBasis}
+          label="Show basis functions"
+        />
+      </SimulationSettings>
+      <SimulationConfig>
+        <div>
+          <SimulationLabel>Elements: {ne}</SimulationLabel>
+          <Slider
+            min={1}
+            max={16}
+            value={[ne]}
+            onValueChange={([v]) => setNe(v)}
+            className="w-full"
           />
-          Show basis functions
-        </label>
-      </div>
+        </div>
+      </SimulationConfig>
       <SimulationMain>
         <CanvasChart
           data={data}
@@ -312,11 +342,14 @@ function FEM1DBarSim({ }: SimulationComponentProps) {
           style={{ width: '100%', height: 400 }}
         />
       </SimulationMain>
-    </div>
+    </SimulationPanel>
   );
 }
 
-export const CONTINUUM_MECHANICS_SIMULATIONS: Record<string, React.ComponentType<SimulationComponentProps>> = {
+export const CONTINUUM_MECHANICS_SIMULATIONS: Record<
+  string,
+  React.ComponentType<SimulationComponentProps>
+> = {
   'stress-strain-sim': StressStrainSim,
   'fem-1d-bar-sim': FEM1DBarSim,
   'stress-strain-curve': StressStrainCurve,
@@ -341,4 +374,4 @@ export const CONTINUUM_MECHANICS_SIMULATIONS: Record<string, React.ComponentType
 
 // ============ CO-LOCATED DESCRIPTIONS ============
 
-export { CONTINUUM_DESCRIPTIONS } from "@/lib/simulation-descriptions";
+export { CONTINUUM_DESCRIPTIONS } from '@/lib/simulation-descriptions';

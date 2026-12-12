@@ -1,10 +1,20 @@
 "use client";
 
 import { useState, useMemo } from 'react';
-import { Slider } from '@/components/ui/slider';
-import { CanvasChart } from '@/components/ui/canvas-chart';
-import { SimulationPanel, SimulationConfig, SimulationResults, SimulationLabel } from '@/components/ui/simulation-panel';
-import { SimulationMain } from '@/components/ui/simulation-main';
+import {
+  SimulationPanel,
+  SimulationSvg,
+  SimulationReadout,
+  SimulationConfig,
+  SimulationMain,
+  SimulationResults,
+  SimulationNote,
+  SimulationLegend,
+  SimulationLabel,
+  Slider,
+  CanvasChart,
+  swatch,
+} from '@/components/ui/simulation-standard';
 import type { SimulationComponentProps } from '@/shared/types/simulation';
 
 /**
@@ -82,9 +92,9 @@ export default function ProteomeAllocation({}: SimulationComponentProps) {
   // SVG pie chart data
   const pieData = useMemo(() => {
     const fractions = [
-      { label: 'φ_R', value: phiRClamped, color: '#3b82f6' },
-      { label: 'φ_P', value: phiP, color: '#22c55e' },
-      { label: 'φ_Q', value: phiQ, color: '#9ca3af' },
+      { label: 'φ_R', value: phiRClamped, color: swatch.blue },
+      { label: 'φ_P', value: phiP, color: swatch.green },
+      { label: 'φ_Q', value: phiQ, color: swatch.gray },
     ];
     const cx = 100;
     const cy = 100;
@@ -183,7 +193,7 @@ export default function ProteomeAllocation({}: SimulationComponentProps) {
         {/* Left: SVG pie chart */}
         <div className="flex flex-col items-center">
           <p className="text-sm text-[var(--text-muted)] mb-2">Proteome Fractions</p>
-          <svg viewBox="0 0 200 200" className="w-full max-w-[280px]">
+          <SimulationSvg label="Proportion of the proteome allocated to each sector" viewBox="0 0 200 200" maxWidth={280}>
             {pieData.map((slice, i) => (
               <g key={i}>
                 <path
@@ -199,29 +209,16 @@ export default function ProteomeAllocation({}: SimulationComponentProps) {
                     textAnchor="middle"
                     dominantBaseline="central"
                     className="text-[10px] font-semibold"
-                    fill="black"
+                    fill="var(--surface-1)"
                   >
                     {slice.label} ({(slice.value * 100).toFixed(0)}%)
                   </text>
                 )}
               </g>
             ))}
-          </svg>
+          </SimulationSvg>
           {/* Legend */}
-          <div className="flex gap-4 mt-2 text-xs text-[var(--text-muted)]">
-            <span className="flex items-center gap-1">
-              <span className="inline-block w-3 h-3 rounded-sm" style={{ backgroundColor: '#3b82f6' }} />
-              Ribosomes
-            </span>
-            <span className="flex items-center gap-1">
-              <span className="inline-block w-3 h-3 rounded-sm" style={{ backgroundColor: '#22c55e' }} />
-              Metabolic
-            </span>
-            <span className="flex items-center gap-1">
-              <span className="inline-block w-3 h-3 rounded-sm" style={{ backgroundColor: '#9ca3af' }} />
-              Housekeeping
-            </span>
-          </div>
+          <SimulationLegend items={[{ color: swatch.blue, label: 'Ribosomes' }, { color: swatch.green, label: 'Metabolic' }, { color: swatch.gray, label: 'Housekeeping' }]} />
         </div>
 
         {/* Right: Growth rate curve */}
@@ -230,29 +227,29 @@ export default function ProteomeAllocation({}: SimulationComponentProps) {
             data={[
               {
                 x: xVals, y: yRibosome, type: 'scatter', mode: 'lines',
-                line: { color: '#3b82f6', width: 1.5, dash: 'dash' },
+                line: { color: swatch.blue, width: 1.5, dash: 'dash' },
                 name: 'k·φ_R (ribosome)',
               },
               {
                 x: xVals, y: yNutrient, type: 'scatter', mode: 'lines',
-                line: { color: '#22c55e', width: 1.5, dash: 'dash' },
+                line: { color: swatch.green, width: 1.5, dash: 'dash' },
                 name: 'ν·φ_P (nutrient)',
               },
               {
                 x: xVals, y: yVals, type: 'scatter', mode: 'lines',
-                line: { color: '#f59e0b', width: 2.5 },
+                line: { color: swatch.amber, width: 2.5 },
                 name: 'λ = min(kφ_R, νφ_P)',
               },
               // Current operating point
               {
                 x: [phiRClamped], y: [lambda], type: 'scatter', mode: 'markers',
-                marker: { color: '#ef4444', size: 10 },
+                marker: { color: swatch.red, size: 10 },
                 name: 'Current',
               },
               // Optimal operating point
               {
                 x: [phiROpt], y: [lambdaOpt], type: 'scatter', mode: 'markers',
-                marker: { color: '#ffffff', size: 8, line: { width: 2, color: '#f59e0b' } },
+                marker: { color: swatch.ink, size: 8, line: { width: 2, color: swatch.amber } },
                 name: 'Optimal',
               },
             ] as any}
@@ -279,10 +276,10 @@ export default function ProteomeAllocation({}: SimulationComponentProps) {
       {/* Constraint display */}
       <div className="flex flex-wrap gap-4 text-sm font-mono">
         <span className="text-[var(--text-muted)]">
-          φ_R = <span className="text-blue-400 font-semibold">{phiRClamped.toFixed(2)}</span>
+          φ_R = <span className="text-[var(--sim-blue)] font-semibold">{phiRClamped.toFixed(2)}</span>
         </span>
         <span className="text-[var(--text-muted)]">
-          φ_P = 1 &minus; φ_Q &minus; φ_R = <span className="text-green-400 font-semibold">{phiP.toFixed(2)}</span>
+          φ_P = 1 &minus; φ_Q &minus; φ_R = <span className="text-[var(--sim-green)] font-semibold">{phiP.toFixed(2)}</span>
         </span>
         <span className="text-[var(--text-muted)]">
           φ_Q = <span className="font-semibold text-[var(--text-muted)]">{phiQ.toFixed(2)}</span>
@@ -290,28 +287,28 @@ export default function ProteomeAllocation({}: SimulationComponentProps) {
       </div>
       {/* Growth rate indicator */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-2 text-sm">
-        <div className="bg-[var(--surface-1)] border border-[var(--border-strong)] rounded p-3">
+        <SimulationReadout>
           <div className="text-[var(--text-soft)]">Growth rate λ</div>
           <div className="text-[var(--text-strong)] font-mono text-lg">{lambda.toFixed(3)}</div>
-        </div>
-        <div className="bg-[var(--surface-1)] border border-[var(--border-strong)] rounded p-3">
+        </SimulationReadout>
+        <SimulationReadout>
           <div className="text-[var(--text-soft)]">Optimal λ*</div>
           <div className="text-[var(--text-strong)] font-mono text-lg">{lambdaOpt.toFixed(3)}</div>
-        </div>
-        <div className="bg-[var(--surface-1)] border border-[var(--border-strong)] rounded p-3">
+        </SimulationReadout>
+        <SimulationReadout>
           <div className="text-[var(--text-soft)]">Limiting factor</div>
           <div className="text-[var(--text-strong)] font-mono text-lg">
             {k * phiRClamped < nu * phiP ? 'Ribosomes' : k * phiRClamped > nu * phiP ? 'Nutrients' : 'Balanced'}
           </div>
-        </div>
-        <div className="bg-[var(--surface-1)] border border-[var(--border-strong)] rounded p-3">
+        </SimulationReadout>
+        <SimulationReadout>
           <div className="text-[var(--text-soft)]">Optimal φ_R*</div>
           <div className="text-[var(--text-strong)] font-mono text-lg">{phiROpt.toFixed(3)}</div>
-        </div>
+        </SimulationReadout>
       </div>
       </SimulationResults>
 
-      <div className="mt-3 text-sm text-[var(--text-muted)]">
+      <SimulationNote>
         <p>
           The cell&apos;s growth rate depends on balancing ribosomes (which make protein)
           against metabolic enzymes (which supply nutrients). More ribosomes means faster
@@ -321,7 +318,7 @@ export default function ProteomeAllocation({}: SimulationComponentProps) {
           or nutrient influx (<strong className="text-[var(--text-muted)]">ν &middot; φ_P</strong>).
           The optimum occurs where both are equal, at φ_R* = ν(1&minus;φ_Q)/(k+ν).
         </p>
-      </div>
+      </SimulationNote>
     </SimulationPanel>
   );
 }

@@ -1,12 +1,20 @@
 "use client";
 
 import { useState, useMemo, useCallback, useRef, useEffect } from 'react';
-import { CanvasChart } from '@/components/ui/canvas-chart';
-import { Slider } from '@/components/ui/slider';
-import { SimulationPanel, SimulationSettings, SimulationConfig, SimulationResults, SimulationLabel, SimulationButton } from '@/components/ui/simulation-panel';
-import { SimulationMain } from '@/components/ui/simulation-main';
+import {
+  SimulationPanel,
+  SimulationReadout,
+  SimulationSettings,
+  SimulationConfig,
+  SimulationMain,
+  SimulationResults,
+  SimulationLabel,
+  SimulationButton,
+  Slider,
+  CanvasChart,
+  swatch,
+} from '@/components/ui/simulation-standard';
 import type { SimulationComponentProps } from '@/shared/types/simulation';
-
 
 function seededRandom(seed: number) {
   let s = seed;
@@ -196,7 +204,7 @@ export default function LeastSquaresDemo({}: SimulationComponentProps) {
       y: ys,
       type: 'scatter' as const,
       mode: 'markers' as const,
-      marker: { color: '#3b82f6', size: 7, opacity: 0.8 },
+      marker: { color: swatch.blue, size: 7, opacity: 0.8 },
       name: 'Data',
     });
 
@@ -208,7 +216,7 @@ export default function LeastSquaresDemo({}: SimulationComponentProps) {
       y: yFit,
       type: 'scatter' as const,
       mode: 'lines' as const,
-      line: { color: '#10b981', width: 3 },
+      line: { color: swatch.green, width: 3 },
       name: `Fit (deg ${fitDegree})`,
     });
 
@@ -221,7 +229,7 @@ export default function LeastSquaresDemo({}: SimulationComponentProps) {
         y: yAnim,
         type: 'scatter' as const,
         mode: 'lines' as const,
-        line: { color: '#ef4444', width: 2, dash: 'dash' },
+        line: { color: swatch.red, width: 2, dash: 'dash' },
         name: `GD step ${animStep}`,
       });
     }
@@ -234,7 +242,7 @@ export default function LeastSquaresDemo({}: SimulationComponentProps) {
           y: [ys[i], fitResult.yPred[i]],
           type: 'scatter' as const,
           mode: 'lines' as const,
-          line: { color: '#f59e0b', width: 1 },
+          line: { color: swatch.amber, width: 1 },
           showlegend: i === 0,
           name: i === 0 ? 'Residuals' : undefined,
         });
@@ -333,7 +341,7 @@ export default function LeastSquaresDemo({}: SimulationComponentProps) {
               title: { text: 'y' },
             },
             title: { text: 'Least Squares Fitting', font: { size: 16 } },
-            legend: { x: 0, y: 1, bgcolor: 'rgba(0,0,0,0)' },
+            legend: { x: 0, y: 1, bgcolor: 'transparent' },
             showlegend: true,
           }}
           style={{ width: '100%', height: '400px' }}
@@ -342,18 +350,18 @@ export default function LeastSquaresDemo({}: SimulationComponentProps) {
 
       <SimulationResults>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-sm">
-          <div className="bg-[var(--surface-1)] rounded-lg p-3">
+          <SimulationReadout>
             <div className="text-[var(--text-muted)]">Fit equation</div>
             <div className="text-[var(--text-strong)] font-mono text-xs mt-1">{coeffString}</div>
-          </div>
-          <div className="bg-[var(--surface-1)] rounded-lg p-3">
+          </SimulationReadout>
+          <SimulationReadout>
             <div className="text-[var(--text-muted)]">R-squared</div>
-            <div className="text-green-400 font-mono mt-1">{fitResult.rSquared.toFixed(6)}</div>
-          </div>
-          <div className="bg-[var(--surface-1)] rounded-lg p-3">
+            <div className="text-[var(--sim-green)] font-mono mt-1">{fitResult.rSquared.toFixed(6)}</div>
+          </SimulationReadout>
+          <SimulationReadout>
             <div className="text-[var(--text-muted)]">Sum of Squared Residuals</div>
-            <div className="text-yellow-400 font-mono mt-1">{fitResult.ssRes.toFixed(4)}</div>
-          </div>
+            <div className="text-[var(--sim-amber)] font-mono mt-1">{fitResult.ssRes.toFixed(4)}</div>
+          </SimulationReadout>
         </div>
       </SimulationResults>
     </SimulationPanel>

@@ -1,10 +1,15 @@
 "use client";
 
 import React, { useMemo, useState } from 'react';
-import { Slider } from '@/components/ui/slider';
-import { CanvasChart } from '@/components/ui/canvas-chart';
-import { SimulationPanel, SimulationConfig, SimulationLabel } from '@/components/ui/simulation-panel';
-import { SimulationMain } from '@/components/ui/simulation-main';
+import {
+  SimulationPanel,
+  SimulationConfig,
+  SimulationMain,
+  SimulationLabel,
+  Slider,
+  CanvasChart,
+  swatch,
+} from '@/components/ui/simulation-standard';
 import type { SimulationComponentProps } from '@/shared/types/simulation';
 import { gaussianNoise } from '@/lib/math';
 
@@ -35,7 +40,7 @@ export default function TsneUmapComparisonDemo({}: SimulationComponentProps): Re
     const umapY = ys.map((v, i) => 0.9 * Math.tanh(v) - 0.1 * xs[i]);
 
     // Map cluster index to colors
-    const clusterColors = ['#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#ec4899'];
+    const clusterColors = [swatch.blue, swatch.green, swatch.amber, swatch.red, swatch.purple, swatch.pink];
     const pointColors = labels.map((l) => clusterColors[l % clusterColors.length]);
     return { pointColors, pcaX, pcaY, tsneX, tsneY, umapX, umapY };
   }, [clusters, spread]);

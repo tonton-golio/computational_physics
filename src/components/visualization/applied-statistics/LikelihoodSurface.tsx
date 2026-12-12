@@ -1,9 +1,15 @@
 "use client";
 
 import { useState, useMemo, useCallback } from 'react';
-import { CanvasChart } from '@/components/ui/canvas-chart';
-import { SimulationPanel, SimulationSettings, SimulationResults, SimulationButton } from '@/components/ui/simulation-panel';
-import { SimulationMain } from '@/components/ui/simulation-main';
+import {
+  SimulationPanel,
+  SimulationSettings,
+  SimulationMain,
+  SimulationResults,
+  SimulationButton,
+  CanvasChart,
+  swatch,
+} from '@/components/ui/simulation-standard';
 import type { SimulationComponentProps } from '@/shared/types/simulation';
 
 export default function LikelihoodSurface({}: SimulationComponentProps) {
@@ -46,7 +52,7 @@ export default function LikelihoodSurface({}: SimulationComponentProps) {
     // Extract contour levels as scatter traces
     const levels = [0.5, 2, 4.5, 8];
     const traces: any[] = [];
-    const contourColors = ['#60a5fa', '#10b981', '#f59e0b', '#ef4444'];
+    const contourColors = [swatch.blue, swatch.green, swatch.amber, swatch.red];
     for (let li = 0; li < levels.length; li++) {
       const threshold = maxLL - levels[li];
       const xs: number[] = [];
@@ -70,7 +76,7 @@ export default function LikelihoodSurface({}: SimulationComponentProps) {
     // MLE marker
     traces.push({
       x: [bestMu], y: [bestSig], type: 'scatter', mode: 'markers',
-      marker: { color: '#ffffff', size: 8, line: { width: 2, color: '#ef4444' } },
+      marker: { color: swatch.ink, size: 8, line: { width: 2, color: swatch.red } },
       name: `Grid maximum (mu=${bestMu.toFixed(2)}, sig=${bestSig.toFixed(2)})`,
     });
 

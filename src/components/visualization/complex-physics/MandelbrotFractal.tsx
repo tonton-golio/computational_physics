@@ -1,21 +1,24 @@
 'use client';
 
 import React, { useRef, useState, useCallback, useEffect } from 'react';
-import { Slider } from '@/components/ui/slider';
 import {
   SimulationPanel,
+  SimulationCanvas,
   SimulationSettings,
   SimulationConfig,
+  SimulationMain,
   SimulationResults,
   SimulationLabel,
   SimulationButton,
-} from '@/components/ui/simulation-panel';
+  Slider,
+} from '@/components/ui/simulation-standard';
+import { useCanvasTheme } from '@/lib/use-theme';
+import { rgbChannels } from '@/lib/canvas-theme';
 import type { SimulationComponentProps } from '@/shared/types/simulation';
-import { SimulationMain } from '@/components/ui/simulation-main';
-import { useTheme } from '@/lib/use-theme';
 
 // Paint in short batches so a pan or iteration change can cancel a costly view.
 function EscapeTimePlot({ center, zoom, limit }: { center: [number, number]; zoom: number; limit: number }) {
+  const theme = useCanvasTheme();
   const ref = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -23,6 +26,8 @@ function EscapeTimePlot({ center, zoom, limit }: { center: [number, number]; zoo
     const context = canvas?.getContext('2d');
     if (!canvas || !context) return;
     let frame = 0;
+    const low = rgbChannels(theme.bg);
+    const high = rgbChannels(theme.colors.cyan);
     const draw = () => {
       cancelAnimationFrame(frame);
       const rect = canvas.getBoundingClientRect();
@@ -70,9 +75,9 @@ function EscapeTimePlot({ center, zoom, limit }: { center: [number, number]; zoo
               const smooth = n + 1 - Math.log2(Math.log2(Math.hypot(real, imag) || 2));
               const band = escaped ? (1 - Math.cos(4 * Math.log1p(Math.max(0, smooth)))) / 2 : 0;
               const offset = (dy * width + x) * 4;
-              strip.data[offset] = 8 + 236 * band ** 2;
-              strip.data[offset + 1] = 26 + 191 * band;
-              strip.data[offset + 2] = 30 + 137 * band;
+              strip.data[offset] = low[0] + (high[0] - low[0]) * band ** 2;
+              strip.data[offset + 1] = low[1] + (high[1] - low[1]) * band;
+              strip.data[offset + 2] = low[2] + (high[2] - low[2]) * band;
               strip.data[offset + 3] = 255;
             }
           }
@@ -92,13 +97,12 @@ function EscapeTimePlot({ center, zoom, limit }: { center: [number, number]; zoo
       observer.disconnect();
       cancelAnimationFrame(frame);
     };
-  }, [center, zoom, limit]);
+  }, [center, zoom, limit, theme]);
 
   return (
-    <canvas
+    <SimulationCanvas
       ref={ref}
       className="block h-full w-full"
-      role="img"
       aria-label="Mandelbrot escape times in the complex plane"
     />
   );
@@ -113,8 +117,6 @@ const ZOOM_SPEED = 1.1;
 // ---------------------------------------------------------------------------
 
 export default function MandelbrotFractal({}: SimulationComponentProps) {
-  const theme = useTheme();
-  const isDark = theme === 'dark';
   const [maxIter, setMaxIter] = useState<number[]>([200]);
   const [displayCenter, setDisplayCenter] = useState<[number, number]>(DEFAULT_CENTER);
   const [displayZoom, setDisplayZoom] = useState<number>(DEFAULT_ZOOM);
@@ -266,10 +268,39 @@ export default function MandelbrotFractal({}: SimulationComponentProps) {
 
   return (
     <SimulationPanel title="Mandelbrot Explorer">
+
+      {/* Controls */}
+      <SimulationSettings>
+        <SimulationButton variant="secondary" onClick={handleReset}>
+          Whole set
+        </SimulationButton>
+        <SimulationButton
+          onClick={() => {
+            centerRef.current = [-0.745, 0.11];
+            zoomRef.current = 40;
+            syncDisplay();
+          }}
+        >
+          Boundary detail
+        </SimulationButton>
+      </SimulationSettings>
+      <SimulationConfig>
+        <div>
+          <SimulationLabel>Max Iterations: {maxIter[0]}</SimulationLabel>
+          <Slider
+            aria-label="Iteration limit"
+            value={maxIter}
+            onValueChange={setMaxIter}
+            min={100}
+            max={1000}
+            step={10}
+          />
+        </div>
+      </SimulationConfig>
       {/* Canvas container */}
       <SimulationMain
-        className="relative w-full rounded-lg overflow-hidden border border-[var(--border-strong)]"
-        style={{ height: 'clamp(240px, 42vw, 460px)', background: isDark ? '#000' : '#f0f4ff', cursor: 'grab' }}
+        className="relative overflow-hidden"
+        style={{ height: 'clamp(240px, 42vw, 460px)', cursor: 'grab' }}
         scaleMode="fill"
       >
         <div
@@ -317,35 +348,6 @@ export default function MandelbrotFractal({}: SimulationComponentProps) {
           <EscapeTimePlot center={displayCenter} zoom={displayZoom} limit={maxIter[0]} />
         </div>
       </SimulationMain>
-
-      {/* Controls */}
-      <SimulationSettings>
-        <SimulationButton variant="secondary" onClick={handleReset}>
-          Whole set
-        </SimulationButton>
-        <SimulationButton
-          onClick={() => {
-            centerRef.current = [-0.745, 0.11];
-            zoomRef.current = 40;
-            syncDisplay();
-          }}
-        >
-          Boundary detail
-        </SimulationButton>
-      </SimulationSettings>
-      <SimulationConfig>
-        <div>
-          <SimulationLabel>Max Iterations: {maxIter[0]}</SimulationLabel>
-          <Slider
-            aria-label="Iteration limit"
-            value={maxIter}
-            onValueChange={setMaxIter}
-            min={100}
-            max={1000}
-            step={10}
-          />
-        </div>
-      </SimulationConfig>
       <SimulationResults>
         <div className="flex flex-wrap items-center gap-4">
           <div className="text-sm text-[var(--text-soft)] font-mono space-y-1">

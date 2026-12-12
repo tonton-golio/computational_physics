@@ -1,10 +1,16 @@
 "use client";
 
 import { useState, useMemo } from 'react';
-import { CanvasChart } from '@/components/ui/canvas-chart';
-import { Slider } from '@/components/ui/slider';
-import { SimulationPanel, SimulationConfig, SimulationLabel } from '@/components/ui/simulation-panel';
-import { SimulationMain } from '@/components/ui/simulation-main';
+import {
+  SimulationPanel,
+  SimulationNote,
+  SimulationConfig,
+  SimulationMain,
+  SimulationLabel,
+  Slider,
+  CanvasChart,
+  swatch,
+} from '@/components/ui/simulation-standard';
 import type { SimulationComponentProps } from '@/shared/types/simulation';
 
 // log(tanh(J/T)) loses precision when tanh rounds to one at low T.
@@ -69,7 +75,7 @@ export default function TransferMatrixDemo({}: SimulationComponentProps) {
             y: lengths,
             type: 'scatter' as const,
             mode: 'lines' as const,
-            line: { color: '#8b5cf6', width: 2 },
+            line: { color: swatch.purple, width: 2 },
             name: '\u03BE(T)',
           },
           {
@@ -77,7 +83,7 @@ export default function TransferMatrixDemo({}: SimulationComponentProps) {
             y: [Math.min(...lengths), Math.max(...lengths)],
             type: 'scatter' as const,
             mode: 'lines' as const,
-            line: { color: '#ef4444', width: 1.5 },
+            line: { color: swatch.red, width: 1.5 },
             name: `T = ${currentT.toFixed(1)}`,
           },
         ]}
@@ -91,10 +97,10 @@ export default function TransferMatrixDemo({}: SimulationComponentProps) {
         style={{ width: '100%', height: 400 }}
       />
 
-        <p className="text-sm text-[var(--text-soft)]">
-          The correlation length {'\u03BE'} = -1/ln({'\u03BB'}{'\u208B'}/{'\u03BB'}{'\u208A'}) grows as T {'\u2192'} 0 but never diverges at finite T — there is no finite-temperature transition in this chain.
-        </p>
       </SimulationMain>
+      <SimulationNote>
+          The correlation length {'\u03BE'} = -1/ln({'\u03BB'}{'\u208B'}/{'\u03BB'}{'\u208A'}) grows as T {'\u2192'} 0 but never diverges at finite T — there is no finite-temperature transition in this chain.
+      </SimulationNote>
     </SimulationPanel>
   );
 }

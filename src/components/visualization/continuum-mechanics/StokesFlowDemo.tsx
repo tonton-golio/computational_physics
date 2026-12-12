@@ -1,11 +1,21 @@
 "use client";
 
+import {
+  SimulationPanel,
+  SimulationCanvas,
+  SimulationConfig,
+  SimulationMain,
+  SimulationAux,
+  SimulationNote,
+  SimulationLabel,
+  Slider,
+  CanvasChart,
+  swatch,
+  tint,
+} from '@/components/ui/simulation-standard';
 import { useCanvasTheme } from '@/lib/use-theme';
+import { canvasFont } from '@/lib/canvas-theme';
 import { useState, useMemo, useRef, useEffect, useCallback } from 'react';
-import { Slider } from '@/components/ui/slider';
-import { CanvasChart } from '@/components/ui/canvas-chart';
-import { SimulationMain } from '@/components/ui/simulation-main';
-import { SimulationPanel, SimulationConfig, SimulationAux, SimulationLabel } from '@/components/ui/simulation-panel';
 import type { SimulationComponentProps } from '@/shared/types/simulation';
 
 /**
@@ -51,8 +61,8 @@ export default function StokesFlowDemo({}: SimulationComponentProps) {
     const U = 1;
 
     // Draw sphere
-    ctx.fillStyle = 'rgba(245,158,11,0.3)';
-    ctx.strokeStyle = '#f59e0b';
+    ctx.fillStyle = tint(theme.colors.amber, 0.3);
+    ctx.strokeStyle = theme.colors.amber;
     ctx.lineWidth = 2;
     ctx.beginPath();
     ctx.arc(cx, cy, a * scale, 0, Math.PI * 2);
@@ -61,7 +71,7 @@ export default function StokesFlowDemo({}: SimulationComponentProps) {
 
     // Streamlines by integrating velocity field
     const nStreams = 12;
-    ctx.strokeStyle = 'rgba(59,130,246,0.6)';
+    ctx.strokeStyle = tint(theme.colors.blue, 0.6);
     ctx.lineWidth = 1.2;
 
     for (let si = 0; si < nStreams; si++) {
@@ -108,13 +118,13 @@ export default function StokesFlowDemo({}: SimulationComponentProps) {
 
     // Flow direction arrow
     ctx.fillStyle = theme.text;
-    ctx.font = '12px sans-serif';
+    ctx.font = canvasFont(12);
     ctx.textAlign = 'center';
     ctx.fillText('U \u2192', cx + 4 * scale, 16);
 
     // Symmetry label
     ctx.fillStyle = theme.text;
-    ctx.font = '11px sans-serif';
+    ctx.font = canvasFont(11);
     ctx.fillText('Fore-aft symmetric (Stokes flow)', cx, h - 8);
   }, [theme]);
 
@@ -149,7 +159,7 @@ export default function StokesFlowDemo({}: SimulationComponentProps) {
         x: vArr,
         y: dStokes,
         name: 'Stokes drag (D \u221d v)',
-        line: { color: '#3b82f6', width: 2 },
+        line: { color: swatch.blue, width: 2 },
       },
       {
         type: 'scatter' as const,
@@ -157,7 +167,7 @@ export default function StokesFlowDemo({}: SimulationComponentProps) {
         x: vArr,
         y: dQuad,
         name: 'Quadratic drag (D \u221d v\u00b2)',
-        line: { color: '#ef4444', width: 2, dash: 'dash' as const },
+        line: { color: swatch.red, width: 2, dash: 'dash' as const },
       },
     ];
   }, [viscosity, radius]);
@@ -182,7 +192,7 @@ export default function StokesFlowDemo({}: SimulationComponentProps) {
       </SimulationConfig>
       <SimulationMain scaleMode="contain" className="w-full">
         <div ref={containerRef} style={{ width: '100%' }}>
-          <canvas ref={canvasRef} style={{ display: 'block', borderRadius: '4px' }} />
+          <SimulationCanvas aria-label="Streamlines of creeping flow around a sphere" ref={canvasRef} />
         </div>
       </SimulationMain>
       <SimulationAux>
@@ -195,11 +205,11 @@ export default function StokesFlowDemo({}: SimulationComponentProps) {
           style={{ width: '100%', height: 300 }}
         />
       </SimulationAux>
-      <p className="mt-3 text-xs text-[var(--text-muted)]">
+      <SimulationNote>
         The solid line extrapolates Stokes drag from low Reynolds numbers.
         The dashed curve assumes constant drag coefficient 0.47 and fluid density 1000 kg/m³.
         Their intersection does not locate a regime transition.
-      </p>
+      </SimulationNote>
     </SimulationPanel>
   );
 }

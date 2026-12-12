@@ -1,10 +1,9 @@
 "use client";
 
 import React from 'react';
-import { getCanvasTheme, plotColor } from '@/lib/canvas-theme';
+import { SimulationCanvas } from './simulation-main';
+import { getCanvasTheme, plotColor, signedScale, contrastingInk, dataPixel, rgbChannels } from '@/lib/canvas-theme';
 import { extractText } from '@/lib/canvas-utils';
-import { useSimulationFullscreen } from '@/lib/simulation-fullscreen-context';
-import { useIsInsideMain } from '@/components/ui/simulation-main';
 import { useCanvasPlot } from '@/lib/use-canvas-plot';
 
 // ── Colorscales ────────────────────────────────────────────────────────
@@ -61,8 +60,7 @@ function parseColorscale(
   // Custom array format: [[0, 'rgb(r,g,b)'], [1, 'rgb(r,g,b)']]
   return cs.map(([t, color]) => {
     if (/^#[0-9a-f]{6}$/i.test(color)) {
-      const rgb = parseInt(color.slice(1), 16);
-      return [t, [rgb >> 16, (rgb >> 8) & 255, rgb & 255]] as ColorStop;
+      return [t, rgbChannels(color)] as ColorStop;
     }
     const m = color.match(/(\d+)/g);
     if (m && m.length >= 3) return [t, [+m[0], +m[1], +m[2]]] as ColorStop;
@@ -191,7 +189,7 @@ function draw(
   }
   const zRange = zMax - zMin || 1;
 
-  const stops = parseColorscale(hm.colorscale);
+  const stops = parseColorscale(hm.colorscale === 'Signed' ? signedScale(THEME) : hm.colorscale);
 
   // Numeric axes increase upward. Matrix rows keep their supplied order.
   const ascending = layout?.yaxis?.autorange !== 'reversed' && typeof hm.y?.[0] === 'number' && Number(hm.y.at(-1)) > hm.y[0];
@@ -207,7 +205,7 @@ function draw(
       let t = (v - zMin) / zRange;
       if (hm.reversescale) t = 1 - t;
       const [cr, cg, cb] = interpolateColor(stops, t);
-      ctx.fillStyle = `rgb(${cr},${cg},${cb})`;
+      ctx.fillStyle = dataPixel(cr, cg, cb);
       ctx.fillRect(mg.l + c * cellW, mg.t + rowAt(r) * cellH, cellW + 0.5, cellH + 0.5);
     }
   }
@@ -223,10 +221,10 @@ function draw(
       (right - left) * cellW - 4, (bottom - top) * cellH - 4,
     ] as const;
     ctx.save();
-    ctx.strokeStyle = '#000';
+    ctx.strokeStyle = THEME.bg;
     ctx.lineWidth = 4;
     ctx.strokeRect(...box);
-    ctx.strokeStyle = '#ff8a00';
+    ctx.strokeStyle = THEME.colors.amber;
     ctx.lineWidth = 2;
     ctx.strokeRect(...box);
     ctx.restore();
@@ -284,7 +282,7 @@ function draw(
       const py = mg.t + (rowAt(row) + 0.5) * cellH;
       const fraction = (hm.z[row][col] - zMin) / zRange;
       const [r, g, b] = interpolateColor(stops, hm.reversescale ? 1 - fraction : fraction);
-      ctx.fillStyle = (0.299 * r + 0.587 * g + 0.114 * b) > 135 ? '#000' : '#fff';
+      ctx.fillStyle = contrastingInk(r, g, b);
       if (ann.font?.size) {
         ctx.font = THEME.fontTitle;
         ctx.fillText(String(ann.text), px, py);
@@ -329,7 +327,7 @@ function draw(
     for (let py = 0; py < cbH; py++) {
       const t = 1 - py / cbH;
       const [cr, cg, cb] = interpolateColor(stops, hm.reversescale ? 1 - t : t);
-      ctx.fillStyle = `rgb(${cr},${cg},${cb})`;
+      ctx.fillStyle = dataPixel(cr, cg, cb);
       ctx.fillRect(cbX, mg.t + py, cbW, 2);
     }
     ctx.strokeStyle = THEME.axis;
@@ -397,10 +395,7 @@ function heatmapAriaLabel(layout?: HeatmapLayout): string {
 }
 
 export function CanvasHeatmap({ data, layout, style, ariaLabel }: CanvasHeatmapProps) {
-  const isFullscreen = useSimulationFullscreen();
-  const insideMain = useIsInsideMain();
   const { containerRef, canvasRef } = useCanvasPlot((ctx, width, height) => {
-
     draw(ctx, width, height, data, layout);
   });
 
@@ -408,20 +403,12 @@ export function CanvasHeatmap({ data, layout, style, ariaLabel }: CanvasHeatmapP
     <div
       className={layout?.yaxis?.scaleanchor === 'x' ? "plot square-plot" : "plot"}
       ref={containerRef}
-      data-fs-role={isFullscreen && !insideMain ? 'chart' : undefined}
-      style={
-        isFullscreen && insideMain === 'main'
-          ? { width: '100%', height: '100%' }
-          : isFullscreen && !insideMain
-            ? undefined
-            : { width: style?.width || '100%', height: style?.height || Number(layout?.height) || 320 }
-      }
+      style={{ width: style?.width || '100%', height: style?.height || Number(layout?.height) || 320 }}
     >
-      <canvas
+      <SimulationCanvas
         ref={canvasRef}
-        role="img"
         aria-label={ariaLabel || heatmapAriaLabel(layout)}
-        className="block h-full w-full rounded-lg"
+        className="block h-full w-full"
       />
     </div>
   );

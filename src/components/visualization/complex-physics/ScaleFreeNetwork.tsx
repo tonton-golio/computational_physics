@@ -1,12 +1,21 @@
 "use client";
 
 import { useState, useMemo, useRef, useEffect } from 'react';
-import { CanvasChart } from '@/components/ui/canvas-chart';
-import { SimulationMain } from '@/components/ui/simulation-main';
-import { Slider } from '@/components/ui/slider';
-import { SimulationPanel, SimulationSettings, SimulationConfig, SimulationAux, SimulationLabel, SimulationButton } from '@/components/ui/simulation-panel';
-import type { SimulationComponentProps } from '@/shared/types/simulation';
+import {
+  SimulationPanel,
+  SimulationSettings,
+  SimulationConfig,
+  SimulationMain,
+  SimulationAux,
+  SimulationLabel,
+  SimulationButton,
+  Slider,
+  CanvasChart,
+  swatch,
+} from '@/components/ui/simulation-standard';
 import { useTheme } from '@/lib/use-theme';
+import { getCanvasTheme, sceneLight } from '@/lib/canvas-theme';
+import type { SimulationComponentProps } from '@/shared/types/simulation';
 import { Canvas, useFrame } from '@react-three/fiber';
 import { OrbitControls } from '@react-three/drei';
 import { EffectComposer, Bloom } from '@react-three/postprocessing';
@@ -145,7 +154,6 @@ function layoutNetwork(nodes: NetworkNode[], links: NetworkLink[], iterations: n
   return positioned;
 }
 
-const GROUP_COLORS = ['#ff3b00', '#ff8a00', '#8f8f88'];
 function NetworkNodes({ nodes, isDark }: { nodes: NetworkNode[]; isDark: boolean }) {
   const meshRef = useRef<THREE.InstancedMesh>(null);
   const tempObject = useMemo(() => new THREE.Object3D(), []);
@@ -156,6 +164,8 @@ function NetworkNodes({ nodes, isDark }: { nodes: NetworkNode[]; isDark: boolean
   useEffect(() => {
     if (!meshRef.current) return;
 
+    const { colors } = getCanvasTheme(isDark);
+    const groups = [colors.red, colors.amber, colors.gray];
     for (let i = 0; i < nodes.length; i++) {
       const node = nodes[i];
       const scale = 0.03 + (node.degree / maxDegree) * 0.12;
@@ -164,8 +174,8 @@ function NetworkNodes({ nodes, isDark }: { nodes: NetworkNode[]; isDark: boolean
       tempObject.updateMatrix();
       meshRef.current.setMatrixAt(i, tempObject.matrix);
 
-      const colorIndex = (node.group - 1) % GROUP_COLORS.length;
-      tempColor.set(GROUP_COLORS[colorIndex]);
+      const colorIndex = (node.group - 1) % groups.length;
+      tempColor.set(groups[colorIndex]);
       meshRef.current.setColorAt(i, tempColor);
     }
 
@@ -173,13 +183,13 @@ function NetworkNodes({ nodes, isDark }: { nodes: NetworkNode[]; isDark: boolean
     if (meshRef.current.instanceColor) {
       meshRef.current.instanceColor.needsUpdate = true;
     }
-  }, [nodes, maxDegree, tempObject, tempColor]);
+  }, [nodes, maxDegree, tempObject, tempColor, isDark]);
 
   return (
     <instancedMesh ref={meshRef} args={[undefined, undefined, nodes.length]}>
       <sphereGeometry args={[1, 16, 16]} />
       <meshStandardMaterial
-        emissive="#ffffff"
+        emissive={sceneLight.white}
         emissiveIntensity={isDark ? 0.8 : 0}
         toneMapped={false}
       />
@@ -213,7 +223,7 @@ function NetworkEdges({ nodes, links, isDark }: { nodes: NetworkNode[]; links: N
   return (
     <lineSegments>
       <bufferGeometry ref={geometryRef} />
-      <lineBasicMaterial color={isDark ? '#8a9bbf' : '#66768e'} transparent opacity={isDark ? 0.35 : 0.5} />
+      <lineBasicMaterial color={getCanvasTheme(isDark).axis} transparent opacity={isDark ? 0.35 : 0.5} />
     </lineSegments>
   );
 }
@@ -229,11 +239,11 @@ function NetworkScene({ nodes, links, isDark }: { nodes: NetworkNode[]; links: N
 
   return (
     <>
-      <color attach="background" args={[isDark ? '#181817' : '#fcfaf5']} />
+      <color attach="background" args={[getCanvasTheme(isDark).bg]} />
 
       <ambientLight intensity={isDark ? 0.25 : 0.6} />
       <directionalLight position={[10, 20, 10]} intensity={isDark ? 0.9 : 1.3} />
-      <directionalLight position={[-10, 15, -10]} intensity={isDark ? 0.35 : 0.5} color={isDark ? '#8f8f88' : '#f4f1ea'} />
+      <directionalLight position={[-10, 15, -10]} intensity={isDark ? 0.35 : 0.5} color={isDark ? getCanvasTheme(isDark).axis : sceneLight.paper} />
 
       <group ref={groupRef}>
         <NetworkEdges nodes={nodes} links={links} isDark={isDark} />
@@ -308,8 +318,8 @@ export default function ScaleFreeNetwork({}: SimulationComponentProps) {
 
       {/* 3D Network Graph */}
       <SimulationMain
-        className="w-full rounded-lg overflow-hidden"
-        style={{ height: 500, background: isDark ? '#181817' : '#fcfaf5' }}
+        className="w-full overflow-hidden"
+        style={{ height: 500 }}
       >
         <Canvas
           camera={{ position: [cameraDistance * 0.6, cameraDistance * 0.4, cameraDistance * 0.8], fov: 50 }}
@@ -329,7 +339,7 @@ export default function ScaleFreeNetwork({}: SimulationComponentProps) {
           data={[{
             x: degrees,
             type: 'histogram' as const,
-            marker: { color: '#3b82f6' },
+            marker: { color: swatch.blue },
           }]}
           layout={{
             title: { text: 'Degree Distribution', font: { size: 13 } },

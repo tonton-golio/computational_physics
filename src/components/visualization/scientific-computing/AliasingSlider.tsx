@@ -1,10 +1,18 @@
 "use client";
 
 import { useState, useMemo } from 'react';
-import { Slider } from '@/components/ui/slider';
-import { CanvasChart } from '@/components/ui/canvas-chart';
-import { SimulationPanel, SimulationConfig, SimulationResults, SimulationLabel } from '@/components/ui/simulation-panel';
-import { SimulationMain } from '@/components/ui/simulation-main';
+import {
+  SimulationPanel,
+  SimulationReadout,
+  SimulationConfig,
+  SimulationMain,
+  SimulationResults,
+  SimulationLabel,
+  Slider,
+  CanvasChart,
+  swatch,
+  tint,
+} from '@/components/ui/simulation-standard';
 import type { SimulationComponentProps } from '@/shared/types/simulation';
 
 /**
@@ -106,15 +114,6 @@ export default function AliasingSlider({}: SimulationComponentProps) {
             />
           </div>
         </div>
-
-        {zeroSamples ? (
-          <p>Every sample lands on a zero crossing. These samples cannot distinguish the sine from zero.</p>
-        ) : isAliased && (
-          <div className="rounded-md border border-red-500/30 bg-red-500/10 p-3 text-sm text-red-400">
-            The signal at {signalFreq.toFixed(1)} Hz exceeds the Nyquist frequency of{' '}
-            {nyquistFreq.toFixed(1)} Hz. The apparent frequency is {apparentFreq.toFixed(1)} Hz.
-          </div>
-        )}
       </SimulationConfig>
 
       <SimulationMain>
@@ -126,7 +125,7 @@ export default function AliasingSlider({}: SimulationComponentProps) {
                 y: data.yCont,
                 type: 'scatter',
                 mode: 'lines',
-                line: { color: '#3b82f6', width: 1.5 },
+                line: { color: swatch.blue, width: 1.5 },
                 name: `True signal (${signalFreq} Hz)`,
               },
               ...(isAliased || zeroSamples
@@ -136,7 +135,7 @@ export default function AliasingSlider({}: SimulationComponentProps) {
                       y: data.yRecon,
                       type: 'scatter' as const,
                       mode: 'lines' as const,
-                      line: { color: '#ef4444', width: 2, dash: 'dash' as const },
+                      line: { color: swatch.red, width: 2, dash: 'dash' as const },
                       name: zeroSamples ? 'Zero samples' : `Aliased (${apparentFreq.toFixed(1)} Hz)`,
                     },
                   ]
@@ -146,7 +145,7 @@ export default function AliasingSlider({}: SimulationComponentProps) {
                 y: data.ySamp,
                 type: 'scatter',
                 mode: 'markers',
-                marker: { color: '#10b981', size: 6 },
+                marker: { color: swatch.green, size: 6 },
                 name: `Samples (${sampleRate} Hz)`,
               },
             ]}
@@ -167,9 +166,9 @@ export default function AliasingSlider({}: SimulationComponentProps) {
                 y: spectrumData.power,
                 type: 'scatter',
                 mode: 'lines',
-                line: { color: '#f59e0b', width: 2 },
+                line: { color: swatch.amber, width: 2 },
                 fill: 'tozeroy',
-                fillcolor: 'rgba(245,158,11,0.15)',
+                fillcolor: tint(swatch.amber, 0.15),
                 name: 'Periodic spectrum',
               },
             ]}
@@ -184,7 +183,7 @@ export default function AliasingSlider({}: SimulationComponentProps) {
                   x1: nyquistFreq,
                   y0: 'min',
                   y1: 'max',
-                  line: { color: '#ef4444', width: 2, dash: 'dash' },
+                  line: { color: swatch.red, width: 2, dash: 'dash' },
                 },
               ],
               showlegend: true,
@@ -197,25 +196,34 @@ export default function AliasingSlider({}: SimulationComponentProps) {
 
       <SimulationResults>
         <div className="grid grid-cols-3 gap-3">
-          <div className="rounded-md border border-[var(--border)] bg-[var(--surface-2)]/50 p-2.5 text-center">
+          <SimulationReadout>
             <div className="text-xs text-[var(--text-muted)]">Signal</div>
             <div className="text-sm font-mono font-semibold text-[var(--text-strong)]">
               {signalFreq.toFixed(1)} Hz
             </div>
-          </div>
-          <div className="rounded-md border border-[var(--border)] bg-[var(--surface-2)]/50 p-2.5 text-center">
+          </SimulationReadout>
+          <SimulationReadout>
             <div className="text-xs text-[var(--text-muted)]">Nyquist</div>
             <div className="text-sm font-mono font-semibold text-[var(--text-strong)]">
               {nyquistFreq.toFixed(1)} Hz
             </div>
-          </div>
-          <div className={`rounded-md border p-2.5 text-center ${isAliased ? 'border-red-500/50 bg-red-500/10' : 'border-[var(--border)] bg-[var(--surface-2)]/50'}`}>
+          </SimulationReadout>
+          <SimulationReadout>
             <div className="text-xs text-[var(--text-muted)]">Apparent</div>
-            <div className={`text-sm font-mono font-semibold ${isAliased ? 'text-red-400' : 'text-[var(--accent)]'}`}>
+            <div className={`text-sm font-mono font-semibold ${isAliased ? 'text-[var(--sim-red)]' : 'text-[var(--accent)]'}`}>
               {zeroSamples ? 'Undetermined' : `${apparentFreq.toFixed(1)} Hz`}
             </div>
-          </div>
+          </SimulationReadout>
         </div>
+
+        {zeroSamples ? (
+          <p>Every sample lands on a zero crossing. These samples cannot distinguish the sine from zero.</p>
+        ) : isAliased && (
+          <div className="rounded-md border border-[var(--sim-red)]/30 bg-[var(--sim-red)]/10 p-3 text-sm text-[var(--sim-red)]">
+            The signal at {signalFreq.toFixed(1)} Hz exceeds the Nyquist frequency of{' '}
+            {nyquistFreq.toFixed(1)} Hz. The apparent frequency is {apparentFreq.toFixed(1)} Hz.
+          </div>
+        )}
       </SimulationResults>
     </SimulationPanel>
   );

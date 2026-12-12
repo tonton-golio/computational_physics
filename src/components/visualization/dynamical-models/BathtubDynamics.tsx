@@ -1,10 +1,20 @@
 "use client";
 
 import { useState, useMemo } from 'react';
-import { Slider } from '@/components/ui/slider';
-import { CanvasChart } from '@/components/ui/canvas-chart';
-import { SimulationPanel, SimulationConfig, SimulationResults, SimulationLabel, SimulationCheckbox } from '@/components/ui/simulation-panel';
-import { SimulationMain } from '@/components/ui/simulation-main';
+import {
+  SimulationPanel,
+  SimulationReadout,
+  SimulationSettings,
+  SimulationConfig,
+  SimulationMain,
+  SimulationResults,
+  SimulationNote,
+  SimulationLabel,
+  SimulationCheckbox,
+  Slider,
+  CanvasChart,
+  swatch,
+} from '@/components/ui/simulation-standard';
 import type { SimulationComponentProps } from '@/shared/types/simulation';
 
 /**
@@ -56,37 +66,37 @@ export default function BathtubDynamics({}: SimulationComponentProps) {
     // Default curve
     {
       x: tVals, y: yDefault, type: 'scatter', mode: 'lines',
-      line: { color: '#3b82f6', width: 2.5 },
+      line: { color: swatch.blue, width: 2.5 },
       name: `Default (Gamma = ${gamma.toFixed(2)})`,
     },
     // Fast degradation curve
     {
       x: tVals, y: yFast, type: 'scatter', mode: 'lines',
-      line: { color: '#22c55e', width: 2.5 },
+      line: { color: swatch.green, width: 2.5 },
       name: `Fast (Gamma = ${(gamma * 2).toFixed(2)})`,
     },
     // Slow degradation curve
     {
       x: tVals, y: ySlow, type: 'scatter', mode: 'lines',
-      line: { color: '#f97316', width: 2.5 },
+      line: { color: swatch.orange, width: 2.5 },
       name: `Slow (Gamma = ${(gamma / 2).toFixed(2)})`,
     },
     // Dashed steady-state line for default
     {
       x: [0, tMax], y: [ssDefault, ssDefault], type: 'scatter', mode: 'lines',
-      line: { color: '#3b82f6', dash: 'dash', width: 1 },
+      line: { color: swatch.blue, dash: 'dash', width: 1 },
       showlegend: false,
     },
     // Dashed steady-state line for fast
     {
       x: [0, tMax], y: [ssFast, ssFast], type: 'scatter', mode: 'lines',
-      line: { color: '#22c55e', dash: 'dash', width: 1 },
+      line: { color: swatch.green, dash: 'dash', width: 1 },
       showlegend: false,
     },
     // Dashed steady-state line for slow
     {
       x: [0, tMax], y: [ssSlow, ssSlow], type: 'scatter', mode: 'lines',
-      line: { color: '#f97316', dash: 'dash', width: 1 },
+      line: { color: swatch.orange, dash: 'dash', width: 1 },
       showlegend: false,
     },
   ];
@@ -99,7 +109,7 @@ export default function BathtubDynamics({}: SimulationComponentProps) {
         type: 'scatter', mode: 'text',
         text: [`n_ss = ${ssDefault.toFixed(1)}`],
         textposition: 'top left',
-        textfont: { color: '#3b82f6', size: 11 },
+        textfont: { color: swatch.blue, size: 11 },
         showlegend: false,
       },
       {
@@ -107,7 +117,7 @@ export default function BathtubDynamics({}: SimulationComponentProps) {
         type: 'scatter', mode: 'text',
         text: [`n_ss = ${ssFast.toFixed(1)}`],
         textposition: 'top left',
-        textfont: { color: '#22c55e', size: 11 },
+        textfont: { color: swatch.green, size: 11 },
         showlegend: false,
       },
       {
@@ -115,7 +125,7 @@ export default function BathtubDynamics({}: SimulationComponentProps) {
         type: 'scatter', mode: 'text',
         text: [`n_ss = ${ssSlow.toFixed(1)}`],
         textposition: 'top left',
-        textfont: { color: '#f97316', size: 11 },
+        textfont: { color: swatch.orange, size: 11 },
         showlegend: false,
       },
     );
@@ -123,6 +133,9 @@ export default function BathtubDynamics({}: SimulationComponentProps) {
 
   return (
     <SimulationPanel title="Bathtub Dynamics: Approach to Steady State">
+      <SimulationSettings>
+        <SimulationCheckbox checked={showAnalytical} onChange={setShowAnalytical} label="Show analytical steady-state labels" />
+      </SimulationSettings>
       <SimulationConfig>
         <div className="grid grid-cols-2 gap-6">
           <div>
@@ -135,9 +148,6 @@ export default function BathtubDynamics({}: SimulationComponentProps) {
           </div>
         </div>
 
-        <div>
-          <SimulationCheckbox checked={showAnalytical} onChange={setShowAnalytical} label="Show analytical steady-state labels" />
-        </div>
       </SimulationConfig>
 
       <SimulationMain>
@@ -164,36 +174,36 @@ export default function BathtubDynamics({}: SimulationComponentProps) {
 
       <SimulationResults>
       <div className="grid grid-cols-3 gap-4 text-sm text-[var(--text-muted)]">
-        <div className="bg-[var(--surface-2)] rounded-md p-3">
+        <SimulationReadout>
           <div className="font-medium text-[var(--text-strong)]">Steady state n_ss</div>
           <div className="text-lg font-mono">{ssDefault.toFixed(2)}</div>
           <div className="text-xs">k / Gamma = {k.toFixed(1)} / {gamma.toFixed(2)}</div>
-        </div>
-        <div className="bg-[var(--surface-2)] rounded-md p-3">
+        </SimulationReadout>
+        <SimulationReadout>
           <div className="font-medium text-[var(--text-strong)]">Half-life</div>
           <div className="text-lg font-mono">{halfLife.toFixed(2)}</div>
           <div className="text-xs">ln(2) / Gamma</div>
-        </div>
-        <div className="bg-[var(--surface-2)] rounded-md p-3">
+        </SimulationReadout>
+        <SimulationReadout>
           <div className="font-medium text-[var(--text-strong)]">Time constant tau</div>
           <div className="text-lg font-mono">{tau.toFixed(2)}</div>
           <div className="text-xs">1 / Gamma</div>
-        </div>
+        </SimulationReadout>
       </div>
       </SimulationResults>
 
-      <div className="mt-4 border-l-4 border-blue-500 pl-4 text-sm text-[var(--text-muted)]">
+      <SimulationNote>
         <p className="font-medium text-[var(--text-strong)] mb-1">What to notice</p>
         <p>
           All three curves approach their respective steady states k/Gamma.
-          The <span className="text-green-400">fast degradation</span> curve (Gamma = {(gamma * 2).toFixed(2)}) reaches
+          The <span className="text-[var(--sim-green)]">fast degradation</span> curve (Gamma = {(gamma * 2).toFixed(2)}) reaches
           a lower steady state of {ssFast.toFixed(1)} but gets there faster,
-          while the <span className="text-orange-400">slow degradation</span> curve (Gamma = {(gamma / 2).toFixed(2)}) climbs
+          while the <span className="text-[var(--sim-orange)]">slow degradation</span> curve (Gamma = {(gamma / 2).toFixed(2)}) climbs
           to a higher steady state of {ssSlow.toFixed(1)} but takes longer.
-          The <span className="text-blue-400">default</span> curve sits in between at {ssDefault.toFixed(1)}.
+          The <span className="text-[var(--sim-blue)]">default</span> curve sits in between at {ssDefault.toFixed(1)}.
           Faster degradation means a lower steady state but faster approach.
         </p>
-      </div>
+      </SimulationNote>
     </SimulationPanel>
   );
 }

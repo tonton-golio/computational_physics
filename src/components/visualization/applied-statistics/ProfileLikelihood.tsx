@@ -1,10 +1,16 @@
 "use client";
 
 import { useState, useMemo } from 'react';
-import { Slider } from '@/components/ui/slider';
-import { CanvasChart } from '@/components/ui/canvas-chart';
-import { SimulationPanel, SimulationConfig, SimulationResults, SimulationLabel } from '@/components/ui/simulation-panel';
-import { SimulationMain } from '@/components/ui/simulation-main';
+import {
+  SimulationPanel,
+  SimulationConfig,
+  SimulationMain,
+  SimulationResults,
+  SimulationLabel,
+  Slider,
+  CanvasChart,
+  swatch,
+} from '@/components/ui/simulation-standard';
 import type { SimulationComponentProps } from '@/shared/types/simulation';
 
 export default function ProfileLikelihood({}: SimulationComponentProps) {
@@ -80,11 +86,11 @@ export default function ProfileLikelihood({}: SimulationComponentProps) {
         data={[
           {
             x: muVals, y: profileLL, type: 'scatter', mode: 'lines',
-            line: { color: '#3b82f6', width: 2.5 }, name: '-2 Delta ln L',
+            line: { color: swatch.blue, width: 2.5 }, name: '-2 Delta ln L',
           },
           {
             x: [mle], y: [0], type: 'scatter', mode: 'markers',
-            marker: { color: '#ef4444', size: 8 }, name: 'MLE',
+            marker: { color: swatch.red, size: 8 }, name: 'MLE',
           },
         ]}
         layout={{
@@ -92,8 +98,8 @@ export default function ProfileLikelihood({}: SimulationComponentProps) {
           xaxis: { title: { text: 'mu (parameter of interest)' } },
           yaxis: { title: { text: '-2 Delta ln L' }, range: [0, 10] },
           shapes: [
-            { type: 'line', x0: muVals[0], x1: muVals[muVals.length - 1], y0: 1.0, y1: 1.0, line: { color: '#10b981', width: 1.5, dash: 'dash' } },
-            { type: 'line', x0: muVals[0], x1: muVals[muVals.length - 1], y0: 3.84, y1: 3.84, line: { color: '#f59e0b', width: 1.5, dash: 'dash' } },
+            { type: 'line', x0: muVals[0], x1: muVals[muVals.length - 1], y0: 1.0, y1: 1.0, line: { color: swatch.green, width: 1.5, dash: 'dash' } },
+            { type: 'line', x0: muVals[0], x1: muVals[muVals.length - 1], y0: 3.84, y1: 3.84, line: { color: swatch.amber, width: 1.5, dash: 'dash' } },
           ],
         }}
         style={{ width: '100%' }}

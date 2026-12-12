@@ -1,12 +1,18 @@
-"use client";
+'use client';
 
 import { useState, useMemo } from 'react';
-import { Slider } from '@/components/ui/slider';
-import { SimulationPanel, SimulationSettings, SimulationConfig, SimulationLabel, SimulationToggle } from '@/components/ui/simulation-panel';
-import { SimulationMain } from '@/components/ui/simulation-main';
+import {
+  SimulationPanel,
+  SimulationSettings,
+  SimulationConfig,
+  SimulationMain,
+  SimulationResults,
+  SimulationLabel,
+  SimulationToggle,
+  Slider,
+} from '@/components/ui/simulation-standard';
 import { WignerPlot } from './WignerPlot';
 import type { SimulationComponentProps } from '@/shared/types/simulation';
-
 
 /**
  * Wigner function for a Schrödinger cat state:
@@ -29,11 +35,14 @@ export default function WignerCatState({}: SimulationComponentProps) {
   const [realAlpha, setRealAlpha] = useState(2.5);
   const [imagAlpha, setImagAlpha] = useState(0.0);
   const [degrees, setDegrees] = useState(0);
-  const phi = degrees * Math.PI / 180;
+  const phi = (degrees * Math.PI) / 180;
   const [show3D, setShow3D] = useState(false);
 
   const { xvec, pvec, W } = useMemo(() => {
-    const plotRange = Math.max(7, 2.4 + Math.SQRT2 * Math.max(Math.abs(realAlpha), Math.abs(imagAlpha)));
+    const plotRange = Math.max(
+      7,
+      2.4 + Math.SQRT2 * Math.max(Math.abs(realAlpha), Math.abs(imagAlpha))
+    );
     const N = 160;
     const xvec = Array.from({ length: N }, (_, i) => -plotRange + (2 * plotRange * i) / (N - 1));
     const pvec = Array.from({ length: N }, (_, i) => -plotRange + (2 * plotRange * i) / (N - 1));
@@ -64,7 +73,7 @@ export default function WignerCatState({}: SimulationComponentProps) {
         const interference = 2 * gInt * Math.cos(interPhase);
 
         const val = oddLimit
-          ? (2 * (x * x + p * p) - 1) * gInt / Math.PI
+          ? ((2 * (x * x + p * p) - 1) * gInt) / Math.PI
           : (normSq / Math.PI) * (g1 + g2 + interference);
         row.push(val);
       }
@@ -73,12 +82,22 @@ export default function WignerCatState({}: SimulationComponentProps) {
     return { xvec, pvec, W };
   }, [realAlpha, imagAlpha, phi]);
 
-  const catType = realAlpha === 0 && imagAlpha === 0
-    ? (degrees === 180 ? 'limit |1⟩ as α → 0' : 'vacuum')
-    : degrees % 360 === 0 ? 'even cat' : degrees === 180 ? 'odd cat' : 'general superposition';
+  const catType =
+    realAlpha === 0 && imagAlpha === 0
+      ? degrees === 180
+        ? 'limit |1⟩ as α → 0'
+        : 'vacuum'
+      : degrees % 360 === 0
+        ? 'even cat'
+        : degrees === 180
+          ? 'odd cat'
+          : 'general superposition';
 
   return (
-    <SimulationPanel title="Schrödinger cat state" caption="The phase Φ sets the parity of the superposition at Φ = 0 (even) and Φ = π (odd).">
+    <SimulationPanel
+      title="Schrödinger cat state"
+      caption="The phase Φ sets the parity of the superposition at Φ = 0 (even) and Φ = π (odd)."
+    >
       <SimulationSettings>
         <SimulationToggle
           options={[
@@ -91,55 +110,50 @@ export default function WignerCatState({}: SimulationComponentProps) {
       </SimulationSettings>
 
       <SimulationConfig>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <div>
-            <SimulationLabel>
-              Re(α): {realAlpha.toFixed(2)}
-            </SimulationLabel>
-            <Slider
-              aria-label="Real part of alpha"
-              value={[realAlpha]}
-              onValueChange={(val) => setRealAlpha(val[0])}
-              min={0}
-              max={4}
-              step={0.1}
-              className="w-full"
-            />
-          </div>
-          <div>
-            <SimulationLabel>
-              Im(α): {imagAlpha.toFixed(2)}
-            </SimulationLabel>
-            <Slider
-              aria-label="Imaginary part of alpha"
-              value={[imagAlpha]}
-              onValueChange={(val) => setImagAlpha(val[0])}
-              min={-3}
-              max={3}
-              step={0.1}
-              className="w-full"
-            />
-          </div>
-          <div>
-            <SimulationLabel>
-              Φ = {degrees}° ({catType})
-            </SimulationLabel>
-            <Slider
-              aria-label="Relative phase in degrees"
-              value={[degrees]}
-              onValueChange={(val) => setDegrees(val[0])}
-              min={0}
-              max={360}
-              step={1}
-              className="w-full"
-            />
-          </div>
+        <div>
+          <SimulationLabel>Re(α): {realAlpha.toFixed(2)}</SimulationLabel>
+          <Slider
+            aria-label="Real part of alpha"
+            value={[realAlpha]}
+            onValueChange={(val) => setRealAlpha(val[0])}
+            min={0}
+            max={4}
+            step={0.1}
+            className="w-full"
+          />
+        </div>
+        <div>
+          <SimulationLabel>Im(α): {imagAlpha.toFixed(2)}</SimulationLabel>
+          <Slider
+            aria-label="Imaginary part of alpha"
+            value={[imagAlpha]}
+            onValueChange={(val) => setImagAlpha(val[0])}
+            min={-3}
+            max={3}
+            step={0.1}
+            className="w-full"
+          />
+        </div>
+        <div>
+          <SimulationLabel>Φ = {degrees}°</SimulationLabel>
+          <Slider
+            aria-label="Relative phase in degrees"
+            value={[degrees]}
+            onValueChange={(val) => setDegrees(val[0])}
+            min={0}
+            max={360}
+            step={1}
+            className="w-full"
+          />
         </div>
       </SimulationConfig>
 
       <SimulationMain>
         <WignerPlot x={xvec} y={pvec} z={W} surface={show3D} />
       </SimulationMain>
+      <SimulationResults>
+        <output aria-live="polite">State · {catType}</output>
+      </SimulationResults>
     </SimulationPanel>
   );
 }

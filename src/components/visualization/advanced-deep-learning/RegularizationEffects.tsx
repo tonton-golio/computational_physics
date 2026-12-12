@@ -1,10 +1,18 @@
 "use client";
 
 import { useState, useMemo } from 'react';
-import { CanvasChart } from '@/components/ui/canvas-chart';
-import { Slider } from '@/components/ui/slider';
-import { SimulationPanel, SimulationSettings, SimulationConfig, SimulationResults, SimulationLabel, SimulationCheckbox } from '@/components/ui/simulation-panel';
-import { SimulationMain } from '@/components/ui/simulation-main';
+import {
+  SimulationPanel,
+  SimulationSettings,
+  SimulationConfig,
+  SimulationMain,
+  SimulationResults,
+  SimulationLabel,
+  SimulationCheckbox,
+  Slider,
+  CanvasChart,
+  swatch,
+} from '@/components/ui/simulation-standard';
 import type { SimulationComponentProps } from '@/shared/types/simulation';
 
 function mulberry32(seed: number) {
@@ -59,7 +67,7 @@ export default function RegularizationEffects({}: SimulationComponentProps) {
       x: epochs,
       y: noRegCurves.trainLoss,
       mode: 'lines',
-      line: { color: '#ef4444', width: 2, dash: 'dash' },
+      line: { color: swatch.red, width: 2, dash: 'dash' },
       name: 'Train (no reg)',
     });
     traces.push({
@@ -67,7 +75,7 @@ export default function RegularizationEffects({}: SimulationComponentProps) {
       x: epochs,
       y: noRegCurves.valLoss,
       mode: 'lines',
-      line: { color: '#f97316', width: 2, dash: 'dash' },
+      line: { color: swatch.orange, width: 2, dash: 'dash' },
       name: 'Val (no reg)',
     });
   }
@@ -77,7 +85,7 @@ export default function RegularizationEffects({}: SimulationComponentProps) {
     x: epochs,
     y: regCurves.trainLoss,
     mode: 'lines',
-    line: { color: '#3b82f6', width: 2.5 },
+    line: { color: swatch.blue, width: 2.5 },
     name: `Train (dropout=${dropout}, wd=${weightDecay})`,
   });
   traces.push({
@@ -85,7 +93,7 @@ export default function RegularizationEffects({}: SimulationComponentProps) {
     x: epochs,
     y: regCurves.valLoss,
     mode: 'lines',
-    line: { color: '#10b981', width: 2.5 },
+    line: { color: swatch.green, width: 2.5 },
     name: `Val (dropout=${dropout}, wd=${weightDecay})`,
   });
 
@@ -100,13 +108,13 @@ export default function RegularizationEffects({}: SimulationComponentProps) {
       <SimulationConfig>
         <div className="space-y-4">
           <div>
-            <SimulationLabel className="block text-sm text-[var(--text-muted)] mb-1">
+            <SimulationLabel>
               Dropout rate: {dropout.toFixed(2)}
             </SimulationLabel>
             <Slider min={0} max={0.5} step={0.05} value={[dropout]} onValueChange={([v]) => setDropout(v)} className="w-full" />
           </div>
           <div>
-            <SimulationLabel className="block text-sm text-[var(--text-muted)] mb-1">
+            <SimulationLabel>
               Weight decay: {weightDecay.toFixed(3)}
             </SimulationLabel>
             <Slider min={0} max={0.05} step={0.005} value={[weightDecay]} onValueChange={([v]) => setWeightDecay(v)} className="w-full" />
@@ -129,11 +137,11 @@ export default function RegularizationEffects({}: SimulationComponentProps) {
         <div className="p-3 bg-[var(--surface-2)] rounded text-sm text-[var(--text-muted)] space-y-2">
           <p><strong className="text-[var(--text-strong)]">Generalization gap</strong> (validation loss minus training loss at epoch 100):</p>
           {showNoReg && (
-            <p>No regularization: <span className="text-orange-400">{noRegGap.toFixed(3)}</span></p>
+            <p>No regularization: <span className="text-[var(--sim-orange)]">{noRegGap.toFixed(3)}</span></p>
           )}
-          <p>With regularization: <span className="text-green-400">{gap.toFixed(3)}</span></p>
+          <p>With regularization: <span className="text-[var(--sim-green)]">{gap.toFixed(3)}</span></p>
           {gap < noRegGap * 0.7 && (
-            <p className="text-blue-400">Regularization is significantly reducing overfitting.</p>
+            <p className="text-[var(--sim-blue)]">Regularization is significantly reducing overfitting.</p>
           )}
         </div>
       </SimulationResults>

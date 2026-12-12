@@ -1,12 +1,17 @@
 "use client";
 
 import { useState, useMemo } from 'react';
-import { Slider } from '@/components/ui/slider';
-import { CanvasChart } from '@/components/ui/canvas-chart';
-import { SimulationPanel, SimulationLabel, SimulationConfig, SimulationResults } from '@/components/ui/simulation-panel';
-import { SimulationMain } from '@/components/ui/simulation-main';
+import {
+  SimulationPanel,
+  SimulationConfig,
+  SimulationMain,
+  SimulationResults,
+  SimulationLabel,
+  Slider,
+  CanvasChart,
+  swatch,
+} from '@/components/ui/simulation-standard';
 import type { SimulationComponentProps } from '@/shared/types/simulation';
-
 
 // Seeded random number generator for reproducibility within a render
 function mulberry32(a: number) {
@@ -85,7 +90,7 @@ export default function ConcentrationBounds({}: SimulationComponentProps) {
     <SimulationPanel title="Concentration Inequalities: Hoeffding, Markov, Chebyshev">
       <SimulationConfig>
         <div>
-          <SimulationLabel className="text-[var(--text-strong)]">
+          <SimulationLabel>
             Experiments: {nExperiments}
           </SimulationLabel>
           <Slider
@@ -98,7 +103,7 @@ export default function ConcentrationBounds({}: SimulationComponentProps) {
           />
         </div>
         <div>
-          <SimulationLabel className="text-[var(--text-strong)]">
+          <SimulationLabel>
             Samples per experiment (n): {nSamples}
           </SimulationLabel>
           <Slider
@@ -111,7 +116,7 @@ export default function ConcentrationBounds({}: SimulationComponentProps) {
           />
         </div>
         <div>
-          <SimulationLabel className="text-[var(--text-strong)]">
+          <SimulationLabel>
             Threshold (t): {threshold.toFixed(2)}
           </SimulationLabel>
           <Slider
@@ -134,7 +139,7 @@ export default function ConcentrationBounds({}: SimulationComponentProps) {
             type: 'scatter',
             mode: 'lines',
             name: 'Empirical P(|X̄ − μ| ≥ t)',
-            line: { color: '#60a5fa', width: 2 },
+            line: { color: swatch.blue, width: 2 },
           },
           {
             x: plotData.thresholds,
@@ -142,7 +147,7 @@ export default function ConcentrationBounds({}: SimulationComponentProps) {
             type: 'scatter',
             mode: 'lines',
             name: 'Hoeffding bound',
-            line: { color: '#4ade80', width: 2, dash: 'dash' },
+            line: { color: swatch.green, width: 2, dash: 'dash' },
           },
           {
             x: plotData.thresholds,
@@ -150,7 +155,7 @@ export default function ConcentrationBounds({}: SimulationComponentProps) {
             type: 'scatter',
             mode: 'lines',
             name: 'Chebyshev bound',
-            line: { color: '#facc15', width: 2, dash: 'dot' },
+            line: { color: swatch.amber, width: 2, dash: 'dot' },
           },
           {
             x: plotData.thresholds,
@@ -158,7 +163,7 @@ export default function ConcentrationBounds({}: SimulationComponentProps) {
             type: 'scatter',
             mode: 'lines',
             name: 'Markov bound',
-            line: { color: '#f87171', width: 2, dash: 'dashdot' },
+            line: { color: swatch.red, width: 2, dash: 'dashdot' },
           },
           {
             x: [threshold, threshold],
@@ -166,7 +171,7 @@ export default function ConcentrationBounds({}: SimulationComponentProps) {
             type: 'scatter',
             mode: 'lines',
             name: 'Current t',
-            line: { color: 'var(--text-muted)', width: 1, dash: 'dot' },
+            line: { color: swatch.gray, width: 1, dash: 'dot' },
             showlegend: false,
           },
         ]}
@@ -188,16 +193,16 @@ export default function ConcentrationBounds({}: SimulationComponentProps) {
       <SimulationResults>
         <div className="text-sm text-[var(--text-muted)] grid grid-cols-2 md:grid-cols-4 gap-2">
         <div>
-          Empirical: <span className="text-blue-400 font-mono">{currentEmpirical.toFixed(4)}</span>
+          Empirical: <span className="text-[var(--sim-blue)] font-mono">{currentEmpirical.toFixed(4)}</span>
         </div>
         <div>
-          Hoeffding: <span className="text-green-400 font-mono">{currentHoeffding.toFixed(4)}</span>
+          Hoeffding: <span className="text-[var(--sim-green)] font-mono">{currentHoeffding.toFixed(4)}</span>
         </div>
         <div>
-          Chebyshev: <span className="text-yellow-400 font-mono">{currentChebyshev.toFixed(4)}</span>
+          Chebyshev: <span className="text-[var(--sim-amber)] font-mono">{currentChebyshev.toFixed(4)}</span>
         </div>
         <div>
-          Markov: <span className="text-red-400 font-mono">{currentMarkov.toFixed(4)}</span>
+          Markov: <span className="text-[var(--sim-red)] font-mono">{currentMarkov.toFixed(4)}</span>
         </div>
         </div>
       </SimulationResults>

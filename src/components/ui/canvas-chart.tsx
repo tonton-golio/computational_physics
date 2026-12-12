@@ -1,11 +1,10 @@
 "use client";
 
 import React from 'react';
-import { type CanvasTheme, getCanvasTheme, plotColor } from '@/lib/canvas-theme';
-import { useCanvasTheme } from '@/lib/use-theme';
+import { SimulationCanvas } from './simulation-main';
+import { type CanvasTheme, getCanvasTheme, plotColor, tint, rgbChannels, dataPixel } from '@/lib/canvas-theme';
+import { SimulationLegend } from './simulation-panel';
 import { extractText, fmtNum } from '@/lib/canvas-utils';
-import { useSimulationFullscreen } from '@/lib/simulation-fullscreen-context';
-import { useIsInsideMain } from '@/components/ui/simulation-main';
 import { useCanvasPlot } from '@/lib/use-canvas-plot';
 
 // ── Types (Plotly-compatible for easy migration) ───────────────────────
@@ -161,14 +160,6 @@ function setDash(ctx: CanvasRenderingContext2D, dash?: string) {
     default:
       ctx.setLineDash([]);
   }
-}
-
-function hexToRgba(hex: string, alpha: number): string {
-  if (!/^#[a-f0-9]{6}$/i.test(hex)) return hex;
-  const r = parseInt(hex.slice(1, 3), 16);
-  const g = parseInt(hex.slice(3, 5), 16);
-  const b = parseInt(hex.slice(5, 7), 16);
-  return `rgba(${r},${g},${b},${alpha})`;
 }
 
 // Bounded min/max over an array (spreads like Math.min(...arr) overflow the
@@ -398,8 +389,8 @@ function draw(
 
     // Histogram bars
     if (isHist && histData) {
-      ctx.fillStyle = hexToRgba(color, trace.opacity ?? 0.75);
-      ctx.strokeStyle = hexToRgba(color, 0.9);
+      ctx.fillStyle = tint(color, trace.opacity ?? 0.75);
+      ctx.strokeStyle = tint(color, 0.9);
       ctx.lineWidth = 1;
       const gap = layout?.bargap ?? 0.05;
       for (let i = 0; i < histData.counts.length; i++) {
@@ -425,8 +416,8 @@ function draw(
       for (let i = 0; i < xs.length; i++) {
         const swatch = Array.isArray(trace.marker?.color) ? trace.marker.color[i] : undefined;
         const ink = typeof swatch === 'string' ? plotColor(THEME, swatch) : color;
-        ctx.fillStyle = hexToRgba(ink, trace.opacity ?? 0.75);
-        ctx.strokeStyle = hexToRgba(ink, 0.9);
+        ctx.fillStyle = tint(ink, trace.opacity ?? 0.75);
+        ctx.strokeStyle = tint(ink, 0.9);
         const cx = mapX(xs[i]);
         const top = mapY(ys[i]);
         const bottom = mapY(yLog ? yMin : 0);
@@ -439,7 +430,7 @@ function draw(
     }
 
     if (trace.fill === 'toself' && xs.length) {
-      ctx.fillStyle = trace.fillcolor || hexToRgba(color, 0.15);
+      ctx.fillStyle = trace.fillcolor ? plotColor(THEME, trace.fillcolor) : tint(color, 0.15);
       ctx.beginPath();
       xs.forEach((x, i) => ctx.lineTo(mapX(x), mapY(ys[i])));
       ctx.closePath();
@@ -448,7 +439,7 @@ function draw(
 
     // Fill under curve
     if (trace.fill === 'tozeroy' && xs.length > 0) {
-      const fillColor = trace.fillcolor || hexToRgba(color, 0.15);
+      const fillColor = trace.fillcolor ? plotColor(THEME, trace.fillcolor) : tint(color, 0.15);
       ctx.fillStyle = fillColor;
       ctx.beginPath();
       ctx.moveTo(mapX(xs[0]), mapY(yLog ? yMin : 0));
@@ -462,7 +453,7 @@ function draw(
 
     if (trace.fill === 'tonexty' && ti > 0) {
       const prev = processedTraces[ti - 1];
-      const fillColor = trace.fillcolor || hexToRgba(color, 0.15);
+      const fillColor = trace.fillcolor ? plotColor(THEME, trace.fillcolor) : tint(color, 0.15);
       ctx.fillStyle = fillColor;
       ctx.beginPath();
       for (let i = 0; i < xs.length; i++) {
@@ -504,9 +495,7 @@ function draw(
       const mSize = trace.marker?.size ?? 4;
       const mColors = Array.isArray(trace.marker?.color) ? trace.marker.color : null;
       const numeric = typeof mColors?.[0] === 'number' ? mColors as number[] : [];
-      const ramp = numeric.length ? THEME.series.slice(0, 3).map(ink =>
-        [1, 3, 5].map(offset => parseInt(ink.slice(offset, offset + 2), 16))
-      ) : [];
+      const ramp = numeric.length ? THEME.series.slice(0, 3).map(rgbChannels) : [];
       const lo = arrMin(numeric);
       const span = arrMax(numeric) - lo || 1;
       ctx.save();
@@ -520,7 +509,7 @@ function draw(
           const t = 2 * (mc - lo) / span;
           const i = t < 1 ? 0 : 1;
           const rgb = ramp[i].map((v, j) => Math.round(v + (ramp[i + 1][j] - v) * (t - i)));
-          ctx.fillStyle = 'rgb(' + rgb.join(',') + ')';
+          ctx.fillStyle = dataPixel(rgb[0], rgb[1], rgb[2]);
         } else {
           ctx.fillStyle = typeof mc === 'string' ? plotColor(THEME, mc) : color;
         }
@@ -670,60 +659,32 @@ function chartAriaLabel(layout?: ChartLayout): string {
 }
 
 export function CanvasChart({ data, layout, style }: CanvasChartProps) {
-  const isFullscreen = useSimulationFullscreen();
-  const insideMain = useIsInsideMain();
-  const { containerRef, canvasRef } = useCanvasPlot((ctx, width, height) => {
+  const { containerRef, canvasRef, theme } = useCanvasPlot((ctx, width, height) => {
     draw(ctx, width, height, data, layout);
   });
 
-  const theme = useCanvasTheme();
   const legend =
     layout?.showlegend === false
       ? []
       : data.flatMap((trace, index) => {
           if (!trace.name || trace.showlegend === false) return [];
-          const color = traceColor(theme, trace, index);
-          return [
-            <span key={index} className="inline-flex items-center gap-1.5">
-              <i
-                aria-hidden="true"
-                className="w-4 border-t-[3px]"
-                style={{
-                  borderColor: color,
-                  borderStyle:
-                    trace.line?.dash === 'dot'
-                      ? 'dotted'
-                      : trace.line?.dash?.includes('dash')
-                        ? 'dashed'
-                        : 'solid',
-                }}
-              />
-              {trace.name}
-            </span>,
-          ];
+          return [{ label: trace.name, color: traceColor(theme, trace, index), dash: trace.line?.dash }];
         });
 
   return (
-    <div className="chart-stack" data-fs-role={isFullscreen && !insideMain ? 'chart' : undefined}>
+    <div className="chart-stack">
       <div
         className="plot"
         ref={containerRef}
-        style={
-          isFullscreen && insideMain === 'main'
-            ? { width: '100%', height: '100%' }
-            : isFullscreen && !insideMain
-              ? undefined
-              : { width: style?.width || '100%', height: style?.height || Number(layout?.height) || 320 }
-        }
+        style={{ width: style?.width || '100%', height: style?.height || Number(layout?.height) || 320 }}
       >
-        <canvas
+        <SimulationCanvas
           ref={canvasRef}
-          role="img"
           aria-label={chartAriaLabel(layout)}
-          className="block h-full w-full rounded-lg"
+          className="block h-full w-full"
         />
       </div>
-      {legend.length > 0 && <div className="chart-legend">{legend}</div>}
+      <SimulationLegend items={legend} />
     </div>
   );
 }

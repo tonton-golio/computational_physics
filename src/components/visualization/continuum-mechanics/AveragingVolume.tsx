@@ -1,10 +1,15 @@
 "use client";
 
 import { useState, useMemo } from 'react';
-import { Slider } from '@/components/ui/slider';
-import { CanvasChart } from '@/components/ui/canvas-chart';
-import { SimulationPanel, SimulationConfig, SimulationLabel } from '@/components/ui/simulation-panel';
-import { SimulationMain } from '@/components/ui/simulation-main';
+import {
+  SimulationPanel,
+  SimulationConfig,
+  SimulationMain,
+  SimulationLabel,
+  Slider,
+  CanvasChart,
+  swatch,
+} from '@/components/ui/simulation-standard';
 import type { SimulationComponentProps } from '@/shared/types/simulation';
 
 /**
@@ -78,7 +83,7 @@ export default function AveragingVolume({}: SimulationComponentProps) {
       x: fluctData.x,
       y: fluctData.y,
       name: 'Measured fluctuation',
-      marker: { color: '#3b82f6', size: 7 },
+      marker: { color: swatch.blue, size: 7 },
     },
     {
       type: 'scatter' as const,
@@ -86,7 +91,7 @@ export default function AveragingVolume({}: SimulationComponentProps) {
       x: theoreticalData.x,
       y: theoreticalData.y,
       name: '1/\u221AN (theory)',
-      line: { color: '#ef4444', width: 2, dash: 'dash' as const },
+      line: { color: swatch.red, width: 2, dash: 'dash' as const },
     },
   ], [fluctData, theoreticalData]);
 

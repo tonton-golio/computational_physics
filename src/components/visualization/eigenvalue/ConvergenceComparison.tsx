@@ -1,10 +1,12 @@
 "use client";
 
 import { useMemo } from 'react';
-import { CanvasChart } from '@/components/ui/canvas-chart';
-import { SimulationPanel } from '@/components/ui/simulation-panel';
-import { SimulationMain } from '@/components/ui/simulation-main';
-import { COLORS } from '@/lib/chart-colors';
+import {
+  SimulationPanel,
+  SimulationMain,
+  CanvasChart,
+  swatch,
+} from '@/components/ui/simulation-standard';
 import type { SimulationComponentProps } from '@/shared/types/simulation';
 
 export default function ConvergenceComparison({}: SimulationComponentProps) {
@@ -24,7 +26,7 @@ export default function ConvergenceComparison({}: SimulationComponentProps) {
         y: powerMethod,
         type: 'scatter' as const,
         mode: 'lines+markers' as const,
-        line: { color: COLORS.primary, width: 2 },
+        line: { color: swatch.blue, width: 2 },
         marker: { size: 6 },
         name: 'Power Method (linear)',
       },
@@ -33,7 +35,7 @@ export default function ConvergenceComparison({}: SimulationComponentProps) {
         y: inverseIter,
         type: 'scatter' as const,
         mode: 'lines+markers' as const,
-        line: { color: COLORS.secondary, width: 2 },
+        line: { color: swatch.pink, width: 2 },
         marker: { size: 6 },
         name: 'Inverse Iteration (linear)',
       },
@@ -42,7 +44,7 @@ export default function ConvergenceComparison({}: SimulationComponentProps) {
         y: rayleigh,
         type: 'scatter' as const,
         mode: 'lines+markers' as const,
-        line: { color: COLORS.tertiary, width: 2 },
+        line: { color: swatch.green, width: 2 },
         marker: { size: 6 },
         name: 'Rayleigh Quotient (cubic)',
       },

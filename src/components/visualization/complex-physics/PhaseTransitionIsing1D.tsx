@@ -1,10 +1,17 @@
 "use client";
 
 import { useMemo, useState } from 'react';
-import { CanvasChart } from '@/components/ui/canvas-chart';
-import { Slider } from '@/components/ui/slider';
-import { SimulationPanel, SimulationSettings, SimulationConfig, SimulationLabel, SimulationButton } from '@/components/ui/simulation-panel';
-import { SimulationMain } from '@/components/ui/simulation-main';
+import {
+  SimulationPanel,
+  SimulationSettings,
+  SimulationConfig,
+  SimulationMain,
+  SimulationLabel,
+  SimulationButton,
+  Slider,
+  CanvasChart,
+  swatch,
+} from '@/components/ui/simulation-standard';
 import type { SimulationComponentProps } from '@/shared/types/simulation';
 
 function mulberry32(seed: number) {
@@ -95,7 +102,7 @@ export default function PhaseTransitionIsing1D({}: SimulationComponentProps) {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <CanvasChart
           data={[
-            { y: mcSeries, type: 'scatter', mode: 'lines', line: { color: '#f59e0b', width: 1.5 }, name: '|m| Monte Carlo' },
+            { y: mcSeries, type: 'scatter', mode: 'lines', line: { color: swatch.amber, width: 1.5 }, name: '|m| Monte Carlo' },
           ]}
           layout={{
             title: { text: '1D Ising Monte Carlo: |m| vs Step', font: { size: 13 } },
@@ -108,7 +115,7 @@ export default function PhaseTransitionIsing1D({}: SimulationComponentProps) {
         />
         <CanvasChart
           data={[
-            { x: betaSweep.betas, y: betaSweep.mExact, type: 'scatter', mode: 'lines', line: { color: '#3b82f6', width: 2 }, name: 'Transfer matrix (h=0.1)' },
+            { x: betaSweep.betas, y: betaSweep.mExact, type: 'scatter', mode: 'lines', line: { color: swatch.blue, width: 2 }, name: 'Transfer matrix (h=0.1)' },
           ]}
           layout={{
             title: { text: '1D Ising (Transfer Matrix) Magnetization', font: { size: 13 } },

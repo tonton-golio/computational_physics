@@ -1,8 +1,8 @@
-"use client";
+'use client';
 
-import { useLayoutEffect, useRef } from "react";
-import { setupCanvasDpi } from "./canvas-utils";
-import { useThemeChangeKey } from "./use-theme";
+import { useLayoutEffect, useRef } from 'react';
+import { setupCanvasDpi } from './canvas-utils';
+import { useCanvasTheme } from './use-theme';
 
 type Paint = (ctx: CanvasRenderingContext2D, width: number, height: number) => void;
 
@@ -10,7 +10,7 @@ export function useCanvasPlot(paint: Paint) {
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const redraw = useRef<() => void>(() => {});
-  useThemeChangeKey();
+  const theme = useCanvasTheme();
 
   // Draw on data changes even if the container stays the same size.
   useLayoutEffect(() => {
@@ -18,7 +18,7 @@ export function useCanvasPlot(paint: Paint) {
     const canvas = canvasRef.current;
     if (!container || !canvas) return;
 
-    let lastSize = "";
+    let lastSize = '';
     redraw.current = () => {
       const width = container.clientWidth;
       const height = container.clientHeight;
@@ -44,12 +44,12 @@ export function useCanvasPlot(paint: Paint) {
     const resize = () => redraw.current();
     const observer = new ResizeObserver(resize);
     observer.observe(container);
-    window.addEventListener("resize", resize);
+    window.addEventListener('resize', resize);
     return () => {
       observer.disconnect();
-      window.removeEventListener("resize", resize);
+      window.removeEventListener('resize', resize);
     };
   }, []);
 
-  return { containerRef, canvasRef };
+  return { containerRef, canvasRef, theme };
 }

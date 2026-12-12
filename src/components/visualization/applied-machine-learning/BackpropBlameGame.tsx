@@ -1,12 +1,22 @@
 "use client";
 
+import {
+  SimulationPanel,
+  SimulationCanvas,
+  SimulationNote,
+  SimulationSettings,
+  SimulationConfig,
+  SimulationMain,
+  SimulationLabel,
+  SimulationButton,
+  Slider,
+  tint,
+} from '@/components/ui/simulation-standard';
 import { useCanvasTheme } from '@/lib/use-theme';
+import { canvasFont } from '@/lib/canvas-theme';
 import { setupCanvasDpi } from '@/lib/canvas-utils';
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Slider } from '@/components/ui/slider';
-import { SimulationPanel, SimulationSettings, SimulationConfig, SimulationLabel, SimulationButton } from '@/components/ui/simulation-panel';
-import { SimulationMain } from '@/components/ui/simulation-main';
 import type { SimulationComponentProps } from '@/shared/types/simulation';
 
 type Activation = 'relu' | 'sigmoid';
@@ -176,7 +186,7 @@ export default function BackpropBlameGame({}: SimulationComponentProps): React.R
             const arrowX = dst.x - neuronRadius - (dst.x - src.x - 2 * neuronRadius) * progress;
             const arrowY = dst.y - (dst.y - src.y) * progress;
 
-            ctx.fillStyle = `rgba(239, 68, 68, ${alpha})`;
+            ctx.fillStyle = tint(theme.colors.red, alpha);
             ctx.beginPath();
             ctx.arc(arrowX, arrowY, Math.max(2, width), 0, Math.PI * 2);
             ctx.fill();
@@ -197,8 +207,8 @@ export default function BackpropBlameGame({}: SimulationComponentProps): React.R
         // Glow effect based on gradient magnitude
         if (normalizedGrad > 0.1 && animPhase > (1 - (li + 1) / nLayers)) {
           const gradient = ctx.createRadialGradient(x, y, neuronRadius, x, y, neuronRadius * 2);
-          gradient.addColorStop(0, `rgba(34, 211, 238, ${normalizedGrad * 0.3})`);
-          gradient.addColorStop(1, 'rgba(34, 211, 238, 0)');
+          gradient.addColorStop(0, tint(theme.colors.cyan, normalizedGrad * 0.3));
+          gradient.addColorStop(1, tint(theme.colors.cyan, 0));
           ctx.fillStyle = gradient;
           ctx.beginPath();
           ctx.arc(x, y, neuronRadius * 2, 0, Math.PI * 2);
@@ -209,21 +219,21 @@ export default function BackpropBlameGame({}: SimulationComponentProps): React.R
         const isOutput = li === nLayers - 1;
         const isInput = li === 0;
         ctx.fillStyle = layer.frozen
-          ? '#6b7280'
+          ? theme.colors.gray
           : isOutput
-            ? '#ef4444'
+            ? theme.colors.red
             : isInput
-              ? '#3b82f6'
+              ? theme.colors.blue
               : layer.activation === 'sigmoid'
-                ? '#f59e0b'
-                : '#10b981';
+                ? theme.colors.amber
+                : theme.colors.green;
         ctx.beginPath();
         ctx.arc(x, y, neuronRadius, 0, Math.PI * 2);
         ctx.fill();
 
         // Label
-        ctx.fillStyle = layer.frozen ? 'white' : 'black';
-        ctx.font = `bold ${Math.max(10, neuronRadius * 0.6)}px system-ui`;
+        ctx.fillStyle = theme.bg;
+        ctx.font = canvasFont(Math.max(10, neuronRadius * 0.6), 600);
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         const label = isInput ? 'x' : isOutput ? 'L' : layer.activation === 'relu' ? 'R' : 'S';
@@ -232,7 +242,7 @@ export default function BackpropBlameGame({}: SimulationComponentProps): React.R
 
       // Layer label
       ctx.fillStyle = theme.text;
-      ctx.font = '11px system-ui';
+      ctx.font = canvasFont(11);
       ctx.textAlign = 'center';
       const layerLabels = ['Input', 'Hidden 1', 'Hidden 2', 'Output'];
       ctx.fillText(layerLabels[li] || `Layer ${li}`, positions[li][0].x, H - 12);
@@ -240,7 +250,7 @@ export default function BackpropBlameGame({}: SimulationComponentProps): React.R
       // Gradient magnitude
       if (li < nLayers - 1) {
         ctx.fillStyle = Math.abs(gradMag) < 0.05 ? theme.series[1] : theme.text;
-        ctx.font = '10px system-ui';
+        ctx.font = canvasFont(10);
         ctx.fillText(`|g|=${Math.abs(gradMag).toFixed(3)}`, positions[li][0].x, 14);
       }
     }
@@ -285,18 +295,20 @@ export default function BackpropBlameGame({}: SimulationComponentProps): React.R
       </SimulationConfig>
 
       <SimulationMain scaleMode="contain">
-        <canvas
+        <SimulationCanvas aria-label="Backpropagation through layers with adjustable activations"
           ref={canvasRef}
           width={700}
           height={280}
-          className="w-full rounded-xl bg-[var(--surface-2,#27272a)]"
+          className="w-full"
           style={{ maxWidth: 700 }}
         />
 
-        <div className="mt-2 text-xs text-[var(--text-muted)]">
+      </SimulationMain>
+      <SimulationNote>
+        <p>
           Click activation buttons to switch between ReLU (R) and Sigmoid (S).
           Arrow thickness = gradient magnitude. Red dots flow backward showing chain rule.
-        </div>
+        </p>
 
         {vanishing && allSigmoid && (
           <div className="mt-3 rounded bg-[var(--danger-surface)] p-3 text-sm text-[var(--accent-strong)]">
@@ -307,12 +319,12 @@ export default function BackpropBlameGame({}: SimulationComponentProps): React.R
         )}
 
         {vanishing && !allSigmoid && layers.some((l) => l.frozen) && (
-          <div className="mt-3 rounded bg-amber-500/10 p-3 text-sm text-amber-400">
+          <div className="mt-3 rounded bg-[var(--sim-amber)]/10 p-3 text-sm text-[var(--sim-amber)]">
             Frozen layers block gradient flow. Earlier layers cannot learn because
             the chain rule cannot pass through a frozen layer.
           </div>
         )}
-      </SimulationMain>
+      </SimulationNote>
     </SimulationPanel>
   );
 }

@@ -1,10 +1,15 @@
 "use client";
 
 import { useState, useMemo } from 'react';
-import { CanvasChart } from '@/components/ui/canvas-chart';
-import { Slider } from '@/components/ui/slider';
-import { SimulationPanel, SimulationConfig, SimulationLabel } from '@/components/ui/simulation-panel';
-import { SimulationMain } from '@/components/ui/simulation-main';
+import {
+  SimulationPanel,
+  SimulationConfig,
+  SimulationMain,
+  SimulationLabel,
+  Slider,
+  CanvasChart,
+  swatch,
+} from '@/components/ui/simulation-standard';
 import type { SimulationComponentProps } from '@/shared/types/simulation';
 
 // Box-Muller transform for generating normal random variables
@@ -44,7 +49,7 @@ export default function RegressionAnalysis({}: SimulationComponentProps) {
       nbinsx: 50,
       name: 'Sample Histogram',
       opacity: 0.7,
-      marker: { color: '#309b93' },
+      marker: { color: swatch.cyan },
       histnorm: 'probability density' as const,
     },
     {
@@ -53,7 +58,7 @@ export default function RegressionAnalysis({}: SimulationComponentProps) {
       type: 'scatter' as const,
       mode: 'lines' as const,
       name: `Normal PDF (μ=${mean.toFixed(1)}, σ=${stdDev.toFixed(1)})`,
-      line: { color: '#e78240', width: 2 },
+      line: { color: swatch.orange, width: 2 },
     },
   ];
 

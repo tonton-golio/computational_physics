@@ -1,11 +1,15 @@
 "use client";
 
 import { useState, useMemo, useCallback } from 'react';
-import { CanvasHeatmap } from '@/components/ui/canvas-heatmap';
-import { SimulationPanel, SimulationSettings, SimulationResults, SimulationButton } from '@/components/ui/simulation-panel';
-import { SimulationMain } from '@/components/ui/simulation-main';
+import {
+  SimulationPanel,
+  SimulationSettings,
+  SimulationMain,
+  SimulationResults,
+  SimulationButton,
+  CanvasHeatmap,
+} from '@/components/ui/simulation-standard';
 import type { SimulationComponentProps } from '@/shared/types/simulation';
-
 
 type Matrix = number[][];
 
@@ -164,7 +168,7 @@ export default function LUDecomposition({}: SimulationComponentProps) {
         y: i,
         text: formatNum(val),
         showarrow: false,
-        font: { color: Math.abs(val) > 3 ? '#fff' : '#e5e7eb', size: 13 },
+        font: { size: 13 },
       }))
     );
 
@@ -312,7 +316,7 @@ export default function LUDecomposition({}: SimulationComponentProps) {
             <div className="bg-[var(--surface-2)] rounded-lg p-4 space-y-2">
               <div className="text-sm text-[var(--text-muted)] font-semibold">Forward Substitution (Ly = b):</div>
               {solveResult.forwardSteps.map((s, i) => (
-                <div key={i} className="text-xs font-mono text-blue-300">{s}</div>
+                <div key={i} className="text-xs font-mono text-[var(--sim-blue)]">{s}</div>
               ))}
               <div className="text-sm text-[var(--text-strong)] mt-2">
                 y = [{solveResult.y.map(v => formatNum(v)).join(', ')}]
@@ -322,7 +326,7 @@ export default function LUDecomposition({}: SimulationComponentProps) {
             <div className="bg-[var(--surface-2)] rounded-lg p-4 space-y-2">
               <div className="text-sm text-[var(--text-muted)] font-semibold">Backward Substitution (Ux = y):</div>
               {solveResult.backwardSteps.map((s, i) => (
-                <div key={i} className="text-xs font-mono text-green-300">{s}</div>
+                <div key={i} className="text-xs font-mono text-[var(--sim-green)]">{s}</div>
               ))}
               <div className="text-sm text-[var(--text-strong)] mt-2">
                 x = [{solveResult.x.map(v => formatNum(v)).join(', ')}]
@@ -331,7 +335,7 @@ export default function LUDecomposition({}: SimulationComponentProps) {
 
             <div className="bg-[var(--surface-2)] rounded-lg p-4">
               <div className="text-sm text-[var(--text-muted)] font-semibold">Verification: Ax = </div>
-              <div className="text-sm text-yellow-300 font-mono">
+              <div className="text-sm text-[var(--sim-amber)] font-mono">
                 [{solveResult.Ax.map(v => formatNum(v)).join(', ')}]
               </div>
               <div className="text-sm text-[var(--text-muted)]">

@@ -1,10 +1,19 @@
 "use client";
 
 import { useState, useMemo, useCallback } from 'react';
-import { CanvasChart } from '@/components/ui/canvas-chart';
-import { Slider } from '@/components/ui/slider';
-import { SimulationPanel, SimulationSettings, SimulationConfig, SimulationLabel, SimulationButton } from '@/components/ui/simulation-panel';
-import { SimulationMain } from '@/components/ui/simulation-main';
+import {
+  SimulationPanel,
+  SimulationSettings,
+  SimulationConfig,
+  SimulationMain,
+  SimulationLabel,
+  SimulationButton,
+  Slider,
+  CanvasChart,
+  swatch,
+} from '@/components/ui/simulation-standard';
+import { useCanvasTheme } from '@/lib/use-theme';
+import { cyclicInk, type CanvasTheme } from '@/lib/canvas-theme';
 import type { SimulationComponentProps } from '@/shared/types/simulation';
 
 const BOX_SIZE = 25;
@@ -82,14 +91,15 @@ function runVicsek(N: number, eta: number, v0: number) {
   };
 }
 
-function angleToColor(angle: number): string {
+function angleToColor(angle: number, theme: CanvasTheme): string {
   // Map angle [0, 2pi] to hue [0, 360]
   const hue = ((angle % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
   const h = (hue / (2 * Math.PI)) * 360;
-  return `hsl(${h}, 70%, 50%)`;
+  return cyclicInk(theme, h);
 }
 
 export default function VicsekFlocking({}: SimulationComponentProps) {
+  const theme = useCanvasTheme();
   const [eta, setEta] = useState(0.5);
   const [N, setN] = useState(200);
   const [v0, setV0] = useState(0.5);
@@ -179,7 +189,7 @@ export default function VicsekFlocking({}: SimulationComponentProps) {
             mode: 'markers' as const,
             marker: {
               size: 4,
-              color: result.theta.map(angleToColor),
+              color: result.theta.map(angle => angleToColor(angle, theme)),
             },
             name: 'Particles',
           }]}
@@ -199,7 +209,7 @@ export default function VicsekFlocking({}: SimulationComponentProps) {
               y: orderVsNoise.phi,
               type: 'scatter' as const,
               mode: 'lines+markers' as const,
-              line: { color: '#8b5cf6', width: 2 },
+              line: { color: swatch.purple, width: 2 },
               marker: { size: 4 },
               name: '\u03C6(\u03B7)',
             },
@@ -208,7 +218,7 @@ export default function VicsekFlocking({}: SimulationComponentProps) {
               y: [0, 1],
               type: 'scatter' as const,
               mode: 'lines' as const,
-              line: { color: '#ef4444', width: 1.5 },
+              line: { color: swatch.red, width: 1.5 },
               name: `\u03B7 = ${eta.toFixed(2)}`,
             },
           ]}

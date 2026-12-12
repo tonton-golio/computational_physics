@@ -1,11 +1,15 @@
 "use client";
 
 import { useState, useMemo } from 'react';
-import { CanvasChart } from '@/components/ui/canvas-chart';
-import { SimulationPanel, SimulationConfig, SimulationLabel } from '@/components/ui/simulation-panel';
-import { SimulationMain } from '@/components/ui/simulation-main';
-import { Slider } from '@/components/ui/slider';
-import { COLORS } from '@/lib/chart-colors';
+import {
+  SimulationPanel,
+  SimulationConfig,
+  SimulationMain,
+  SimulationLabel,
+  Slider,
+  CanvasChart,
+  swatch,
+} from '@/components/ui/simulation-standard';
 import type { SimulationComponentProps } from '@/shared/types/simulation';
 import type { Matrix2x2 } from './eigen-utils';
 
@@ -32,7 +36,7 @@ export default function HermitianDemo({}: SimulationComponentProps) {
         y: y1,
         type: 'scatter' as const,
         mode: 'lines' as const,
-        line: { color: COLORS.primary, width: 2 },
+        line: { color: swatch.blue, width: 2 },
         name: `Eigenspace \u03BB1=${lambda1.toFixed(3)}`,
       },
       {
@@ -40,7 +44,7 @@ export default function HermitianDemo({}: SimulationComponentProps) {
         y: y2,
         type: 'scatter' as const,
         mode: 'lines' as const,
-        line: { color: COLORS.secondary, width: 2 },
+        line: { color: swatch.pink, width: 2 },
         name: `Eigenspace \u03BB2=${lambda2.toFixed(3)}`,
       },
       {
@@ -48,7 +52,7 @@ export default function HermitianDemo({}: SimulationComponentProps) {
         y: [0, lambda1],
         type: 'scatter' as const,
         mode: 'markers' as const,
-        marker: { size: 9, color: COLORS.tertiary },
+        marker: { size: 9, color: swatch.green },
         name: 'Real eigenvalues',
       },
       {
@@ -56,7 +60,7 @@ export default function HermitianDemo({}: SimulationComponentProps) {
         y: [0, lambda2],
         type: 'scatter' as const,
         mode: 'markers' as const,
-        marker: { size: 9, color: COLORS.warning },
+        marker: { size: 9, color: swatch.amber },
         showlegend: false,
       },
     ];

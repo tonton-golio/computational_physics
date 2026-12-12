@@ -4,8 +4,20 @@ import { setupCanvasDpi } from '@/lib/canvas-utils';
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { clamp } from '@/lib/math';
-import { SimulationPanel, SimulationSettings, SimulationResults, SimulationLabel, SimulationButton } from '@/components/ui/simulation-panel';
-import { SimulationMain } from '@/components/ui/simulation-main';
+import {
+  SimulationPanel,
+  SimulationCanvas,
+  SimulationReadout,
+  SimulationSettings,
+  SimulationMain,
+  SimulationResults,
+  SimulationLabel,
+  SimulationButton,
+  swatch,
+  tint,
+} from '@/components/ui/simulation-standard';
+import { useCanvasTheme } from '@/lib/use-theme';
+import { canvasFont, dataPixel, contrastingInk } from '@/lib/canvas-theme';
 import type { SimulationComponentProps } from '@/shared/types/simulation';
 
 type Aggregation = 'mean' | 'sum' | 'max';
@@ -101,12 +113,8 @@ function embeddingColors(emb: number[]) {
   const r = Math.round(emb[0] * 200 + 55);
   const g = Math.round(emb[1] * 200 + 55);
   const b = Math.round(emb[2] * 200 + 55);
-  const linear = (channel: number) => ((channel / 255 + 0.055) / 1.055) ** 2.4;
-  const luminance = 0.2126 * linear(r) + 0.7152 * linear(g) + 0.0722 * linear(b);
-  return {
-    fill: `rgb(${r}, ${g}, ${b})`,
-    ink: luminance > 0.179 ? 'black' : 'white',
-  };
+  return { fill: dataPixel(r, g, b), ink: contrastingInk(r, g, b) };
+
 }
 
 function embeddingDistance(a: number[], b: number[]): number {
@@ -232,6 +240,7 @@ export default function GnnMessagePassingLive({}: SimulationComponentProps): Rea
     return clamp(Math.round((1 - avgDist / 0.5) * 100), 0, 100);
   }, [nodes]);
 
+  const theme = useCanvasTheme();
   // Draw graph on canvas
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -244,7 +253,7 @@ export default function GnnMessagePassingLive({}: SimulationComponentProps): Rea
     const scale = Math.min(W, H) / 550;
 
     // Draw edges
-    ctx.strokeStyle = 'rgba(100, 116, 139, 0.4)';
+    ctx.strokeStyle = tint(theme.colors.gray, 0.4);
     ctx.lineWidth = 2;
     for (const e of edges) {
       const src = nodes.find((n) => n.id === e.source);
@@ -261,7 +270,7 @@ export default function GnnMessagePassingLive({}: SimulationComponentProps): Rea
       const neighbors = getNeighbors(selectedNode);
       const selNode = nodes.find((n) => n.id === selectedNode);
       if (selNode) {
-        ctx.strokeStyle = '#fbbf24';
+        ctx.strokeStyle = theme.colors.amber;
         ctx.lineWidth = 3;
         for (const nId of neighbors) {
           const neighbor = nodes.find((n) => n.id === nId);
@@ -278,7 +287,7 @@ export default function GnnMessagePassingLive({}: SimulationComponentProps): Rea
           const mx = neighbor.x * scale + dx * 0.3;
           const my = neighbor.y * scale + dy * 0.3;
           const angle = Math.atan2(dy, dx);
-          ctx.fillStyle = '#fbbf24';
+          ctx.fillStyle = theme.colors.amber;
           ctx.beginPath();
           ctx.moveTo(mx, my);
           ctx.lineTo(mx - 10 * Math.cos(angle - 0.4), my - 10 * Math.sin(angle - 0.4));
@@ -298,7 +307,7 @@ export default function GnnMessagePassingLive({}: SimulationComponentProps): Rea
 
       // Selected highlight
       if (node.id === selectedNode) {
-        ctx.strokeStyle = '#fbbf24';
+        ctx.strokeStyle = theme.colors.amber;
         ctx.lineWidth = 3;
         ctx.beginPath();
         ctx.arc(x, y, nodeRadius + 4, 0, Math.PI * 2);
@@ -312,18 +321,18 @@ export default function GnnMessagePassingLive({}: SimulationComponentProps): Rea
       ctx.fill();
 
       // Border
-      ctx.strokeStyle = 'rgba(255,255,255,0.3)';
+      ctx.strokeStyle = tint(theme.colors.ink, 0.3);
       ctx.lineWidth = 1;
       ctx.stroke();
 
       // Label
       ctx.fillStyle = ink;
-      ctx.font = 'bold 13px system-ui';
+      ctx.font = canvasFont(13, 600);
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillText(node.id, x, y);
     }
-  }, [nodes, edges, selectedNode, getNeighbors]);
+  }, [nodes, edges, selectedNode, getNeighbors, theme]);
 
   // Handle click to select node
   const handleCanvasClick = useCallback(
@@ -366,7 +375,7 @@ export default function GnnMessagePassingLive({}: SimulationComponentProps): Rea
             <select aria-label="Preset"
               value={preset}
               onChange={(e) => setPreset(e.target.value)}
-              className="mt-1 w-full rounded bg-[var(--surface-2,#27272a)] px-3 py-1.5 text-sm text-[var(--text-strong)]"
+              className="mt-1 w-full rounded bg-[var(--surface-2)] px-3 py-1.5 text-sm text-[var(--text-strong)]"
             >
               {Object.keys(PRESET_GRAPHS).map((k) => (
                 <option key={k} value={k}>{k}</option>
@@ -378,7 +387,7 @@ export default function GnnMessagePassingLive({}: SimulationComponentProps): Rea
             <select aria-label="Aggregation"
               value={aggregation}
               onChange={(e) => setAggregation(e.target.value as Aggregation)}
-              className="mt-1 w-full rounded bg-[var(--surface-2,#27272a)] px-3 py-1.5 text-sm text-[var(--text-strong)]"
+              className="mt-1 w-full rounded bg-[var(--surface-2)] px-3 py-1.5 text-sm text-[var(--text-strong)]"
             >
               <option value="mean">Mean</option>
               <option value="sum">Sum</option>
@@ -399,11 +408,11 @@ export default function GnnMessagePassingLive({}: SimulationComponentProps): Rea
       <SimulationMain scaleMode="contain">
         <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
         <div className="md:col-span-2">
-          <canvas
+          <SimulationCanvas aria-label="Node embeddings and connections. Select a node to inspect its messages."
             ref={canvasRef}
             width={550}
             height={420}
-            className="w-full cursor-pointer rounded-xl bg-[var(--surface-2,#27272a)]"
+            className="w-full cursor-pointer"
             style={{ maxWidth: 550 }}
             onClick={handleCanvasClick}
           />
@@ -415,7 +424,7 @@ export default function GnnMessagePassingLive({}: SimulationComponentProps): Rea
         <div className="space-y-4">
           {/* Node info panel */}
           {selectedInfo && (
-            <div className="rounded bg-[var(--surface-2,#27272a)] p-3 text-sm">
+            <SimulationReadout>
               <p className="font-medium text-[var(--text-strong)]">
                 Node {selectedInfo.node.id}
               </p>
@@ -446,11 +455,11 @@ export default function GnnMessagePassingLive({}: SimulationComponentProps): Rea
                   })}
                 </div>
               )}
-            </div>
+            </SimulationReadout>
           )}
 
           {/* All embeddings table */}
-          <div className="rounded bg-[var(--surface-2,#27272a)] p-3 text-sm">
+          <SimulationReadout>
             <p className="mb-2 font-medium text-[var(--text-strong)]">Current Embeddings</p>
             {nodes.map((n) => (
               <div key={n.id} className="flex items-center gap-2 py-0.5">
@@ -464,34 +473,34 @@ export default function GnnMessagePassingLive({}: SimulationComponentProps): Rea
                 </span>
               </div>
             ))}
-          </div>
+          </SimulationReadout>
         </div>
       </div>
-
-        {oversmoothingScore > 70 && (
-          <div className="mt-3 rounded bg-amber-500/10 p-3 text-sm text-amber-400">
-            Oversmoothing detected ({oversmoothingScore}%). After many message-passing
-            layers, all node embeddings converge to similar values — the graph loses its
-            ability to distinguish between nodes. This is why most GNNs use 2-3 layers.
-          </div>
-        )}
       </SimulationMain>
       <SimulationResults>
         <div>
           <SimulationLabel>
             Oversmoothing: {oversmoothingScore}%
           </SimulationLabel>
-          <div className="mt-1 h-4 w-full overflow-hidden rounded-full bg-[var(--surface-2,#27272a)]">
+          <div className="mt-1 h-4 w-full overflow-hidden rounded-full bg-[var(--surface-2)]">
             <div
               className="h-full rounded-full transition-all"
               style={{
                 width: `${oversmoothingScore}%`,
-                backgroundColor: oversmoothingScore > 70 ? '#ef4444' : oversmoothingScore > 40 ? '#f59e0b' : '#10b981',
+                backgroundColor: oversmoothingScore > 70 ? swatch.red : oversmoothingScore > 40 ? swatch.amber : swatch.green,
               }}
             />
           </div>
           <span className="text-xs text-[var(--text-muted)]">Layers applied: {layer}/8</span>
         </div>
+
+        {oversmoothingScore > 70 && (
+          <div className="mt-3 rounded bg-[var(--sim-amber)]/10 p-3 text-sm text-[var(--sim-amber)]">
+            Oversmoothing detected ({oversmoothingScore}%). After many message-passing
+            layers, all node embeddings converge to similar values — the graph loses its
+            ability to distinguish between nodes. This is why most GNNs use 2-3 layers.
+          </div>
+        )}
       </SimulationResults>
     </SimulationPanel>
   );

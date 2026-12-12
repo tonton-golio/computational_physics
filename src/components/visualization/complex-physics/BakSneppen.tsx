@@ -1,12 +1,21 @@
 "use client";
 
 import { useState, useMemo, useRef, useEffect } from 'react';
-import { CanvasChart } from '@/components/ui/canvas-chart';
-import { SimulationMain } from '@/components/ui/simulation-main';
-import { Slider } from '@/components/ui/slider';
-import { SimulationPanel, SimulationSettings, SimulationConfig, SimulationAux, SimulationLabel, SimulationButton } from '@/components/ui/simulation-panel';
-import type { SimulationComponentProps } from '@/shared/types/simulation';
+import {
+  SimulationPanel,
+  SimulationSettings,
+  SimulationConfig,
+  SimulationMain,
+  SimulationAux,
+  SimulationLabel,
+  SimulationButton,
+  Slider,
+  CanvasChart,
+  swatch,
+} from '@/components/ui/simulation-standard';
 import { useTheme } from '@/lib/use-theme';
+import { getCanvasTheme, rgbChannels, spectrum } from '@/lib/canvas-theme';
+import type { SimulationComponentProps } from '@/shared/types/simulation';
 
 interface BakSneppenResult {
   chains: number[][];
@@ -102,6 +111,7 @@ function EvolutionCanvas({ chains, size, isDark }: { chains: number[][]; size: n
         const rows = chains.length;
         const cols = size;
 
+        const palette = getCanvasTheme(isDark);
         p.setup = () => {
           p.createCanvas(canvasWidth, canvasHeight);
           p.pixelDensity(Math.min(2, Math.ceil(window.devicePixelRatio || 1)));
@@ -109,17 +119,12 @@ function EvolutionCanvas({ chains, size, isDark }: { chains: number[][]; size: n
           render(p, canvasWidth, canvasHeight);
         };
 
+        const stops = spectrum(palette).map((color, i) => {
+          const [r, g, b] = rgbChannels(color);
+          return { t: i / 4, r, g, b };
+        });
         function valueToColor(v: number): [number, number, number] {
           const t = Math.max(0, Math.min(1, v));
-
-          const stops: { t: number; r: number; g: number; b: number }[] = [
-            { t: 0.0,  r: 0x00, g: 0x33, b: 0xff },
-            { t: 0.25, r: 0x00, g: 0xcc, b: 0xff },
-            { t: 0.5,  r: 0xcc, g: 0xff, b: 0x00 },
-            { t: 0.75, r: 0xff, g: 0x88, b: 0x00 },
-            { t: 1.0,  r: 0xff, g: 0x00, b: 0x22 },
-          ];
-
           let lo = stops[0];
           let hi = stops[stops.length - 1];
           for (let i = 0; i < stops.length - 1; i++) {
@@ -162,11 +167,7 @@ function EvolutionCanvas({ chains, size, isDark }: { chains: number[][]; size: n
           base.updatePixels();
 
           // Composite with glow via native canvas blur
-          if (isDark) {
-            p.background(10, 10, 15);
-          } else {
-            p.background(240, 244, 255);
-          }
+          p.background(palette.bg);
           const ctx = p.drawingContext as CanvasRenderingContext2D;
           if (isDark) {
             ctx.save();
@@ -247,18 +248,16 @@ export default function BakSneppen({}: SimulationComponentProps) {
       </SimulationConfig>
 
       {/* Chain evolution heatmap (p5.js) */}
-      <div>
+      <SimulationMain scaleMode="contain">
         <div className="text-xs text-[var(--text-muted)] mb-1 font-medium">
           Bak-Sneppen Evolution (chain values over time)
         </div>
-        <SimulationMain scaleMode="contain" className="rounded-lg overflow-hidden" style={{ background: isDark ? '#0a0a0f' : '#f0f4ff' }}>
           <EvolutionCanvas chains={subsampledChains} size={size} isDark={isDark} />
-        </SimulationMain>
         <div className="flex justify-between text-xs text-[var(--text-muted)] mt-1 px-1">
           <span>Site index 0</span>
           <span>Site index {size - 1}</span>
         </div>
-      </div>
+      </SimulationMain>
 
       {/* Mean value, argmin, and avalanche plots */}
       <SimulationAux>
@@ -269,7 +268,7 @@ export default function BakSneppen({}: SimulationComponentProps) {
                 y: result.meanValues,
                 type: 'scatter',
                 mode: 'lines',
-                line: { color: '#3b82f6', width: 1 },
+                line: { color: swatch.blue, width: 1 },
                 name: 'Mean value',
               },
               {
@@ -277,7 +276,7 @@ export default function BakSneppen({}: SimulationComponentProps) {
                 y: [Math.min(...result.meanValues), Math.max(...result.meanValues)],
                 type: 'scatter',
                 mode: 'lines',
-                line: { color: '#ef4444', width: 2, dash: 'dash' },
+                line: { color: swatch.red, width: 2, dash: 'dash' },
                 name: 'Steady state',
               },
             ]}
@@ -296,7 +295,7 @@ export default function BakSneppen({}: SimulationComponentProps) {
                 y: result.idxArr,
                 type: 'scatter',
                 mode: 'lines',
-                line: { color: '#10b981', width: 1 },
+                line: { color: swatch.green, width: 1 },
                 name: 'Argmin index',
               },
               {
@@ -304,7 +303,7 @@ export default function BakSneppen({}: SimulationComponentProps) {
                 y: [0, size],
                 type: 'scatter',
                 mode: 'lines',
-                line: { color: '#ef4444', width: 2, dash: 'dash' },
+                line: { color: swatch.red, width: 2, dash: 'dash' },
                 name: 'Steady state',
               },
             ]}
@@ -326,7 +325,7 @@ export default function BakSneppen({}: SimulationComponentProps) {
               data={[{
                 x: result.avalancheTSpans,
                 type: 'histogram',
-                marker: { color: '#8b5cf6' },
+                marker: { color: swatch.purple },
                 nbinsx: 20,
               }]}
               layout={{
@@ -341,7 +340,7 @@ export default function BakSneppen({}: SimulationComponentProps) {
               data={[{
                 x: result.avalancheXSpans,
                 type: 'histogram',
-                marker: { color: '#ec4899' },
+                marker: { color: swatch.pink },
                 nbinsx: 20,
               }]}
               layout={{

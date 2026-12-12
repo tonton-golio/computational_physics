@@ -1,12 +1,19 @@
 "use client";
 
 import { useState, useMemo, useCallback } from 'react';
-import { Slider } from '@/components/ui/slider';
-import { CanvasChart } from '@/components/ui/canvas-chart';
-import { SimulationPanel, SimulationLabel, SimulationButton, SimulationSettings, SimulationConfig, SimulationResults } from '@/components/ui/simulation-panel';
-import { SimulationMain } from '@/components/ui/simulation-main';
+import {
+  SimulationPanel,
+  SimulationSettings,
+  SimulationConfig,
+  SimulationMain,
+  SimulationResults,
+  SimulationLabel,
+  SimulationButton,
+  Slider,
+  CanvasChart,
+  swatch,
+} from '@/components/ui/simulation-standard';
 import type { SimulationComponentProps } from '@/shared/types/simulation';
-
 
 function mulberry32(a: number) {
   return function () {
@@ -147,10 +154,10 @@ export default function MultiArmedBandit({}: SimulationComponentProps) {
   }, [T, nExperiments, epsilon, probs, methods, seed]);
 
   const colors: Record<string, string> = {
-    greedy: '#f87171',
-    'epsilon-greedy': '#60a5fa',
-    UCB: '#4ade80',
-    LCB: '#c084fc',
+    greedy: swatch.red,
+    'epsilon-greedy': swatch.blue,
+    UCB: swatch.green,
+    LCB: swatch.purple,
   };
 
   return (
@@ -162,7 +169,7 @@ export default function MultiArmedBandit({}: SimulationComponentProps) {
       </SimulationSettings>
       <SimulationConfig>
         <div>
-          <SimulationLabel className="text-[var(--text-strong)]">Time horizon (T): {T}</SimulationLabel>
+          <SimulationLabel>Time horizon (T): {T}</SimulationLabel>
           <Slider
             min={100}
             max={2000}
@@ -173,7 +180,7 @@ export default function MultiArmedBandit({}: SimulationComponentProps) {
           />
         </div>
         <div>
-          <SimulationLabel className="text-[var(--text-strong)]">
+          <SimulationLabel>
             Experiments: {nExperiments}
           </SimulationLabel>
           <Slider
@@ -186,7 +193,7 @@ export default function MultiArmedBandit({}: SimulationComponentProps) {
           />
         </div>
         <div>
-          <SimulationLabel className="text-[var(--text-strong)]">
+          <SimulationLabel>
             Epsilon (&epsilon;): {epsilon.toFixed(2)}
           </SimulationLabel>
           <Slider

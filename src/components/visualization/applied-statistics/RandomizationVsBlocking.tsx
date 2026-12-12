@@ -1,10 +1,16 @@
 "use client";
 
 import { useState, useMemo } from 'react';
-import { Slider } from '@/components/ui/slider';
-import { CanvasChart } from '@/components/ui/canvas-chart';
-import { SimulationPanel, SimulationConfig, SimulationResults, SimulationLabel } from '@/components/ui/simulation-panel';
-import { SimulationMain } from '@/components/ui/simulation-main';
+import {
+  SimulationPanel,
+  SimulationConfig,
+  SimulationMain,
+  SimulationResults,
+  SimulationLabel,
+  Slider,
+  CanvasChart,
+  swatch,
+} from '@/components/ui/simulation-standard';
 import type { SimulationComponentProps } from '@/shared/types/simulation';
 
 export default function RandomizationVsBlocking({}: SimulationComponentProps) {
@@ -85,14 +91,14 @@ export default function RandomizationVsBlocking({}: SimulationComponentProps) {
             data={[
               {
                 x: crdResiduals.x, y: crdResiduals.y, type: 'scatter', mode: 'markers',
-                marker: { color: '#ef4444', size: 5 }, name: 'CRD residuals',
+                marker: { color: swatch.red, size: 5 }, name: 'CRD residuals',
               },
             ]}
             layout={{
               height: 280,
               xaxis: { title: { text: 'Observation' } },
               yaxis: { title: { text: 'Residual' } },
-              shapes: [{ type: 'line', x0: 0, x1: 11, y0: 0, y1: 0, line: { color: '#94a3b8', width: 1, dash: 'dash' } }],
+              shapes: [{ type: 'line', x0: 0, x1: 11, y0: 0, y1: 0, line: { color: swatch.gray, width: 1, dash: 'dash' } }],
             }}
             style={{ width: '100%' }}
           />
@@ -103,14 +109,14 @@ export default function RandomizationVsBlocking({}: SimulationComponentProps) {
             data={[
               {
                 x: rbdResiduals.x, y: rbdResiduals.y, type: 'scatter', mode: 'markers',
-                marker: { color: '#10b981', size: 5 }, name: 'RBD residuals',
+                marker: { color: swatch.green, size: 5 }, name: 'RBD residuals',
               },
             ]}
             layout={{
               height: 280,
               xaxis: { title: { text: 'Observation' } },
               yaxis: { title: { text: 'Residual' } },
-              shapes: [{ type: 'line', x0: 0, x1: 11, y0: 0, y1: 0, line: { color: '#94a3b8', width: 1, dash: 'dash' } }],
+              shapes: [{ type: 'line', x0: 0, x1: 11, y0: 0, y1: 0, line: { color: swatch.gray, width: 1, dash: 'dash' } }],
             }}
             style={{ width: '100%' }}
           />

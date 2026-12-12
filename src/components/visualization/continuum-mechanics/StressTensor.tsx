@@ -1,12 +1,19 @@
 "use client";
 
 import { useState, useMemo } from 'react';
-import { Slider } from '@/components/ui/slider';
-import { CanvasChart } from '@/components/ui/canvas-chart';
-import { SimulationPanel, SimulationConfig, SimulationResults, SimulationLabel } from '@/components/ui/simulation-panel';
-import { SimulationMain } from '@/components/ui/simulation-main';
+import {
+  SimulationPanel,
+  SimulationReadout,
+  SimulationConfig,
+  SimulationMain,
+  SimulationResults,
+  SimulationNote,
+  SimulationLabel,
+  Slider,
+  CanvasChart,
+  swatch,
+} from '@/components/ui/simulation-standard';
 import type { SimulationComponentProps } from '@/shared/types/simulation';
-
 
 export default function StressTensor({}: SimulationComponentProps) {
   const [sigmaXX, setSigmaXX] = useState(100); // MPa
@@ -94,7 +101,7 @@ export default function StressTensor({}: SimulationComponentProps) {
           x: circleNormal,
           y: circleShear,
           name: "Mohr's Circle",
-          line: { color: '#3b82f6', width: 2 },
+          line: { color: swatch.blue, width: 2 },
           hoverinfo: 'skip' as const,
         },
         // Diameter line connecting A and B
@@ -104,7 +111,7 @@ export default function StressTensor({}: SimulationComponentProps) {
           x: [pointANormal, pointBNormal],
           y: [pointAShear, pointBShear],
           name: 'Diameter (A-B)',
-          line: { color: '#9ca3af', width: 1, dash: 'dot' as const },
+          line: { color: swatch.gray, width: 1, dash: 'dot' as const },
           hoverinfo: 'skip' as const,
         },
         // Point A: (sigma_xx, tau_xy)
@@ -114,10 +121,10 @@ export default function StressTensor({}: SimulationComponentProps) {
           x: [pointANormal],
           y: [pointAShear],
           name: `A (\u03c3_xx, \u03c4_xy)`,
-          marker: { color: '#ef4444', size: 10 },
+          marker: { color: swatch.red, size: 10 },
           text: ['A'],
           textposition: 'top right' as const,
-          textfont: { color: '#ef4444', size: 13 },
+          textfont: { color: swatch.red, size: 13 },
         },
         // Point B: (sigma_yy, -tau_xy)
         {
@@ -126,10 +133,10 @@ export default function StressTensor({}: SimulationComponentProps) {
           x: [pointBNormal],
           y: [pointBShear],
           name: `B (\u03c3_yy, -\u03c4_xy)`,
-          marker: { color: '#f59e0b', size: 10 },
+          marker: { color: swatch.amber, size: 10 },
           text: ['B'],
           textposition: 'bottom left' as const,
-          textfont: { color: '#f59e0b', size: 13 },
+          textfont: { color: swatch.amber, size: 13 },
         },
         // Principal stresses on the normal axis
         {
@@ -138,10 +145,10 @@ export default function StressTensor({}: SimulationComponentProps) {
           x: [sigma1, sigma2],
           y: [0, 0],
           name: 'Principal stresses',
-          marker: { color: '#10b981', size: 10, symbol: 'diamond' },
+          marker: { color: swatch.green, size: 10, symbol: 'diamond' },
           text: ['\u03c3\u2081', '\u03c3\u2082'],
           textposition: 'top center' as const,
-          textfont: { color: '#10b981', size: 13 },
+          textfont: { color: swatch.green, size: 13 },
         },
         // Center
         {
@@ -150,10 +157,10 @@ export default function StressTensor({}: SimulationComponentProps) {
           x: [center],
           y: [0],
           name: `Center (${center.toFixed(1)})`,
-          marker: { color: '#8b5cf6', size: 8, symbol: 'cross' },
+          marker: { color: swatch.purple, size: 8, symbol: 'cross' },
           text: ['C'],
           textposition: 'bottom center' as const,
-          textfont: { color: '#8b5cf6', size: 12 },
+          textfont: { color: swatch.purple, size: 12 },
         },
         // Max shear stress markers
         {
@@ -162,7 +169,7 @@ export default function StressTensor({}: SimulationComponentProps) {
           x: [center, center],
           y: [mohrData.tauMax, -mohrData.tauMax],
           name: `\u03c4_max = ${mohrData.tauMax.toFixed(1)} MPa`,
-          marker: { color: '#ec4899', size: 8, symbol: 'triangle-up' },
+          marker: { color: swatch.pink, size: 8, symbol: 'triangle-up' },
         },
       ],
       layout: ({
@@ -181,7 +188,7 @@ export default function StressTensor({}: SimulationComponentProps) {
         },
         height: 550,
         legend: {
-          bgcolor: 'rgba(0,0,0,0)',
+          bgcolor: 'transparent',
           x: 1.02,
           y: 1,
         },
@@ -243,34 +250,34 @@ export default function StressTensor({}: SimulationComponentProps) {
       </SimulationMain>
       <SimulationResults>
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-          <div className="bg-[var(--surface-2)] rounded-lg p-3 text-center">
+          <SimulationReadout>
             <div className="text-xs text-[var(--text-soft)] mb-1">Principal &sigma;<sub>1</sub></div>
-            <div className="text-lg font-mono text-green-400">
+            <div className="text-lg font-mono text-[var(--sim-green)]">
               {mohrData.sigma1.toFixed(1)} MPa
             </div>
-          </div>
-          <div className="bg-[var(--surface-2)] rounded-lg p-3 text-center">
+          </SimulationReadout>
+          <SimulationReadout>
             <div className="text-xs text-[var(--text-soft)] mb-1">Principal &sigma;<sub>2</sub></div>
-            <div className="text-lg font-mono text-green-400">
+            <div className="text-lg font-mono text-[var(--sim-green)]">
               {mohrData.sigma2.toFixed(1)} MPa
             </div>
-          </div>
-          <div className="bg-[var(--surface-2)] rounded-lg p-3 text-center">
+          </SimulationReadout>
+          <SimulationReadout>
             <div className="text-xs text-[var(--text-soft)] mb-1">Max Shear &tau;<sub>max</sub></div>
-            <div className="text-lg font-mono text-pink-400">
+            <div className="text-lg font-mono text-[var(--sim-pink)]">
               {mohrData.tauMax.toFixed(1)} MPa
             </div>
-          </div>
-          <div className="bg-[var(--surface-2)] rounded-lg p-3 text-center">
+          </SimulationReadout>
+          <SimulationReadout>
             <div className="text-xs text-[var(--text-soft)] mb-1">Principal Angle &theta;<sub>p</sub></div>
-            <div className="text-lg font-mono text-purple-400">
+            <div className="text-lg font-mono text-[var(--sim-purple)]">
               {mohrData.theta_p.toFixed(1)}&deg;
             </div>
-          </div>
+          </SimulationReadout>
         </div>
       </SimulationResults>
 
-      <div className="mt-4 text-sm text-[var(--text-muted)] space-y-1">
+      <SimulationNote>
         <p>
           <strong className="text-[var(--text-muted)]">Point A</strong> represents the stress
           state on the plane with its normal along x: (&sigma;<sub>xx</sub>, &tau;<sub>xy</sub>).
@@ -284,7 +291,7 @@ export default function StressTensor({}: SimulationComponentProps) {
           principal stresses where shear vanishes. The principal angle &theta;<sub>p</sub> is
           measured from the x-axis to the direction of &sigma;<sub>1</sub>.
         </p>
-      </div>
+      </SimulationNote>
     </SimulationPanel>
   );
 }

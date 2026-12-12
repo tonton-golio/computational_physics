@@ -2,11 +2,19 @@
 
 import React, { useMemo, useState } from 'react';
 import { clamp } from '@/lib/math';
-import { Slider } from '@/components/ui/slider';
-import { CanvasChart } from '@/components/ui/canvas-chart';
-import { CanvasHeatmap } from '@/components/ui/canvas-heatmap';
-import { SimulationPanel, SimulationSettings, SimulationConfig, SimulationResults, SimulationLabel, SimulationButton, SimulationCheckbox } from '@/components/ui/simulation-panel';
-import { SimulationMain } from '@/components/ui/simulation-main';
+import {
+  SimulationPanel,
+  SimulationSettings,
+  SimulationConfig,
+  SimulationMain,
+  SimulationResults,
+  SimulationLabel,
+  SimulationButton,
+  SimulationCheckbox,
+  Slider,
+  CanvasChart,
+  CanvasHeatmap,
+} from '@/components/ui/simulation-standard';
 import type { SimulationComponentProps } from '@/shared/types/simulation';
 import { mulberry32, gaussianPair, CLUSTER_COLORS, linspace } from './ml-utils';
 
@@ -299,6 +307,11 @@ export default function XorEnsembleArena({}: SimulationComponentProps): React.Re
           />
         </div>
       </div>
+      </SimulationMain>
+      <SimulationResults>
+        <div className="rounded bg-[var(--surface-2)] px-3 py-1.5 text-sm font-medium text-[var(--text-strong)]">
+          Training accuracy: {(accuracy * 100).toFixed(1)}%
+        </div>
 
         {addNoise && method === 'single' && maxDepth > 8 && (
           <div className="mt-3 rounded bg-[var(--danger-surface)] p-3 text-sm text-[var(--accent-strong)]">
@@ -307,16 +320,11 @@ export default function XorEnsembleArena({}: SimulationComponentProps): React.Re
           </div>
         )}
         {method === 'rf' && accuracy > 0.9 && (
-          <div className="mt-3 rounded bg-emerald-500/10 p-3 text-sm text-emerald-400">
+          <div className="mt-3 rounded bg-[var(--sim-green)]/10 p-3 text-sm text-[var(--sim-green)]">
             The Random Forest handles the XOR pattern by combining many weak learners.
             Each tree sees a different bootstrap sample and feature subset.
           </div>
         )}
-      </SimulationMain>
-      <SimulationResults>
-        <div className="rounded bg-[var(--surface-2,#27272a)] px-3 py-1.5 text-sm font-medium text-[var(--text-strong)]">
-          Training accuracy: {(accuracy * 100).toFixed(1)}%
-        </div>
       </SimulationResults>
     </SimulationPanel>
   );

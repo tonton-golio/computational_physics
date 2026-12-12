@@ -2,10 +2,19 @@
 
 import { useState, useMemo } from 'react';
 import { mulberry32 } from '@/lib/math';
-import { Slider } from '@/components/ui/slider';
-import { CanvasChart } from '@/components/ui/canvas-chart';
-import { SimulationPanel, SimulationSettings, SimulationConfig, SimulationResults, SimulationLabel, SimulationButton } from '@/components/ui/simulation-panel';
-import { SimulationMain } from '@/components/ui/simulation-main';
+import {
+  SimulationPanel,
+  SimulationReadout,
+  SimulationSettings,
+  SimulationConfig,
+  SimulationMain,
+  SimulationResults,
+  SimulationLabel,
+  SimulationButton,
+  Slider,
+  CanvasChart,
+  swatch,
+} from '@/components/ui/simulation-standard';
 import type { SimulationComponentProps } from '@/shared/types/simulation';
 
 /**
@@ -202,7 +211,7 @@ export default function GeneExpressionNoise({}: SimulationComponentProps) {
           data={[
             {
               x: tVals, y: mRNATrace, type: 'scatter', mode: 'lines',
-              line: { color: '#3b82f6', width: 1.5 }, name: 'mRNA',
+              line: { color: swatch.blue, width: 1.5 }, name: 'mRNA',
             },
           ] as any}
           layout={{
@@ -217,7 +226,7 @@ export default function GeneExpressionNoise({}: SimulationComponentProps) {
           data={[
             {
               x: tVals, y: proteinTrace, type: 'scatter', mode: 'lines',
-              line: { color: '#ef4444', width: 1.5 }, name: 'Protein',
+              line: { color: swatch.red, width: 1.5 }, name: 'Protein',
             },
           ] as any}
           layout={{
@@ -235,7 +244,7 @@ export default function GeneExpressionNoise({}: SimulationComponentProps) {
           data={[
             {
               x: tVals, y: repTrace, type: 'scatter', mode: 'lines',
-              line: { color: '#22c55e', width: 1.5 }, name: 'Free Repressor',
+              line: { color: swatch.green, width: 1.5 }, name: 'Free Repressor',
             },
           ] as any}
           layout={{
@@ -251,26 +260,26 @@ export default function GeneExpressionNoise({}: SimulationComponentProps) {
 
       <SimulationResults>
       <div className="grid grid-cols-2 md:grid-cols-5 gap-2 text-sm">
-        <div className="bg-[var(--surface-1)] border border-[var(--border-strong)] rounded p-3">
+        <SimulationReadout>
           <div className="text-[var(--text-soft)]">mRNA avg</div>
           <div className="text-[var(--text-strong)] font-mono">{stats.mrnaMean}</div>
-        </div>
-        <div className="bg-[var(--surface-1)] border border-[var(--border-strong)] rounded p-3">
+        </SimulationReadout>
+        <SimulationReadout>
           <div className="text-[var(--text-soft)]">Protein avg</div>
           <div className="text-[var(--text-strong)] font-mono">{stats.proMean}</div>
-        </div>
-        <div className="bg-[var(--surface-1)] border border-[var(--border-strong)] rounded p-3">
+        </SimulationReadout>
+        <SimulationReadout>
           <div className="text-[var(--text-soft)]">Protein var</div>
           <div className="text-[var(--text-strong)] font-mono">{stats.proVar}</div>
-        </div>
-        <div className="bg-[var(--surface-1)] border border-[var(--border-strong)] rounded p-3">
+        </SimulationReadout>
+        <SimulationReadout>
           <div className="text-[var(--text-soft)]">Protein std</div>
           <div className="text-[var(--text-strong)] font-mono">{stats.proStd}</div>
-        </div>
-        <div className="bg-[var(--surface-1)] border border-[var(--border-strong)] rounded p-3">
+        </SimulationReadout>
+        <SimulationReadout>
           <div className="text-[var(--text-soft)]">Noise (CV)</div>
           <div className="text-[var(--text-strong)] font-mono">{stats.proNoise}</div>
-        </div>
+        </SimulationReadout>
       </div>
       </SimulationResults>
     </SimulationPanel>

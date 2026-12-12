@@ -1,16 +1,22 @@
 "use client";
 
 import { useEffect, useState } from 'react';
-import { Slider } from '@/components/ui/slider';
+import {
+  SimulationPanel,
+  SimulationConfig,
+  SimulationMain,
+  SimulationNote,
+  SimulationLabel,
+  Slider,
+  CanvasChart,
+  swatch,
+  tint,
+} from '@/components/ui/simulation-standard';
 import {
   runMDPSimulationWorker,
   type MDPSimulationResult,
 } from '@/features/simulation/simulation-worker.client';
-import { CanvasChart } from '@/components/ui/canvas-chart';
-import { SimulationPanel, SimulationLabel, SimulationConfig } from '@/components/ui/simulation-panel';
-import { SimulationMain } from '@/components/ui/simulation-main';
 import type { SimulationComponentProps } from '@/shared/types/simulation';
-
 
 function mulberry32(a: number) {
   return function () {
@@ -123,7 +129,7 @@ export default function MDPSimulation({}: SimulationComponentProps) {
     <SimulationPanel title="MDP Example: Order Processing Cost" caption="Orders arrive with probability &alpha;. We can process all unfilled orders (paying setup cost K) or wait (paying holding cost c per unfilled order per period). The maximum backlog is n. Explore how the fill probability affects total cost.">
       <SimulationConfig>
         <div>
-          <SimulationLabel className="text-[var(--text-strong)] text-xs">
+          <SimulationLabel>
             Cost/unfilled (c): {costPerUnfilled.toFixed(2)}
           </SimulationLabel>
           <Slider
@@ -136,7 +142,7 @@ export default function MDPSimulation({}: SimulationComponentProps) {
           />
         </div>
         <div>
-          <SimulationLabel className="text-[var(--text-strong)] text-xs">
+          <SimulationLabel>
             Setup cost (K): {setupCost.toFixed(2)}
           </SimulationLabel>
           <Slider
@@ -149,7 +155,7 @@ export default function MDPSimulation({}: SimulationComponentProps) {
           />
         </div>
         <div>
-          <SimulationLabel className="text-[var(--text-strong)] text-xs">
+          <SimulationLabel>
             Max unfilled (n): {maxUnfilled}
           </SimulationLabel>
           <Slider
@@ -162,7 +168,7 @@ export default function MDPSimulation({}: SimulationComponentProps) {
           />
         </div>
         <div>
-          <SimulationLabel className="text-[var(--text-strong)] text-xs">
+          <SimulationLabel>
             Order prob (&alpha;): {alpha.toFixed(2)}
           </SimulationLabel>
           <Slider
@@ -175,7 +181,7 @@ export default function MDPSimulation({}: SimulationComponentProps) {
           />
         </div>
         <div>
-          <SimulationLabel className="text-[var(--text-strong)] text-xs">
+          <SimulationLabel>
             Horizon (T): {timeHorizon}
           </SimulationLabel>
           <Slider
@@ -203,7 +209,7 @@ export default function MDPSimulation({}: SimulationComponentProps) {
               type: 'scatter',
               mode: 'lines+markers',
               name: 'Average cost',
-              line: { color: '#60a5fa', width: 2 },
+              line: { color: swatch.blue, width: 2 },
               marker: { size: 5 },
             },
             {
@@ -211,7 +217,7 @@ export default function MDPSimulation({}: SimulationComponentProps) {
               y: plotData.minCosts.concat([...plotData.maxCosts].reverse()),
               type: 'scatter',
               fill: 'toself',
-              fillcolor: 'rgba(96,165,250,0.15)',
+              fillcolor: tint(swatch.blue, 0.15),
               line: { color: 'transparent' },
               name: 'Min-Max range',
               showlegend: true,
@@ -222,7 +228,7 @@ export default function MDPSimulation({}: SimulationComponentProps) {
               type: 'scatter',
               mode: 'markers',
               name: `Optimal p*=${plotData.probFills[plotData.optIdx].toFixed(3)}`,
-              marker: { size: 12, color: '#4ade80', symbol: 'star' },
+              marker: { size: 12, color: swatch.green, symbol: 'star' },
             },
           ]}
           layout={{
@@ -240,12 +246,12 @@ export default function MDPSimulation({}: SimulationComponentProps) {
       )}
       </SimulationMain>
 
-      <div className="mt-3 text-xs text-[var(--text-soft)]">
+      <SimulationNote>
         <p>
           Too low a fill probability accumulates holding costs; too high triggers frequent setup costs.
           The optimal policy balances these two competing costs.
         </p>
-      </div>
+      </SimulationNote>
     </SimulationPanel>
   );
 }

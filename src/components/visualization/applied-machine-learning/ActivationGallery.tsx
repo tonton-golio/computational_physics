@@ -1,9 +1,15 @@
 "use client";
 
 import React, { useMemo, useState } from 'react';
-import { CanvasChart } from '@/components/ui/canvas-chart';
-import { SimulationPanel, SimulationSettings, SimulationButton } from '@/components/ui/simulation-panel';
-import { SimulationMain } from '@/components/ui/simulation-main';
+import {
+  SimulationPanel,
+  SimulationNote,
+  SimulationSettings,
+  SimulationMain,
+  SimulationButton,
+  CanvasChart,
+  swatch,
+} from '@/components/ui/simulation-standard';
 import type { SimulationComponentProps } from '@/shared/types/simulation';
 import { linspace } from './ml-utils';
 
@@ -19,7 +25,7 @@ const ACTIVATIONS: ActivationDef[] = [
     name: 'ReLU',
     fn: (x) => Math.max(0, x),
     deriv: (x) => (x > 0 ? 1 : 0),
-    color: '#3b82f6',
+    color: swatch.blue,
   },
   {
     name: 'Sigmoid',
@@ -28,19 +34,19 @@ const ACTIVATIONS: ActivationDef[] = [
       const s = 1 / (1 + Math.exp(-x));
       return s * (1 - s);
     },
-    color: '#ef4444',
+    color: swatch.red,
   },
   {
     name: 'Tanh',
     fn: (x) => Math.tanh(x),
     deriv: (x) => 1 - Math.tanh(x) ** 2,
-    color: '#10b981',
+    color: swatch.green,
   },
   {
     name: 'Leaky ReLU',
     fn: (x) => (x > 0 ? x : 0.1 * x),
     deriv: (x) => (x > 0 ? 1 : 0.1),
-    color: '#f59e0b',
+    color: swatch.amber,
   },
   {
     name: 'Swish',
@@ -49,7 +55,7 @@ const ACTIVATIONS: ActivationDef[] = [
       const s = 1 / (1 + Math.exp(-x));
       return s + x * s * (1 - s);
     },
-    color: '#8b5cf6',
+    color: swatch.purple,
   },
 ];
 
@@ -146,11 +152,11 @@ export default function ActivationGallery({}: SimulationComponentProps): React.R
           </div>
         </div>
 
-        <div className="mt-3 text-xs text-[var(--text-muted)]">
+      </SimulationMain>
+      <SimulationNote>
           ReLU has slope 1 for positive inputs and 0 for negative inputs.
           Leaky ReLU retains a small slope for negative inputs. Swish can have a negative slope.
-        </div>
-      </SimulationMain>
+      </SimulationNote>
     </SimulationPanel>
   );
 }

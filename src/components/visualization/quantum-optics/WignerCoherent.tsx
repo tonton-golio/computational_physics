@@ -1,12 +1,18 @@
 "use client";
 
 import { useState, useMemo } from 'react';
-import { Slider } from '@/components/ui/slider';
-import { SimulationPanel, SimulationSettings, SimulationConfig, SimulationResults, SimulationLabel, SimulationToggle } from '@/components/ui/simulation-panel';
-import { SimulationMain } from '@/components/ui/simulation-main';
+import {
+  SimulationPanel,
+  SimulationSettings,
+  SimulationConfig,
+  SimulationMain,
+  SimulationResults,
+  SimulationLabel,
+  SimulationToggle,
+  Slider,
+} from '@/components/ui/simulation-standard';
 import { WignerPlot } from './WignerPlot';
 import type { SimulationComponentProps } from '@/shared/types/simulation';
-
 
 /**
  * Wigner function for a coherent state |alpha>

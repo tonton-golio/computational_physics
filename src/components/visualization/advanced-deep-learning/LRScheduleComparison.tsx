@@ -1,12 +1,18 @@
 "use client";
 
-import { useCanvasTheme } from '@/lib/use-theme';
-import { plotColor } from '@/lib/canvas-theme';
 import { useState, useMemo } from 'react';
-import { CanvasChart } from '@/components/ui/canvas-chart';
-import { Slider } from '@/components/ui/slider';
-import { SimulationPanel, SimulationSettings, SimulationConfig, SimulationLabel, SimulationCheckbox } from '@/components/ui/simulation-panel';
-import { SimulationMain } from '@/components/ui/simulation-main';
+import {
+  SimulationPanel,
+  SimulationNote,
+  SimulationSettings,
+  SimulationConfig,
+  SimulationMain,
+  SimulationLabel,
+  SimulationCheckbox,
+  Slider,
+  CanvasChart,
+  swatch,
+} from '@/components/ui/simulation-standard';
 import type { SimulationComponentProps } from '@/shared/types/simulation';
 
 type ScheduleType = 'step-decay' | 'cosine' | 'warmup-cosine' | 'one-cycle';
@@ -14,22 +20,22 @@ type ScheduleType = 'step-decay' | 'cosine' | 'warmup-cosine' | 'one-cycle';
 const SCHEDULE_INFO: Record<ScheduleType, { label: string; color: string; description: string }> = {
   'step-decay': {
     label: 'Step Decay',
-    color: '#ef4444',
+    color: swatch.red,
     description: 'Reduces LR by a factor at fixed milestones (epochs 30, 60, 90).',
   },
   'cosine': {
     label: 'Cosine Annealing',
-    color: '#3b82f6',
+    color: swatch.blue,
     description: 'Smooth cosine curve from max LR to near zero.',
   },
   'warmup-cosine': {
     label: 'Warmup + Cosine',
-    color: '#8b5cf6',
+    color: swatch.purple,
     description: 'Linear warmup followed by cosine decay. Standard for transformers.',
   },
   'one-cycle': {
     label: 'One-Cycle',
-    color: '#10b981',
+    color: swatch.green,
     description: 'Warmup to max, then cosine to min.',
   },
 };
@@ -79,7 +85,6 @@ function computeSchedule(type: ScheduleType, maxLR: number, totalEpochs: number,
 }
 
 export default function LRScheduleComparison({}: SimulationComponentProps) {
-  const theme = useCanvasTheme();
   const [selected, setSelected] = useState<Set<ScheduleType>>(
     new Set(['cosine', 'warmup-cosine', 'one-cycle'])
   );
@@ -124,34 +129,23 @@ export default function LRScheduleComparison({}: SimulationComponentProps) {
           {(['step-decay', 'cosine', 'warmup-cosine', 'one-cycle'] as ScheduleType[]).map(type => {
             const info = SCHEDULE_INFO[type];
             return (
-              <SimulationCheckbox key={type} checked={selected.has(type)} onChange={() => toggleSchedule(type)} label={info.label} style={{ color: selected.has(type) ? plotColor(theme, info.color) : 'var(--text-soft)' }} />
+              <SimulationCheckbox key={type} checked={selected.has(type)} onChange={() => toggleSchedule(type)} label={info.label} style={{ color: selected.has(type) ? info.color : 'var(--text-soft)' }} />
             );
           })}
-
-          <div className="mt-3 p-3 bg-[var(--surface-2)] rounded text-xs text-[var(--text-muted)] space-y-2">
-            {(['step-decay', 'cosine', 'warmup-cosine', 'one-cycle'] as ScheduleType[]).filter(t => selected.has(t)).map(type => (
-              <div key={type}>
-                <span className="font-semibold" style={{ color: plotColor(theme, SCHEDULE_INFO[type].color) }}>
-                  {SCHEDULE_INFO[type].label}:
-                </span>{' '}
-                {SCHEDULE_INFO[type].description}
-              </div>
-            ))}
-          </div>
         </div>
       </SimulationSettings>
       <SimulationConfig>
         <div className="space-y-3">
           <div>
-            <SimulationLabel className="block text-sm text-[var(--text-muted)] mb-1">Max LR: {maxLR}</SimulationLabel>
+            <SimulationLabel>Max LR: {maxLR}</SimulationLabel>
             <Slider min={0.001} max={0.1} step={0.001} value={[maxLR]} onValueChange={([v]) => setMaxLR(v)} className="w-full" />
           </div>
           <div>
-            <SimulationLabel className="block text-sm text-[var(--text-muted)] mb-1">Total epochs: {totalEpochs}</SimulationLabel>
+            <SimulationLabel>Total epochs: {totalEpochs}</SimulationLabel>
             <Slider min={20} max={200} step={10} value={[totalEpochs]} onValueChange={([v]) => setTotalEpochs(v)} className="w-full" />
           </div>
           <div>
-            <SimulationLabel className="block text-sm text-[var(--text-muted)] mb-1">Warmup fraction: {warmupFrac.toFixed(2)}</SimulationLabel>
+            <SimulationLabel>Warmup fraction: {warmupFrac.toFixed(2)}</SimulationLabel>
             <Slider min={0} max={0.3} step={0.01} value={[warmupFrac]} onValueChange={([v]) => setWarmupFrac(v)} className="w-full" />
           </div>
         </div>
@@ -168,6 +162,16 @@ export default function LRScheduleComparison({}: SimulationComponentProps) {
           style={{ width: '100%', height: '400px' }}
         />
       </SimulationMain>
+      <SimulationNote>
+        {(['step-decay', 'cosine', 'warmup-cosine', 'one-cycle'] as ScheduleType[]).filter(t => selected.has(t)).map(type => (
+              <div key={type}>
+                <span className="font-semibold" style={{ color: SCHEDULE_INFO[type].color }}>
+                  {SCHEDULE_INFO[type].label}:
+                </span>{' '}
+                {SCHEDULE_INFO[type].description}
+              </div>
+            ))}
+      </SimulationNote>
     </SimulationPanel>
   );
 }

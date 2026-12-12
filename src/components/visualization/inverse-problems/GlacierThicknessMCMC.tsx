@@ -2,12 +2,19 @@
 
 import { useMemo, useState } from 'react';
 import { gaussianPair } from '@/lib/math';
-import { Slider } from '@/components/ui/slider';
-import { CanvasChart } from '@/components/ui/canvas-chart';
-import { SimulationPanel, SimulationConfig, SimulationResults, SimulationLabel } from '@/components/ui/simulation-panel';
-import { SimulationMain } from '@/components/ui/simulation-main';
+import {
+  SimulationPanel,
+  SimulationReadout,
+  SimulationConfig,
+  SimulationMain,
+  SimulationResults,
+  SimulationLabel,
+  Slider,
+  CanvasChart,
+  swatch,
+  tint,
+} from '@/components/ui/simulation-standard';
 import type { SimulationComponentProps } from '@/shared/types/simulation';
-
 
 const X_OBS = [535, 749, 963, 1177, 1391, 1605, 1819, 2033, 2247, 2461, 2675, 2889];
 const D_OBS = [-15.1, -23.9, -31.2, -36.9, -40.8, -42.8, -42.5, -40.7, -37.1, -31.5, -21.9, -12.9];
@@ -165,35 +172,35 @@ export default function GlacierThicknessMCMC({}: SimulationComponentProps) {
       <SimulationConfig>
         <div className="grid grid-cols-2 lg:grid-cols-8 gap-3">
           <div>
-            <SimulationLabel className="text-[var(--text-muted)] text-xs">Walkers: {nWalkers}</SimulationLabel>
+            <SimulationLabel>Walkers: {nWalkers}</SimulationLabel>
             <Slider min={2} max={18} step={1} value={[nWalkers]} onValueChange={([v]) => setNWalkers(v)} />
           </div>
           <div>
-            <SimulationLabel className="text-[var(--text-muted)] text-xs">Steps: {nSteps}</SimulationLabel>
+            <SimulationLabel>Steps: {nSteps}</SimulationLabel>
             <Slider min={160} max={1500} step={20} value={[nSteps]} onValueChange={([v]) => { setNSteps(v); setBurnIn(b => Math.min(b, v - 10)); }} />
           </div>
           <div>
-            <SimulationLabel className="text-[var(--text-muted)] text-xs">Burn-in: {burnIn}</SimulationLabel>
+            <SimulationLabel>Burn-in: {burnIn}</SimulationLabel>
             <Slider min={20} max={Math.min(700, nSteps - 10)} step={10} value={[burnIn]} onValueChange={([v]) => setBurnIn(v)} />
           </div>
           <div>
-            <SimulationLabel className="text-[var(--text-muted)] text-xs">Proposal (m): {proposalStd}</SimulationLabel>
+            <SimulationLabel>Proposal (m): {proposalStd}</SimulationLabel>
             <Slider min={2} max={80} step={1} value={[proposalStd]} onValueChange={([v]) => setProposalStd(v)} />
           </div>
           <div>
-            <SimulationLabel className="text-[var(--text-muted)] text-xs">Smoothness: {smoothnessWeight.toFixed(2)}</SimulationLabel>
+            <SimulationLabel>Smoothness: {smoothnessWeight.toFixed(2)}</SimulationLabel>
             <Slider min={0} max={1} step={0.01} value={[smoothnessWeight]} onValueChange={([v]) => setSmoothnessWeight(v)} />
           </div>
           <div>
-            <SimulationLabel className="text-[var(--text-muted)] text-xs">Kernel width (m): {kernelWidth}</SimulationLabel>
+            <SimulationLabel>Kernel width (m): {kernelWidth}</SimulationLabel>
             <Slider min={120} max={700} step={10} value={[kernelWidth]} onValueChange={([v]) => setKernelWidth(v)} />
           </div>
           <div>
-            <SimulationLabel className="text-[var(--text-muted)] text-xs">Scale: {scale.toFixed(2)}</SimulationLabel>
+            <SimulationLabel>Scale: {scale.toFixed(2)}</SimulationLabel>
             <Slider min={0.04} max={0.4} step={0.01} value={[scale]} onValueChange={([v]) => setScale(v)} />
           </div>
           <div>
-            <SimulationLabel className="text-[var(--text-muted)] text-xs">Seed: {seed}</SimulationLabel>
+            <SimulationLabel>Seed: {seed}</SimulationLabel>
             <Slider min={1} max={200} step={1} value={[seed]} onValueChange={([v]) => setSeed(v)} />
           </div>
         </div>
@@ -223,7 +230,7 @@ export default function GlacierThicknessMCMC({}: SimulationComponentProps) {
               y0: 0,
               y1: 1,
               yref: 'paper',
-              line: { color: '#22d3ee', dash: 'dash' },
+              line: { color: swatch.cyan, dash: 'dash' },
             }],
             margin: { t: 40, b: 50, l: 60, r: 20 },
           }}
@@ -234,7 +241,7 @@ export default function GlacierThicknessMCMC({}: SimulationComponentProps) {
             x: Array.from({ length: result.acceptanceRates.length }, (_, i) => `w${i + 1}`),
             y: result.acceptanceRates,
             type: 'bar' as const,
-            marker: { color: '#a78bfa' },
+            marker: { color: swatch.purple },
             opacity: 0.85,
           }]}
           layout={{
@@ -255,14 +262,14 @@ export default function GlacierThicknessMCMC({}: SimulationComponentProps) {
               type: 'scatter' as const,
               mode: 'markers' as const,
               name: 'observed anomaly',
-              marker: { color: '#fbbf24', symbol: 'x', size: 8 },
+              marker: { color: swatch.amber, symbol: 'x', size: 8 },
             },
             {
               x: X_OBS,
               y: result.predP90,
               type: 'scatter' as const,
               mode: 'lines' as const,
-              line: { color: 'rgba(34,211,238,0.0)' },
+              line: { color: tint(swatch.cyan, 0.0) },
               showlegend: false,
               hoverinfo: 'skip' as const,
             },
@@ -272,8 +279,8 @@ export default function GlacierThicknessMCMC({}: SimulationComponentProps) {
               type: 'scatter' as const,
               mode: 'lines' as const,
               fill: 'tonexty' as const,
-              fillcolor: 'rgba(34,211,238,0.18)',
-              line: { color: 'rgba(34,211,238,0.0)' },
+              fillcolor: tint(swatch.cyan, 0.18),
+              line: { color: tint(swatch.cyan, 0.0) },
               name: 'posterior 10-90%',
             },
             {
@@ -282,7 +289,7 @@ export default function GlacierThicknessMCMC({}: SimulationComponentProps) {
               type: 'scatter' as const,
               mode: 'lines+markers' as const,
               name: 'best prediction',
-              line: { color: '#22d3ee', width: 2 },
+              line: { color: swatch.cyan, width: 2 },
               marker: { size: 4 },
             },
           ]}
@@ -302,7 +309,7 @@ export default function GlacierThicknessMCMC({}: SimulationComponentProps) {
               type: 'scatter' as const,
               mode: 'lines+markers' as const,
               name: 'posterior mean thickness',
-              line: { color: '#fb7185', width: 2 },
+              line: { color: swatch.pink, width: 2 },
               marker: { size: 5 },
             },
             {
@@ -311,7 +318,7 @@ export default function GlacierThicknessMCMC({}: SimulationComponentProps) {
               type: 'scatter' as const,
               mode: 'lines' as const,
               name: 'best thickness sample',
-              line: { color: '#a78bfa', width: 1.5, dash: 'dot' },
+              line: { color: swatch.purple, width: 1.5, dash: 'dot' },
             },
           ]}
           layout={{
@@ -326,10 +333,10 @@ export default function GlacierThicknessMCMC({}: SimulationComponentProps) {
 
       </SimulationMain>
       <SimulationResults>
-      <div className="bg-[var(--surface-1)] rounded p-3 text-sm border border-[var(--border-strong)]">
+      <SimulationReadout>
         <div className="text-[var(--text-soft)]">Best posterior objective</div>
         <div className="text-[var(--text-strong)] font-mono">{result.bestLoss.toFixed(4)}</div>
-      </div>
+      </SimulationReadout>
       </SimulationResults>
     </SimulationPanel>
   );

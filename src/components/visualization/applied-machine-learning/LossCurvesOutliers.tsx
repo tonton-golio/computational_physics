@@ -1,10 +1,16 @@
 "use client";
 
 import React, { useMemo, useState } from 'react';
-import { Slider } from '@/components/ui/slider';
-import { CanvasChart } from '@/components/ui/canvas-chart';
-import { SimulationPanel, SimulationConfig, SimulationLabel } from '@/components/ui/simulation-panel';
-import { SimulationMain } from '@/components/ui/simulation-main';
+import {
+  SimulationPanel,
+  SimulationNote,
+  SimulationConfig,
+  SimulationMain,
+  SimulationLabel,
+  Slider,
+  CanvasChart,
+  swatch,
+} from '@/components/ui/simulation-standard';
 import type { SimulationComponentProps } from '@/shared/types/simulation';
 import { mulberry32, gaussianPair, linspace } from './ml-utils';
 
@@ -89,7 +95,7 @@ export default function LossCurvesOutliers({}: SimulationComponentProps): React.
   // Separate regular and outlier points for coloring
   const nRegular = 60;
   const regularColors = xs.map((_, i) =>
-    i < nRegular ? '#3b82f6' : '#ef4444',
+    i < nRegular ? swatch.blue : swatch.red,
   );
 
   return (
@@ -152,7 +158,7 @@ export default function LossCurvesOutliers({}: SimulationComponentProps): React.
             y: mseLine,
             type: 'scatter',
             mode: 'lines',
-            line: { color: '#10b981', width: 2.5 },
+            line: { color: swatch.green, width: 2.5 },
             name: 'MSE fit',
           },
           {
@@ -160,7 +166,7 @@ export default function LossCurvesOutliers({}: SimulationComponentProps): React.
             y: maeLine,
             type: 'scatter',
             mode: 'lines',
-            line: { color: '#f59e0b', width: 2.5 },
+            line: { color: swatch.amber, width: 2.5 },
             name: 'MAE fit',
           },
           {
@@ -168,7 +174,7 @@ export default function LossCurvesOutliers({}: SimulationComponentProps): React.
             y: huberLine,
             type: 'scatter',
             mode: 'lines',
-            line: { color: '#ec4899', width: 2.5, dash: 'dash' },
+            line: { color: swatch.pink, width: 2.5, dash: 'dash' },
             name: 'Huber fit',
           },
         ]}
@@ -180,10 +186,10 @@ export default function LossCurvesOutliers({}: SimulationComponentProps): React.
         style={{ width: '100%', height: 420 }}
       />
 
-        <div className="mt-3 text-xs text-[var(--text-muted)]">
-          Change δ to see how closely the Huber fit follows the other two fits.
-        </div>
       </SimulationMain>
+      <SimulationNote>
+          Change δ to see how closely the Huber fit follows the other two fits.
+      </SimulationNote>
     </SimulationPanel>
   );
 }

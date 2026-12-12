@@ -1,10 +1,18 @@
 "use client";
 
 import { useState, useMemo, useCallback } from 'react';
-import { Slider } from '@/components/ui/slider';
-import { CanvasChart, type ChartTrace } from '@/components/ui/canvas-chart';
-import { SimulationPanel, SimulationLabel, SimulationButton, SimulationSettings, SimulationConfig } from '@/components/ui/simulation-panel';
-import { SimulationMain } from '@/components/ui/simulation-main';
+import {
+  SimulationPanel,
+  SimulationSettings,
+  SimulationConfig,
+  SimulationMain,
+  SimulationLabel,
+  SimulationButton,
+  Slider,
+  CanvasChart,
+  swatch,
+  type ChartTrace,
+} from '@/components/ui/simulation-standard';
 import type { SimulationComponentProps } from '@/shared/types/simulation';
 
 function mulberry32(a: number) {
@@ -79,9 +87,9 @@ export default function ReplayBufferExplorer({}: SimulationComponentProps) {
 
     const lossTraces: ChartTrace[] = [
       { x, y: sim.lossReplay, type: 'scatter', mode: 'lines',
-        name: 'With replay buffer', line: { color: '#4ade80', width: 2 } },
+        name: 'With replay buffer', line: { color: swatch.green, width: 2 } },
       { x, y: sim.lossNoReplay, type: 'scatter', mode: 'lines',
-        name: 'Without replay (sequential)', line: { color: '#f87171', width: 2 } },
+        name: 'Without replay (sequential)', line: { color: swatch.red, width: 2 } },
     ];
 
     // Buffer visualization: bar chart showing transition age, highlight sampled ones
@@ -94,7 +102,7 @@ export default function ReplayBufferExplorer({}: SimulationComponentProps) {
     for (let i = 0; i < sim.bufferIdx.length; i += stride) {
       barX.push(i);
       barY.push(sim.bufferAge[i]);
-      barColors.push(sim.sampledSlots.has(i) ? '#f59e0b' : '#3b82f6');
+      barColors.push(sim.sampledSlots.has(i) ? swatch.amber : swatch.blue);
     }
 
     const bufferTraces: ChartTrace[] = [

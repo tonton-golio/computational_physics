@@ -1,11 +1,13 @@
 "use client";
 
 import { useMemo } from 'react';
-import { CanvasChart } from '@/components/ui/canvas-chart';
-import { SimulationPanel } from '@/components/ui/simulation-panel';
-import { SimulationMain } from '@/components/ui/simulation-main';
+import {
+  SimulationPanel,
+  SimulationMain,
+  CanvasChart,
+  swatch,
+} from '@/components/ui/simulation-standard';
 import type { SimulationComponentProps } from '@/shared/types/simulation';
-
 
 export default function ActivationFunctions({}: SimulationComponentProps) {
   const xs = useMemo(() => Array.from({ length: 241 }, (_, i) => -6 + i * 0.05), []);
@@ -24,10 +26,10 @@ export default function ActivationFunctions({}: SimulationComponentProps) {
       <SimulationMain>
       <CanvasChart
         data={[
-          { x: xs, y: relu, type: 'scatter', mode: 'lines', name: 'ReLU', line: { color: '#60a5fa', width: 2 } },
-          { x: xs, y: sigmoid, type: 'scatter', mode: 'lines', name: 'Sigmoid', line: { color: '#4ade80', width: 2 } },
-          { x: xs, y: tanh, type: 'scatter', mode: 'lines', name: 'Tanh', line: { color: '#facc15', width: 2 } },
-          { x: xs, y: softmax, type: 'scatter', mode: 'lines', name: 'Softmax (vector-normalized)', line: { color: '#f87171', width: 2 } },
+          { x: xs, y: relu, type: 'scatter', mode: 'lines', name: 'ReLU', line: { color: swatch.blue, width: 2 } },
+          { x: xs, y: sigmoid, type: 'scatter', mode: 'lines', name: 'Sigmoid', line: { color: swatch.green, width: 2 } },
+          { x: xs, y: tanh, type: 'scatter', mode: 'lines', name: 'Tanh', line: { color: swatch.amber, width: 2 } },
+          { x: xs, y: softmax, type: 'scatter', mode: 'lines', name: 'Softmax (vector-normalized)', line: { color: swatch.red, width: 2 } },
         ]}
         layout={{
           title: { text: 'Common nonlinearities' },

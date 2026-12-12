@@ -1,10 +1,20 @@
 "use client";
 
 import { useState, useMemo } from 'react';
-import { Slider } from '@/components/ui/slider';
-import { CanvasChart } from '@/components/ui/canvas-chart';
-import { SimulationPanel, SimulationSettings, SimulationConfig, SimulationLabel, SimulationToggle } from '@/components/ui/simulation-panel';
-import { SimulationMain } from '@/components/ui/simulation-main';
+import {
+  SimulationPanel,
+  SimulationNote,
+  SimulationSettings,
+  SimulationConfig,
+  SimulationMain,
+  SimulationLabel,
+  SimulationToggle,
+  Slider,
+  CanvasChart,
+  swatch,
+} from '@/components/ui/simulation-standard';
+import { useCanvasTheme } from '@/lib/use-theme';
+import { mixInk } from '@/lib/canvas-theme';
 import type { SimulationComponentProps } from '@/shared/types/simulation';
 
 type Geometry = 'cross-borehole' | 'surface-to-surface' | 'combined';
@@ -13,6 +23,7 @@ export default function RaySmearingExplorer({}: SimulationComponentProps) {
   const [gridN, setGridN] = useState(10);
   const [geometry, setGeometry] = useState<Geometry>('cross-borehole');
 
+  const theme = useCanvasTheme();
   const result = useMemo(() => {
     const N = gridN;
     const hitCount: number[][] = Array.from({ length: N }, () => new Array(N).fill(0));
@@ -87,10 +98,7 @@ export default function RaySmearingExplorer({}: SimulationComponentProps) {
         heatX.push(c + 0.5);
         heatY.push(r + 0.5);
         const t = maxHit > 0 ? hitCount[r][c] / maxHit : 0;
-        const red = Math.round(255 * t);
-        const green = Math.round(100 * t);
-        const blue = Math.round(255 * (1 - t) * 0.4);
-        heatColor.push(`rgb(${red},${green},${blue})`);
+        heatColor.push(mixInk(theme.colors.blue, theme.colors.red, t));
       }
     }
 
@@ -99,7 +107,7 @@ export default function RaySmearingExplorer({}: SimulationComponentProps) {
     const displayRays = rays.filter((_, i) => i % stride === 0).slice(0, 40);
 
     return { heatX, heatY, heatColor, displayRays, N, maxHit, totalRays: rays.length };
-  }, [gridN, geometry]);
+  }, [gridN, geometry, theme]);
 
   return (
     <SimulationPanel title="Ray Smearing Explorer">
@@ -116,7 +124,7 @@ export default function RaySmearingExplorer({}: SimulationComponentProps) {
       </SimulationSettings>
       <SimulationConfig>
         <div>
-          <SimulationLabel className="mb-1 block text-sm text-[var(--text-muted)]">Grid size: {gridN}x{gridN}</SimulationLabel>
+          <SimulationLabel>Grid size: {gridN}x{gridN}</SimulationLabel>
           <Slider value={[gridN]} onValueChange={([v]) => setGridN(v)} min={5} max={16} step={1} />
         </div>
       </SimulationConfig>
@@ -128,7 +136,7 @@ export default function RaySmearingExplorer({}: SimulationComponentProps) {
             ...result.displayRays.map((ray, i) => ({
               x: ray.x, y: ray.y,
               type: 'scatter' as const, mode: 'lines' as const,
-              line: { color: '#60a5fa', width: 1 },
+              line: { color: swatch.blue, width: 1 },
               showlegend: i === 0,
               name: i === 0 ? `Rays (${result.totalRays} total)` : '',
             })),
@@ -167,14 +175,14 @@ export default function RaySmearingExplorer({}: SimulationComponentProps) {
         />
       </div>
 
-      <div className="mt-4 border-l-4 border-blue-500 pl-4 text-sm text-[var(--text-muted)]">
+      </SimulationMain>
+      <SimulationNote>
         <p className="font-medium text-[var(--text-strong)] mb-1">What to notice</p>
         <p>
           The cell colors show ray coverage. Even a cell crossed by many rays can be hard
           to resolve if the rays all run in nearly the same direction. Compare the three geometries.
         </p>
-      </div>
-      </SimulationMain>
+      </SimulationNote>
     </SimulationPanel>
   );
 }

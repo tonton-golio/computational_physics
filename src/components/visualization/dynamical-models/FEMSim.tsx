@@ -1,10 +1,15 @@
 "use client";
 
 import { useState, useMemo } from 'react';
-import { Slider } from '@/components/ui/slider';
-import { CanvasChart } from '@/components/ui/canvas-chart';
-import { SimulationPanel, SimulationConfig, SimulationLabel } from '@/components/ui/simulation-panel';
-import { SimulationMain } from '@/components/ui/simulation-main';
+import {
+  SimulationPanel,
+  SimulationConfig,
+  SimulationMain,
+  SimulationLabel,
+  Slider,
+  CanvasChart,
+  swatch,
+} from '@/components/ui/simulation-standard';
 import type { SimulationComponentProps } from '@/shared/types/simulation';
 
 function solveFEM(ne: number, L: number, A: number, E: number, P: number): { nodes: number[], u: number[], deformed: number[] } {
@@ -97,16 +102,16 @@ export default function FEMSim({}: SimulationComponentProps) {
         y: nodes.map(() => 0),
         mode: 'lines+markers',
         name: 'Original Mesh',
-        line: { color: 'gray' },
-        marker: { color: 'gray' },
+        line: { color: swatch.gray },
+        marker: { color: swatch.gray },
       },
       {
         x: deformed,
         y: deformed.map(() => 0),
         mode: 'lines+markers',
         name: 'Deformed Mesh',
-        line: { color: 'blue' },
-        marker: { color: 'blue' },
+        line: { color: swatch.blue },
+        marker: { color: swatch.blue },
       },
     ];
   }, [ne, L, A, E, P]);
@@ -119,8 +124,8 @@ export default function FEMSim({}: SimulationComponentProps) {
         y: u,
         mode: 'lines+markers',
         name: 'Displacement',
-        line: { color: 'red' },
-        marker: { color: 'red' },
+        line: { color: swatch.red },
+        marker: { color: swatch.red },
       },
     ];
   }, [ne, L, A, E, P]);

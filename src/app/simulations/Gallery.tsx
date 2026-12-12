@@ -92,7 +92,7 @@ export function Gallery() {
         </>
       )}
       <div className="gallery-index">
-        {position < 0 && !search && <FeaturedSimulations gallery />}
+        {position < 0 && !search && <FeaturedSimulations />}
         <div className="section-bar">
           <h2>Index of plates</h2>
           <input

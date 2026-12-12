@@ -1,10 +1,17 @@
 "use client";
 
 import { useState, useMemo } from 'react';
-import { Slider } from '@/components/ui/slider';
-import { CanvasChart } from '@/components/ui/canvas-chart';
-import { SimulationPanel, SimulationConfig, SimulationResults, SimulationLabel } from '@/components/ui/simulation-panel';
-import { SimulationMain } from '@/components/ui/simulation-main';
+import {
+  SimulationPanel,
+  SimulationConfig,
+  SimulationMain,
+  SimulationResults,
+  SimulationNote,
+  SimulationLabel,
+  Slider,
+  CanvasChart,
+  swatch,
+} from '@/components/ui/simulation-standard';
 import type { SimulationComponentProps } from '@/shared/types/simulation';
 
 /**
@@ -76,7 +83,7 @@ export default function PhasePlanePortrait({}: SimulationComponentProps) {
       [fpX * 0.3, fpY * 1.8],
       [fpX * 2.0, fpY * 0.3],
     ];
-    const colors = ['#3b82f6', '#22c55e', '#f97316', '#a855f7'];
+    const colors = [swatch.blue, swatch.green, swatch.orange, swatch.purple];
     return ics.map(([x0, y0], idx) => {
       const ic = integrateTrajectory(
         Math.min(x0, xMax * 0.9),
@@ -159,7 +166,7 @@ export default function PhasePlanePortrait({}: SimulationComponentProps) {
       y: vectorField.arrowY,
       type: 'scatter',
       mode: 'lines',
-      line: { color: '#6b7280', width: 1 },
+      line: { color: swatch.gray, width: 1 },
       showlegend: false,
     });
 
@@ -169,7 +176,7 @@ export default function PhasePlanePortrait({}: SimulationComponentProps) {
       y: nullclineData.xNullY,
       type: 'scatter',
       mode: 'lines',
-      line: { color: '#ef4444', width: 2, dash: 'dash' },
+      line: { color: swatch.red, width: 2, dash: 'dash' },
       name: 'x-nullcline (y = \u03B1/\u03B2)',
     });
 
@@ -179,7 +186,7 @@ export default function PhasePlanePortrait({}: SimulationComponentProps) {
       y: nullclineData.yNullY,
       type: 'scatter',
       mode: 'lines',
-      line: { color: '#3b82f6', width: 2, dash: 'dash' },
+      line: { color: swatch.blue, width: 2, dash: 'dash' },
       name: 'y-nullcline (x = \u03B3/\u03B4)',
     });
 
@@ -210,7 +217,7 @@ export default function PhasePlanePortrait({}: SimulationComponentProps) {
       y: [fpY],
       type: 'scatter',
       mode: 'markers',
-      marker: { color: '#ffffff', size: 9, line: { width: 2, color: '#ef4444' } },
+      marker: { color: swatch.ink, size: 9, line: { width: 2, color: swatch.red } },
       name: 'Fixed point',
     });
 
@@ -264,14 +271,14 @@ export default function PhasePlanePortrait({}: SimulationComponentProps) {
         </div>
       </SimulationResults>
 
-      <div className="mt-4 border-l-4 border-blue-500 pl-4 text-sm text-[var(--text-muted)]">
+      <SimulationNote>
         <p className="font-medium text-[var(--text-strong)] mb-1">What to notice</p>
         <p>
           The horizontal dashed line marks zero prey growth and the vertical one
           marks zero predator growth. In the positive quadrant, nonstationary
           trajectories form closed orbits around their intersection.
         </p>
-      </div>
+      </SimulationNote>
     </SimulationPanel>
   );
 }

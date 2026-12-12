@@ -1,10 +1,20 @@
 "use client";
 
+import {
+  SimulationPanel,
+  SimulationCanvas,
+  SimulationSettings,
+  SimulationConfig,
+  SimulationMain,
+  SimulationLabel,
+  SimulationButton,
+  SimulationPlayButton,
+  Slider,
+  tint,
+} from '@/components/ui/simulation-standard';
 import { useCanvasTheme } from '@/lib/use-theme';
+import { canvasFont } from '@/lib/canvas-theme';
 import { useState, useRef, useEffect, useCallback } from 'react';
-import { Slider } from '@/components/ui/slider';
-import { SimulationPanel, SimulationSettings, SimulationConfig, SimulationLabel, SimulationPlayButton, SimulationButton } from '@/components/ui/simulation-panel';
-import { SimulationMain } from '@/components/ui/simulation-main';
 import type { SimulationComponentProps } from '@/shared/types/simulation';
 
 /**
@@ -58,13 +68,13 @@ export default function PSWaveAnimation({}: SimulationComponentProps) {
 
     // Labels
     ctx.fillStyle = theme.text;
-    ctx.font = 'bold 13px sans-serif';
+    ctx.font = canvasFont(13, 600);
     ctx.textAlign = 'left';
     ctx.fillText('P-wave (longitudinal)', pad, pad - 8);
     ctx.fillText('S-wave (transverse)', pad, pad + panelH + pad - 8);
 
     // Arrow showing propagation direction
-    ctx.strokeStyle = 'rgba(148,163,184,0.5)';
+    ctx.strokeStyle = tint(theme.colors.gray, 0.5);
     ctx.lineWidth = 1;
     for (const yOff of [pad + panelH + 6, pad + 2 * panelH + pad + 6]) {
       ctx.beginPath();
@@ -77,7 +87,7 @@ export default function PSWaveAnimation({}: SimulationComponentProps) {
       ctx.lineTo(w - pad - 8, yOff - 4);
       ctx.lineTo(w - pad - 8, yOff + 4);
       ctx.closePath();
-      ctx.fillStyle = 'rgba(148,163,184,0.5)';
+      ctx.fillStyle = tint(theme.colors.gray, 0.5);
       ctx.fill();
     }
 
@@ -89,12 +99,12 @@ export default function PSWaveAnimation({}: SimulationComponentProps) {
         const phase = k * (c / (COLS - 1)) * 10 - omega * t;
         const dx = A * Math.sin(phase);
         // Rest position (faint)
-        ctx.fillStyle = 'rgba(148,163,184,0.15)';
+        ctx.fillStyle = tint(theme.colors.gray, 0.15);
         ctx.beginPath();
         ctx.arc(x0, y0, dotR * 0.6, 0, Math.PI * 2);
         ctx.fill();
         // Displaced position
-        ctx.fillStyle = '#3b82f6';
+        ctx.fillStyle = theme.colors.blue;
         ctx.beginPath();
         ctx.arc(x0 + dx, y0, dotR, 0, Math.PI * 2);
         ctx.fill();
@@ -110,12 +120,12 @@ export default function PSWaveAnimation({}: SimulationComponentProps) {
         const phase = k * (c / (COLS - 1)) * 10 - omega * t;
         const dy = A * Math.sin(phase);
         // Rest position (faint)
-        ctx.fillStyle = 'rgba(148,163,184,0.15)';
+        ctx.fillStyle = tint(theme.colors.gray, 0.15);
         ctx.beginPath();
         ctx.arc(x0, y0, dotR * 0.6, 0, Math.PI * 2);
         ctx.fill();
         // Displaced position
-        ctx.fillStyle = '#10b981';
+        ctx.fillStyle = theme.colors.green;
         ctx.beginPath();
         ctx.arc(x0, y0 + dy, dotR, 0, Math.PI * 2);
         ctx.fill();
@@ -178,7 +188,7 @@ export default function PSWaveAnimation({}: SimulationComponentProps) {
       </SimulationConfig>
       <SimulationMain scaleMode="contain">
         <div ref={containerRef} style={{ width: '100%' }}>
-          <canvas ref={canvasRef} style={{ display: 'block', borderRadius: '4px' }} />
+          <SimulationCanvas aria-label="Longitudinal and transverse particle displacement" ref={canvasRef} />
         </div>
       </SimulationMain>
     </SimulationPanel>

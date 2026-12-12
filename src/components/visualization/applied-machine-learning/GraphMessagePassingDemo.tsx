@@ -1,10 +1,15 @@
 "use client";
 
 import React, { useMemo, useState } from 'react';
-import { Slider } from '@/components/ui/slider';
-import { CanvasChart } from '@/components/ui/canvas-chart';
-import { SimulationPanel, SimulationConfig, SimulationLabel } from '@/components/ui/simulation-panel';
-import { SimulationMain } from '@/components/ui/simulation-main';
+import {
+  SimulationPanel,
+  SimulationConfig,
+  SimulationMain,
+  SimulationLabel,
+  Slider,
+  CanvasChart,
+  swatch,
+} from '@/components/ui/simulation-standard';
 import type { SimulationComponentProps } from '@/shared/types/simulation';
 
 function ringAdjacency(n: number, radius: number): number[][] {
@@ -62,7 +67,7 @@ export default function GraphMessagePassingDemo({}: SimulationComponentProps): R
       </SimulationConfig>
       <SimulationMain>
         <CanvasChart
-          data={[{ x: Array.from({ length: n }, (_, i) => i), y: series, type: 'bar', marker: { color: '#3b82f6' } }]}
+          data={[{ x: Array.from({ length: n }, (_, i) => i), y: series, type: 'bar', marker: { color: swatch.blue } }]}
           layout={{
             xaxis: { title: { text: 'Node index' } },
             yaxis: { title: { text: 'Signal after aggregation' } },

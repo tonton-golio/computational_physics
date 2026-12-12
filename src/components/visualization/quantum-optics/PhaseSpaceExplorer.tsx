@@ -1,11 +1,20 @@
 "use client";
 
 import { useState, useMemo } from 'react';
-import { Slider } from '@/components/ui/slider';
-import { SimulationPanel, SimulationSettings, SimulationConfig, SimulationLabel, SimulationToggle } from '@/components/ui/simulation-panel';
-import { SimulationMain } from '@/components/ui/simulation-main';
-import { CanvasHeatmap } from '@/components/ui/canvas-heatmap';
-import { CanvasChart, type ChartTrace, type ChartLayout } from '@/components/ui/canvas-chart';
+import {
+  SimulationPanel,
+  SimulationSettings,
+  SimulationConfig,
+  SimulationMain,
+  SimulationLabel,
+  SimulationToggle,
+  Slider,
+  CanvasChart,
+  CanvasHeatmap,
+  swatch,
+  type ChartTrace,
+  type ChartLayout,
+} from '@/components/ui/simulation-standard';
 import type { SimulationComponentProps } from '@/shared/types/simulation';
 
 type StateType = 'vacuum' | 'coherent' | 'squeezed' | 'number' | 'cat';
@@ -283,7 +292,7 @@ export default function PhaseSpaceExplorer({}: SimulationComponentProps) {
     x: ns,
     y: probs,
     type: 'bar',
-    marker: { color: '#3b82f6' },
+    marker: { color: swatch.blue },
     name: 'P(n)',
   };
 

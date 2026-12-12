@@ -1,9 +1,7 @@
 "use client";
 
 import { useMemo } from 'react';
-import { CanvasHeatmap } from '@/components/ui/canvas-heatmap';
-import { SimulationPanel } from '@/components/ui/simulation-panel';
-import { SimulationMain } from '@/components/ui/simulation-main';
+import { SimulationPanel, SimulationMain, CanvasHeatmap } from '@/components/ui/simulation-standard';
 import type { SimulationComponentProps } from '@/shared/types/simulation';
 
 export default function RayleighQuotientSurface({}: SimulationComponentProps) {

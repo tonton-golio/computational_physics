@@ -2,10 +2,16 @@
 
 import { useState, useMemo } from 'react';
 import { gaussianPair } from '@/lib/math';
-import { Slider } from '@/components/ui/slider';
-import { CanvasChart } from '@/components/ui/canvas-chart';
-import { SimulationPanel, SimulationConfig, SimulationLabel } from '@/components/ui/simulation-panel';
-import { SimulationMain } from '@/components/ui/simulation-main';
+import {
+  SimulationPanel,
+  SimulationNote,
+  SimulationConfig,
+  SimulationMain,
+  SimulationLabel,
+  Slider,
+  CanvasChart,
+  swatch,
+} from '@/components/ui/simulation-standard';
 import type { SimulationComponentProps } from '@/shared/types/simulation';
 
 function seededRandom(seed: number): () => number {
@@ -93,11 +99,11 @@ export default function LCurveConstruction({}: SimulationComponentProps) {
       <SimulationConfig>
         <div className="grid grid-cols-2 gap-6">
           <div>
-            <SimulationLabel className="mb-1 block text-sm text-[var(--text-muted)]">Noise level: {noiseLevel.toFixed(3)}</SimulationLabel>
+            <SimulationLabel>Noise level: {noiseLevel.toFixed(3)}</SimulationLabel>
             <Slider value={[noiseLevel]} onValueChange={([v]) => setNoiseLevel(v)} min={0.001} max={0.3} step={0.001} />
           </div>
           <div>
-            <SimulationLabel className="mb-1 block text-sm text-[var(--text-muted)]">Parameters: {nParams}</SimulationLabel>
+            <SimulationLabel>Parameters: {nParams}</SimulationLabel>
             <Slider value={[nParams]} onValueChange={([v]) => setNParams(v)} min={8} max={40} step={1} />
           </div>
         </div>
@@ -107,9 +113,9 @@ export default function LCurveConstruction({}: SimulationComponentProps) {
         <CanvasChart
           data={[
             { x: result.residNorms, y: result.solNorms, type: 'scatter', mode: 'lines+markers',
-              line: { color: '#3b82f6', width: 2 }, marker: { size: 3, color: '#3b82f6' }, name: 'L-curve' },
+              line: { color: swatch.blue, width: 2 }, marker: { size: 3, color: swatch.blue }, name: 'L-curve' },
             { x: [result.residNorms[result.cornerIdx]], y: [result.solNorms[result.cornerIdx]],
-              type: 'scatter', mode: 'markers', marker: { size: 12, color: '#f59e0b' },
+              type: 'scatter', mode: 'markers', marker: { size: 12, color: swatch.amber },
               name: `Corner (eps=${result.epsVals[result.cornerIdx].toExponential(1)})` },
           ]}
           layout={{
@@ -123,13 +129,13 @@ export default function LCurveConstruction({}: SimulationComponentProps) {
         <CanvasChart
           data={[
             { x: result.xModel, y: result.mTrue, type: 'scatter', mode: 'lines',
-              line: { color: '#22d3ee', width: 2, dash: 'dash' }, name: 'True model' },
+              line: { color: swatch.cyan, width: 2, dash: 'dash' }, name: 'True model' },
             { x: result.xModel, y: result.mUnder, type: 'scatter', mode: 'lines',
-              line: { color: '#ef4444', width: 1.5 }, name: 'Under-regularized' },
+              line: { color: swatch.red, width: 1.5 }, name: 'Under-regularized' },
             { x: result.xModel, y: result.mCorner, type: 'scatter', mode: 'lines',
-              line: { color: '#f59e0b', width: 2.5 }, name: 'L-curve corner' },
+              line: { color: swatch.amber, width: 2.5 }, name: 'L-curve corner' },
             { x: result.xModel, y: result.mOver, type: 'scatter', mode: 'lines',
-              line: { color: '#8b5cf6', width: 1.5 }, name: 'Over-regularized' },
+              line: { color: swatch.purple, width: 1.5 }, name: 'Over-regularized' },
           ]}
           layout={{
             title: { text: 'Recovered Models' }, xaxis: { title: { text: 's' } },
@@ -138,14 +144,14 @@ export default function LCurveConstruction({}: SimulationComponentProps) {
           style={{ width: '100%' }}
         />
       </div>
-      <div className="mt-4 border-l-4 border-blue-500 pl-4 text-sm text-[var(--text-muted)]">
+      </SimulationMain>
+      <SimulationNote>
         <p className="font-medium text-[var(--text-strong)] mb-1">What to notice</p>
         <p>
           The corner estimates a compromise between a small residual and a small model norm.
           Compare its reconstruction with the true model as you vary the noise.
         </p>
-      </div>
-      </SimulationMain>
+      </SimulationNote>
     </SimulationPanel>
   );
 }

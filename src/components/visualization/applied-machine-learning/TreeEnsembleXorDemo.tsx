@@ -1,10 +1,15 @@
 "use client";
 
 import React, { useMemo, useState } from 'react';
-import { Slider } from '@/components/ui/slider';
-import { CanvasChart } from '@/components/ui/canvas-chart';
-import { SimulationPanel, SimulationConfig, SimulationLabel } from '@/components/ui/simulation-panel';
-import { SimulationMain } from '@/components/ui/simulation-main';
+import {
+  SimulationPanel,
+  SimulationConfig,
+  SimulationMain,
+  SimulationLabel,
+  Slider,
+  CanvasChart,
+  swatch,
+} from '@/components/ui/simulation-standard';
 import type { SimulationComponentProps } from '@/shared/types/simulation';
 import { pseudoRandom, gaussianNoise } from './ml-utils';
 
@@ -32,8 +37,8 @@ export default function TreeEnsembleXorDemo({}: SimulationComponentProps): React
   const pred = probs.map((p) => (p > threshold ? 1 : 0));
 
   // Map numeric label arrays to color strings using Portland colorscale approximation
-  const groundTruthColors = data.label.map((l) => (l === 0 ? '#3b82f6' : '#ef4444'));
-  const predColors = pred.map((l) => (l === 0 ? '#3b82f6' : '#ef4444'));
+  const groundTruthColors = data.label.map((l) => (l === 0 ? swatch.blue : swatch.red));
+  const predColors = pred.map((l) => (l === 0 ? swatch.blue : swatch.red));
 
   return (
     <SimulationPanel title="XOR Classification Intuition">

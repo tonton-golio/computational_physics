@@ -1,10 +1,16 @@
 "use client";
 
 import { useState, useMemo } from 'react';
-import { Slider } from '@/components/ui/slider';
-import { CanvasChart } from '@/components/ui/canvas-chart';
-import { SimulationPanel, SimulationConfig, SimulationLabel } from '@/components/ui/simulation-panel';
-import { SimulationMain } from '@/components/ui/simulation-main';
+import {
+  SimulationPanel,
+  SimulationConfig,
+  SimulationMain,
+  SimulationNote,
+  SimulationLabel,
+  Slider,
+  CanvasChart,
+  swatch,
+} from '@/components/ui/simulation-standard';
 import type { SimulationComponentProps } from '@/shared/types/simulation';
 
 /**
@@ -68,7 +74,7 @@ export default function GlacierCrossSection({}: SimulationComponentProps) {
         x: velArr,
         y: yArr,
         name: `Glen's law (n=${n})`,
-        line: { color: '#3b82f6', width: 2.5 },
+        line: { color: swatch.blue, width: 2.5 },
       },
       {
         type: 'scatter' as const,
@@ -76,7 +82,7 @@ export default function GlacierCrossSection({}: SimulationComponentProps) {
         x: velNewt,
         y: yArr,
         name: 'Newtonian (n=1)',
-        line: { color: '#8fa3c4', width: 2, dash: 'dash' as const },
+        line: { color: swatch.gray, width: 2, dash: 'dash' as const },
       },
     ];
 
@@ -87,7 +93,7 @@ export default function GlacierCrossSection({}: SimulationComponentProps) {
         x: tauArr,
         y: yArr,
         name: 'Shear stress',
-        line: { color: '#ef4444', width: 2 },
+        line: { color: swatch.red, width: 2 },
       },
     ];
 
@@ -139,11 +145,11 @@ export default function GlacierCrossSection({}: SimulationComponentProps) {
           />
         </div>
       </SimulationMain>
-      <p className="mt-3 text-xs text-[var(--text-muted)]">
+      <SimulationNote>
         The two flow laws have equal shear rates at 100 kPa. For n &gt; 1, shear
         concentrates near the bed. The shear stress increases
         linearly from zero at the surface to &tau;<sub>b</sub> = &rho;gH sin&theta; at the bed.
-      </p>
+      </SimulationNote>
     </SimulationPanel>
   );
 }

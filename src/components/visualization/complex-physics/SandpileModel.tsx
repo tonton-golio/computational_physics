@@ -1,17 +1,30 @@
 "use client";
 
 import React, { useRef, useState, useEffect, useCallback, useMemo } from 'react';
-import { mulberry32, clamp } from '@/lib/math';
+import { mulberry32 } from '@/lib/math';
 import { Canvas, useFrame } from '@react-three/fiber';
 import { OrbitControls } from '@react-three/drei';
 import { EffectComposer, Bloom } from '@react-three/postprocessing';
 import * as THREE from 'three';
-import { Slider } from '@/components/ui/slider';
-import { CanvasChart } from '@/components/ui/canvas-chart';
-import { SimulationMain } from '@/components/ui/simulation-main';
-import { SimulationPanel, SimulationSettings, SimulationConfig, SimulationResults, SimulationAux, SimulationLabel, SimulationPlayButton, SimulationButton } from '@/components/ui/simulation-panel';
+import {
+  SimulationPanel,
+  SimulationCanvas,
+  SimulationSettings,
+  SimulationConfig,
+  SimulationMain,
+  SimulationAux,
+  SimulationResults,
+  SimulationLegend,
+  SimulationLabel,
+  SimulationButton,
+  SimulationPlayButton,
+  Slider,
+  CanvasChart,
+  swatch,
+} from '@/components/ui/simulation-standard';
+import { useCanvasTheme, useTheme, type Theme } from '@/lib/use-theme';
+import { getCanvasTheme, sceneLight, type CanvasTheme } from '@/lib/canvas-theme';
 import type { SimulationComponentProps } from '@/shared/types/simulation';
-import { useTheme, type Theme } from '@/lib/use-theme';
 
 /* ------------------------------------------------------------------ */
 /*  Topple logic                                                       */
@@ -44,20 +57,6 @@ function topple(grid: number[][], i: number, j: number, size: number): number {
     }
   }
   return count;
-}
-
-/* ------------------------------------------------------------------ */
-/*  Turbo-like color palette                                           */
-/* ------------------------------------------------------------------ */
-
-function turboColor(t: number): [number, number, number] {
-  const r = clamp(
-    0.13572138 + t * (4.6153926 + t * (-42.66032258 + t * (132.13108234 + t * (-152.94239396 + t * 59.28637943)))), 0, 1);
-  const g = clamp(
-    0.09140261 + t * (2.19418839 + t * (4.84296658 + t * (-14.18503333 + t * 7.56348409))), 0, 1);
-  const b = clamp(
-    0.10667330 + t * (12.64194608 + t * (-60.58204836 + t * (110.36276771 + t * (-89.90310912 + t * 27.34824973)))), 0, 1);
-  return [r, g, b];
 }
 
 /* ------------------------------------------------------------------ */
@@ -98,12 +97,20 @@ function addGrains(sim: SimState, count: number) {
   }
 }
 
-const grainColors = ['#181817', '#8f8f88', '#ff3b00', '#ffb348'];
+function grainColors(theme: CanvasTheme) {
+  return [theme.grid, theme.colors.gray, theme.colors.red, theme.colors.amber];
+}
+
+function useGrainColors() {
+  const theme = useCanvasTheme();
+  return useMemo(() => grainColors(theme), [theme]);
+}
 
 function SandpileMap({ sim, playing, speed, onStep }: {
   sim: SimState; playing: boolean; speed: number;
   onStep: (step: number, avalanches: number) => void;
 }) {
+  const colors = useGrainColors();
   const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     const ctx = ref.current?.getContext('2d');
@@ -112,7 +119,7 @@ function SandpileMap({ sim, playing, speed, onStep }: {
     function draw() {
       if (playing) addGrains(sim, speed);
       sim.grid.forEach((row, y) => row.forEach((height, x) => {
-        ctx!.fillStyle = grainColors[height];
+        ctx!.fillStyle = colors[height];
         ctx!.fillRect(x, y, 1, 1);
       }));
       onStep(sim.step, sim.avalancheCount);
@@ -120,11 +127,11 @@ function SandpileMap({ sim, playing, speed, onStep }: {
     }
     draw();
     return () => cancelAnimationFrame(frame);
-  }, [sim, playing, speed, onStep]);
+  }, [sim, playing, speed, onStep, colors]);
   return (
-    <canvas ref={ref} width={sim.grid.length} height={sim.grid.length}
+    <SimulationCanvas ref={ref} width={sim.grid.length} height={sim.grid.length}
       className="mx-auto block h-full max-w-full object-contain" style={{ imageRendering: 'pixelated', aspectRatio: '1' }}
-      aria-label="Sandpile viewed from above, colored by number of grains per site" role="img" />
+      aria-label="Sandpile viewed from above, colored by number of grains per site" />
   );
 }
 
@@ -147,7 +154,8 @@ function AnimatedSandpileGrid({
 }) {
   const meshRef = useRef<THREE.InstancedMesh>(null!);
   const dummy = useMemo(() => new THREE.Object3D(), []);
-  const colorObj = useMemo(() => new THREE.Color(), []);
+  const inks = useGrainColors();
+  const colors = useMemo(() => inks.map(c => new THREE.Color(c)), [inks]);
   const frameCount = useRef(0);
 
   // Use refs for values read inside useFrame to avoid stale closures
@@ -184,10 +192,7 @@ function AnimatedSandpileGrid({
         dummy.updateMatrix();
         mesh.setMatrixAt(idx, dummy.matrix);
 
-        const t = Math.min(val / 3, 1);
-        const [r, g, b] = turboColor(t);
-        colorObj.setRGB(r, g, b);
-        mesh.setColorAt(idx, colorObj);
+        mesh.setColorAt(idx, colors[Math.min(val, 3)]);
 
         idx++;
       }
@@ -195,7 +200,7 @@ function AnimatedSandpileGrid({
 
     mesh.instanceMatrix.needsUpdate = true;
     if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
-  }, [simRef, size, dummy, colorObj, baseHeight, heightScale, cellSize]);
+  }, [simRef, size, dummy, colors, baseHeight, heightScale, cellSize]);
 
   useFrame(() => {
     if (!playingRef.current) return;
@@ -240,7 +245,7 @@ function GroundPlane({ size, theme }: { size: number; theme: Theme }) {
     <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.01, 0]} receiveShadow>
       <planeGeometry args={[extent, extent]} />
       <meshStandardMaterial
-        color={theme === 'light' ? '#dfe8fb' : '#111118'}
+        color={getCanvasTheme(theme === 'dark').grid}
         roughness={0.9}
         metalness={0.0}
       />
@@ -320,8 +325,8 @@ export default function SandpileModel({}: SimulationComponentProps) {
 
       {/* 3D Height-Field Visualization */}
       <SimulationMain
-        className="w-full rounded-lg overflow-hidden"
-        style={{ height: 'clamp(250px, 38vw, 420px)', background: isDark ? '#181817' : '#fcfaf5' }}
+        className="w-full overflow-hidden"
+        style={{ height: 'clamp(250px, 38vw, 420px)' }}
       >
         {view3D ? <Canvas
           key={`${size}-${rerun}-${theme}`}
@@ -333,7 +338,7 @@ export default function SandpileModel({}: SimulationComponentProps) {
           }}
           gl={{ antialias: true, toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: isDark ? 1.2 : 1.0 }}
         >
-          <color attach="background" args={[isDark ? '#181817' : '#fcfaf5']} />
+          <color attach="background" args={[getCanvasTheme(isDark).bg]} />
           <ambientLight intensity={isDark ? 0.35 : 0.6} />
           <directionalLight
             position={[camDist * 0.8, camDist * 1.2, camDist * 0.4]}
@@ -342,7 +347,7 @@ export default function SandpileModel({}: SimulationComponentProps) {
           <directionalLight
             position={[-camDist * 0.5, camDist * 0.6, -camDist * 0.7]}
             intensity={isDark ? 0.4 : 0.6}
-            color={isDark ? '#8f8f88' : '#f4f1ea'}
+            color={isDark ? getCanvasTheme(isDark).axis : sceneLight.paper}
           />
 
           <GroundPlane size={size} theme={theme} />
@@ -374,16 +379,6 @@ export default function SandpileModel({}: SimulationComponentProps) {
           )}
         </Canvas> : <SandpileMap sim={simRef.current} playing={playing} speed={speed} onStep={handleStep} />}
       </SimulationMain>
-      <SimulationResults>
-        {!view3D && <div className="flex flex-wrap gap-3 text-xs" aria-label="Map legend">
-          {grainColors.map((color, height) => <span key={color} className="inline-flex items-center gap-1">
-            <span className="size-3 rounded-sm border border-[var(--border-strong)]" style={{ backgroundColor: color }} />{height} {height === 1 ? 'grain' : 'grains'}
-          </span>)}
-        </div>}
-        <div className="text-sm text-[var(--text-muted)]">
-          Grains added: {stepCount.toLocaleString()} · Avalanches: {avalancheCount.toLocaleString()}
-        </div>
-      </SimulationResults>
 
       {/* Avalanche Histogram */}
       {chartAvalanches.length > 0 && (
@@ -393,7 +388,7 @@ export default function SandpileModel({}: SimulationComponentProps) {
               {
                 x: chartAvalanches,
                 type: 'histogram',
-                marker: { color: '#f59e0b' },
+                marker: { color: swatch.amber },
                 nbinsx: 50,
               },
             ]}
@@ -407,6 +402,14 @@ export default function SandpileModel({}: SimulationComponentProps) {
           />
         </SimulationAux>
       )}
+      <SimulationResults>
+        <SimulationLegend items={grainColors(getCanvasTheme(isDark)).map((color, height) => ({
+          color, label: `${height} ${height === 1 ? 'grain' : 'grains'}`,
+        }))} />
+        <div className="text-sm text-[var(--text-muted)]">
+          Grains added: {stepCount.toLocaleString()} · Avalanches: {avalancheCount.toLocaleString()}
+        </div>
+      </SimulationResults>
     </SimulationPanel>
   );
 }

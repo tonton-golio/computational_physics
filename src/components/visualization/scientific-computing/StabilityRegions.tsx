@@ -1,10 +1,19 @@
 "use client";
 
 import { useState, useMemo } from 'react';
-import { Slider } from '@/components/ui/slider';
-import { CanvasHeatmap } from '@/components/ui/canvas-heatmap';
-import { SimulationPanel, SimulationSettings, SimulationConfig, SimulationResults, SimulationLabel, SimulationToggle, SimulationButton } from '@/components/ui/simulation-panel';
-import { SimulationMain } from '@/components/ui/simulation-main';
+import {
+  SimulationPanel,
+  SimulationSettings,
+  SimulationConfig,
+  SimulationMain,
+  SimulationResults,
+  SimulationLabel,
+  SimulationButton,
+  SimulationToggle,
+  Slider,
+  CanvasHeatmap,
+  swatch,
+} from '@/components/ui/simulation-standard';
 import type { SimulationComponentProps } from '@/shared/types/simulation';
 
 /**
@@ -21,10 +30,10 @@ import type { SimulationComponentProps } from '@/shared/types/simulation';
 type MethodKey = 'forward-euler' | 'backward-euler' | 'crank-nicolson' | 'rk4';
 
 const METHODS: { key: MethodKey; label: string; color: string }[] = [
-  { key: 'forward-euler', label: 'Forward Euler', color: '#3b82f6' },
-  { key: 'backward-euler', label: 'Backward Euler', color: '#10b981' },
-  { key: 'crank-nicolson', label: 'Crank-Nicolson', color: '#f59e0b' },
-  { key: 'rk4', label: 'RK4', color: '#ef4444' },
+  { key: 'forward-euler', label: 'Forward Euler', color: swatch.blue },
+  { key: 'backward-euler', label: 'Backward Euler', color: swatch.green },
+  { key: 'crank-nicolson', label: 'Crank-Nicolson', color: swatch.amber },
+  { key: 'rk4', label: 'RK4', color: swatch.red },
 ];
 
 /**
@@ -254,7 +263,7 @@ export default function StabilityRegions({}: SimulationComponentProps) {
                     y: Math.round((ev.im + zoom) * (resolution - 1) / (2 * zoom)),
                     text: '\u2716',
                     showarrow: false,
-                    font: { size: 14, color: '#ffffff' },
+                    font: { size: 14, color: swatch.ink },
                   })),
                 }
               : {}),

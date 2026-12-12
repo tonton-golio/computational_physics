@@ -2,12 +2,18 @@
 
 import { useMemo, useState } from 'react';
 import { unitBallFraction } from '@/lib/math';
-import { Slider } from '@/components/ui/slider';
-import { CanvasChart } from '@/components/ui/canvas-chart';
-import { SimulationPanel, SimulationConfig, SimulationResults, SimulationLabel } from '@/components/ui/simulation-panel';
-import { SimulationMain } from '@/components/ui/simulation-main';
+import {
+  SimulationPanel,
+  SimulationReadout,
+  SimulationConfig,
+  SimulationMain,
+  SimulationResults,
+  SimulationLabel,
+  Slider,
+  CanvasChart,
+  swatch,
+} from '@/components/ui/simulation-standard';
 import type { SimulationComponentProps } from '@/shared/types/simulation';
-
 
 function seededRandom(seed: number): () => number {
   let s = Math.max(1, Math.floor(seed));
@@ -95,15 +101,15 @@ export default function SphereInCubeMC({}: SimulationComponentProps) {
       <SimulationConfig>
         <div className="grid grid-cols-3 gap-4">
           <div>
-            <SimulationLabel className="text-[var(--text-muted)] text-xs">Dimensions: {nDims}</SimulationLabel>
+            <SimulationLabel>Dimensions: {nDims}</SimulationLabel>
             <Slider min={2} max={12} step={1} value={[nDims]} onValueChange={([v]) => setNDims(v)} />
           </div>
           <div>
-            <SimulationLabel className="text-[var(--text-muted)] text-xs">Points: 2^{nPointsExp} = {nPoints}</SimulationLabel>
+            <SimulationLabel>Points: 2^{nPointsExp} = {nPoints}</SimulationLabel>
             <Slider min={6} max={16} step={1} value={[nPointsExp]} onValueChange={([v]) => setNPointsExp(v)} />
           </div>
           <div>
-            <SimulationLabel className="text-[var(--text-muted)] text-xs">Seed: {seed}</SimulationLabel>
+            <SimulationLabel>Seed: {seed}</SimulationLabel>
             <Slider min={1} max={300} step={1} value={[seed]} onValueChange={([v]) => setSeed(v)} />
           </div>
         </div>
@@ -119,7 +125,7 @@ export default function SphereInCubeMC({}: SimulationComponentProps) {
               type: 'scatter' as const,
               mode: 'markers' as const,
               name: 'accepted (inside)',
-              marker: { color: '#22c55e', opacity: 0.65, size: 3 },
+              marker: { color: swatch.green, opacity: 0.65, size: 3 },
             },
             {
               x: result.xOutside,
@@ -127,7 +133,7 @@ export default function SphereInCubeMC({}: SimulationComponentProps) {
               type: 'scatter' as const,
               mode: 'markers' as const,
               name: 'rejected (outside)',
-              marker: { color: '#ef4444', opacity: 0.65, size: 3 },
+              marker: { color: swatch.red, opacity: 0.65, size: 3 },
             },
           ]}
           layout={{
@@ -146,7 +152,7 @@ export default function SphereInCubeMC({}: SimulationComponentProps) {
               y: result.theoryAxis,
               type: 'scatter' as const,
               mode: 'lines+markers' as const,
-              line: { color: '#f472b6', dash: 'dash' },
+              line: { color: swatch.pink, dash: 'dash' },
               marker: { size: 6 },
               name: 'theoretical fraction',
             },
@@ -155,7 +161,7 @@ export default function SphereInCubeMC({}: SimulationComponentProps) {
               y: [result.frac],
               type: 'scatter' as const,
               mode: 'markers' as const,
-              marker: { color: '#22d3ee', symbol: 'star', size: 12 },
+              marker: { color: swatch.cyan, symbol: 'star', size: 12 },
               name: 'MC estimate',
             },
           ]}
@@ -173,23 +179,23 @@ export default function SphereInCubeMC({}: SimulationComponentProps) {
       </SimulationMain>
       <SimulationResults>
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 text-sm">
-        <div className="bg-[var(--surface-1)] rounded p-3 border border-[var(--border-strong)]">
+        <SimulationReadout>
           <div className="text-[var(--text-soft)]">Accepted / total</div>
           <div className="text-[var(--text-strong)] font-mono">{result.insideCount} / {nPoints}</div>
-        </div>
-        <div className="bg-[var(--surface-1)] rounded p-3 border border-[var(--border-strong)]">
+        </SimulationReadout>
+        <SimulationReadout>
           <div className="text-[var(--text-soft)]">Acceptance fraction</div>
           <div className="text-[var(--text-strong)] font-mono">{result.frac.toFixed(6)}</div>
-        </div>
-        <div className="bg-[var(--surface-1)] rounded p-3 border border-[var(--border-strong)]">
+        </SimulationReadout>
+        <SimulationReadout>
           <div className="text-[var(--text-soft)]">Estimated sphere volume</div>
           <div className="text-[var(--text-strong)] font-mono">{result.estVolume.toFixed(6)}</div>
-        </div>
+        </SimulationReadout>
         {result.piEstimate !== null && (
-          <div className="bg-[var(--surface-1)] rounded p-3 border border-[var(--border-strong)]">
+          <SimulationReadout>
             <div className="text-[var(--text-soft)]">Pi estimate</div>
             <div className="text-[var(--text-strong)] font-mono">{result.piEstimate.toFixed(6)}</div>
-          </div>
+          </SimulationReadout>
         )}
       </div>
       </SimulationResults>

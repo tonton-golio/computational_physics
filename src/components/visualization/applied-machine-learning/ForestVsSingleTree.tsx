@@ -1,10 +1,18 @@
 "use client";
 
 import React, { useMemo, useState } from 'react';
-import { Slider } from '@/components/ui/slider';
-import { CanvasChart } from '@/components/ui/canvas-chart';
-import { SimulationPanel, SimulationSettings, SimulationConfig, SimulationLabel, SimulationButton } from '@/components/ui/simulation-panel';
-import { SimulationMain } from '@/components/ui/simulation-main';
+import {
+  SimulationPanel,
+  SimulationNote,
+  SimulationSettings,
+  SimulationConfig,
+  SimulationMain,
+  SimulationLabel,
+  SimulationButton,
+  Slider,
+  CanvasChart,
+  swatch,
+} from '@/components/ui/simulation-standard';
 import type { SimulationComponentProps } from '@/shared/types/simulation';
 import { mulberry32, gaussianPair, linspace } from '@/lib/math';
 
@@ -174,7 +182,7 @@ export default function ForestVsSingleTree({}: SimulationComponentProps): React.
               y: ys,
               type: 'scatter',
               mode: 'markers',
-              marker: { color: '#64748b', size: 5, opacity: 0.5 },
+              marker: { color: swatch.gray, size: 5, opacity: 0.5 },
               name: 'Noisy data',
             },
             {
@@ -182,7 +190,7 @@ export default function ForestVsSingleTree({}: SimulationComponentProps): React.
               y: trueLine.y,
               type: 'scatter',
               mode: 'lines',
-              line: { color: '#6366f1', width: 2, dash: 'dash' },
+              line: { color: swatch.indigo, width: 2, dash: 'dash' },
               name: 'True f(x)=sin(x)',
             },
             {
@@ -190,7 +198,7 @@ export default function ForestVsSingleTree({}: SimulationComponentProps): React.
               y: singleTreePred.y,
               type: 'scatter',
               mode: 'lines',
-              line: { color: '#ef4444', width: 2 },
+              line: { color: swatch.red, width: 2 },
               name: 'Single tree (depth 10)',
             },
             {
@@ -198,7 +206,7 @@ export default function ForestVsSingleTree({}: SimulationComponentProps): React.
               y: forestPred.y,
               type: 'scatter',
               mode: 'lines',
-              line: { color: '#10b981', width: 2.5 },
+              line: { color: swatch.green, width: 2.5 },
               name: `Forest (${nTrees} trees)`,
             },
           ]}
@@ -210,10 +218,10 @@ export default function ForestVsSingleTree({}: SimulationComponentProps): React.
           style={{ width: '100%', height: 420 }}
         />
 
-        <div className="mt-3 text-xs text-[var(--text-muted)]">
-          Compare both predictions with the dashed sine curve. Averaging trees can smooth out fluctuations caused by noise.
-        </div>
       </SimulationMain>
+      <SimulationNote>
+          Compare both predictions with the dashed sine curve. Averaging trees can smooth out fluctuations caused by noise.
+      </SimulationNote>
     </SimulationPanel>
   );
 }

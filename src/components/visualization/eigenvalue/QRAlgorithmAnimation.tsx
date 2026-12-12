@@ -1,9 +1,15 @@
 "use client";
 
 import { useEffect, useRef, useState, useCallback } from 'react';
-import { CanvasHeatmap } from '@/components/ui/canvas-heatmap';
-import { SimulationPanel, SimulationSettings, SimulationButton, SimulationPlayButton } from '@/components/ui/simulation-panel';
-import { SimulationMain } from '@/components/ui/simulation-main';
+import {
+  SimulationPanel,
+  SimulationSettings,
+  SimulationMain,
+  SimulationButton,
+  SimulationPlayButton,
+  CanvasHeatmap,
+  swatch,
+} from '@/components/ui/simulation-standard';
 import type { SimulationComponentProps } from '@/shared/types/simulation';
 
 function buildQRChartState(A: number[][], iter: number) {
@@ -24,7 +30,7 @@ function buildQRChartState(A: number[][], iter: number) {
         x: j,
         y: i,
         text: val.toFixed(2),
-        font: { color: Math.abs(val) > 1 ? '#fff' : '#000' },
+        font: { color: swatch.ink },
         showarrow: false,
       }))
     ),

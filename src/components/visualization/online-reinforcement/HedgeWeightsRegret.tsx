@@ -1,12 +1,16 @@
 "use client";
 
 import { useMemo, useState } from 'react';
-import { Slider } from '@/components/ui/slider';
-import { CanvasChart } from '@/components/ui/canvas-chart';
-import { SimulationPanel, SimulationLabel, SimulationConfig } from '@/components/ui/simulation-panel';
-import { SimulationMain } from '@/components/ui/simulation-main';
+import {
+  SimulationPanel,
+  SimulationConfig,
+  SimulationMain,
+  SimulationLabel,
+  Slider,
+  CanvasChart,
+  swatch,
+} from '@/components/ui/simulation-standard';
 import type { SimulationComponentProps } from '@/shared/types/simulation';
-
 
 export default function HedgeWeightsRegret({}: SimulationComponentProps) {
   const [eta, setEta] = useState(0.3);
@@ -51,7 +55,7 @@ export default function HedgeWeightsRegret({}: SimulationComponentProps) {
       <CanvasChart
         data={[
           ...probs.map((series, i) => ({ x, y: series.map((v) => v * 10), type: 'scatter' as const, mode: 'lines' as const, name: `Expert ${i + 1} prob (scaled)`, })),
-          { x, y: regret, type: 'scatter' as const, mode: 'lines' as const, name: 'Regret to best expert', line: { color: '#4ade80', width: 3 } },
+          { x, y: regret, type: 'scatter' as const, mode: 'lines' as const, name: 'Regret to best expert', line: { color: swatch.green, width: 3 } },
         ]}
         layout={{
           title: { text: 'Multiplicative updates concentrate on stronger experts' },

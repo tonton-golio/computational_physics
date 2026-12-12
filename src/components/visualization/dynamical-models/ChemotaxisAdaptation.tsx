@@ -1,10 +1,17 @@
 "use client";
 
 import { useState, useMemo } from 'react';
-import { Slider } from '@/components/ui/slider';
-import { CanvasChart } from '@/components/ui/canvas-chart';
-import { SimulationPanel, SimulationConfig, SimulationResults, SimulationLabel } from '@/components/ui/simulation-panel';
-import { SimulationMain } from '@/components/ui/simulation-main';
+import {
+  SimulationPanel,
+  SimulationConfig,
+  SimulationMain,
+  SimulationResults,
+  SimulationNote,
+  SimulationLabel,
+  Slider,
+  CanvasChart,
+  swatch,
+} from '@/components/ui/simulation-standard';
 import type { SimulationComponentProps } from '@/shared/types/simulation';
 
 /**
@@ -92,7 +99,7 @@ export default function ChemotaxisAdaptation({}: SimulationComponentProps) {
       y: activity,
       type: 'scatter' as const,
       mode: 'lines' as const,
-      line: { color: '#3b82f6', width: 2.5 },
+      line: { color: swatch.blue, width: 2.5 },
       name: 'Activity A(t)',
     },
     // Methylation trace
@@ -101,7 +108,7 @@ export default function ChemotaxisAdaptation({}: SimulationComponentProps) {
       y: methylation,
       type: 'scatter' as const,
       mode: 'lines' as const,
-      line: { color: '#f97316', width: 2.5 },
+      line: { color: swatch.orange, width: 2.5 },
       name: 'Methylation M(t)',
     },
     // Steady-state reference line A* = 1
@@ -110,7 +117,7 @@ export default function ChemotaxisAdaptation({}: SimulationComponentProps) {
       y: [steadyStateA, steadyStateA],
       type: 'scatter' as const,
       mode: 'lines' as const,
-      line: { color: '#6b7280', width: 1, dash: 'dash' },
+      line: { color: swatch.gray, width: 1, dash: 'dash' },
       name: 'A* = kR/kB',
     },
     // "Perfect Adaptation" text annotation near the end of the trace
@@ -154,7 +161,7 @@ export default function ChemotaxisAdaptation({}: SimulationComponentProps) {
         x1: tStep,
         y0: 'min' as const,
         y1: 'max' as const,
-        line: { color: '#ef4444', width: 1.5, dash: 'dash' },
+        line: { color: swatch.red, width: 1.5, dash: 'dash' },
       },
     ],
   }), [yRange]);
@@ -210,18 +217,18 @@ export default function ChemotaxisAdaptation({}: SimulationComponentProps) {
 
       <SimulationResults>
       <div className="flex items-center gap-2 text-sm font-medium text-[var(--text-strong)]">
-        <span className="inline-block w-3 h-3 rounded-full bg-[#3b82f6]" />
+        <span className="inline-block w-3 h-3 rounded-full bg-[var(--sim-blue)]" />
         Steady-state activity A* = kR/kB = {steadyStateA.toFixed(2)} (independent of L)
       </div>
       </SimulationResults>
 
-      <div className="mt-3 text-sm text-[var(--text-muted)]">
+      <SimulationNote>
         <p>
           Bacterial chemotaxis achieves <strong className="text-[var(--text-muted)]">perfect adaptation</strong>:
           after a step change in ligand concentration (red dashed line at t = {tStep}),
-          the receptor activity <span className="text-blue-400 font-medium">A(t)</span> transiently
+          the receptor activity <span className="text-[var(--sim-blue)] font-medium">A(t)</span> transiently
           drops but returns exactly to the pre-stimulus level A* = kR/kB.
-          This occurs because the methylation level <span className="text-orange-400 font-medium">M(t)</span> acts
+          This occurs because the methylation level <span className="text-[var(--sim-orange)] font-medium">M(t)</span> acts
           as an integral-feedback controller, slowly adjusting until
           dM/dt = 0 forces A back to kR/kB regardless of the ligand concentration.
         </p>
@@ -232,7 +239,7 @@ export default function ChemotaxisAdaptation({}: SimulationComponentProps) {
           produce a deeper initial dip in activity and require greater methylation
           changes to compensate, but the endpoint is always the same.
         </p>
-      </div>
+      </SimulationNote>
     </SimulationPanel>
   );
 }

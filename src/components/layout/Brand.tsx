@@ -1,6 +1,6 @@
 import Image from 'next/image';
 
-export function Mark() {
+function Mark() {
   return <Image src="/brand/koala-brain-mark.svg" width={128} height={104} alt="" unoptimized />;
 }
 

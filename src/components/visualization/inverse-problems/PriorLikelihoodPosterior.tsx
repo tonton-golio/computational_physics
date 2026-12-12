@@ -1,10 +1,17 @@
 "use client";
 
 import { useState, useMemo } from 'react';
-import { Slider } from '@/components/ui/slider';
-import { CanvasChart } from '@/components/ui/canvas-chart';
-import { SimulationPanel, SimulationConfig, SimulationResults, SimulationLabel } from '@/components/ui/simulation-panel';
-import { SimulationMain } from '@/components/ui/simulation-main';
+import {
+  SimulationPanel,
+  SimulationNote,
+  SimulationConfig,
+  SimulationMain,
+  SimulationResults,
+  SimulationLabel,
+  Slider,
+  CanvasChart,
+  swatch,
+} from '@/components/ui/simulation-standard';
 import type { SimulationComponentProps } from '@/shared/types/simulation';
 import { gaussPdf } from '@/lib/math';
 
@@ -55,7 +62,7 @@ export default function PriorLikelihoodPosterior({}: SimulationComponentProps) {
       <SimulationConfig>
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
           <div>
-            <SimulationLabel className="text-[var(--text-muted)] text-sm">Prior mean: {priorMean.toFixed(1)}</SimulationLabel>
+            <SimulationLabel>Prior mean: {priorMean.toFixed(1)}</SimulationLabel>
             <Slider
               min={-5} max={5} step={0.1} value={[priorMean]}
               onValueChange={([v]) => setPriorMean(v)}
@@ -63,7 +70,7 @@ export default function PriorLikelihoodPosterior({}: SimulationComponentProps) {
             />
           </div>
           <div>
-            <SimulationLabel className="text-[var(--text-muted)] text-sm">Prior std: {priorStd.toFixed(1)}</SimulationLabel>
+            <SimulationLabel>Prior std: {priorStd.toFixed(1)}</SimulationLabel>
             <Slider
               min={0.3} max={5} step={0.1} value={[priorStd]}
               onValueChange={([v]) => setPriorStd(v)}
@@ -71,7 +78,7 @@ export default function PriorLikelihoodPosterior({}: SimulationComponentProps) {
             />
           </div>
           <div>
-            <SimulationLabel className="text-[var(--text-muted)] text-sm">Data value: {dataValue.toFixed(1)}</SimulationLabel>
+            <SimulationLabel>Data value: {dataValue.toFixed(1)}</SimulationLabel>
             <Slider
               min={-5} max={5} step={0.1} value={[dataValue]}
               onValueChange={([v]) => setDataValue(v)}
@@ -79,7 +86,7 @@ export default function PriorLikelihoodPosterior({}: SimulationComponentProps) {
             />
           </div>
           <div>
-            <SimulationLabel className="text-[var(--text-muted)] text-sm">Noise std: {noiseStd.toFixed(1)}</SimulationLabel>
+            <SimulationLabel>Noise std: {noiseStd.toFixed(1)}</SimulationLabel>
             <Slider
               min={0.3} max={5} step={0.1} value={[noiseStd]}
               onValueChange={([v]) => setNoiseStd(v)}
@@ -97,7 +104,7 @@ export default function PriorLikelihoodPosterior({}: SimulationComponentProps) {
             y: result.priorY,
             type: 'scatter' as const,
             mode: 'lines' as const,
-            line: { color: '#60a5fa', width: 2, dash: 'dash' },
+            line: { color: swatch.blue, width: 2, dash: 'dash' },
             name: 'Prior',
           },
           {
@@ -105,7 +112,7 @@ export default function PriorLikelihoodPosterior({}: SimulationComponentProps) {
             y: result.likeY,
             type: 'scatter' as const,
             mode: 'lines' as const,
-            line: { color: '#f87171', width: 2, dash: 'dash' },
+            line: { color: swatch.red, width: 2, dash: 'dash' },
             name: 'Likelihood',
           },
           {
@@ -113,7 +120,7 @@ export default function PriorLikelihoodPosterior({}: SimulationComponentProps) {
             y: result.postY,
             type: 'scatter' as const,
             mode: 'lines' as const,
-            line: { color: '#4ade80', width: 3 },
+            line: { color: swatch.green, width: 3 },
             name: 'Posterior',
           },
         ]}
@@ -133,17 +140,13 @@ export default function PriorLikelihoodPosterior({}: SimulationComponentProps) {
               y0: 0,
               y1: 1,
               yref: 'paper',
-              line: { color: '#facc15', width: 2, dash: 'dot' },
+              line: { color: swatch.amber, width: 2, dash: 'dot' },
             },
           ],
         }}
         style={{ width: '100%' }}
       />
 
-      <p className="text-[var(--text-soft)] text-xs mt-2">
-        The ε ratio (noise_std / prior_std) corresponds to the Tikhonov regularization parameter.
-        Small ε: data dominates. Large ε: prior dominates.
-      </p>
       </SimulationMain>
       <SimulationResults>
       <div className="mt-3 grid grid-cols-3 gap-4 text-sm">
@@ -158,6 +161,10 @@ export default function PriorLikelihoodPosterior({}: SimulationComponentProps) {
         </div>
       </div>
       </SimulationResults>
+      <SimulationNote>
+        The ε ratio (noise_std / prior_std) corresponds to the Tikhonov regularization parameter.
+        Small ε: data dominates. Large ε: prior dominates.
+      </SimulationNote>
     </SimulationPanel>
   );
 }

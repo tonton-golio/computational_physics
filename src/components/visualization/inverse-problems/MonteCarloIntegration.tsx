@@ -2,12 +2,19 @@
 
 import { useState, useMemo } from 'react';
 import { unitBallFraction } from '@/lib/math';
-import { Slider } from '@/components/ui/slider';
-import { CanvasChart } from '@/components/ui/canvas-chart';
-import { SimulationPanel, SimulationConfig, SimulationResults, SimulationLabel } from '@/components/ui/simulation-panel';
-import { SimulationMain } from '@/components/ui/simulation-main';
+import {
+  SimulationPanel,
+  SimulationReadout,
+  SimulationNote,
+  SimulationConfig,
+  SimulationMain,
+  SimulationResults,
+  SimulationLabel,
+  Slider,
+  CanvasChart,
+  swatch,
+} from '@/components/ui/simulation-standard';
 import type { SimulationComponentProps } from '@/shared/types/simulation';
-
 
 function seededRandom(seed: number): () => number {
   let s = seed;
@@ -93,7 +100,7 @@ export default function MonteCarloIntegration({}: SimulationComponentProps) {
       <SimulationConfig>
         <div className="grid grid-cols-3 gap-4">
           <div>
-            <SimulationLabel className="text-[var(--text-muted)] text-sm">Points: 2^{nPointsExp} = {nPoints}</SimulationLabel>
+            <SimulationLabel>Points: 2^{nPointsExp} = {nPoints}</SimulationLabel>
             <Slider
               min={4} max={14} step={1} value={[nPointsExp]}
               onValueChange={([v]) => setNPointsExp(v)}
@@ -101,7 +108,7 @@ export default function MonteCarloIntegration({}: SimulationComponentProps) {
             />
           </div>
           <div>
-            <SimulationLabel className="text-[var(--text-muted)] text-sm">Dimensions: {nDim}</SimulationLabel>
+            <SimulationLabel>Dimensions: {nDim}</SimulationLabel>
             <Slider
               min={2} max={10} step={1} value={[nDim]}
               onValueChange={([v]) => setNDim(v)}
@@ -109,7 +116,7 @@ export default function MonteCarloIntegration({}: SimulationComponentProps) {
             />
           </div>
           <div>
-            <SimulationLabel className="text-[var(--text-muted)] text-sm">Exponent p: {pNorm.toFixed(1)}</SimulationLabel>
+            <SimulationLabel>Exponent p: {pNorm.toFixed(1)}</SimulationLabel>
             <Slider
               min={0.5} max={8} step={0.1} value={[pNorm]}
               onValueChange={([v]) => setPNorm(v)}
@@ -128,7 +135,7 @@ export default function MonteCarloIntegration({}: SimulationComponentProps) {
               y: result.yInside,
               type: 'scatter' as const,
               mode: 'markers' as const,
-              marker: { color: '#22c55e', opacity: 0.65, size: 3 },
+              marker: { color: swatch.green, opacity: 0.65, size: 3 },
               name: 'Inside',
             },
             {
@@ -136,7 +143,7 @@ export default function MonteCarloIntegration({}: SimulationComponentProps) {
               y: result.yOutside,
               type: 'scatter' as const,
               mode: 'markers' as const,
-              marker: { color: '#f59e0b', opacity: 0.65, size: 3 },
+              marker: { color: swatch.amber, opacity: 0.65, size: 3 },
               name: 'Outside',
             },
           ]}
@@ -157,8 +164,8 @@ export default function MonteCarloIntegration({}: SimulationComponentProps) {
               y: result.theoreticalFrac,
               type: 'scatter' as const,
               mode: 'lines+markers' as const,
-              line: { color: '#f472b6', dash: 'dash' },
-              marker: { color: '#f472b6', size: 6 },
+              line: { color: swatch.pink, dash: 'dash' },
+              marker: { color: swatch.pink, size: 6 },
               name: 'Theoretical (p=2)',
             },
             {
@@ -166,7 +173,7 @@ export default function MonteCarloIntegration({}: SimulationComponentProps) {
               y: [result.fraction],
               type: 'scatter' as const,
               mode: 'markers' as const,
-              marker: { color: '#22d3ee', size: 12, symbol: 'star' },
+              marker: { color: swatch.cyan, size: 12, symbol: 'star' },
               name: `MC estimate (p=${pNorm.toFixed(1)})`,
             },
           ]}
@@ -182,33 +189,33 @@ export default function MonteCarloIntegration({}: SimulationComponentProps) {
         />
       </div>
 
-      <p className="text-[var(--text-soft)] text-xs mt-3">
-        At fixed p the fraction falls with dimension. If no point lands inside, the estimate
-        is zero and cannot appear on the logarithmic axis.
-      </p>
       </SimulationMain>
       <SimulationResults>
       <div className="mt-4 grid grid-cols-2 lg:grid-cols-4 gap-4 text-sm">
-        <div className="bg-[var(--surface-2)] rounded p-3">
+        <SimulationReadout>
           <div className="text-[var(--text-soft)]">Inside / Total</div>
           <div className="text-[var(--text-strong)] font-mono">{result.nInside} / {result.nPoints}</div>
-        </div>
-        <div className="bg-[var(--surface-2)] rounded p-3">
+        </SimulationReadout>
+        <SimulationReadout>
           <div className="text-[var(--text-soft)]">Fraction inside</div>
           <div className="text-[var(--text-strong)] font-mono">{result.fraction.toFixed(6)}</div>
-        </div>
-        <div className="bg-[var(--surface-2)] rounded p-3">
+        </SimulationReadout>
+        <SimulationReadout>
           <div className="text-[var(--text-soft)]">Est. ball volume</div>
           <div className="text-[var(--text-strong)] font-mono">{result.sphereVolume.toFixed(6)}</div>
-        </div>
+        </SimulationReadout>
         {result.piEstimate !== null && (
-          <div className="bg-[var(--surface-2)] rounded p-3">
+          <SimulationReadout>
             <div className="text-[var(--text-soft)]">Pi estimate</div>
             <div className="text-[var(--text-strong)] font-mono">{result.piEstimate.toFixed(6)}</div>
-          </div>
+          </SimulationReadout>
         )}
       </div>
       </SimulationResults>
+      <SimulationNote>
+        At fixed p the fraction falls with dimension. If no point lands inside, the estimate
+        is zero and cannot appear on the logarithmic axis.
+      </SimulationNote>
     </SimulationPanel>
   );
 }

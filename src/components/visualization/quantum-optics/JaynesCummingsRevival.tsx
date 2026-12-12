@@ -1,10 +1,19 @@
 "use client";
 
 import { useState, useMemo } from 'react';
-import { Slider } from '@/components/ui/slider';
-import { SimulationPanel, SimulationConfig, SimulationResults, SimulationLabel } from '@/components/ui/simulation-panel';
-import { SimulationMain } from '@/components/ui/simulation-main';
-import { CanvasChart, type ChartTrace, type ChartLayout } from '@/components/ui/canvas-chart';
+import {
+  SimulationPanel,
+  SimulationReadout,
+  SimulationConfig,
+  SimulationMain,
+  SimulationResults,
+  SimulationLabel,
+  Slider,
+  CanvasChart,
+  swatch,
+  type ChartTrace,
+  type ChartLayout,
+} from '@/components/ui/simulation-standard';
 import type { SimulationComponentProps } from '@/shared/types/simulation';
 
 /**
@@ -81,7 +90,7 @@ export default function JaynesCummingsRevival({}: SimulationComponentProps) {
     y: sigmaZ,
     type: 'scatter',
     mode: 'lines',
-    line: { color: 'var(--accent)', width: 1.5 },
+    line: { color: swatch.red, width: 1.5 },
     name: '⟨σz(t)⟩',
   };
 
@@ -145,18 +154,18 @@ export default function JaynesCummingsRevival({}: SimulationComponentProps) {
       <SimulationResults>
         {/* Timescale readout */}
         <div className="grid grid-cols-2 gap-3">
-          <div className="rounded-md border border-[var(--border)] bg-[var(--surface-2)]/50 p-2.5 text-center">
+          <SimulationReadout>
             <div className="text-xs text-[var(--text-muted)]">1/e collapse · gt ≈</div>
             <div className="text-base font-mono font-semibold text-[var(--text-strong)]">
               {isFinite(collapseTime) ? (collapseTime * coupling).toFixed(2) : '-'}
             </div>
-          </div>
-          <div className="rounded-md border border-[var(--border)] bg-[var(--surface-2)]/50 p-2.5 text-center">
+          </SimulationReadout>
+          <SimulationReadout>
             <div className="text-xs text-[var(--text-muted)]">First revival · gt ≈</div>
             <div className="text-base font-mono font-semibold text-[var(--text-strong)]">
               {isFinite(revivalTime) ? (revivalTime * coupling).toFixed(1) : '-'}
             </div>
-          </div>
+          </SimulationReadout>
         </div>
       </SimulationResults>
     </SimulationPanel>

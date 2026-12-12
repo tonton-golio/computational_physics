@@ -1,10 +1,18 @@
 "use client";
 
+import {
+  SimulationPanel,
+  SimulationCanvas,
+  SimulationConfig,
+  SimulationMain,
+  SimulationNote,
+  SimulationLabel,
+  Slider,
+  tint,
+} from '@/components/ui/simulation-standard';
 import { useCanvasTheme } from '@/lib/use-theme';
+import { canvasFont } from '@/lib/canvas-theme';
 import { useState, useMemo, useRef, useEffect, useCallback } from 'react';
-import { Slider } from '@/components/ui/slider';
-import { SimulationPanel, SimulationConfig, SimulationLabel } from '@/components/ui/simulation-panel';
-import { SimulationMain } from '@/components/ui/simulation-main';
 import type { SimulationComponentProps } from '@/shared/types/simulation';
 
 /**
@@ -75,11 +83,11 @@ export default function ArchimedesStability({}: SimulationComponentProps) {
     const GM = KB + BM - KG;
 
     // Water background
-    ctx.fillStyle = 'rgba(59,130,246,0.08)';
+    ctx.fillStyle = tint(theme.colors.blue, 0.08);
     ctx.fillRect(0, waterY, w, h - waterY);
 
     // Waterline
-    ctx.strokeStyle = 'rgba(59,130,246,0.5)';
+    ctx.strokeStyle = tint(theme.colors.blue, 0.5);
     ctx.lineWidth = 1.5;
     ctx.setLineDash([6, 4]);
     ctx.beginPath();
@@ -99,8 +107,8 @@ export default function ArchimedesStability({}: SimulationComponentProps) {
     const rw = bw * scale;
     const rh = bh * scale;
 
-    ctx.fillStyle = 'rgba(245,158,11,0.25)';
-    ctx.strokeStyle = '#f59e0b';
+    ctx.fillStyle = tint(theme.colors.amber, 0.25);
+    ctx.strokeStyle = theme.colors.amber;
     ctx.lineWidth = 2;
     ctx.fillRect(rx, ry, rw, rh);
     ctx.strokeRect(rx, ry, rw, rh);
@@ -108,17 +116,17 @@ export default function ArchimedesStability({}: SimulationComponentProps) {
     ctx.restore();
 
     // Draw G (centre of gravity)
-    ctx.fillStyle = '#ef4444';
+    ctx.fillStyle = theme.colors.red;
     ctx.beginPath();
     ctx.arc(gX, gY, 5, 0, Math.PI * 2);
     ctx.fill();
     ctx.fillStyle = theme.series[1];
-    ctx.font = 'bold 12px sans-serif';
+    ctx.font = canvasFont(12, 600);
     ctx.textAlign = 'left';
     ctx.fillText('G', gX + 8, gY + 4);
 
     // Draw B (centre of buoyancy)
-    ctx.fillStyle = '#3b82f6';
+    ctx.fillStyle = theme.colors.blue;
     ctx.beginPath();
     ctx.arc(bodyCX, bCenterY, 5, 0, Math.PI * 2);
     ctx.fill();
@@ -127,7 +135,7 @@ export default function ArchimedesStability({}: SimulationComponentProps) {
 
     // Draw M (metacentre) — BM above B
     const mY = bCenterY - BM * scale;
-    ctx.fillStyle = '#10b981';
+    ctx.fillStyle = theme.colors.green;
     ctx.beginPath();
     ctx.arc(bodyCX, mY, 5, 0, Math.PI * 2);
     ctx.fill();
@@ -135,7 +143,7 @@ export default function ArchimedesStability({}: SimulationComponentProps) {
     ctx.fillText('M', bodyCX - 19, mY + 4);
 
     // Dashed line from B to M
-    ctx.strokeStyle = 'rgba(148,163,184,0.4)';
+    ctx.strokeStyle = tint(theme.colors.gray, 0.4);
     ctx.lineWidth = 1;
     ctx.setLineDash([4, 3]);
     ctx.beginPath();
@@ -146,7 +154,7 @@ export default function ArchimedesStability({}: SimulationComponentProps) {
 
     // Info
     ctx.fillStyle = theme.text;
-    ctx.font = '12px sans-serif';
+    ctx.font = canvasFont(12);
     ctx.textAlign = 'left';
     const info = [
       `Draft = ${draft.toFixed(2)} m`,
@@ -158,7 +166,7 @@ export default function ArchimedesStability({}: SimulationComponentProps) {
     // Stability indicator
     if (GM < 0) {
       ctx.fillStyle = theme.series[1];
-      ctx.font = 'bold 14px sans-serif';
+      ctx.font = canvasFont(14, 600);
       ctx.textAlign = 'center';
       ctx.fillText('UNSTABLE (G above M)', w / 2, h - 12);
     }
@@ -202,13 +210,13 @@ export default function ArchimedesStability({}: SimulationComponentProps) {
       </SimulationConfig>
       <SimulationMain scaleMode="contain">
         <div ref={containerRef} style={{ width: '100%' }}>
-          <canvas ref={canvasRef} style={{ display: 'block', borderRadius: '4px' }} />
+          <SimulationCanvas aria-label="Floating body, center of gravity and buoyancy" ref={canvasRef} />
         </div>
       </SimulationMain>
-      <p className="mt-3 text-xs text-[var(--text-muted)]">
+      <SimulationNote>
         G = centre of gravity (red), B = centre of buoyancy (blue), M = metacentre (green).
         Stability requires GM &gt; 0, i.e. M above G. Try making the body narrower until it becomes unstable.
-      </p>
+      </SimulationNote>
     </SimulationPanel>
   );
 }

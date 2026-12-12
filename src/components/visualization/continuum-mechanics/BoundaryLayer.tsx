@@ -1,10 +1,16 @@
 "use client";
 
 import { useState, useMemo } from 'react';
-import { Slider } from '@/components/ui/slider';
-import { CanvasChart } from '@/components/ui/canvas-chart';
-import { SimulationPanel, SimulationConfig, SimulationLabel } from '@/components/ui/simulation-panel';
-import { SimulationMain } from '@/components/ui/simulation-main';
+import {
+  SimulationPanel,
+  SimulationConfig,
+  SimulationMain,
+  SimulationNote,
+  SimulationLabel,
+  Slider,
+  CanvasChart,
+  swatch,
+} from '@/components/ui/simulation-standard';
 import type { SimulationComponentProps } from '@/shared/types/simulation';
 
 /**
@@ -54,7 +60,7 @@ function blasiusProfile(): { eta: number[]; fp: number[] } {
 }
 
 const BLASIUS = blasiusProfile();
-const COLORS = ['#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6'];
+const COLORS = [swatch.blue, swatch.green, swatch.amber, swatch.red, swatch.purple];
 
 export default function BoundaryLayer({}: SimulationComponentProps) {
   const [reL, setReL] = useState(1e5); // Reynolds number based on plate length
@@ -112,11 +118,11 @@ export default function BoundaryLayer({}: SimulationComponentProps) {
       <SimulationMain>
         <CanvasChart data={data} layout={layout} style={{ width: '100%', height: 420 }} />
       </SimulationMain>
-      <p className="mt-3 text-xs text-[var(--text-muted)]">
+      <SimulationNote>
         Each curve shows the velocity profile at a different downstream position.
         Near the leading edge the boundary layer is thin; downstream it grows.
         Higher Re<sub>L</sub> means thinner boundary layers.
-      </p>
+      </SimulationNote>
     </SimulationPanel>
   );
 }

@@ -1,10 +1,16 @@
 "use client";
 
 import { useState, useMemo } from 'react';
-import { Slider } from '@/components/ui/slider';
-import { CanvasChart } from '@/components/ui/canvas-chart';
-import { SimulationPanel, SimulationConfig, SimulationResults, SimulationLabel } from '@/components/ui/simulation-panel';
-import { SimulationMain } from '@/components/ui/simulation-main';
+import {
+  SimulationPanel,
+  SimulationConfig,
+  SimulationMain,
+  SimulationResults,
+  SimulationLabel,
+  Slider,
+  CanvasChart,
+  swatch,
+} from '@/components/ui/simulation-standard';
 import type { SimulationComponentProps } from '@/shared/types/simulation';
 
 export default function PriorInfluence({}: SimulationComponentProps) {
@@ -62,9 +68,9 @@ export default function PriorInfluence({}: SimulationComponentProps) {
       <SimulationMain>
       <CanvasChart
         data={[
-          { x: xVals, y: priorY, type: 'scatter', mode: 'lines', line: { color: '#f59e0b', width: 2, dash: 'dash' }, name: 'Prior' },
-          { x: xVals, y: likelihoodY, type: 'scatter', mode: 'lines', line: { color: '#3b82f6', width: 2, dash: 'dot' }, name: 'Likelihood' },
-          { x: xVals, y: posteriorY, type: 'scatter', mode: 'lines', line: { color: '#ef4444', width: 3 }, name: 'Posterior' },
+          { x: xVals, y: priorY, type: 'scatter', mode: 'lines', line: { color: swatch.amber, width: 2, dash: 'dash' }, name: 'Prior' },
+          { x: xVals, y: likelihoodY, type: 'scatter', mode: 'lines', line: { color: swatch.blue, width: 2, dash: 'dot' }, name: 'Likelihood' },
+          { x: xVals, y: posteriorY, type: 'scatter', mode: 'lines', line: { color: swatch.red, width: 3 }, name: 'Posterior' },
         ]}
         layout={{
           height: 400,

@@ -1,10 +1,19 @@
 "use client";
 
 import { useState, useMemo } from 'react';
-import { Slider } from '@/components/ui/slider';
-import { CanvasChart } from '@/components/ui/canvas-chart';
-import { SimulationPanel, SimulationSettings, SimulationConfig, SimulationResults, SimulationLabel, SimulationToggle } from '@/components/ui/simulation-panel';
-import { SimulationMain } from '@/components/ui/simulation-main';
+import {
+  SimulationPanel,
+  SimulationReadout,
+  SimulationSettings,
+  SimulationConfig,
+  SimulationMain,
+  SimulationResults,
+  SimulationLabel,
+  SimulationToggle,
+  Slider,
+  CanvasChart,
+  swatch,
+} from '@/components/ui/simulation-standard';
 import type { SimulationComponentProps } from '@/shared/types/simulation';
 
 const FUNCTIONS = [
@@ -135,7 +144,7 @@ export default function ErrorVsH({}: SimulationComponentProps) {
               y: data.forwardErrors,
               type: 'scatter',
               mode: 'lines+markers',
-              line: { color: '#3b82f6', width: 2 },
+              line: { color: swatch.blue, width: 2 },
               marker: { size: 3 },
               name: 'Forward O(h)',
             },
@@ -144,7 +153,7 @@ export default function ErrorVsH({}: SimulationComponentProps) {
               y: data.centeredErrors,
               type: 'scatter',
               mode: 'lines+markers',
-              line: { color: '#10b981', width: 2 },
+              line: { color: swatch.green, width: 2 },
               marker: { size: 3 },
               name: 'Centered O(h\u00B2)',
             },
@@ -153,7 +162,7 @@ export default function ErrorVsH({}: SimulationComponentProps) {
               y: data.richardsonErrors,
               type: 'scatter',
               mode: 'lines+markers',
-              line: { color: '#f59e0b', width: 2 },
+              line: { color: swatch.amber, width: 2 },
               marker: { size: 3 },
               name: 'Richardson O(h\u2074)',
             },
@@ -162,7 +171,7 @@ export default function ErrorVsH({}: SimulationComponentProps) {
               y: data.hTheoryO1,
               type: 'scatter',
               mode: 'lines',
-              line: { color: '#3b82f6', width: 1, dash: 'dash' },
+              line: { color: swatch.blue, width: 1, dash: 'dash' },
               name: 'Theory O(h)',
             },
             {
@@ -170,7 +179,7 @@ export default function ErrorVsH({}: SimulationComponentProps) {
               y: data.hTheoryO2,
               type: 'scatter',
               mode: 'lines',
-              line: { color: '#10b981', width: 1, dash: 'dash' },
+              line: { color: swatch.green, width: 1, dash: 'dash' },
               name: 'Theory O(h\u00B2)',
             },
             {
@@ -178,7 +187,7 @@ export default function ErrorVsH({}: SimulationComponentProps) {
               y: data.hTheoryO4,
               type: 'scatter',
               mode: 'lines',
-              line: { color: '#f59e0b', width: 1, dash: 'dash' },
+              line: { color: swatch.amber, width: 1, dash: 'dash' },
               name: 'Theory O(h\u2074)',
             },
           ]}
@@ -195,30 +204,30 @@ export default function ErrorVsH({}: SimulationComponentProps) {
 
       <SimulationResults>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-          <div className="rounded-md border border-[var(--border)] bg-[var(--surface-2)]/50 p-2.5 text-center">
+          <SimulationReadout>
             <div className="text-xs text-[var(--text-muted)]">Machine eps</div>
             <div className="text-sm font-mono font-semibold text-[var(--text-strong)]">
               {machineEps.toExponential(1)}
             </div>
-          </div>
-          <div className="rounded-md border border-[var(--border)] bg-[var(--surface-2)]/50 p-2.5 text-center">
+          </SimulationReadout>
+          <SimulationReadout>
             <div className="text-xs text-[var(--text-muted)]">h* (forward)</div>
             <div className="text-sm font-mono font-semibold text-[var(--accent)]">
               {optimalH_fwd.toExponential(1)}
             </div>
-          </div>
-          <div className="rounded-md border border-[var(--border)] bg-[var(--surface-2)]/50 p-2.5 text-center">
+          </SimulationReadout>
+          <SimulationReadout>
             <div className="text-xs text-[var(--text-muted)]">h* (centered)</div>
             <div className="text-sm font-mono font-semibold text-[var(--accent)]">
               {optimalH_ctr.toExponential(1)}
             </div>
-          </div>
-          <div className="rounded-md border border-[var(--border)] bg-[var(--surface-2)]/50 p-2.5 text-center">
+          </SimulationReadout>
+          <SimulationReadout>
             <div className="text-xs text-[var(--text-muted)]">True f&apos;(x)</div>
             <div className="text-sm font-mono font-semibold text-[var(--text-strong)]">
               {chosen.fprime.toFixed(6)}
             </div>
-          </div>
+          </SimulationReadout>
         </div>
       </SimulationResults>
     </SimulationPanel>

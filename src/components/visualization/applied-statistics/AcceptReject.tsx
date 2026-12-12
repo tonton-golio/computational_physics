@@ -1,10 +1,16 @@
 "use client";
 
 import { useState, useMemo } from 'react';
-import { Slider } from '@/components/ui/slider';
-import { CanvasChart } from '@/components/ui/canvas-chart';
-import { SimulationPanel, SimulationConfig, SimulationResults, SimulationLabel } from '@/components/ui/simulation-panel';
-import { SimulationMain } from '@/components/ui/simulation-main';
+import {
+  SimulationPanel,
+  SimulationConfig,
+  SimulationMain,
+  SimulationResults,
+  SimulationLabel,
+  Slider,
+  CanvasChart,
+  swatch,
+} from '@/components/ui/simulation-standard';
 import type { SimulationComponentProps } from '@/shared/types/simulation';
 
 // Target: Beta(2,5) density; Proposal: Uniform(0,1) * M
@@ -88,15 +94,15 @@ export default function AcceptReject({}: SimulationComponentProps) {
           data={[
             {
               x: rejectedX, y: rejectedY, type: 'scatter', mode: 'markers',
-              marker: { color: '#ef4444', size: 3, opacity: 0.3 }, name: 'Rejected',
+              marker: { color: swatch.red, size: 3, opacity: 0.3 }, name: 'Rejected',
             },
             {
               x: acceptedX, y: acceptedY, type: 'scatter', mode: 'markers',
-              marker: { color: '#10b981', size: 3, opacity: 0.6 }, name: 'Accepted',
+              marker: { color: swatch.green, size: 3, opacity: 0.6 }, name: 'Accepted',
             },
             {
               x: targetX, y: targetY, type: 'scatter', mode: 'lines',
-              line: { color: '#3b82f6', width: 2.5 }, name: 'Target PDF',
+              line: { color: swatch.blue, width: 2.5 }, name: 'Target PDF',
             },
           ]}
           layout={{

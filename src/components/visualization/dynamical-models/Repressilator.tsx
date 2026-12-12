@@ -1,10 +1,17 @@
 "use client";
 
 import { useState, useMemo } from 'react';
-import { Slider } from '@/components/ui/slider';
-import { CanvasChart } from '@/components/ui/canvas-chart';
-import { SimulationPanel, SimulationConfig, SimulationResults, SimulationLabel } from '@/components/ui/simulation-panel';
-import { SimulationMain } from '@/components/ui/simulation-main';
+import {
+  SimulationPanel,
+  SimulationConfig,
+  SimulationMain,
+  SimulationResults,
+  SimulationNote,
+  SimulationLabel,
+  Slider,
+  CanvasChart,
+  swatch,
+} from '@/components/ui/simulation-standard';
 import type { SimulationComponentProps } from '@/shared/types/simulation';
 
 /**
@@ -133,7 +140,7 @@ export default function Repressilator({}: SimulationComponentProps) {
         y: result.p1,
         type: 'scatter' as const,
         mode: 'lines' as const,
-        line: { color: '#3b82f6', width: 2 },
+        line: { color: swatch.blue, width: 2 },
         name: 'Protein A',
       },
       {
@@ -141,7 +148,7 @@ export default function Repressilator({}: SimulationComponentProps) {
         y: result.p2,
         type: 'scatter' as const,
         mode: 'lines' as const,
-        line: { color: '#22c55e', width: 2 },
+        line: { color: swatch.green, width: 2 },
         name: 'Protein B',
       },
       {
@@ -149,7 +156,7 @@ export default function Repressilator({}: SimulationComponentProps) {
         y: result.p3,
         type: 'scatter' as const,
         mode: 'lines' as const,
-        line: { color: '#f97316', width: 2 },
+        line: { color: swatch.orange, width: 2 },
         name: 'Protein C',
       },
     ],
@@ -249,14 +256,14 @@ export default function Repressilator({}: SimulationComponentProps) {
       </SimulationResults>
 
       {/* What to notice */}
-      <div className="mt-4 text-sm text-[var(--text-muted)]">
+      <SimulationNote>
         <p>
           <strong className="text-[var(--text-muted)]">What to notice:</strong>{' '}
           {oscillating
             ? 'Clear oscillations! The three proteins take turns dominating, 120\u00B0 out of phase.'
             : 'Traces converge to a fixed point \u2014 cooperativity is too weak for oscillations.'}
         </p>
-      </div>
+      </SimulationNote>
     </SimulationPanel>
   );
 }

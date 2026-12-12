@@ -2,9 +2,18 @@
 
 import { useState, useMemo } from 'react';
 import { mulberry32 } from '@/lib/math';
-import { Slider } from '@/components/ui/slider';
-import { SimulationMain } from '@/components/ui/simulation-main';
-import { SimulationPanel, SimulationConfig, SimulationResults, SimulationLabel } from '@/components/ui/simulation-panel';
+import {
+  SimulationPanel,
+  SimulationSvg,
+  SimulationReadout,
+  SimulationConfig,
+  SimulationMain,
+  SimulationResults,
+  SimulationNote,
+  SimulationLabel,
+  Slider,
+  swatch,
+} from '@/components/ui/simulation-standard';
 import type { SimulationComponentProps } from '@/shared/types/simulation';
 
 /**
@@ -73,11 +82,7 @@ function collectEdges(node: CellNode): Array<{ parent: CellNode; child: CellNode
 
 function moleculeColor(molecules: number, maxMol: number): string {
   const t = Math.min(molecules / Math.max(maxMol, 1), 1);
-  // Interpolate from red (low) to blue (high)
-  const r = Math.round(239 * (1 - t) + 59 * t);
-  const g = Math.round(68 * (1 - t) + 130 * t);
-  const b = Math.round(68 * (1 - t) + 246 * t);
-  return `rgb(${r},${g},${b})`;
+  return `color-mix(in srgb, ${swatch.red}, ${swatch.blue} ${100 * t}%)`;
 }
 
 export default function BacterialLineageTree({}: SimulationComponentProps) {
@@ -142,11 +147,7 @@ export default function BacterialLineageTree({}: SimulationComponentProps) {
       </SimulationConfig>
 
       <SimulationMain scaleMode="contain" className="overflow-x-auto">
-        <svg
-          viewBox={`0 0 ${svgW} ${svgH}`}
-          className="w-full"
-          style={{ maxHeight: 500, maxWidth: '100%' }}
-        >
+        <SimulationSvg label="Cell divisions across generations" viewBox={`0 0 ${svgW} ${svgH}`} maxHeight={500}>
           {/* Edges */}
           {allEdges.map((edge, i) => (
             <line
@@ -179,7 +180,7 @@ export default function BacterialLineageTree({}: SimulationComponentProps) {
                   textAnchor="middle"
                   dominantBaseline="central"
                   fontSize={nodeRadius > 12 ? 10 : 8}
-                  fill="white"
+                  fill="var(--surface-1)"
                   fontWeight="bold"
                 >
                   {node.molecules}
@@ -202,32 +203,32 @@ export default function BacterialLineageTree({}: SimulationComponentProps) {
               G{g}
             </text>
           ))}
-        </svg>
+        </SimulationSvg>
       </SimulationMain>
 
       <SimulationResults>
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-sm">
-        <div className="bg-[var(--surface-2)] rounded-md p-3">
+        <SimulationReadout>
           <div className="font-medium text-[var(--text-strong)]">Leaf mean</div>
           <div className="text-lg font-mono">{stats.mean.toFixed(1)}</div>
-        </div>
-        <div className="bg-[var(--surface-2)] rounded-md p-3">
+        </SimulationReadout>
+        <SimulationReadout>
           <div className="font-medium text-[var(--text-strong)]">Leaf CV</div>
           <div className="text-lg font-mono">{stats.cv.toFixed(3)}</div>
-        </div>
-        <div className="bg-[var(--surface-2)] rounded-md p-3">
+        </SimulationReadout>
+        <SimulationReadout>
           <div className="font-medium text-[var(--text-strong)]">Min / Max</div>
           <div className="text-lg font-mono">{stats.min} / {stats.max}</div>
-        </div>
-        <div className="bg-[var(--surface-2)] rounded-md p-3">
+        </SimulationReadout>
+        <SimulationReadout>
           <div className="font-medium text-[var(--text-strong)]">Theoretical leaf CV</div>
           <div className="text-lg font-mono">{(Math.sqrt((2 ** generations - 1) / initialMolecules)).toFixed(3)}</div>
           <div className="text-xs text-[var(--text-muted)]">√((2ᵍ − 1)/N)</div>
-        </div>
+        </SimulationReadout>
       </div>
       </SimulationResults>
 
-      <div className="mt-4 border-l-4 border-blue-500 pl-4 text-sm text-[var(--text-muted)]">
+      <SimulationNote>
         <p className="font-medium text-[var(--text-strong)] mb-1">What to notice</p>
         <p>
           Each division partitions molecules binomially between the two daughters.
@@ -235,7 +236,7 @@ export default function BacterialLineageTree({}: SimulationComponentProps) {
           of reaching a particular leaf. The leaf count is binomial. Compare the variation
           across the leaves of this tree with the theoretical coefficient of variation.
         </p>
-      </div>
+      </SimulationNote>
     </SimulationPanel>
   );
 }

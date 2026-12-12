@@ -1,12 +1,17 @@
 "use client";
 
 import { useState, useMemo } from 'react';
-import { Slider } from '@/components/ui/slider';
-import { CanvasChart } from '@/components/ui/canvas-chart';
-import { SimulationPanel, SimulationConfig, SimulationLabel } from '@/components/ui/simulation-panel';
-import { SimulationMain } from '@/components/ui/simulation-main';
+import {
+  SimulationPanel,
+  SimulationConfig,
+  SimulationMain,
+  SimulationNote,
+  SimulationLabel,
+  Slider,
+  CanvasChart,
+  swatch,
+} from '@/components/ui/simulation-standard';
 import type { SimulationComponentProps } from '@/shared/types/simulation';
-
 
 export default function StressStrainCurve({}: SimulationComponentProps) {
   const [youngsMod, setYoungsMod] = useState(200); // GPa
@@ -74,7 +79,7 @@ export default function StressStrainCurve({}: SimulationComponentProps) {
           x: epsilonValues,
           y: linearSigma,
           name: "Hooke's Law (linear)",
-          line: { color: '#3b82f6', width: 2 },
+          line: { color: swatch.blue, width: 2 },
         },
         {
           type: 'scatter' as const,
@@ -82,7 +87,7 @@ export default function StressStrainCurve({}: SimulationComponentProps) {
           x: epsilonValues,
           y: nonlinearSigma,
           name: 'Ramberg-Osgood (nonlinear)',
-          line: { color: '#ef4444', width: 2.5 },
+          line: { color: swatch.red, width: 2.5 },
         },
         {
           type: 'scatter' as const,
@@ -90,7 +95,7 @@ export default function StressStrainCurve({}: SimulationComponentProps) {
           x: offsetLineEps,
           y: offsetLineSig,
           name: '0.2% offset line',
-          line: { color: '#9ca3af', width: 1, dash: 'dash' as const },
+          line: { color: swatch.gray, width: 1, dash: 'dash' as const },
         },
         {
           type: 'scatter' as const,
@@ -98,7 +103,7 @@ export default function StressStrainCurve({}: SimulationComponentProps) {
           x: [yieldEps],
           y: [yieldSig],
           name: `Yield point (${sigmaY.toFixed(2)} GPa)`,
-          marker: { color: '#f59e0b', size: 10, symbol: 'diamond' },
+          marker: { color: swatch.amber, size: 10, symbol: 'diamond' },
         },
       ],
       layout: ({
@@ -111,7 +116,7 @@ export default function StressStrainCurve({}: SimulationComponentProps) {
         },
         height: 500,
         legend: {
-          bgcolor: 'rgba(0,0,0,0)',
+          bgcolor: 'transparent',
         },
         margin: { t: 50, b: 60, l: 70, r: 30 },
       }),
@@ -183,11 +188,11 @@ export default function StressStrainCurve({}: SimulationComponentProps) {
         />
       </SimulationMain>
 
-      <div className="mt-4 text-sm text-[var(--text-muted)] space-y-1">
+      <SimulationNote>
         <p><strong className="text-[var(--text-muted)]">Straight line:</strong> Linear elastic response &sigma; = E&epsilon; (Hooke&apos;s law).</p>
         <p><strong className="text-[var(--text-muted)]">Nonlinear curve:</strong> Ramberg-Osgood model &epsilon; = &sigma;/E + 0.002(&sigma;/&sigma;<sub>Y</sub>)<sup>n</sup>. At low stress the curves nearly coincide. Beyond yield the material hardens nonlinearly.</p>
         <p><strong className="text-[var(--text-muted)]">Marker:</strong> Conventional yield point defined by the 0.2% offset method.</p>
-      </div>
+      </SimulationNote>
     </SimulationPanel>
   );
 }

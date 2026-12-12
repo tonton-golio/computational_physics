@@ -1,10 +1,14 @@
 "use client";
 
 import { useState, useMemo } from 'react';
-import { CanvasChart } from '@/components/ui/canvas-chart';
-import { SimulationPanel, SimulationSettings, SimulationButton } from '@/components/ui/simulation-panel';
-import { SimulationMain } from '@/components/ui/simulation-main';
-import { COLORS } from '@/lib/chart-colors';
+import {
+  SimulationPanel,
+  SimulationSettings,
+  SimulationMain,
+  SimulationButton,
+  CanvasChart,
+  swatch,
+} from '@/components/ui/simulation-standard';
 import type { SimulationComponentProps } from '@/shared/types/simulation';
 import type { Matrix2x2 } from './eigen-utils';
 
@@ -67,16 +71,16 @@ export default function EigenTransformation({}: SimulationComponentProps) {
 
     const data = [
       // Unit circle
-      { x: circleX, y: circleY, type: 'scatter' as const, mode: 'lines' as const, line: { color: 'var(--text-muted)', width: 1 }, name: 'Unit circle', showlegend: false },
+      { x: circleX, y: circleY, type: 'scatter' as const, mode: 'lines' as const, line: { color: swatch.gray, width: 1 }, name: 'Unit circle', showlegend: false },
       // Transformed ellipse
-      { x: ellipseX, y: ellipseY, type: 'scatter' as const, mode: 'lines' as const, line: { color: COLORS.primary, width: 2 }, name: 'Transformed', showlegend: false },
+      { x: ellipseX, y: ellipseY, type: 'scatter' as const, mode: 'lines' as const, line: { color: swatch.blue, width: 2 }, name: 'Transformed', showlegend: false },
       // Eigenvector 1 (original)
-      { x: [0, v1[0]], y: [0, v1[1]], type: 'scatter' as const, mode: 'lines' as const, line: { color: COLORS.tertiary, width: 3 }, name: `v\u2081 (\u03BB\u2081=${lambda1.toFixed(2)})` },
+      { x: [0, v1[0]], y: [0, v1[1]], type: 'scatter' as const, mode: 'lines' as const, line: { color: swatch.green, width: 3 }, name: `v\u2081 (\u03BB\u2081=${lambda1.toFixed(2)})` },
       // Eigenvector 2 (original)
-      { x: [0, v2[0]], y: [0, v2[1]], type: 'scatter' as const, mode: 'lines' as const, line: { color: COLORS.secondary, width: 3 }, name: `v\u2082 (\u03BB\u2082=${lambda2.toFixed(2)})` },
+      { x: [0, v2[0]], y: [0, v2[1]], type: 'scatter' as const, mode: 'lines' as const, line: { color: swatch.pink, width: 3 }, name: `v\u2082 (\u03BB\u2082=${lambda2.toFixed(2)})` },
       // Transformed eigenvectors
-      { x: [0, tv1[0]], y: [0, tv1[1]], type: 'scatter' as const, mode: 'lines' as const, line: { color: COLORS.tertiary, width: 2, dash: 'dot' }, showlegend: false },
-      { x: [0, tv2[0]], y: [0, tv2[1]], type: 'scatter' as const, mode: 'lines' as const, line: { color: COLORS.secondary, width: 2, dash: 'dot' }, showlegend: false },
+      { x: [0, tv1[0]], y: [0, tv1[1]], type: 'scatter' as const, mode: 'lines' as const, line: { color: swatch.green, width: 2, dash: 'dot' }, showlegend: false },
+      { x: [0, tv2[0]], y: [0, tv2[1]], type: 'scatter' as const, mode: 'lines' as const, line: { color: swatch.pink, width: 2, dash: 'dot' }, showlegend: false },
     ];
 
     const extent = Math.max(5, ...[...ellipseX, ...ellipseY, ...tv1, ...tv2]

@@ -1,9 +1,16 @@
 "use client";
 
 import React, { useMemo, useState } from 'react';
-import { CanvasChart } from '@/components/ui/canvas-chart';
-import { SimulationPanel, SimulationSettings, SimulationResults, SimulationButton } from '@/components/ui/simulation-panel';
-import { SimulationMain } from '@/components/ui/simulation-main';
+import {
+  SimulationPanel,
+  SimulationNote,
+  SimulationSettings,
+  SimulationMain,
+  SimulationResults,
+  SimulationButton,
+  CanvasChart,
+  swatch,
+} from '@/components/ui/simulation-standard';
 import type { SimulationComponentProps } from '@/shared/types/simulation';
 import { mulberry32, gaussianPair } from './ml-utils';
 
@@ -187,7 +194,7 @@ export default function TreeGrowthSteps({}: SimulationComponentProps): React.Rea
               y: [r.yMin, r.yMax],
               type: 'scatter',
               mode: 'lines',
-              line: { color: '#fbbf24', width: 2.5 },
+              line: { color: swatch.amber, width: 2.5 },
               showlegend: false,
             });
           } else {
@@ -196,7 +203,7 @@ export default function TreeGrowthSteps({}: SimulationComponentProps): React.Rea
               y: [r.split.threshold, r.split.threshold],
               type: 'scatter',
               mode: 'lines',
-              line: { color: '#fbbf24', width: 2.5 },
+              line: { color: swatch.amber, width: 2.5 },
               showlegend: false,
             });
           }
@@ -206,7 +213,7 @@ export default function TreeGrowthSteps({}: SimulationComponentProps): React.Rea
     return traces;
   }, [step, maxStep, regions]);
 
-  const colors = labels.map((l) => (l === 0 ? '#3b82f6' : '#ef4444'));
+  const colors = labels.map((l) => (l === 0 ? swatch.blue : swatch.red));
   const avgGini =
     currentRegions.reduce((a, r) => a + r.gini * r.indices.length, 0) /
     xs.length;
@@ -253,15 +260,15 @@ export default function TreeGrowthSteps({}: SimulationComponentProps): React.Rea
         style={{ width: '100%', height: 420 }}
       />
 
-        <div className="mt-3 text-xs text-[var(--text-muted)]">
-          Each step splits the region with the highest Gini impurity. Yellow lines show decision boundaries.
-        </div>
       </SimulationMain>
       <SimulationResults>
         <span className="text-sm text-[var(--text-muted)]">
           Step {step}/{maxStep} | Regions: {currentRegions.length} | Avg Gini: {avgGini.toFixed(3)}
         </span>
       </SimulationResults>
+      <SimulationNote>
+          Each step splits the region with the highest Gini impurity. Amber lines show decision boundaries.
+      </SimulationNote>
     </SimulationPanel>
   );
 }

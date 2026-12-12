@@ -1,10 +1,19 @@
 "use client";
 
 import { useState, useMemo } from 'react';
-import { Slider } from '@/components/ui/slider';
-import { SimulationPanel, SimulationConfig, SimulationResults, SimulationLabel } from '@/components/ui/simulation-panel';
-import { SimulationMain } from '@/components/ui/simulation-main';
-import { CanvasChart, type ChartTrace, type ChartLayout } from '@/components/ui/canvas-chart';
+import {
+  SimulationPanel,
+  SimulationReadout,
+  SimulationConfig,
+  SimulationMain,
+  SimulationResults,
+  SimulationLabel,
+  Slider,
+  CanvasChart,
+  swatch,
+  type ChartTrace,
+  type ChartLayout,
+} from '@/components/ui/simulation-standard';
 import type { SimulationComponentProps } from '@/shared/types/simulation';
 
 /**
@@ -57,7 +66,7 @@ export default function VacuumRabiOscillation({}: SimulationComponentProps) {
       y: Pe,
       type: 'scatter',
       mode: 'lines',
-      line: { color: 'var(--accent)', width: 1.5 },
+      line: { color: swatch.red, width: 1.5 },
       name: 'Excited',
     },
     {
@@ -65,7 +74,7 @@ export default function VacuumRabiOscillation({}: SimulationComponentProps) {
       y: Pg,
       type: 'scatter',
       mode: 'lines',
-      line: { color: 'var(--accent-secondary, #e67e22)', width: 1.5 },
+      line: { color: swatch.ink, width: 1.5 },
       name: 'Ground',
     },
   ];
@@ -118,24 +127,24 @@ export default function VacuumRabiOscillation({}: SimulationComponentProps) {
 
       <SimulationResults>
         <div className="grid grid-cols-3 gap-3">
-          <div className="rounded-md border border-[var(--border)] bg-[var(--surface-2)]/50 p-2.5 text-center">
+          <SimulationReadout>
             <div className="text-xs text-[var(--text-muted)]">Angular frequency Ω (rad/s)</div>
             <div className="text-base font-mono font-semibold text-[var(--text-strong)]">
               {omega.toFixed(4)}
             </div>
-          </div>
-          <div className="rounded-md border border-[var(--border)] bg-[var(--surface-2)]/50 p-2.5 text-center">
+          </SimulationReadout>
+          <SimulationReadout>
             <div className="text-xs text-[var(--text-muted)]">Period T (s)</div>
             <div className="text-base font-mono font-semibold text-[var(--text-strong)]">
               {isFinite(period) ? period.toFixed(1) : '-'}
             </div>
-          </div>
-          <div className="rounded-md border border-[var(--border)] bg-[var(--surface-2)]/50 p-2.5 text-center">
+          </SimulationReadout>
+          <SimulationReadout>
             <div className="text-xs text-[var(--text-muted)]">Resonant splitting 2g (rad/s)</div>
             <div className="text-base font-mono font-semibold text-[var(--text-strong)]">
               {(2 * coupling).toFixed(4)}
             </div>
-          </div>
+          </SimulationReadout>
         </div>
       </SimulationResults>
     </SimulationPanel>

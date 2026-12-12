@@ -1,12 +1,16 @@
 "use client";
 
 import { useMemo, useState } from 'react';
-import { Slider } from '@/components/ui/slider';
-import { CanvasChart } from '@/components/ui/canvas-chart';
-import { SimulationPanel, SimulationLabel, SimulationConfig } from '@/components/ui/simulation-panel';
-import { SimulationMain } from '@/components/ui/simulation-main';
+import {
+  SimulationPanel,
+  SimulationConfig,
+  SimulationMain,
+  SimulationLabel,
+  Slider,
+  CanvasChart,
+  swatch,
+} from '@/components/ui/simulation-standard';
 import type { SimulationComponentProps } from '@/shared/types/simulation';
-
 
 export default function RegretGrowthComparison({}: SimulationComponentProps) {
   const [horizon, setHorizon] = useState(1000);
@@ -27,9 +31,9 @@ export default function RegretGrowthComparison({}: SimulationComponentProps) {
       <SimulationMain>
       <CanvasChart
         data={[
-          { x: t, y: sublinear, type: 'scatter', mode: 'lines', name: 'Sublinear regret O(sqrt(T))', line: { color: '#4ade80', width: 3 } },
-          { x: t, y: linear, type: 'scatter', mode: 'lines', name: 'Linear regret O(T)', line: { color: '#f87171', width: 2 } },
-          { x: t, y: bestExpertGap, type: 'scatter', mode: 'lines', name: 'Learner vs best expert (example)', line: { color: '#60a5fa', width: 2, dash: 'dot' } },
+          { x: t, y: sublinear, type: 'scatter', mode: 'lines', name: 'Sublinear regret O(sqrt(T))', line: { color: swatch.green, width: 3 } },
+          { x: t, y: linear, type: 'scatter', mode: 'lines', name: 'Linear regret O(T)', line: { color: swatch.red, width: 2 } },
+          { x: t, y: bestExpertGap, type: 'scatter', mode: 'lines', name: 'Learner vs best expert (example)', line: { color: swatch.blue, width: 2, dash: 'dot' } },
         ]}
         layout={{
           title: { text: 'No-regret behavior requires sublinear growth' },

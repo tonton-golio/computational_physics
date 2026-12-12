@@ -15,19 +15,19 @@ Explain how simulation placeholders map to actual React components and how to ad
 
 ## Simulation Registries (11 groups)
 
-| Registry File | Topic | Components |
-|---|---|---|
-| `AppliedStatsSimulations.tsx` | `applied-statistics` | 23 |
+| Registry file | Topic | Registered IDs |
+|---|---|---:|
+| `AppliedStatsSimulations.tsx` | `applied-statistics` | 25 |
 | `ComplexPhysicsSimulations.tsx` | `complex-physics` | 20 |
-| `ContinuumMechanicsSimulations.tsx` | `continuum-mechanics` | 18 |
+| `ContinuumMechanicsSimulations.tsx` | `continuum-mechanics` | 20 |
 | `InverseProblemsSimulations.tsx` | `inverse-problems` | 16 |
 | `QuantumOpticsSimulations.tsx` | `quantum-optics` | 10 |
-| `DynamicalModelsSimulations.tsx` | `dynamical-models` | 21 |
-| `AdvancedDeepLearningSimulations.tsx` | `advanced-deep-learning` | 16 |
-| `AppliedMachineLearningSimulations.tsx` | `applied-machine-learning` | 23 |
-| `ScientificComputingSimulations.tsx` | `scientific-computing` | 12 (includes nonlinear-equations) |
+| `DynamicalModelsSimulations.tsx` | `dynamical-models` | 20 |
+| `AdvancedDeepLearningSimulations.tsx` | `advanced-deep-learning` | 18 |
+| `AppliedMachineLearningSimulations.tsx` | `applied-machine-learning` | 17 |
+| `ScientificComputingSimulations.tsx` | `scientific-computing` | 15 |
 | `OnlineReinforcementSimulations.tsx` | `online-reinforcement-learning` | 21 |
-| `EigenvalueSimulations.tsx` | `scientific-computing` | 10 (uses `next/dynamic` for SSR-unsafe Three.js) |
+| `EigenvalueSimulations.tsx` | `scientific-computing` | 10 |
 
 Each registry exports:
 - `<TOPIC>_SIMULATIONS`: `Record<string, ComponentType<SimulationComponentProps>>` — the id-to-component map
@@ -90,223 +90,50 @@ Shared param/result types live in `src/shared/types/simulation.ts`.
 - User intent (mouseenter, focus, click, touchstart) also forces load.
 - First render timing emits a `simulation-first-render` browser event for observability.
 
-## Simulation Panel Slot Model
+## Shared visualization standard
 
-Every simulation component is wrapped in a `<SimulationPanel>` with semantic slot children. Each slot has a `data-sim-slot` attribute that controls its fullscreen behavior via CSS.
+The [migration inventory](simulation-migration.md) lists all 192 IDs. Import UI from [simulation-standard.ts](../../src/components/ui/simulation-standard.ts). The host supplies the figure, description and fullscreen button. Each simulation returns **one titled SimulationPanel with one SimulationMain**, including chart-only and 3D views.
 
-```
-import {
-  SimulationPanel,
-  SimulationSettings,
-  SimulationConfig,
-  SimulationResults,
-  SimulationAux,
-  SimulationLabel,
-  SimulationButton,
-  SimulationPlayButton,
-  SimulationToggle,
-  SimulationCheckbox,
-} from '@/components/ui/simulation-panel';
-import { SimulationMain } from '@/components/ui/simulation-main';
-```
-
-### Slots
-
-| Slot | Component | What goes inside | Normal view | Fullscreen |
-|------|-----------|-----------------|-------------|------------|
-| title | `title` prop on `SimulationPanel` | — | `<h3>` heading | Centered glass pill, top |
-| caption | `caption` prop on `SimulationPanel` | — | Muted `<p>` below title | Glass box, left stack |
-| settings | `<SimulationSettings>` | Buttons, play/pause, toggles, checkboxes, selects | Multi-col row | Glass box, left stack |
-| config | `<SimulationConfig>` | Slider groups (`SimulationLabel` + `Slider`) | Multi-col row | Glass box, left stack, 1 slider/line |
-| main | `<SimulationMain>` | Primary canvas / Three.js / SVG | Full width (or left col with aux) | Fills viewport |
-| aux | `<SimulationAux>` | Secondary CanvasCharts | Right column beside main | Glass overlay, bottom-right |
-| results | `<SimulationResults>` | Stat cards, dynamic readouts | Block below main | Glass box, left stack |
-
-### Layout in normal view
-
-```
-┌─ SimulationPanel ────────────────────────────────┐
-│ ═══ accent gradient bar ═══                      │
-│ Title (h3)                                       │
-│ Caption (p, muted text)                          │
-│                                                  │
-│ [Settings: buttons/selectors] [Config: sliders]  │
-│                                                  │
-│ ┌─ Main ──────────────┐ ┌─ Aux ───────────────┐ │
-│ │ primary charts/     │ │ secondary charts    │ │
-│ │ canvas/Three.js     │ │ (stacked)           │ │
-│ └─────────────────────┘ └─────────────────────┘ │
-│                                                  │
-│ Results (stat cards)                             │
-└──────────────────────────────────────────────────┘
-```
-
-When no Aux exists (majority of sims), Main spans full width. When no Settings or Config exists, that row is absent.
-
-### Full example
-
-```tsx
-<SimulationPanel title="Ising Model" caption="2D Ising model with Metropolis algorithm">
-  <SimulationSettings>
-    <SimulationPlayButton isRunning={running} onToggle={toggle} />
-    <SimulationButton onClick={reset}>Reset</SimulationButton>
-  </SimulationSettings>
-  <SimulationConfig>
-    <div>
-      <SimulationLabel>Temperature: {T.toFixed(2)}</SimulationLabel>
-      <Slider value={[T]} onValueChange={([v]) => setT(v)} min={0.5} max={5} step={0.1} />
-    </div>
-    <div>
-      <SimulationLabel>Grid: {N}</SimulationLabel>
-      <Slider value={[N]} onValueChange={([v]) => setN(v)} min={10} max={100} step={10} />
-    </div>
-  </SimulationConfig>
-  <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-    <SimulationMain className="w-full rounded-lg overflow-hidden" style={{ height: 400 }}>
-      <Canvas><IsingScene /></Canvas>
-    </SimulationMain>
-    <SimulationAux>
-      <CanvasChart ... /> {/* Magnetization */}
-      <CanvasChart ... /> {/* Energy */}
-    </SimulationAux>
-  </div>
-  <SimulationResults>
-    <div className="grid grid-cols-3 gap-3">
-      <div className="bg-[var(--surface-1)] border border-[var(--border-strong)] rounded p-3">
-        <div className="text-[var(--text-soft)]">Magnetization</div>
-        <div className="text-[var(--text-strong)] font-mono">{m.toFixed(4)}</div>
-      </div>
-      {/* more stat cards */}
-    </div>
-  </SimulationResults>
-</SimulationPanel>
-```
-
-### Slot placement rules
-
-**SimulationSettings** — action controls only:
-- `SimulationButton`, `SimulationPlayButton`
-- `SimulationToggle`, `SimulationCheckbox`
-- `<select>` dropdowns, method selectors
-
-**SimulationConfig** — parameter controls only:
-- `SimulationLabel` + `Slider` pairs (each in a wrapper `<div>`)
-- In fullscreen, renders 1 slider per line automatically
-
-**SimulationResults** — computed output only:
-- Stat card grids (bg-surface, font-mono, dynamic values)
-- Convergence info, acceptance rates, error metrics
-- Always placed AFTER `SimulationMain` in JSX
-- Has an optional `alert` prop for dismissible warnings
-
-**SimulationAux** — secondary visualizations:
-- `CanvasChart` components that are NOT the primary visualization
-- Provides `SimulationMainContext` so charts inside suppress their overlay behavior
-- Wrap main + aux in a grid div for side-by-side layout in normal view
-
-### Minimal examples
-
-**Config only (no buttons):**
-
-```tsx
-<SimulationPanel title="Phase Space">
-  <SimulationConfig>
-    <div>
-      <SimulationLabel>Alpha: {alpha}</SimulationLabel>
-      <Slider ... />
-    </div>
-  </SimulationConfig>
-  <SimulationMain>
-    <CanvasChart ... />
-  </SimulationMain>
-</SimulationPanel>
-```
-
-**Settings + Config + Results:**
-
-```tsx
-<SimulationPanel title="Heat Equation" caption="2D diffusion with adjustable parameters">
-  <SimulationSettings>
-    <SimulationPlayButton isRunning={running} onToggle={toggle} />
-    <SimulationButton onClick={reset}>Reset</SimulationButton>
-    <SimulationToggle options={conditions} value={ic} onChange={setIc} />
-  </SimulationSettings>
-  <SimulationConfig>
-    <div>
-      <SimulationLabel>Diffusivity: {alpha.toFixed(2)}</SimulationLabel>
-      <Slider ... />
-    </div>
-  </SimulationConfig>
-  <SimulationMain scaleMode="contain" ...>
-    <CanvasHeatmap ... />
-  </SimulationMain>
-  <SimulationResults>
-    <div className="grid grid-cols-3 gap-2 text-sm">
-      <div>Max Temp: {maxT.toFixed(1)}</div>
-      <div>Steps: {steps}</div>
-      <div>Time: {time.toFixed(2)}s</div>
-    </div>
-  </SimulationResults>
-</SimulationPanel>
-```
-
-## Fullscreen Layout
-
-Simulations use the browser Fullscreen API. `SimulationHost` wraps content in a `SimulationFullscreenProvider` so child components can detect fullscreen mode via `useSimulationFullscreen()`.
-
-### Fullscreen component roles
-
-| Component | Fullscreen behavior |
+| Placement | Use |
 |---|---|
-| `<SimulationPanel>` | Title renders as centered glass pill at top; caption becomes glass box |
-| `<SimulationSettings>` | Glass box, stacked left (bottom-aligned) |
-| `<SimulationConfig>` | Glass box, stacked left, 1 slider per line |
-| `<SimulationResults>` | Glass box, stacked left |
-| `<SimulationMain>` | Fills viewport (CSS `.sim-fs-main`) |
-| `<SimulationAux>` | Glass overlay, bottom-right, `min(510px, 37.5vw)` wide |
-| `<CanvasChart>` (outside Main/Aux) | Individual overlay bottom-right, stacked (up to 2x2) |
-| `<Card>` | Glass box, bottom-left (legacy `data-fs-role="controls"`) |
+| Before the plot | Put actions, playback, toggles, checkboxes and selects in `SimulationSettings`. Put labeled `Slider` parameters in `SimulationConfig`. Use the shared button and toggle components. |
+| Plot | Put `SimulationCanvas`, `SimulationSvg`, WebGL or related chart grids in `SimulationMain`. Use `scaleMode="contain"` for fixed aspect ratios. Supply geometry and accessible names. Let [simulations.css](../../src/app/simulations.css) set the frame, spacing and responsive layout. |
+| Comparison | Place a secondary chart in `SimulationAux` after the main plot. Wrap the pair in `SimulationComparison` for responsive columns. |
+| Below | Use `SimulationLegend` for keyed series, `SimulationResults` for changing values, `SimulationReadout` for individual metrics and `SimulationNote` for explanation. Give changing status messages an accessible live output. |
 
-All glass boxes (settings, config, results, aux) share the same max-width: `min(510px, 37.5vw)`.
+Use the display typeface for the title, sans serif for explanations and tabular monospace for controls, axes, legends and readouts. Keep input labels visible. Pair color with text, line styles or symbols.
 
-Left stack order (bottom-aligned): caption, settings, config, results.
+Use `swatch` and `tint` for chart traces, HTML and SVG. [canvas-theme.ts](../../src/lib/canvas-theme.ts) owns the light and dark inks, canvas fonts and data color helpers. Use `useCanvasTheme()` in React and `getCanvasTheme()` when painting pixels. Canvas and Three.js need resolved colors. Use `useCanvasPlot` for high-DPI canvas drawing. Scientific scales may encode intensity, sign, angles or image channels. Keep the same data meaning across themes, including a neutral zero for signed Wigner plots.
 
-### `SimulationMain`
+Fullscreen keeps the same mounted components and state. Wide displays place controls, readouts and auxiliary plots beside the main plot. Compact screens keep the inline order. Leave fullscreen positioning and slot attributes to the shared components.
 
-**File:** `src/components/ui/simulation-main.tsx`
+```tsx
+import {
+  CanvasChart, SimulationConfig, SimulationLabel, SimulationMain,
+  SimulationPanel, SimulationResults, Slider, swatch,
+} from '@/components/ui/simulation-standard';
 
-| Prop | Type | Default | Description |
-|---|---|---|---|
-| `children` | `ReactNode` | — | The primary visualization (Canvas, p5.js, etc.) |
-| `className` | `string` | — | Normal-mode class names (dropped in fullscreen) |
-| `style` | `CSSProperties` | — | Normal-mode inline styles like `height` (dropped in fullscreen) |
-| `scaleMode` | `"fill" \| "contain"` | `"fill"` | How the canvas scales in fullscreen |
+// Inside the component, after computing the samples and readout
+return (
+  <SimulationPanel title="Harmonic motion">
+    <SimulationConfig>
+      <div>
+        <SimulationLabel>Frequency · {frequency} Hz</SimulationLabel>
+        <Slider min={1} max={10} value={[frequency]} onValueChange={([f]) => setFrequency(f)} />
+      </div>
+    </SimulationConfig>
+    <SimulationMain>
+      <CanvasChart
+        data={[{ x: time, y: displacement, line: { color: swatch.blue } }]}
+        layout={{ xaxis: { title: 'Time (s)' }, yaxis: { title: 'Displacement (m)' } }}
+      />
+    </SimulationMain>
+    <SimulationResults>Period · {(1 / frequency).toFixed(3)} s</SimulationResults>
+  </SimulationPanel>
+);
+```
 
-**Scale modes:**
-
-- `"fill"` — canvas fills the entire viewport area. Use for **Three.js** / React-Three-Fiber scenes that resize to their container automatically.
-- `"contain"` — canvas is constrained to fit without overflow. Use for **square / fixed-aspect-ratio** canvases (p5.js, custom 2D GridCanvas, etc.).
-
-### How fullscreen works
-
-1. **`SimulationMain`** reads the fullscreen context. In normal mode it renders with the author's `className` and `style`. In fullscreen mode it drops those and applies the `.sim-fs-main` CSS class, which absolutely positions the element to fill the viewport.
-2. **Slot CSS** in `globals.css`: `[data-sim-slot]` elements get glass treatment via `::before` pseudo-elements (avoids containing block issues). Grid wrappers containing slot elements get `display: contents` to dissolve in fullscreen.
-3. **Minimal JS** in `SimulationHost` assigns `data-fs-chart-index` to each chart for CSS stacking.
-4. **Fallback for canvas/video:** If no `SimulationMain` is used, the CSS rule `.sim-fs-content > * > *:has(canvas)` expands canvas-containing children to fill the viewport.
-5. **Fallback for SVG:** Inline SVGs with a `viewBox` attribute get the same treatment via `.sim-fs-content > * > *:has(> svg[viewBox])`.
-6. **Chart-only promotion:** When no `SimulationMain` and no plain canvas/video exists, `SimulationHost` promotes all charts to fill the viewport side by side.
-
-### Simulation categories and fullscreen behavior
-
-| Category | Description | Fullscreen handling |
-|---|---|---|
-| **Hybrid** (canvas + chart) | Primary viz (canvas, Three.js, SVG) plus `CanvasChart` auxiliaries | Wrap primary viz in `<SimulationMain>` |
-| **Chart-only** | Only `CanvasChart` components, no raw canvas/SVG | Charts auto-promoted to fill viewport |
-| **Canvas-only** | Single canvas (p5.js, 2D, etc.), no charts | CSS fallback (`:has(canvas)`) fills viewport |
-| **SVG-only** | Inline SVG visualization, no canvas or charts | CSS fallback (`:has(> svg[viewBox])`) fills viewport |
-| **Three.js + charts** | R3F `<Canvas>` plus `CanvasChart` auxiliaries | Wrap `<Canvas>` in `<SimulationMain>` with `scaleMode="fill"` |
-
-**When do you need `<SimulationMain>`?** Only for hybrid simulations that combine a primary visualization with auxiliary `CanvasChart` components. Non-hybrid simulations (chart-only, canvas-only, SVG-only) work automatically via CSS fallbacks.
+Run `npm run check:simulations` to check IDs, frame conventions, control placement and hardcoded styling. Run `npm test` to compare the manifest with the registries, render each ID in both themes and exercise chart geometry at two widths. Check interactions and actual pixels in a browser as well.
 
 ## 3D Simulations (Three.js / React Three Fiber)
 
@@ -321,55 +148,7 @@ Left stack order (bottom-aligned): caption, settings, config, results.
 
 ### Component structure
 
-Split the 3D scene into a separate `Scene` component that contains all R3F hooks and objects. The parent component owns state, sliders, and the `<Canvas>` wrapper.
-
-```tsx
-'use client';
-
-import { useState, useMemo } from 'react';
-import { Canvas } from '@react-three/fiber';
-import { OrbitControls } from '@react-three/drei';
-import * as THREE from 'three';
-import { useTheme } from '@/lib/use-theme';
-
-// Scene component — all R3F hooks must live inside <Canvas>
-function Scene({ data, isDark }: { data: MyData; isDark: boolean }) {
-  return (
-    <>
-      <ambientLight intensity={isDark ? 0.3 : 0.6} />
-      <directionalLight position={[5, 8, 5]} intensity={isDark ? 0.5 : 0.8} />
-
-      {/* 3D objects here */}
-
-      <OrbitControls enableDamping dampingFactor={0.08} />
-    </>
-  );
-}
-
-// Main component — owns state, renders Canvas + controls
-export default function MySimulation() {
-  const theme = useTheme();
-  const isDark = theme === 'dark';
-  // ... state, sliders, etc.
-
-  return (
-    <SimulationPanel>
-      {/* Sliders / controls */}
-
-      <div style={{ height: 420, background: isDark ? '#0a0a14' : '#f8fafc' }}>
-        <Canvas
-          camera={{ position: [3, 2.5, 3], fov: 50, near: 0.1, far: 100 }}
-          dpr={[1, 2]}
-          style={{ width: '100%', height: '100%' }}
-        >
-          <color attach="background" args={[isDark ? '#0a0a14' : '#f8fafc']} />
-          <Scene data={data} isDark={isDark} />
-        </Canvas>
-      </div>
-    </SimulationPanel>
-  );
-}
-```
+The parent owns controls, parameters and a `SimulationMain` with a responsive height. Mount the R3F `Canvas` with `dpr={[1, 2]}` inside it. Only use R3F hooks inside descendants of that canvas. Keep simulation state independent of the current colors.
 
 ### Camera and controls
 
@@ -389,16 +168,7 @@ Optional props: `autoRotate`, `autoRotateSpeed`, `enablePan`, `enableZoom`, `ena
 
 ### Dark mode and lighting
 
-Use `useTheme()` from `@/lib/use-theme` (returns `'dark' | 'light'`). Adjust:
-
-- **Background**: set both the container `background` and `<color attach="background">` inside Canvas
-- **Ambient light**: lower intensity in dark mode (~0.3 vs ~0.6)
-- **Directional lights**: adjust intensity and optionally add tinted fill lights
-
-```tsx
-const theme = useTheme();
-const isDark = theme === 'dark';
-```
+Read `const theme = useCanvasTheme()` and set `<color attach="background" args={[theme.bg]} />` inside the canvas. Use `theme.colors` for materials, `sceneLight` for neutral light and `useTheme() === 'dark'` to tune intensity or bloom. Update instanced colors when the palette changes.
 
 ### Post-processing (Bloom)
 
@@ -460,7 +230,7 @@ Use `<Html>` from drei for text labels that stay screen-aligned and readable at 
 import { Html } from '@react-three/drei';
 
 <Html position={[x, y, z]} center style={{ pointerEvents: 'none' }}>
-  <span style={{ color: '#ef4444', fontSize: 13, fontWeight: 'bold', fontFamily: 'monospace' }}>
+  <span className="font-mono text-sm" style={{ color: swatch.red }}>
     Label
   </span>
 </Html>
@@ -475,7 +245,7 @@ import { Line } from '@react-three/drei';
 
 <Line
   points={[[0,0,0], [1,1,1]]}
-  color="#8b5cf6"
+  color={theme.colors.purple}
   lineWidth={2.5}
   dashed              // optional
   dashSize={0.12}
@@ -509,25 +279,6 @@ useFrame((state, delta) => {
 });
 ```
 
-### Fullscreen with SimulationMain
-
-When combining a 3D canvas with `CanvasChart` components, wrap the canvas in `<SimulationMain>`:
-
-```tsx
-import { SimulationMain } from '@/components/ui/simulation-main';
-
-<SimulationMain
-  className="w-full rounded-lg overflow-hidden"
-  style={{ height: 400, background: isDark ? '#0a0a0f' : '#f0f4ff' }}
->
-  <Canvas ...>
-    <Scene />
-  </Canvas>
-</SimulationMain>
-```
-
-Use `scaleMode="fill"` (default) for Three.js scenes that resize to their container.
-
 ### Existing 3D simulations (reference examples)
 
 | Component | Pattern | Key technique |
@@ -537,36 +288,3 @@ Use `scaleMode="fill"` (default) for Three.js scenes that resize to their contai
 | `SandpileModel` | Animated height field | `useFrame` animation loop, instanced cubes |
 | `ScaleFreeNetwork` | Node-link 3D graph | `useFrame` for slow rotation, instanced spheres + line geometry |
 | `GeometricProjection` | Vector arrows + plane | `<Line>` + cone arrowheads, `<Html>` labels, custom quad geometry |
-
-## Do / Don't
-
-### Do
-
-- keep simulation ids stable and unique across all registries
-- use lazy imports through manifest groups
-- run integrity checks on every placeholder/registry change
-- add descriptions for PDF export
-- use `SimulationSettings` for buttons/toggles/selects, `SimulationConfig` for sliders
-- place `SimulationResults` AFTER `SimulationMain` in JSX
-- wrap secondary charts in `SimulationAux` (not bare `CanvasChart` siblings)
-- wrap the primary viz in `<SimulationMain>` for hybrid simulations
-- use `scaleMode="contain"` for square or fixed-aspect-ratio canvases
-- use `OrbitControls` for 3D view rotation instead of manual azimuth/elevation sliders
-- use `<instancedMesh>` for scenes with many identical objects (100+)
-- use `useTheme()` and adjust lighting/background for dark mode
-- keep R3F hooks (`useFrame`, `useThree`) inside components rendered within `<Canvas>`
-- set `dpr={[1, 2]}` on Canvas for retina support without excessive GPU load
-
-### Don't
-
-- put sliders in `SimulationSettings` or buttons in `SimulationConfig`
-- put stat cards or dynamic readouts inside `SimulationMain`
-- use the deprecated `description` prop (use `caption` instead)
-- hardcode simulation component imports in markdown renderer
-- bypass manifest by dynamic lookup hacks
-- ignore fallback behavior when testing unknown ids
-- manually set `data-fs-role` attributes (slot components handle this)
-- use React hooks (useFrame, useThree) outside a `<Canvas>` — they only work inside the R3F context
-- add view-angle sliders when OrbitControls provides drag-to-rotate
-- create individual `<mesh>` elements for hundreds of objects — use instancing instead
-- forget `toneMapped={false}` on materials that should participate in Bloom

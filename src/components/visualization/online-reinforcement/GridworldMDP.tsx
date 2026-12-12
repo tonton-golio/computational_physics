@@ -1,11 +1,13 @@
 "use client";
 
 import { useMemo } from 'react';
-import { CanvasHeatmap } from '@/components/ui/canvas-heatmap';
-import { SimulationPanel } from '@/components/ui/simulation-panel';
-import { SimulationMain } from '@/components/ui/simulation-main';
+import {
+  SimulationPanel,
+  SimulationMain,
+  CanvasHeatmap,
+  swatch,
+} from '@/components/ui/simulation-standard';
 import type { SimulationComponentProps } from '@/shared/types/simulation';
-
 
 export default function GridworldMDP({}: SimulationComponentProps) {
   const n = 6;
@@ -35,7 +37,7 @@ export default function GridworldMDP({}: SimulationComponentProps) {
         ]}
         layout={{
           title: { text: 'Greedy path to the goal' },
-          paths: [{ x: pathX, y: pathY, color: '#22d3ee' }],
+          paths: [{ x: pathX, y: pathY, color: swatch.cyan }],
           xaxis: { title: { text: 'column' }, range: [-0.5, 5.5] },
           yaxis: { title: { text: 'row' }, autorange: 'reversed', scaleanchor: 'x', range: [-0.5, 5.5] },
           height: 430,

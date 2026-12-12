@@ -1,8 +1,14 @@
 "use client";
 
 import React, { useRef, useEffect, useCallback, useState } from 'react';
-import { SimulationPanel } from '@/components/ui/simulation-panel';
-import { SimulationMain } from '@/components/ui/simulation-main';
+import {
+  SimulationPanel,
+  SimulationCanvas,
+  SimulationMain,
+  SimulationLegend,
+  swatch,
+} from '@/components/ui/simulation-standard';
+import { useCanvasTheme } from '@/lib/use-theme';
 import type { SimulationComponentProps } from '@/shared/types/simulation';
 
 /**
@@ -13,15 +19,6 @@ import type { SimulationComponentProps } from '@/shared/types/simulation';
  */
 
 const PARTICLE_COUNT = 600;
-const COLORS = {
-  particle: '#60a5fa',
-  gridLine: 'rgba(148,163,184,0.18)',
-  densityHigh: '#ef4444',
-  densityMid: '#f59e0b',
-  densityLow: '#3b82f6',
-  text: '#cbd5e1',
-};
-
 function seededRandom(seed: number) {
   let s = seed;
   return () => {
@@ -38,6 +35,7 @@ interface PanelProps {
 }
 
 function DensityPanel({ particles, gridN, label, subtitle }: PanelProps) {
+  const theme = useCanvasTheme();
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   const draw = useCallback(() => {
@@ -69,9 +67,9 @@ function DensityPanel({ particles, gridN, label, subtitle }: PanelProps) {
         const frac = counts[r * gridN + c] / maxCount;
         // Map fraction to colour
         let color: string;
-        if (frac > 0.7) color = COLORS.densityHigh;
-        else if (frac > 0.35) color = COLORS.densityMid;
-        else color = COLORS.densityLow;
+        if (frac > 0.7) color = theme.colors.red;
+        else if (frac > 0.35) color = theme.colors.amber;
+        else color = theme.colors.blue;
         ctx.globalAlpha = 0.12 + frac * 0.22;
         ctx.fillStyle = color;
         ctx.fillRect(c * pxCell * dpr, r * pxCell * dpr, pxCell * dpr, pxCell * dpr);
@@ -80,7 +78,7 @@ function DensityPanel({ particles, gridN, label, subtitle }: PanelProps) {
     ctx.globalAlpha = 1;
 
     // Grid lines
-    ctx.strokeStyle = COLORS.gridLine;
+    ctx.strokeStyle = theme.grid;
     ctx.lineWidth = dpr;
     for (let i = 0; i <= gridN; i++) {
       const pos = i * pxCell * dpr;
@@ -95,14 +93,14 @@ function DensityPanel({ particles, gridN, label, subtitle }: PanelProps) {
     }
 
     // Particles
-    ctx.fillStyle = COLORS.particle;
+    ctx.fillStyle = theme.colors.blue;
     const radius = Math.max(1.2, 2.5 * dpr);
     for (const p of particles) {
       ctx.beginPath();
       ctx.arc(p.x * cssSize * dpr, p.y * cssSize * dpr, radius, 0, Math.PI * 2);
       ctx.fill();
     }
-  }, [particles, gridN]);
+  }, [particles, gridN, theme]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -118,7 +116,7 @@ function DensityPanel({ particles, gridN, label, subtitle }: PanelProps) {
 
   return (
     <div className="flex flex-col items-center gap-2">
-      <canvas ref={canvasRef} className="rounded-md border border-[var(--border-strong)]" />
+      <SimulationCanvas aria-label={label} ref={canvasRef} />
       <div className="text-center">
         <div className="text-sm font-medium text-[var(--text-strong)]">{label}</div>
         <div className="text-xs text-[var(--text-muted)]">{subtitle}</div>
@@ -147,11 +145,7 @@ export default function DensityFluctuations({}: SimulationComponentProps) {
           <DensityPanel particles={particles} gridN={3} label="Continuum limit" subtitle="Smooth density" />
         </div>
       </SimulationMain>
-      <div className="mt-4 flex justify-center gap-4 text-xs text-[var(--text-soft)]">
-        <span><span className="inline-block w-2.5 h-2.5 rounded-full mr-1 align-middle" style={{ background: COLORS.densityHigh }} />High density</span>
-        <span><span className="inline-block w-2.5 h-2.5 rounded-full mr-1 align-middle" style={{ background: COLORS.densityMid }} />Medium</span>
-        <span><span className="inline-block w-2.5 h-2.5 rounded-full mr-1 align-middle" style={{ background: COLORS.densityLow }} />Low density</span>
-      </div>
+      <SimulationLegend items={[{ color: swatch.red, label: 'High density' }, { color: swatch.amber, label: 'Medium' }, { color: swatch.blue, label: 'Low density' }]} />
     </SimulationPanel>
   );
 }

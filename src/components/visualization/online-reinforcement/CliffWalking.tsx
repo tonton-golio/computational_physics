@@ -2,10 +2,18 @@
 
 import { useState, useMemo, useCallback } from 'react';
 import { clamp } from '@/lib/math';
-import { Slider } from '@/components/ui/slider';
-import { CanvasChart, type ChartTrace } from '@/components/ui/canvas-chart';
-import { SimulationPanel, SimulationLabel, SimulationButton, SimulationSettings, SimulationConfig } from '@/components/ui/simulation-panel';
-import { SimulationMain } from '@/components/ui/simulation-main';
+import {
+  SimulationPanel,
+  SimulationSettings,
+  SimulationConfig,
+  SimulationMain,
+  SimulationLabel,
+  SimulationButton,
+  Slider,
+  CanvasChart,
+  swatch,
+  type ChartTrace,
+} from '@/components/ui/simulation-standard';
 import type { SimulationComponentProps } from '@/shared/types/simulation';
 
 const ROWS = 4, COLS = 12;
@@ -107,23 +115,23 @@ export default function CliffWalking({}: SimulationComponentProps) {
     const qSmooth = smooth(ql.rewards, 20);
 
     const rewardTraces: ChartTrace[] = [
-      { x, y: sSmooth, type: 'scatter', mode: 'lines', name: 'SARSA', line: { color: '#facc15', width: 2 } },
-      { x, y: qSmooth, type: 'scatter', mode: 'lines', name: 'Q-learning', line: { color: '#4ade80', width: 2 } },
+      { x, y: sSmooth, type: 'scatter', mode: 'lines', name: 'SARSA', line: { color: swatch.amber, width: 2 } },
+      { x, y: qSmooth, type: 'scatter', mode: 'lines', name: 'Q-learning', line: { color: swatch.green, width: 2 } },
     ];
 
     const pathTraces: ChartTrace[] = [
       // cliff markers
       { x: Array.from({ length: 10 }, (_, i) => i + 1), y: Array(10).fill(3),
         type: 'scatter', mode: 'markers', name: 'Cliff',
-        marker: { color: '#ef4444', size: 10, symbol: 'square' }, showlegend: true },
+        marker: { color: swatch.red, size: 10, symbol: 'square' }, showlegend: true },
       // SARSA path
       { x: sarsa.path.map(p => p[1]), y: sarsa.path.map(p => p[0]),
         type: 'scatter', mode: 'lines+markers', name: 'SARSA path',
-        line: { color: '#facc15', width: 2.5 }, marker: { size: 5 } },
+        line: { color: swatch.amber, width: 2.5 }, marker: { size: 5 } },
       // Q-learning path
       { x: ql.path.map(p => p[1]), y: ql.path.map(p => p[0]),
         type: 'scatter', mode: 'lines+markers', name: 'Q-learning path',
-        line: { color: '#4ade80', width: 2.5 }, marker: { size: 5 } },
+        line: { color: swatch.green, width: 2.5 }, marker: { size: 5 } },
     ];
     return { rewardTraces, pathTraces };
   }, [epsilon, numEpisodes, seed]);

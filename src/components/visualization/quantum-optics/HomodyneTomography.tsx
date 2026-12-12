@@ -2,10 +2,18 @@
 
 import { useState, useMemo } from 'react';
 import { gaussianPair } from '@/lib/math';
-import { Slider } from '@/components/ui/slider';
-import { SimulationPanel, SimulationSettings, SimulationConfig, SimulationResults, SimulationLabel, SimulationToggle } from '@/components/ui/simulation-panel';
-import { SimulationMain } from '@/components/ui/simulation-main';
-import { CanvasHeatmap } from '@/components/ui/canvas-heatmap';
+import {
+  SimulationPanel,
+  SimulationReadout,
+  SimulationSettings,
+  SimulationConfig,
+  SimulationMain,
+  SimulationResults,
+  SimulationLabel,
+  SimulationToggle,
+  Slider,
+  CanvasHeatmap,
+} from '@/components/ui/simulation-standard';
 import type { SimulationComponentProps } from '@/shared/types/simulation';
 
 /**
@@ -284,18 +292,18 @@ export default function HomodyneTomography({}: SimulationComponentProps) {
 
       <SimulationResults>
         <div className="grid grid-cols-2 gap-3">
-          <div className="rounded-md border border-[var(--border)] bg-[var(--surface-2)]/50 p-2.5 text-center">
+          <SimulationReadout>
             <div className="text-xs text-[var(--text-muted)]">Total samples</div>
             <div className="text-base font-mono font-semibold text-[var(--text-strong)]">
               {nSamples}
             </div>
-          </div>
-          <div className="rounded-md border border-[var(--border)] bg-[var(--surface-2)]/50 p-2.5 text-center">
+          </SimulationReadout>
+          <SimulationReadout>
             <div className="text-xs text-[var(--text-muted)]">Grid cosine similarity</div>
             <div className="text-base font-mono font-semibold text-[var(--text-strong)]">
               {similarity.toFixed(3)}
             </div>
-          </div>
+          </SimulationReadout>
         </div>
       </SimulationResults>
     </SimulationPanel>

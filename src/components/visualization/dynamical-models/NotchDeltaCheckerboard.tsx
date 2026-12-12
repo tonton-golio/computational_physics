@@ -2,9 +2,18 @@
 
 import { useState, useMemo } from 'react';
 import { mulberry32 } from '@/lib/math';
-import { Slider } from '@/components/ui/slider';
-import { SimulationPanel, SimulationConfig, SimulationResults, SimulationLabel } from '@/components/ui/simulation-panel';
-import { SimulationMain } from '@/components/ui/simulation-main';
+import {
+  SimulationPanel,
+  SimulationSvg,
+  SimulationLegend,
+  SimulationConfig,
+  SimulationMain,
+  SimulationResults,
+  SimulationNote,
+  SimulationLabel,
+  Slider,
+  swatch,
+} from '@/components/ui/simulation-standard';
 import type { SimulationComponentProps } from '@/shared/types/simulation';
 
 /**
@@ -103,11 +112,7 @@ function simulateToSteady(
 
 function deltaToColor(value: number, maxVal: number): string {
   const t = Math.min(value / Math.max(maxVal, 0.01), 1);
-  // From dark (low Delta) to bright green (high Delta)
-  const r = Math.round(20 + 20 * (1 - t));
-  const g = Math.round(30 + 200 * t);
-  const b = Math.round(40 + 30 * (1 - t));
-  return `rgb(${r},${g},${b})`;
+  return `color-mix(in srgb, var(--surface-1), ${swatch.green} ${100 * t}%)`;
 }
 
 export default function NotchDeltaCheckerboard({}: SimulationComponentProps) {
@@ -178,13 +183,7 @@ export default function NotchDeltaCheckerboard({}: SimulationComponentProps) {
 
       <SimulationMain scaleMode="contain">
       <div className="flex justify-center overflow-x-auto">
-        <svg
-          width={svgSize}
-          height={svgSize}
-          viewBox={`0 0 ${svgSize} ${svgSize}`}
-          className="border border-[var(--border-strong)] rounded"
-          style={{ maxWidth: '100%', height: 'auto' }}
-        >
+        <SimulationSvg label="Delta levels across neighboring cells" viewBox={`0 0 ${svgSize} ${svgSize}`} maxWidth={svgSize}>
           {Array.from({ length: GRID_SIZE }, (_, row) =>
             Array.from({ length: GRID_SIZE }, (_, col) => {
               const idx = row * GRID_SIZE + col;
@@ -203,21 +202,14 @@ export default function NotchDeltaCheckerboard({}: SimulationComponentProps) {
               );
             })
           )}
-        </svg>
+        </SimulationSvg>
       </div>
 
-      {/* Color scale legend */}
-      <div className="mt-3 flex items-center justify-center gap-2 text-xs text-[var(--text-muted)]">
-        <span>Low Delta</span>
-        <div
-          className="h-3 rounded"
-          style={{
-            width: 120,
-            background: `linear-gradient(to right, ${deltaToColor(0, 1)}, ${deltaToColor(0.5, 1)}, ${deltaToColor(1, 1)})`,
-          }}
+        <SimulationLegend
+          low="Low Delta"
+          high="High Delta"
+          scale={[deltaToColor(0, 1), deltaToColor(0.5, 1), deltaToColor(1, 1)]}
         />
-        <span>High Delta</span>
-      </div>
       </SimulationMain>
 
       <SimulationResults>
@@ -229,7 +221,7 @@ export default function NotchDeltaCheckerboard({}: SimulationComponentProps) {
         </div>
       </SimulationResults>
 
-      <div className="mt-4 border-l-4 border-blue-500 pl-4 text-sm text-[var(--text-muted)]">
+      <SimulationNote>
         <p className="font-medium text-[var(--text-strong)] mb-1">What to notice</p>
         <p>
           Each cell&apos;s Delta production is repressed by the Notch signal from its neighbors&apos;
@@ -239,7 +231,7 @@ export default function NotchDeltaCheckerboard({}: SimulationComponentProps) {
           Try n = 1 to see how the pattern weakens without cooperativity &mdash; the cells can no
           longer make sharp decisions and the pattern becomes blurry.
         </p>
-      </div>
+      </SimulationNote>
     </SimulationPanel>
   );
 }

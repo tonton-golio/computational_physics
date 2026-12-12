@@ -1,10 +1,15 @@
 "use client";
 
 import { useMemo, useState } from 'react';
-import { Slider } from '@/components/ui/slider';
-import { CanvasChart } from '@/components/ui/canvas-chart';
-import { SimulationPanel, SimulationConfig, SimulationLabel } from '@/components/ui/simulation-panel';
-import { SimulationMain } from '@/components/ui/simulation-main';
+import {
+  SimulationPanel,
+  SimulationConfig,
+  SimulationMain,
+  SimulationLabel,
+  Slider,
+  CanvasChart,
+  swatch,
+} from '@/components/ui/simulation-standard';
 import type { SimulationComponentProps } from '@/shared/types/simulation';
 
 export default function PhaseSpaceStates({}: SimulationComponentProps) {
@@ -51,9 +56,9 @@ export default function PhaseSpaceStates({}: SimulationComponentProps) {
       <SimulationMain>
         <CanvasChart
           data={[
-            { x: circleX, y: circleY, type: 'scatter', mode: 'lines', line: { color: '#3b82f6', width: 2 }, name: 'Coherent Q contour' },
-            { x: numberRing.x, y: numberRing.y, type: 'scatter', mode: 'lines', line: { color: '#10b981', width: 2, dash: 'dot' }, name: 'Number-state Q peak' },
-            { x: [coherent.x], y: [coherent.y], type: 'scatter', mode: 'markers', marker: { size: 11, color: '#3b82f6' }, name: 'Coherent state centroid' },
+            { x: circleX, y: circleY, type: 'scatter', mode: 'lines', line: { color: swatch.blue, width: 2 }, name: 'Coherent Q contour' },
+            { x: numberRing.x, y: numberRing.y, type: 'scatter', mode: 'lines', line: { color: swatch.green, width: 2, dash: 'dot' }, name: 'Number-state Q peak' },
+            { x: [coherent.x], y: [coherent.y], type: 'scatter', mode: 'markers', marker: { size: 11, color: swatch.blue }, name: 'Coherent state centroid' },
           ]}
           layout={{
             showlegend: false,

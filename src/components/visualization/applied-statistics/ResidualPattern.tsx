@@ -1,10 +1,15 @@
 "use client";
 
 import { useState, useMemo } from 'react';
-import { Slider } from '@/components/ui/slider';
-import { CanvasChart } from '@/components/ui/canvas-chart';
-import { SimulationPanel, SimulationConfig, SimulationLabel } from '@/components/ui/simulation-panel';
-import { SimulationMain } from '@/components/ui/simulation-main';
+import {
+  SimulationPanel,
+  SimulationConfig,
+  SimulationMain,
+  SimulationLabel,
+  Slider,
+  CanvasChart,
+  swatch,
+} from '@/components/ui/simulation-standard';
 import type { SimulationComponentProps } from '@/shared/types/simulation';
 
 export default function ResidualPattern({}: SimulationComponentProps) {
@@ -54,8 +59,8 @@ export default function ResidualPattern({}: SimulationComponentProps) {
       <div className="grid grid-cols-2 gap-4">
         <CanvasChart
           data={[
-            { x: xVals, y: yVals, type: 'scatter', mode: 'markers', marker: { color: '#3b82f6', size: 4 }, name: 'Data' },
-            { x: xVals, y: fitY, type: 'scatter', mode: 'lines', line: { color: '#ef4444', width: 2 }, name: 'Linear fit' },
+            { x: xVals, y: yVals, type: 'scatter', mode: 'markers', marker: { color: swatch.blue, size: 4 }, name: 'Data' },
+            { x: xVals, y: fitY, type: 'scatter', mode: 'lines', line: { color: swatch.red, width: 2 }, name: 'Linear fit' },
           ]}
           layout={{
             height: 320,
@@ -66,14 +71,14 @@ export default function ResidualPattern({}: SimulationComponentProps) {
         />
         <CanvasChart
           data={[
-            { x: xVals, y: residuals, type: 'scatter', mode: 'markers', marker: { color: '#8b5cf6', size: 4 }, name: 'Residuals' },
+            { x: xVals, y: residuals, type: 'scatter', mode: 'markers', marker: { color: swatch.purple, size: 4 }, name: 'Residuals' },
           ]}
           layout={{
             height: 320,
             xaxis: { title: { text: 'x' } },
             yaxis: { title: { text: 'Residual (y - fit)' } },
             shapes: [
-              { type: 'line', x0: 0, x1: 10, y0: 0, y1: 0, line: { color: '#94a3b8', width: 1, dash: 'dash' } },
+              { type: 'line', x0: 0, x1: 10, y0: 0, y1: 0, line: { color: swatch.gray, width: 1, dash: 'dash' } },
             ],
           }}
           style={{ width: '100%' }}

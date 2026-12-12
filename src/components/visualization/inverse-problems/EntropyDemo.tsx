@@ -2,10 +2,17 @@
 
 import { useState, useMemo } from 'react';
 import { gaussianPair, gaussPdf } from '@/lib/math';
-import { Slider } from '@/components/ui/slider';
-import { CanvasChart } from '@/components/ui/canvas-chart';
-import { SimulationPanel, SimulationConfig, SimulationLabel } from '@/components/ui/simulation-panel';
-import { SimulationMain } from '@/components/ui/simulation-main';
+import {
+  SimulationPanel,
+  SimulationNote,
+  SimulationConfig,
+  SimulationMain,
+  SimulationLabel,
+  Slider,
+  CanvasChart,
+  swatch,
+  tint,
+} from '@/components/ui/simulation-standard';
 import type { SimulationComponentProps } from '@/shared/types/simulation';
 
 function seededRandom(seed: number): () => number {
@@ -85,7 +92,7 @@ export default function EntropyDemo({}: SimulationComponentProps) {
       <SimulationConfig>
         <div className="grid grid-cols-3 gap-4">
           <div>
-            <SimulationLabel className="text-[var(--text-muted)] text-sm">Location (mean): {loc}</SimulationLabel>
+            <SimulationLabel>Location (mean): {loc}</SimulationLabel>
             <Slider
               min={-20} max={4} step={1} value={[loc]}
               onValueChange={([v]) => setLoc(v)}
@@ -93,7 +100,7 @@ export default function EntropyDemo({}: SimulationComponentProps) {
             />
           </div>
           <div>
-            <SimulationLabel className="text-[var(--text-muted)] text-sm">Scale (std): {scale.toFixed(1)}</SimulationLabel>
+            <SimulationLabel>Scale (std): {scale.toFixed(1)}</SimulationLabel>
             <Slider
               min={0.5} max={10} step={0.1} value={[scale]}
               onValueChange={([v]) => setScale(v)}
@@ -101,7 +108,7 @@ export default function EntropyDemo({}: SimulationComponentProps) {
             />
           </div>
           <div>
-            <SimulationLabel className="text-[var(--text-muted)] text-sm">Sample size: 2^{sizeExp} = {size}</SimulationLabel>
+            <SimulationLabel>Sample size: 2^{sizeExp} = {size}</SimulationLabel>
             <Slider
               min={4} max={10} step={1} value={[sizeExp]}
               onValueChange={([v]) => setSizeExp(v)}
@@ -119,7 +126,7 @@ export default function EntropyDemo({}: SimulationComponentProps) {
               x: result.bins,
               y: result.binCounts,
               type: 'bar' as const,
-              marker: { color: '#ef4444' },
+              marker: { color: swatch.red },
               opacity: 0.8,
               name: 'Discrete samples',
             }]}
@@ -141,8 +148,8 @@ export default function EntropyDemo({}: SimulationComponentProps) {
               type: 'scatter' as const,
               mode: 'lines' as const,
               fill: 'tozeroy',
-              fillcolor: 'rgba(147,51,234,0.5)',
-              line: { color: 'rgba(147,51,234,1)' },
+              fillcolor: tint(swatch.purple, 0.5),
+              line: { color: tint(swatch.purple, 1) },
               name: 'Gaussian PDF',
             }]}
             layout={{
@@ -156,10 +163,10 @@ export default function EntropyDemo({}: SimulationComponentProps) {
           />
         </div>
       </div>
-      <p className="text-[var(--text-soft)] text-xs mt-3">
-        Discrete Shannon entropy is always non-negative. Differential entropy can be negative and is not a direct measure of information content. Note that differential entropy is translation-invariant.
-      </p>
       </SimulationMain>
+      <SimulationNote>
+        Discrete Shannon entropy is always non-negative. Differential entropy can be negative and is not a direct measure of information content. Note that differential entropy is translation-invariant.
+      </SimulationNote>
     </SimulationPanel>
   );
 }

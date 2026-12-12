@@ -1,10 +1,15 @@
 "use client";
 
 import { useState, useMemo } from 'react';
-import { CanvasChart } from '@/components/ui/canvas-chart';
-import { Slider } from '@/components/ui/slider';
-import { SimulationPanel, SimulationConfig, SimulationLabel } from '@/components/ui/simulation-panel';
-import { SimulationMain } from '@/components/ui/simulation-main';
+import {
+  SimulationPanel,
+  SimulationConfig,
+  SimulationMain,
+  SimulationLabel,
+  Slider,
+  CanvasChart,
+  swatch,
+} from '@/components/ui/simulation-standard';
 import type { SimulationComponentProps } from '@/shared/types/simulation';
 
 function computeTwoLevel(epsilon: number, tRange: number[]) {
@@ -44,7 +49,7 @@ export default function TwoLevelSystem({}: SimulationComponentProps) {
 
   const data = useMemo(() => computeTwoLevel(epsilon, tRange), [epsilon, tRange]);
 
-  const lineStyle = { color: '#8b5cf6', width: 2 };
+  const lineStyle = { color: swatch.purple, width: 2 };
 
   return (
     <SimulationPanel title="Two-Level System Thermodynamics">
@@ -90,7 +95,7 @@ export default function TwoLevelSystem({}: SimulationComponentProps) {
             y: data.E,
             type: 'scatter' as const,
             mode: 'lines' as const,
-            line: { color: '#3b82f6', width: 2 },
+            line: { color: swatch.blue, width: 2 },
             name: '\u27E8E\u27E9(T)',
           }]}
           layout={{
@@ -108,7 +113,7 @@ export default function TwoLevelSystem({}: SimulationComponentProps) {
             y: data.Cv,
             type: 'scatter' as const,
             mode: 'lines' as const,
-            line: { color: '#ef4444', width: 2 },
+            line: { color: swatch.red, width: 2 },
             name: 'C_V(T)',
           }]}
           layout={{
@@ -126,7 +131,7 @@ export default function TwoLevelSystem({}: SimulationComponentProps) {
             y: data.S,
             type: 'scatter' as const,
             mode: 'lines' as const,
-            line: { color: '#10b981', width: 2 },
+            line: { color: swatch.green, width: 2 },
             name: 'S(T)',
           }]}
           layout={{

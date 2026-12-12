@@ -1,12 +1,22 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { CanvasChart } from '@/components/ui/canvas-chart';
-import { SimulationMain } from '@/components/ui/simulation-main';
-import { Slider } from '@/components/ui/slider';
-import { SimulationPanel, SimulationSettings, SimulationConfig, SimulationResults, SimulationAux, SimulationLabel, SimulationButton } from '@/components/ui/simulation-panel';
-import type { SimulationComponentProps } from '@/shared/types/simulation';
+import {
+  SimulationPanel,
+  SimulationSettings,
+  SimulationConfig,
+  SimulationMain,
+  SimulationAux,
+  SimulationResults,
+  SimulationLabel,
+  SimulationButton,
+  Slider,
+  CanvasChart,
+  swatch,
+} from '@/components/ui/simulation-standard';
 import { useTheme } from '@/lib/use-theme';
+import { getCanvasTheme, rgbChannels } from '@/lib/canvas-theme';
+import type { SimulationComponentProps } from '@/shared/types/simulation';
 
 function mulberry32(seed: number) {
   let s = seed >>> 0;
@@ -120,17 +130,19 @@ function WalkCanvas({ path, pathSteps, isDark }: { path: { x: number[]; y: numbe
           ];
         }
 
+        const palette = getCanvasTheme(isDark);
+        const start = rgbChannels(palette.colors.cyan);
+        const end = rgbChannels(palette.colors.amber);
+        const trail = (t: number) => start.map((v, i) => p.lerp(v, end[i], t));
         p.setup = () => {
           p.createCanvas(canvasSize, canvasSize);
           p.pixelDensity(Math.min(2, Math.ceil(window.devicePixelRatio || 1)));
-          if (isDark) p.background(10, 10, 15);
-          else p.background(240, 244, 255);
+          p.background(palette.bg);
           p.frameRate(60);
         };
 
         p.draw = () => {
-          if (isDark) p.background(10, 10, 15);
-          else p.background(240, 244, 255);
+          p.background(palette.bg);
 
           const drawUpTo = Math.min(frame, totalPoints - 1);
 
@@ -141,11 +153,7 @@ function WalkCanvas({ path, pathSteps, isDark }: { path: { x: number[]; y: numbe
             const [x1, y1] = toScreen(path.x[i - 1], path.y[i - 1]);
             const [x2, y2] = toScreen(path.x[i], path.y[i]);
 
-            const r = p.lerp(0, 255, t);
-            const g = p.lerp(255, 136, t);
-            const b = p.lerp(204, 68, t);
-
-            p.stroke(r, g, b, 50);
+            p.stroke(...trail(t), 50);
             p.strokeWeight(4.5 + t * 1.5);
             p.line(x1, y1, x2, y2);
           }
@@ -156,11 +164,7 @@ function WalkCanvas({ path, pathSteps, isDark }: { path: { x: number[]; y: numbe
             const [x1, y1] = toScreen(path.x[i - 1], path.y[i - 1]);
             const [x2, y2] = toScreen(path.x[i], path.y[i]);
 
-            const r = p.lerp(0, 255, t);
-            const g = p.lerp(255, 136, t);
-            const b = p.lerp(204, 68, t);
-
-            p.stroke(r, g, b, 210);
+            p.stroke(...trail(t), 210);
             p.strokeWeight(1.2 + t * 1.0);
             p.line(x1, y1, x2, y2);
           }
@@ -169,22 +173,19 @@ function WalkCanvas({ path, pathSteps, isDark }: { path: { x: number[]; y: numbe
           if (drawUpTo > 0) {
             const tHead = drawUpTo / (totalPoints - 1);
             const [hx, hy] = toScreen(path.x[drawUpTo], path.y[drawUpTo]);
-            const rH = p.lerp(0, 255, tHead);
-            const gH = p.lerp(255, 136, tHead);
-            const bH = p.lerp(204, 68, tHead);
             p.noStroke();
-            p.fill(rH, gH, bH, 120);
+            p.fill(...trail(tHead), 120);
             p.ellipse(hx, hy, 8, 8);
-            p.fill(rH, gH, bH, 255);
+            p.fill(...trail(tHead), 255);
             p.ellipse(hx, hy, 4, 4);
           }
 
           // Origin marker
           const [ox, oy] = toScreen(0, 0);
           p.noStroke();
-          p.fill(255, 68, 68, 50);
+          p.fill(...rgbChannels(palette.colors.red), 50);
           p.ellipse(ox, oy, 16, 16);
-          p.fill(255, 68, 68, 190);
+          p.fill(...rgbChannels(palette.colors.red), 190);
           p.ellipse(ox, oy, 9, 9);
 
           frame += animSpeed;
@@ -252,17 +253,12 @@ export default function RandomWalkFirstReturn({}: SimulationComponentProps) {
           <Slider value={[pathSteps]} onValueChange={([v]) => setPathSteps(v)} min={50} max={1200} step={10} />
         </div>
       </SimulationConfig>
-      <SimulationResults>
-        <div className="text-sm text-[var(--text-muted)]">
-          Returned before cutoff: 1D {finite1d.length}/{trials} | 2D {finite2d.length}/{trials}
-        </div>
-      </SimulationResults>
 
       {/* p5.js animated 2D walk trail */}
       <SimulationMain
         scaleMode="contain"
-        className="w-full rounded-lg overflow-hidden"
-        style={{ background: isDark ? '#0a0a0f' : '#f0f4ff', aspectRatio: '1 / 1', maxWidth: 560, marginInline: 'auto' }}
+        className="w-full overflow-hidden"
+        style={{ aspectRatio: '1 / 1', maxWidth: 560, marginInline: 'auto' }}
       >
         <WalkCanvas path={path} pathSteps={pathSteps} isDark={isDark} />
       </SimulationMain>
@@ -271,7 +267,7 @@ export default function RandomWalkFirstReturn({}: SimulationComponentProps) {
       <SimulationAux>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <CanvasChart
-            data={[{ x: finite1d, type: 'histogram', marker: { color: '#60a5fa' }, nbinsx: 40 }]}
+            data={[{ x: finite1d, type: 'histogram', marker: { color: swatch.blue }, nbinsx: 40 }]}
             layout={{
               title: { text: 'First Return Distribution (1D)', font: { size: 13 } },
               xaxis: { title: { text: 'Return Step' } },
@@ -281,7 +277,7 @@ export default function RandomWalkFirstReturn({}: SimulationComponentProps) {
             style={{ width: '100%', height: 320 }}
           />
           <CanvasChart
-            data={[{ x: finite2d, type: 'histogram', marker: { color: '#34d399' }, nbinsx: 40 }]}
+            data={[{ x: finite2d, type: 'histogram', marker: { color: swatch.green }, nbinsx: 40 }]}
             layout={{
               title: { text: 'First Return Distribution (2D)', font: { size: 13 } },
               xaxis: { title: { text: 'Return Step' } },
@@ -292,6 +288,11 @@ export default function RandomWalkFirstReturn({}: SimulationComponentProps) {
           />
         </div>
       </SimulationAux>
+      <SimulationResults>
+        <div className="text-sm text-[var(--text-muted)]">
+          Returned before cutoff: 1D {finite1d.length}/{trials} | 2D {finite2d.length}/{trials}
+        </div>
+      </SimulationResults>
     </SimulationPanel>
   );
 }

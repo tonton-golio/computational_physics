@@ -1,9 +1,15 @@
 "use client";
 
 import { useState, useMemo } from 'react';
-import { CanvasChart } from '@/components/ui/canvas-chart';
-import { SimulationPanel, SimulationSettings, SimulationResults, SimulationToggle } from '@/components/ui/simulation-panel';
-import { SimulationMain } from '@/components/ui/simulation-main';
+import {
+  SimulationPanel,
+  SimulationSettings,
+  SimulationMain,
+  SimulationResults,
+  SimulationToggle,
+  CanvasChart,
+  swatch,
+} from '@/components/ui/simulation-standard';
 import type { SimulationComponentProps } from '@/shared/types/simulation';
 
 export default function MissingnessMechanisms({}: SimulationComponentProps) {
@@ -68,11 +74,11 @@ export default function MissingnessMechanisms({}: SimulationComponentProps) {
         data={[
           {
             x: obsX, y: obsY, type: 'scatter', mode: 'markers',
-            marker: { color: '#3b82f6', size: 5 }, name: 'Observed',
+            marker: { color: swatch.blue, size: 5 }, name: 'Observed',
           },
           {
             x: missX, y: missY, type: 'scatter', mode: 'markers',
-            marker: { color: '#ef4444', size: 5, opacity: 0.5 }, name: 'Missing (shown for illustration)',
+            marker: { color: swatch.red, size: 5, opacity: 0.5 }, name: 'Missing (shown for illustration)',
           },
         ]}
         layout={{

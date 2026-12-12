@@ -1,10 +1,20 @@
 "use client";
 
 import { useState, useMemo } from 'react';
-import { CanvasHeatmap } from '@/components/ui/canvas-heatmap';
-import { Slider } from '@/components/ui/slider';
-import { SimulationPanel, SimulationSettings, SimulationConfig, SimulationResults, SimulationLabel, SimulationCheckbox } from '@/components/ui/simulation-panel';
-import { SimulationMain } from '@/components/ui/simulation-main';
+import {
+  SimulationPanel,
+  SimulationSettings,
+  SimulationConfig,
+  SimulationMain,
+  SimulationResults,
+  SimulationNote,
+  SimulationLabel,
+  SimulationCheckbox,
+  Slider,
+  CanvasHeatmap,
+  swatch,
+  tint,
+} from '@/components/ui/simulation-standard';
 import type { SimulationComponentProps } from '@/shared/types/simulation';
 
 type KernelType = 'identity' | 'edge-detect' | 'sharpen' | 'blur' | 'emboss' | 'custom';
@@ -194,7 +204,7 @@ export default function ConvolutionDemo({}: SimulationComponentProps) {
       <SimulationSettings>
         <div className="flex flex-wrap gap-4">
           <div>
-            <SimulationLabel className="block text-sm text-[var(--text-muted)] mb-1">Kernel</SimulationLabel>
+            <SimulationLabel>Kernel</SimulationLabel>
             <select aria-label="Kernel"
               value={kernelType}
               onChange={(e) => setKernelType(e.target.value as KernelType)}
@@ -209,7 +219,7 @@ export default function ConvolutionDemo({}: SimulationComponentProps) {
             </select>
           </div>
           <div>
-            <SimulationLabel className="block text-sm text-[var(--text-muted)] mb-1">Input Pattern</SimulationLabel>
+            <SimulationLabel>Input Pattern</SimulationLabel>
             <select aria-label="Input pattern"
               value={pattern}
               onChange={(e) => setPattern(e.target.value)}
@@ -251,7 +261,7 @@ export default function ConvolutionDemo({}: SimulationComponentProps) {
       </SimulationSettings>
       <SimulationConfig>
         <div>
-          <SimulationLabel className="block text-sm text-[var(--text-muted)] mb-1">
+          <SimulationLabel>
             Grid Size: {imageSize}x{imageSize}
           </SimulationLabel>
           <Slider
@@ -271,7 +281,7 @@ export default function ConvolutionDemo({}: SimulationComponentProps) {
         {stepMode && (
           <div className="flex flex-wrap gap-4 p-3 bg-[var(--surface-2)] rounded">
             <div>
-              <SimulationLabel className="block text-sm text-[var(--text-muted)] mb-1">
+              <SimulationLabel>
                 Output row: {highlightRow}
               </SimulationLabel>
               <Slider
@@ -284,7 +294,7 @@ export default function ConvolutionDemo({}: SimulationComponentProps) {
               />
             </div>
             <div>
-              <SimulationLabel className="block text-sm text-[var(--text-muted)] mb-1">
+              <SimulationLabel>
                 Output col: {highlightCol}
               </SimulationLabel>
               <Slider
@@ -340,9 +350,9 @@ export default function ConvolutionDemo({}: SimulationComponentProps) {
                           style={{
                             backgroundColor:
                               val > 0
-                                ? `rgba(233, 69, 96, ${Math.min(Math.abs(val) / 8, 0.45)})`
+                                ? tint(swatch.red, Math.min(Math.abs(val) / 8, 0.45))
                                 : val < 0
-                                ? `rgba(69, 183, 209, ${Math.min(Math.abs(val) / 8, 0.45)})`
+                                ? tint(swatch.blue, Math.min(Math.abs(val) / 8, 0.45))
                                 : 'transparent',
                           }}
                         >
@@ -379,7 +389,7 @@ export default function ConvolutionDemo({}: SimulationComponentProps) {
             </p>
             <div className="flex flex-wrap gap-1">
               {breakdown.terms.map((t, i) => (
-                <span key={i} className={t.product !== 0 ? 'text-blue-400' : 'opacity-50'}>
+                <span key={i} className={t.product !== 0 ? 'text-[var(--sim-blue)]' : 'opacity-50'}>
                   {i > 0 && '+ '}
                   {t.inputVal.toFixed(1)}*{t.kernelVal.toFixed(1)}
                 </span>
@@ -390,14 +400,14 @@ export default function ConvolutionDemo({}: SimulationComponentProps) {
       )}
 
       {/* Explanation */}
-      <div className="mt-4 p-3 bg-[var(--surface-2)] rounded text-sm text-[var(--text-muted)]">
+      <SimulationNote>
         <p>{kernelDesc}</p>
         <p className="mt-2">
           Each output pixel is the inner product of the unflipped kernel with an image patch
           (cross-correlation). Pixels outside the image count as zero.
           {stepMode && ' Use the row/col sliders to see exactly which input pixels contribute to each output pixel.'}
         </p>
-      </div>
+      </SimulationNote>
     </SimulationPanel>
   );
 }

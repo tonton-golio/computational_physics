@@ -1,10 +1,16 @@
 "use client";
 
 import { useState, useMemo } from 'react';
-import { Slider } from '@/components/ui/slider';
-import { CanvasChart } from '@/components/ui/canvas-chart';
-import { SimulationPanel, SimulationConfig, SimulationResults, SimulationLabel } from '@/components/ui/simulation-panel';
-import { SimulationMain } from '@/components/ui/simulation-main';
+import {
+  SimulationPanel,
+  SimulationConfig,
+  SimulationMain,
+  SimulationResults,
+  SimulationLabel,
+  Slider,
+  CanvasChart,
+  swatch,
+} from '@/components/ui/simulation-standard';
 import type { SimulationComponentProps } from '@/shared/types/simulation';
 
 export default function VarianceDecomposition({}: SimulationComponentProps) {
@@ -48,7 +54,7 @@ export default function VarianceDecomposition({}: SimulationComponentProps) {
       y: group,
       type: 'scatter' as const,
       mode: 'markers' as const,
-      marker: { color: ['#3b82f6', '#10b981', '#f59e0b'][g], size: 5 },
+      marker: { color: [swatch.blue, swatch.green, swatch.amber][g], size: 5 },
       name: labels[g],
     }));
 
@@ -88,7 +94,7 @@ export default function VarianceDecomposition({}: SimulationComponentProps) {
             yaxis: { title: { text: 'Value' } },
             shapes: groupMeans.map((m, i) => ({
               type: 'line' as const, x0: i - 0.3, x1: i + 0.3, y0: m, y1: m,
-              line: { color: '#ef4444', width: 2, dash: 'dash' },
+              line: { color: swatch.red, width: 2, dash: 'dash' },
             })),
           }}
           style={{ width: '100%' }}
@@ -97,7 +103,7 @@ export default function VarianceDecomposition({}: SimulationComponentProps) {
           data={[
             {
               x: [0, 1], y: [ssb, ssw], type: 'bar',
-              marker: { color: ['#3b82f6', '#f59e0b'] },
+              marker: { color: [swatch.blue, swatch.amber] },
               name: 'SS',
             },
           ]}

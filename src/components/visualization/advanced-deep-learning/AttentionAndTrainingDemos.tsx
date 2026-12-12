@@ -1,13 +1,20 @@
 "use client";
 
-import { useCanvasTheme } from '@/lib/use-theme';
-import { plotColor } from '@/lib/canvas-theme';
 import { useMemo, useState } from 'react';
-import { Slider } from '@/components/ui/slider';
-import { CanvasChart } from '@/components/ui/canvas-chart';
-import { CanvasHeatmap } from '@/components/ui/canvas-heatmap';
-import { SimulationPanel, SimulationConfig, SimulationSettings, SimulationLabel, SimulationCheckbox } from '@/components/ui/simulation-panel';
-import { SimulationMain } from '@/components/ui/simulation-main';
+import {
+  SimulationPanel,
+  SimulationSettings,
+  SimulationConfig,
+  SimulationMain,
+  SimulationNote,
+  SimulationLabel,
+  SimulationCheckbox,
+  Slider,
+  CanvasChart,
+  CanvasHeatmap,
+  swatch,
+  tint,
+} from '@/components/ui/simulation-standard';
 
 function linspace(start: number, end: number, n: number): number[] {
   return Array.from({ length: n }, (_, i) => start + ((end - start) * i) / (n - 1));
@@ -52,15 +59,15 @@ export function AttentionHeatmapDemo() {
       <SimulationConfig>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 w-full">
           <div>
-            <SimulationLabel className="text-sm text-[var(--text-muted)]">Token count: {tokens}</SimulationLabel>
+            <SimulationLabel>Token count: {tokens}</SimulationLabel>
             <Slider min={6} max={20} step={1} value={[tokens]} onValueChange={([v]) => setTokens(v)} />
           </div>
           <div>
-            <SimulationLabel className="text-sm text-[var(--text-muted)]">Focus position: {focus.toFixed(2)}</SimulationLabel>
+            <SimulationLabel>Focus position: {focus.toFixed(2)}</SimulationLabel>
             <Slider min={0} max={1} step={0.01} value={[focus]} onValueChange={([v]) => setFocus(v)} />
           </div>
           <div>
-            <SimulationLabel className="text-sm text-[var(--text-muted)]">Attention heads: {numHeads}</SimulationLabel>
+            <SimulationLabel>Attention heads: {numHeads}</SimulationLabel>
             <Slider min={1} max={3} step={1} value={[numHeads]} onValueChange={([v]) => setNumHeads(v)} />
           </div>
         </div>
@@ -95,10 +102,10 @@ export function AttentionHeatmapDemo() {
           ))}
         </div>
       </SimulationMain>
-      <div className="p-3 bg-[var(--surface-2)] rounded text-sm text-[var(--text-muted)]">
+      <SimulationNote>
         The causal mask ensures each token can only attend to itself and previous tokens.
         Each row sums to one. The example heads use different centers and widths.
-      </div>
+      </SimulationNote>
     </SimulationPanel>
   );
 }
@@ -150,13 +157,12 @@ function runOptimizer(type: OptimizerType, lr: number, momentum: number) {
 }
 
 const OPTIMIZER_COLORS: Record<OptimizerType, string> = {
-  'sgd': '#ef4444',
-  'sgd-momentum': '#3b82f6',
-  'adam': '#10b981',
+  'sgd': swatch.red,
+  'sgd-momentum': swatch.blue,
+  'adam': swatch.green,
 };
 
 export function OptimizerTrajectoryDemo() {
-  const theme = useCanvasTheme();
   const [lr, setLr] = useState(0.08);
   const [momentum, setMomentum] = useState(0.7);
   const [selectedOptimizers, setSelectedOptimizers] = useState<Set<OptimizerType>>(
@@ -210,7 +216,7 @@ export function OptimizerTrajectoryDemo() {
         y: cy,
         type: 'scatter' as const,
         mode: 'lines' as const,
-        line: { color: 'rgba(107, 33, 168, 0.3)', width: 1 },
+        line: { color: tint(swatch.purple, 0.3), width: 1 },
         showlegend: false,
         hoverinfo: 'skip',
       });
@@ -252,7 +258,7 @@ export function OptimizerTrajectoryDemo() {
           {(['sgd', 'sgd-momentum', 'adam'] as OptimizerType[]).map(opt => {
             const label = opt === 'sgd' ? 'SGD' : opt === 'sgd-momentum' ? 'SGD + Momentum' : 'Adam';
             return (
-              <SimulationCheckbox key={opt} checked={selectedOptimizers.has(opt)} onChange={() => toggleOptimizer(opt)} label={label} style={{ color: selectedOptimizers.has(opt) ? plotColor(theme, OPTIMIZER_COLORS[opt]) : 'var(--text-soft)' }} />
+              <SimulationCheckbox key={opt} checked={selectedOptimizers.has(opt)} onChange={() => toggleOptimizer(opt)} label={label} style={{ color: selectedOptimizers.has(opt) ? OPTIMIZER_COLORS[opt] : 'var(--text-soft)' }} />
             );
           })}
           <SimulationCheckbox checked={showContours} onChange={setShowContours} label="Show contours" />
@@ -261,11 +267,11 @@ export function OptimizerTrajectoryDemo() {
       <SimulationConfig>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 w-full">
           <div>
-            <SimulationLabel className="text-sm text-[var(--text-muted)]">Learning rate: {lr.toFixed(3)}</SimulationLabel>
+            <SimulationLabel>Learning rate: {lr.toFixed(3)}</SimulationLabel>
             <Slider min={0.01} max={0.2} step={0.005} value={[lr]} onValueChange={([v]) => setLr(v)} />
           </div>
           <div>
-            <SimulationLabel className="text-sm text-[var(--text-muted)]">Momentum: {momentum.toFixed(2)}</SimulationLabel>
+            <SimulationLabel>Momentum: {momentum.toFixed(2)}</SimulationLabel>
             <Slider min={0} max={0.95} step={0.01} value={[momentum]} onValueChange={([v]) => setMomentum(v)} />
           </div>
         </div>
@@ -297,7 +303,6 @@ export function OptimizerTrajectoryDemo() {
 }
 
 // ---- Latent Interpolation Demo ----
-
 
 function decode2D(z1: number, z2: number): number {
   // Simulated decoder: maps latent coordinates to a "decoded value"
@@ -332,7 +337,7 @@ export function LatentInterpolationDemo() {
       y: path.y,
       type: 'scatter',
       mode: 'lines',
-      line: { color: '#8b5cf6', width: 3 },
+      line: { color: swatch.purple, width: 3 },
       name: 'Interpolation path',
     },
     {
@@ -340,7 +345,7 @@ export function LatentInterpolationDemo() {
       y: [path.start[1]],
       type: 'scatter',
       mode: 'markers',
-      marker: { size: 12, color: '#22c55e', symbol: 'diamond' },
+      marker: { size: 12, color: swatch.green, symbol: 'diamond' },
       name: 'Start point',
     },
     {
@@ -348,7 +353,7 @@ export function LatentInterpolationDemo() {
       y: [path.end[1]],
       type: 'scatter',
       mode: 'markers',
-      marker: { size: 12, color: '#ef4444', symbol: 'diamond' },
+      marker: { size: 12, color: swatch.red, symbol: 'diamond' },
       name: 'End point',
     },
     {
@@ -356,7 +361,7 @@ export function LatentInterpolationDemo() {
       y: [path.py],
       type: 'scatter',
       mode: 'markers',
-      marker: { size: 14, color: '#ec4899', symbol: 'circle' },
+      marker: { size: 14, color: swatch.pink, symbol: 'circle' },
       name: `Sample (alpha=${alpha.toFixed(2)})`,
     },
   ];
@@ -368,7 +373,7 @@ export function LatentInterpolationDemo() {
       </SimulationSettings>
       <SimulationConfig>
         <div className="flex-1 min-w-[200px]">
-          <SimulationLabel className="text-sm text-[var(--text-muted)]">Interpolation factor alpha: {alpha.toFixed(2)}</SimulationLabel>
+          <SimulationLabel>Interpolation factor alpha: {alpha.toFixed(2)}</SimulationLabel>
           <Slider min={0} max={1} step={0.01} value={[alpha]} onValueChange={([v]) => setAlpha(v)} />
         </div>
       </SimulationConfig>
@@ -392,10 +397,10 @@ export function LatentInterpolationDemo() {
           />
         </div>
       </SimulationMain>
-      <div className="p-3 bg-[var(--surface-2)] rounded text-sm text-[var(--text-muted)]">
+      <SimulationNote>
         This example uses a fixed decoder. Nearby points yield similar values,
         but a straight path between two codes need not stay in a region learned from data.
-      </div>
+      </SimulationNote>
     </SimulationPanel>
   );
 }

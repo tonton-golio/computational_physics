@@ -1,13 +1,19 @@
 "use client";
 
 import { useState, useMemo } from 'react';
-import { CanvasChart } from '@/components/ui/canvas-chart';
-import { Slider } from '@/components/ui/slider';
-import { SimulationPanel, SimulationConfig, SimulationResults, SimulationLabel } from '@/components/ui/simulation-panel';
-import { SimulationMain } from '@/components/ui/simulation-main';
+import {
+  SimulationPanel,
+  SimulationConfig,
+  SimulationMain,
+  SimulationResults,
+  SimulationLabel,
+  Slider,
+  CanvasChart,
+  swatch,
+  tint,
+} from '@/components/ui/simulation-standard';
 import { sum, mean, randUniform } from '@/lib/stats-helpers';
 import type { SimulationComponentProps } from '@/shared/types/simulation';
-
 
 export default function AppliedStatsSim1({}: SimulationComponentProps) {
   const [noise, setNoise] = useState(1);
@@ -50,7 +56,7 @@ export default function AppliedStatsSim1({}: SimulationComponentProps) {
     y: [data.y[i], data.yHat[i]],
     type: 'scatter' as const,
     mode: 'lines' as const,
-    line: { color: '#de8249', width: 1 },
+    line: { color: swatch.orange, width: 1 },
     showlegend: i === 0,
     name: 'Residuals'
   }));
@@ -62,7 +68,7 @@ export default function AppliedStatsSim1({}: SimulationComponentProps) {
       type: 'scatter' as const,
       mode: 'markers' as const,
       name: 'Data Points',
-      marker: { color: '#4a9be6' }
+      marker: { color: swatch.blue }
     },
     {
       x: data.x,
@@ -70,14 +76,14 @@ export default function AppliedStatsSim1({}: SimulationComponentProps) {
       type: 'scatter' as const,
       mode: 'lines' as const,
       name: 'Fitted Line',
-      line: { color: '#22ab8a' }
+      line: { color: swatch.green }
     },
     {
       x: data.x,
       y: data.ciUpper,
       type: 'scatter' as const,
       mode: 'lines' as const,
-      line: { color: 'gray' },
+      line: { color: swatch.gray },
       showlegend: false
     },
     {
@@ -86,8 +92,8 @@ export default function AppliedStatsSim1({}: SimulationComponentProps) {
       type: 'scatter' as const,
       mode: 'lines' as const,
       fill: 'tonexty',
-      fillcolor: 'rgba(128,128,128,0.2)',
-      line: { color: 'gray' },
+      fillcolor: tint(swatch.gray, 0.2),
+      line: { color: swatch.gray },
       name: 'Approx. 95% CI'
     },
     ...residualTraces

@@ -1,10 +1,16 @@
 "use client";
 
 import { useState, useMemo } from 'react';
-import { Slider } from '@/components/ui/slider';
-import { CanvasChart } from '@/components/ui/canvas-chart';
-import { SimulationPanel, SimulationConfig, SimulationLabel } from '@/components/ui/simulation-panel';
-import { SimulationMain } from '@/components/ui/simulation-main';
+import {
+  SimulationPanel,
+  SimulationConfig,
+  SimulationMain,
+  SimulationNote,
+  SimulationLabel,
+  Slider,
+  CanvasChart,
+  swatch,
+} from '@/components/ui/simulation-standard';
 import type { SimulationComponentProps } from '@/shared/types/simulation';
 
 /**
@@ -75,12 +81,12 @@ export default function SteadyStateRegulation({}: SimulationComponentProps) {
             data={[
               {
                 x: xVals, y: yPosHill, type: 'scatter', mode: 'lines',
-                line: { color: '#3b82f6', width: 2.5 },
+                line: { color: swatch.blue, width: 2.5 },
                 name: 'P^H / (1+P^H)',
               },
               {
                 x: xVals, y: yLinear, type: 'scatter', mode: 'lines',
-                line: { color: '#f97316', width: 2, dash: 'dash' },
+                line: { color: swatch.orange, width: 2, dash: 'dash' },
                 name: 'Gamma_P * P',
               },
             ] as any}
@@ -89,7 +95,7 @@ export default function SteadyStateRegulation({}: SimulationComponentProps) {
               title: {
                 text: 'Positive regulation',
               },
-              legend: { x: 0.5, y: 0.3, bgcolor: 'rgba(0,0,0,0.3)' },
+              legend: { x: 0.5, y: 0.3, bgcolor: 'transparent' },
             }}
             style={{ width: '100%' }}
           />
@@ -99,12 +105,12 @@ export default function SteadyStateRegulation({}: SimulationComponentProps) {
             data={[
               {
                 x: xVals, y: yNegHill, type: 'scatter', mode: 'lines',
-                line: { color: '#22c55e', width: 2.5 },
+                line: { color: swatch.green, width: 2.5 },
                 name: '1 / (1+P^H)',
               },
               {
                 x: xVals, y: yLinear, type: 'scatter', mode: 'lines',
-                line: { color: '#f97316', width: 2, dash: 'dash' },
+                line: { color: swatch.orange, width: 2, dash: 'dash' },
                 name: 'Gamma_P * P',
               },
             ] as any}
@@ -113,7 +119,7 @@ export default function SteadyStateRegulation({}: SimulationComponentProps) {
               title: {
                 text: 'Negative regulation',
               },
-              legend: { x: 0.5, y: 0.95, bgcolor: 'rgba(0,0,0,0.3)' },
+              legend: { x: 0.5, y: 0.95, bgcolor: 'transparent' },
             }}
             style={{ width: '100%' }}
           />
@@ -121,7 +127,7 @@ export default function SteadyStateRegulation({}: SimulationComponentProps) {
       </div>
       </SimulationMain>
 
-      <div className="mt-4 text-sm text-[var(--text-muted)]">
+      <SimulationNote>
         <p>
           The <strong className="text-[var(--text-muted)]">steady-state concentrations</strong> are found at the intersections
           of the production curve and the degradation line. For <em>positive regulation</em>,
@@ -129,7 +135,7 @@ export default function SteadyStateRegulation({}: SimulationComponentProps) {
           the linear degradation line at multiple points, creating <strong className="text-[var(--text-muted)]">bistability</strong>.
           For <em>negative regulation</em>, there is always a unique steady state.
         </p>
-      </div>
+      </SimulationNote>
     </SimulationPanel>
   );
 }

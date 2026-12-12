@@ -1,8 +1,16 @@
 import React, { useState, useMemo } from 'react';
-import { Slider } from '@/components/ui/slider';
-import { CanvasChart } from '@/components/ui/canvas-chart';
-import { SimulationPanel, SimulationSettings, SimulationConfig, SimulationResults, SimulationLabel, SimulationButton } from '@/components/ui/simulation-panel';
-import { SimulationMain } from '@/components/ui/simulation-main';
+import {
+  SimulationPanel,
+  SimulationSettings,
+  SimulationConfig,
+  SimulationMain,
+  SimulationResults,
+  SimulationLabel,
+  SimulationButton,
+  Slider,
+  CanvasChart,
+  swatch,
+} from '@/components/ui/simulation-standard';
 import type { SimulationComponentProps } from '@/shared/types/simulation';
 
 interface Func {
@@ -70,13 +78,13 @@ const Newton1D: React.FC<SimulationComponentProps> = () => {
         type: 'scatter' as const,
         mode: 'lines' as const,
         name: 'f(x)',
-        line: {color: '#3b82f6'},
+        line: {color: swatch.blue},
       },
       {
         x: xRange,
         y: [0, 0],
         mode: 'lines',
-        line: {color: 'var(--text-muted)', dash: 'dash'},
+        line: {color: swatch.gray, dash: 'dash'},
         showlegend: false,
       },
     ];
@@ -88,7 +96,7 @@ const Newton1D: React.FC<SimulationComponentProps> = () => {
         x: [xi, xi, path[i + 1]],
         y: [0, f(xi), 0],
         mode: 'lines',
-        line: {color: 'var(--accent)', width: 2},
+        line: {color: swatch.red, width: 2},
         showlegend: false,
       });
     }
@@ -100,7 +108,7 @@ const Newton1D: React.FC<SimulationComponentProps> = () => {
         y: [0],
         type: 'scatter' as const,
         mode: 'markers' as const,
-        marker: {color: 'green', size: 12},
+        marker: {color: swatch.green, size: 12},
         name: 'Start',
       });
     }
@@ -110,7 +118,7 @@ const Newton1D: React.FC<SimulationComponentProps> = () => {
         y: [0],
         type: 'scatter' as const,
         mode: 'markers' as const,
-        marker: {color: 'orange', size: 10},
+        marker: {color: swatch.orange, size: 10},
         name: 'Current',
       });
     }

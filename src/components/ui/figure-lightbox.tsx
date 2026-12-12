@@ -21,7 +21,7 @@ export function FigureLightbox({
 }: FigureLightboxProps) {
   return (
     <Modal onClose={onClose} className="bg-black" aria-label={caption ?? "Figure preview"} data-figure-lightbox>
-      {/* Caption — top-left frosted glass (matches sim-fs-title) */}
+      {/* Caption — top-left frosted glass */}
       {caption && (
         <div className="pointer-events-none absolute top-12 left-12 z-10 max-w-[min(420px,60vw)] rounded-md border border-white/10 bg-black px-3 py-1.5 text-xs leading-snug text-white/90">
           {caption}

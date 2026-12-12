@@ -1,11 +1,18 @@
 "use client";
 
 import { useState, useMemo } from 'react';
-import { Slider } from '@/components/ui/slider';
-import { CanvasChart } from '@/components/ui/canvas-chart';
-import { CanvasHeatmap } from '@/components/ui/canvas-heatmap';
-import { SimulationPanel, SimulationConfig, SimulationResults, SimulationLabel } from '@/components/ui/simulation-panel';
-import { SimulationMain } from '@/components/ui/simulation-main';
+import {
+  SimulationPanel,
+  SimulationNote,
+  SimulationConfig,
+  SimulationMain,
+  SimulationResults,
+  SimulationLabel,
+  Slider,
+  CanvasChart,
+  CanvasHeatmap,
+  swatch,
+} from '@/components/ui/simulation-standard';
 import type { SimulationComponentProps } from '@/shared/types/simulation';
 
 /**
@@ -131,7 +138,7 @@ export default function ConjugateGradientRace({}: SimulationComponentProps) {
       <SimulationConfig>
         <div className="grid grid-cols-3 gap-4">
           <div>
-            <SimulationLabel className="text-[var(--text-muted)] text-sm">Condition number: {condNum}</SimulationLabel>
+            <SimulationLabel>Condition number: {condNum}</SimulationLabel>
             <Slider
               min={1} max={100} step={1} value={[condNum]}
               onValueChange={([v]) => setCondNum(v)}
@@ -139,7 +146,7 @@ export default function ConjugateGradientRace({}: SimulationComponentProps) {
             />
           </div>
           <div>
-            <SimulationLabel className="text-[var(--text-muted)] text-sm">Start x: {startX.toFixed(1)}</SimulationLabel>
+            <SimulationLabel>Start x: {startX.toFixed(1)}</SimulationLabel>
             <Slider
               min={-4.5} max={4.5} step={0.1} value={[startX]}
               onValueChange={([v]) => setStartX(v)}
@@ -147,7 +154,7 @@ export default function ConjugateGradientRace({}: SimulationComponentProps) {
             />
           </div>
           <div>
-            <SimulationLabel className="text-[var(--text-muted)] text-sm">Start y: {startY.toFixed(1)}</SimulationLabel>
+            <SimulationLabel>Start y: {startY.toFixed(1)}</SimulationLabel>
             <Slider
               min={-4.5} max={4.5} step={0.1} value={[startY]}
               onValueChange={([v]) => setStartY(v)}
@@ -171,8 +178,8 @@ export default function ConjugateGradientRace({}: SimulationComponentProps) {
             layout={{
               title: { text: 'Cost and descent paths' },
               paths: [
-                { x: result.sdX, y: result.sdY, color: '#22d3ee' },
-                { x: result.cgX, y: result.cgY, color: '#4ade80', dashed: true },
+                { x: result.sdX, y: result.sdY, color: swatch.cyan },
+                { x: result.cgX, y: result.cgY, color: swatch.green, dashed: true },
               ],
               xaxis: { title: { text: 'x' } },
               yaxis: { title: { text: 'y' } },
@@ -190,8 +197,8 @@ export default function ConjugateGradientRace({}: SimulationComponentProps) {
               y: result.sdCost,
               type: 'scatter' as const,
               mode: 'lines+markers' as const,
-              marker: { color: '#22d3ee', size: 4 },
-              line: { color: '#22d3ee', width: 2 },
+              marker: { color: swatch.cyan, size: 4 },
+              line: { color: swatch.cyan, width: 2 },
               name: 'SD cost',
             },
             {
@@ -199,8 +206,8 @@ export default function ConjugateGradientRace({}: SimulationComponentProps) {
               y: result.cgCost,
               type: 'scatter' as const,
               mode: 'lines+markers' as const,
-              marker: { color: '#4ade80', size: 5 },
-              line: { color: '#4ade80', width: 2.5 },
+              marker: { color: swatch.green, size: 5 },
+              line: { color: swatch.green, width: 2.5 },
               name: 'CG cost',
             },
           ]}
@@ -216,26 +223,26 @@ export default function ConjugateGradientRace({}: SimulationComponentProps) {
           style={{ width: '100%' }}
         />
       </div>
-      <p className="text-[var(--text-soft)] text-xs mt-2">
-        Start on a coordinate axis. Both methods can reach the minimum in one step.
-      </p>
       </SimulationMain>
       <SimulationResults>
       <div className="mt-3 grid grid-cols-2 lg:grid-cols-4 gap-4 text-sm">
         <div className="text-[var(--text-muted)]">
-          SD steps: <span className="text-cyan-400 font-mono">{sdSteps}</span>
+          SD steps: <span className="text-[var(--sim-cyan)] font-mono">{sdSteps}</span>
         </div>
         <div className="text-[var(--text-muted)]">
-          SD final cost: <span className="text-cyan-400 font-mono">{sdFinal.toExponential(2)}</span>
+          SD final cost: <span className="text-[var(--sim-cyan)] font-mono">{sdFinal.toExponential(2)}</span>
         </div>
         <div className="text-[var(--text-muted)]">
-          CG steps: <span className="text-green-400 font-mono">{cgSteps}</span>
+          CG steps: <span className="text-[var(--sim-green)] font-mono">{cgSteps}</span>
         </div>
         <div className="text-[var(--text-muted)]">
-          CG final cost: <span className="text-green-400 font-mono">{cgFinal.toExponential(2)}</span>
+          CG final cost: <span className="text-[var(--sim-green)] font-mono">{cgFinal.toExponential(2)}</span>
         </div>
       </div>
       </SimulationResults>
+      <SimulationNote>
+        Start on a coordinate axis. Both methods can reach the minimum in one step.
+      </SimulationNote>
     </SimulationPanel>
   );
 }

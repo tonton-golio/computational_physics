@@ -1,16 +1,28 @@
 "use client";
 
+import {
+  SimulationPanel,
+  SimulationCanvas,
+  SimulationComparison,
+  SimulationConfig,
+  SimulationMain,
+  SimulationAux,
+  SimulationNote,
+  SimulationLegend,
+  SimulationLabel,
+  Slider,
+  CanvasChart,
+  swatch,
+  type ChartTrace,
+} from '@/components/ui/simulation-standard';
 import { useCanvasTheme } from '@/lib/use-theme';
+import { mixInk, canvasFont } from '@/lib/canvas-theme';
 import { useState, useMemo, useRef, useEffect } from 'react';
-import { Slider } from '@/components/ui/slider';
-import { CanvasChart, type ChartTrace } from '@/components/ui/canvas-chart';
-import { SimulationMain } from '@/components/ui/simulation-main';
-import { SimulationPanel, SimulationConfig, SimulationAux, SimulationLabel } from '@/components/ui/simulation-panel';
 import type { SimulationComponentProps } from '@/shared/types/simulation';
 
 const FS = 5, NF = 6, CELL = 26;
 const NAMES = ['Horiz. edge', 'Vert. edge', 'Diag. edge', 'Gaussian', 'Laplacian', 'Gabor'];
-const COLORS = ['#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#ec4899'];
+const COLORS = [swatch.blue, swatch.green, swatch.amber, swatch.red, swatch.purple, swatch.pink];
 
 function rng(seed: number) {
   return () => { let t = (seed += 0x6d2b79f5); t = Math.imul(t ^ (t >>> 15), t | 1);
@@ -77,14 +89,14 @@ export default function FilterEvolution({}: SimulationComponentProps) {
         for (let r = 0; r < FS; r++) for (let c = 0; c < FS; c++) {
           const val = filter[r][c] / rng;
           const x = ox + c * CELL, y = oy + r * CELL;
-          ctx.fillStyle = val > 0 ? `rgb(${59 + (val * 200 | 0)},${130 + (val * 60 | 0)},246)` : `rgb(239,${68 + (-val * 60 | 0)},${68 + (-val * 200 | 0)})`;
+          ctx.fillStyle = mixInk(theme.bg, val > 0 ? theme.colors.blue : theme.colors.red, Math.abs(val));
           ctx.fillRect(x, y, CELL - 1, CELL - 1);
-          ctx.fillStyle = '#080808';
-          ctx.font = '10px monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillStyle = Math.abs(val) > 0.6 ? theme.bg : theme.textStrong;
+          ctx.font = canvasFont(10); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
           ctx.fillText(filter[r][c].toFixed(1), x + CELL / 2, y + CELL / 2);
         }
-        if (f === selFilter) { ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 2; ctx.strokeRect(ox + 1, oy + 1, fw - 2, fw - 2); }
-        ctx.fillStyle = theme.text; ctx.font = '10px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+        if (f === selFilter) { ctx.strokeStyle = theme.colors.amber; ctx.lineWidth = 2; ctx.strokeRect(ox + 1, oy + 1, fw - 2, fw - 2); }
+        ctx.fillStyle = theme.text; ctx.font = canvasFont(10); ctx.textAlign = 'center'; ctx.textBaseline = 'top';
         ctx.fillText(NAMES[f], ox + fw / 2, oy + fw + 2);
       }
     };
@@ -111,39 +123,36 @@ export default function FilterEvolution({}: SimulationComponentProps) {
       <SimulationConfig>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 w-full">
           <div>
-            <SimulationLabel className="block text-sm text-[var(--text-muted)] mb-1">Illustrative epoch: {epoch}</SimulationLabel>
+            <SimulationLabel>Illustrative epoch: {epoch}</SimulationLabel>
             <Slider min={0} max={maxEp} step={1} value={[epoch]} onValueChange={([v]) => setEpoch(v)} />
           </div>
           <div>
-            <SimulationLabel className="block text-sm text-[var(--text-muted)] mb-1">Highlight: {NAMES[selFilter]}</SimulationLabel>
+            <SimulationLabel>Highlight: {NAMES[selFilter]}</SimulationLabel>
             <Slider min={0} max={NF - 1} step={1} value={[selFilter]} onValueChange={([v]) => setSelFilter(v)} />
           </div>
         </div>
       </SimulationConfig>
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
+      <SimulationComparison>
         <SimulationMain scaleMode="contain" className="flex flex-col items-center">
           <p className="text-sm text-[var(--text-muted)] mb-2 font-semibold">
             {FS}×{FS} filters · selected MSE {conv[selFilter].toFixed(3)}
           </p>
-          <div ref={containerRef}><canvas ref={canvasRef} style={{ display: 'block', borderRadius: '4px' }} /></div>
-          <div className="flex gap-4 mt-3 text-xs text-[var(--text-muted)]">
-            <span><span className="inline-block w-3 h-3 rounded-sm bg-blue-500 mr-1 align-middle" /> Positive</span>
-            <span><span className="inline-block w-3 h-3 rounded-sm bg-red-500 mr-1 align-middle" /> Negative</span>
-          </div>
+          <div ref={containerRef}><SimulationCanvas aria-label="Interpolated convolution filter weights" ref={canvasRef} /></div>
+          <SimulationLegend items={[{ color: swatch.blue, label: 'Positive' }, { color: swatch.red, label: 'Negative' }]} />
         </SimulationMain>
         <SimulationAux>
           <CanvasChart data={chartTraces} layout={{ title: { text: 'Filter convergence' },
             xaxis: { title: { text: 'Epoch' } }, yaxis: { title: { text: 'Mean squared error' } },
             margin: { t: 40, b: 50, l: 60, r: 20 },
             shapes: [{ type: 'line', x0: epoch, x1: epoch, y0: 0, y1: 1, yref: 'paper',
-              line: { color: '#f59e0b', width: 1.5, dash: 'dash' } }] }}
+              line: { color: swatch.amber, width: 1.5, dash: 'dash' } }] }}
             style={{ width: '100%', height: 370 }} />
         </SimulationAux>
-      </div>
-      <div className="mt-4 p-3 bg-[var(--surface-2)] rounded text-sm text-[var(--text-muted)]">
+      </SimulationComparison>
+      <SimulationNote>
         Each example interpolates from random weights to a fixed target filter.
         The curves measure the mean squared difference from the target.
-      </div>
+      </SimulationNote>
     </SimulationPanel>
   );
 }

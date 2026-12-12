@@ -1,12 +1,20 @@
 "use client";
 
-import { useCanvasTheme } from '@/lib/use-theme';
-import { plotColor } from '@/lib/canvas-theme';
 import { useState, useMemo } from 'react';
-import { CanvasChart, type ChartTrace, type ChartLayout } from '@/components/ui/canvas-chart';
-import { Slider } from '@/components/ui/slider';
-import { SimulationPanel, SimulationSettings, SimulationConfig, SimulationLabel, SimulationCheckbox } from '@/components/ui/simulation-panel';
-import { SimulationMain } from '@/components/ui/simulation-main';
+import {
+  SimulationPanel,
+  SimulationSettings,
+  SimulationConfig,
+  SimulationMain,
+  SimulationNote,
+  SimulationLabel,
+  SimulationCheckbox,
+  Slider,
+  CanvasChart,
+  swatch,
+  type ChartTrace,
+  type ChartLayout,
+} from '@/components/ui/simulation-standard';
 import type { SimulationComponentProps } from '@/shared/types/simulation';
 
 function rng(seed: number) {
@@ -43,7 +51,6 @@ function simulate(depth: number, skip: boolean, lr: number) {
 }
 
 export default function SkipConnectionAblation({}: SimulationComponentProps) {
-  const theme = useCanvasTheme();
   const [depth, setDepth] = useState(30);
   const [lr, setLr] = useState(0.01);
   const [showSkip, setShowSkip] = useState(true);
@@ -56,20 +63,20 @@ export default function SkipConnectionAblation({}: SimulationComponentProps) {
   const lossTraces: ChartTrace[] = useMemo(() => {
     const t: ChartTrace[] = [];
     if (showSkip) {
-      t.push({ x: epochs, y: withSkip.train, type: 'scatter', mode: 'lines', line: { color: '#3b82f6', width: 2.5 }, name: 'Train (skip)' });
-      t.push({ x: epochs, y: withSkip.val, type: 'scatter', mode: 'lines', line: { color: '#3b82f6', width: 1.5, dash: 'dash' }, name: 'Val (skip)' });
+      t.push({ x: epochs, y: withSkip.train, type: 'scatter', mode: 'lines', line: { color: swatch.blue, width: 2.5 }, name: 'Train (skip)' });
+      t.push({ x: epochs, y: withSkip.val, type: 'scatter', mode: 'lines', line: { color: swatch.blue, width: 1.5, dash: 'dash' }, name: 'Val (skip)' });
     }
     if (showNoSkip) {
-      t.push({ x: epochs, y: noSkip.train, type: 'scatter', mode: 'lines', line: { color: '#ef4444', width: 2.5 }, name: 'Train (no skip)' });
-      t.push({ x: epochs, y: noSkip.val, type: 'scatter', mode: 'lines', line: { color: '#ef4444', width: 1.5, dash: 'dash' }, name: 'Val (no skip)' });
+      t.push({ x: epochs, y: noSkip.train, type: 'scatter', mode: 'lines', line: { color: swatch.red, width: 2.5 }, name: 'Train (no skip)' });
+      t.push({ x: epochs, y: noSkip.val, type: 'scatter', mode: 'lines', line: { color: swatch.red, width: 1.5, dash: 'dash' }, name: 'Val (no skip)' });
     }
     return t;
   }, [epochs, withSkip, noSkip, showSkip, showNoSkip]);
 
   const gradTraces: ChartTrace[] = useMemo(() => {
     const t: ChartTrace[] = [];
-    if (showSkip) t.push({ x: epochs, y: withSkip.grad, type: 'scatter', mode: 'lines', line: { color: '#3b82f6', width: 2 }, name: 'With skip' });
-    if (showNoSkip) t.push({ x: epochs, y: noSkip.grad, type: 'scatter', mode: 'lines', line: { color: '#ef4444', width: 2 }, name: 'Without skip' });
+    if (showSkip) t.push({ x: epochs, y: withSkip.grad, type: 'scatter', mode: 'lines', line: { color: swatch.blue, width: 2 }, name: 'With skip' });
+    if (showNoSkip) t.push({ x: epochs, y: noSkip.grad, type: 'scatter', mode: 'lines', line: { color: swatch.red, width: 2 }, name: 'Without skip' });
     return t;
   }, [epochs, withSkip, noSkip, showSkip, showNoSkip]);
 
@@ -82,18 +89,18 @@ export default function SkipConnectionAblation({}: SimulationComponentProps) {
     <SimulationPanel title="Skip Connection Ablation">
       <SimulationSettings>
         <div className="flex gap-4">
-          <SimulationCheckbox checked={showSkip} onChange={setShowSkip} label="With skip connections" style={{ color: showSkip ? plotColor(theme, '#3b82f6') : 'var(--text-soft)' }} />
-          <SimulationCheckbox checked={showNoSkip} onChange={setShowNoSkip} label="Without skip connections" style={{ color: showNoSkip ? plotColor(theme, '#ef4444') : 'var(--text-soft)' }} />
+          <SimulationCheckbox checked={showSkip} onChange={setShowSkip} label="With skip connections" style={{ color: showSkip ? swatch.blue : 'var(--text-soft)' }} />
+          <SimulationCheckbox checked={showNoSkip} onChange={setShowNoSkip} label="Without skip connections" style={{ color: showNoSkip ? swatch.red : 'var(--text-soft)' }} />
         </div>
       </SimulationSettings>
       <SimulationConfig>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 w-full">
           <div>
-            <SimulationLabel className="block text-sm text-[var(--text-muted)] mb-1">Network depth: {depth} layers</SimulationLabel>
+            <SimulationLabel>Network depth: {depth} layers</SimulationLabel>
             <Slider min={4} max={80} step={2} value={[depth]} onValueChange={([v]) => setDepth(v)} />
           </div>
           <div>
-            <SimulationLabel className="block text-sm text-[var(--text-muted)] mb-1">Learning rate: {lr.toFixed(3)}</SimulationLabel>
+            <SimulationLabel>Learning rate: {lr.toFixed(3)}</SimulationLabel>
             <Slider min={0.001} max={0.1} step={0.001} value={[lr]} onValueChange={([v]) => setLr(v)} />
           </div>
         </div>
@@ -104,10 +111,10 @@ export default function SkipConnectionAblation({}: SimulationComponentProps) {
           <CanvasChart data={gradTraces} layout={gradLayout} style={{ width: '100%', height: 380 }} />
         </div>
       </SimulationMain>
-      <div className="mt-4 p-3 bg-[var(--surface-2)] rounded text-sm text-[var(--text-muted)]">
+      <SimulationNote>
         These illustrative curves model how residual connections can preserve
         gradients in deep networks. Compare the first-layer gradient norms at different depths.
-      </div>
+      </SimulationNote>
     </SimulationPanel>
   );
 }

@@ -3,8 +3,7 @@ import type { ReactNode } from 'react';
 import { plateNumber } from '@/features/simulation/simulation-manifest';
 import { SIMULATION_DESCRIPTIONS, simulationTitle } from '@/lib/simulation-descriptions';
 
-// The same four plates introduce the book and its gallery. Draw them at icon
-// scale so neither index needs a running simulation or a raster thumbnail.
+// The gallery previews are static until the reader chooses a simulation.
 const experiments = [
   {
     id: 'percolation',
@@ -66,15 +65,7 @@ const experiments = [
   },
 ];
 
-export function PlateLink({
-  id,
-  icon,
-  compact,
-}: {
-  id: string;
-  icon?: ReactNode;
-  compact?: boolean;
-}) {
+export function PlateLink({ id, icon }: { id: string; icon?: ReactNode }) {
   const title = simulationTitle(id);
   const number = plateNumber(id);
   return (
@@ -101,27 +92,19 @@ export function PlateLink({
         )}
         <figcaption>
           <strong>{title}</strong>
-          {!compact && SIMULATION_DESCRIPTIONS[id]}
+          {SIMULATION_DESCRIPTIONS[id]}
         </figcaption>
       </figure>
     </Link>
   );
 }
 
-export function FeaturedSimulations({ gallery = false }: { gallery?: boolean }) {
+export function FeaturedSimulations() {
   return (
-    <section
-      aria-label={gallery ? 'Selected plates' : undefined}
-      aria-labelledby={gallery ? undefined : 'experiments-title'}
-    >
-      {!gallery && (
-        <div className="section-bar">
-          <h2 id="experiments-title">Featured experiments</h2>
-        </div>
-      )}
+    <section aria-label="Selected plates">
       <div className="plate-grid">
         {experiments.map(({ id, icon }) => (
-          <PlateLink key={id} id={id} icon={icon} compact={!gallery} />
+          <PlateLink key={id} id={id} icon={icon} />
         ))}
       </div>
     </section>

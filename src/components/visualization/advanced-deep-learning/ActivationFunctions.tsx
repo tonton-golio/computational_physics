@@ -1,10 +1,17 @@
 "use client";
 
 import { useState, useMemo } from 'react';
-import { CanvasChart } from '@/components/ui/canvas-chart';
-import { Slider } from '@/components/ui/slider';
-import { SimulationPanel, SimulationSettings, SimulationConfig, SimulationLabel, SimulationCheckbox } from '@/components/ui/simulation-panel';
-import { SimulationMain } from '@/components/ui/simulation-main';
+import {
+  SimulationPanel,
+  SimulationSettings,
+  SimulationConfig,
+  SimulationMain,
+  SimulationLabel,
+  SimulationCheckbox,
+  Slider,
+  CanvasChart,
+  swatch,
+} from '@/components/ui/simulation-standard';
 import type { SimulationComponentProps } from '@/shared/types/simulation';
 
 type ActivationName = 'relu' | 'sigmoid' | 'tanh' | 'leaky-relu' | 'softmax' | 'swish';
@@ -17,37 +24,37 @@ const ACTIVATION_INFO: Record<ActivationName, {
 }> = {
   relu: {
     label: 'ReLU',
-    color: '#ff6b6b',
+    color: swatch.red,
     description: 'f(x) = max(0, x).',
     gradientNote: 'Gradient is exactly 1 for x > 0 and 0 for x < 0. At zero the derivative is undefined.',
   },
   sigmoid: {
     label: 'Sigmoid',
-    color: '#4ecdc4',
+    color: swatch.green,
     description: 'f(x) = 1 / (1 + e^{-x}). Output in (0,1). Used for binary classification output layers.',
     gradientNote: 'Maximum gradient of 0.25 at x=0. Saturates for |x| > 4, causing vanishing gradients in deep networks.',
   },
   tanh: {
     label: 'Tanh',
-    color: '#45b7d1',
+    color: swatch.blue,
     description: 'f(x) = tanh(x). Output in (-1,1). Zero-centered, often preferred over sigmoid in hidden layers.',
     gradientNote: 'Maximum gradient of 1.0 at x=0. Better gradient flow than sigmoid but still saturates for large |x|.',
   },
   'leaky-relu': {
     label: 'Leaky ReLU',
-    color: '#f9ca24',
+    color: swatch.amber,
     description: 'f(x) = x if x > 0, else 0.01x. Negative inputs retain a small positive slope.',
     gradientNote: 'Gradient is 1 for x > 0 and 0.01 for x < 0.',
   },
   softmax: {
     label: 'Softmax (vs 0)',
-    color: '#6c5ce7',
+    color: swatch.purple,
     description: 'f(x_i) = e^{x_i} / sum(e^{x_j}). Outputs probabilities. Here shown as softmax of [x, 0].',
     gradientNote: 'Gradient depends on all inputs jointly. Saturates when one logit dominates, similar to sigmoid.',
   },
   swish: {
     label: 'Swish',
-    color: '#e17055',
+    color: swatch.pink,
     description: 'f(x) = x * sigmoid(x). Smooth, non-monotonic. Used in EfficientNet and other modern architectures.',
     gradientNote: 'The derivative changes sign near x = −1.28 and approaches zero for large negative inputs.',
   },
@@ -145,7 +152,7 @@ export default function ActivationFunctions({}: SimulationComponentProps) {
             x: xValues.filter(x => x < 0),
             y: xValues.filter(x => x < 0).map(() => 0),
             mode: 'markers' as const,
-            marker: { color: '#ff6b6b', size: 3, opacity: 0.3, symbol: 'square' },
+            marker: { color: swatch.red, size: 3, opacity: 0.3, symbol: 'square' },
             name: 'ReLU dead region',
             showlegend: false,
           });
@@ -227,7 +234,7 @@ export default function ActivationFunctions({}: SimulationComponentProps) {
       </SimulationSettings>
       <SimulationConfig>
         <div>
-          <SimulationLabel className="block text-sm text-[var(--text-muted)] mb-1">
+          <SimulationLabel>
             X Range: [-{xRange}, {xRange}]
           </SimulationLabel>
           <Slider

@@ -1,10 +1,19 @@
 "use client";
 
 import { useState, useMemo } from 'react';
-import { Slider } from '@/components/ui/slider';
-import { CanvasChart, type ChartTrace } from '@/components/ui/canvas-chart';
-import { SimulationPanel, SimulationSettings, SimulationConfig, SimulationLabel, SimulationCheckbox } from '@/components/ui/simulation-panel';
-import { SimulationMain } from '@/components/ui/simulation-main';
+import {
+  SimulationPanel,
+  SimulationSettings,
+  SimulationConfig,
+  SimulationMain,
+  SimulationNote,
+  SimulationLabel,
+  SimulationCheckbox,
+  Slider,
+  CanvasChart,
+  swatch,
+  type ChartTrace,
+} from '@/components/ui/simulation-standard';
 import type { SimulationComponentProps } from '@/shared/types/simulation';
 
 /**
@@ -68,7 +77,7 @@ export default function DispersionRelation({}: SimulationComponentProps) {
         x: kArr,
         y: omegaGrav,
         name: 'Gravity only',
-        line: { color: '#3b82f6', width: 2 },
+        line: { color: swatch.blue, width: 2 },
       },
     ];
     if (showCapillary) {
@@ -78,7 +87,7 @@ export default function DispersionRelation({}: SimulationComponentProps) {
         x: kArr,
         y: omegaFull,
         name: 'Gravity + capillary',
-        line: { color: '#ef4444', width: 2 },
+        line: { color: swatch.red, width: 2 },
       });
     }
 
@@ -89,7 +98,7 @@ export default function DispersionRelation({}: SimulationComponentProps) {
         x: kArr,
         y: cpGrav,
         name: 'Phase vel. (gravity)',
-        line: { color: '#3b82f6', width: 2 },
+        line: { color: swatch.blue, width: 2 },
       },
     ];
     if (showCapillary) {
@@ -99,7 +108,7 @@ export default function DispersionRelation({}: SimulationComponentProps) {
         x: kArr,
         y: cpFull,
         name: 'Phase vel. (full)',
-        line: { color: '#ef4444', width: 2 },
+        line: { color: swatch.red, width: 2 },
       });
       velocityTraces.push({
         type: 'scatter',
@@ -107,7 +116,7 @@ export default function DispersionRelation({}: SimulationComponentProps) {
         x: kArr,
         y: cgFull,
         name: 'Group vel. (full)',
-        line: { color: '#10b981', width: 2, dash: 'dash' },
+        line: { color: swatch.green, width: 2, dash: 'dash' },
       });
     }
 
@@ -148,12 +157,12 @@ export default function DispersionRelation({}: SimulationComponentProps) {
           />
         </div>
       </SimulationMain>
-      <p className="mt-3 text-xs text-[var(--text-muted)]">
+      <SimulationNote>
         Top: dispersion relation. Bottom: phase and group velocities. The
         minimum phase velocity near k ~ 370 rad/m marks the crossover between
         gravity waves and capillary waves. Reduce depth to see the shallow-water
         limit where c &rarr; &radic;(gD).
-      </p>
+      </SimulationNote>
     </SimulationPanel>
   );
 }

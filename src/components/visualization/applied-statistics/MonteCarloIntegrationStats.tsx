@@ -1,10 +1,16 @@
 "use client";
 
 import { useState, useMemo } from 'react';
-import { Slider } from '@/components/ui/slider';
-import { CanvasChart } from '@/components/ui/canvas-chart';
-import { SimulationPanel, SimulationConfig, SimulationResults, SimulationLabel } from '@/components/ui/simulation-panel';
-import { SimulationMain } from '@/components/ui/simulation-main';
+import {
+  SimulationPanel,
+  SimulationConfig,
+  SimulationMain,
+  SimulationResults,
+  SimulationLabel,
+  Slider,
+  CanvasChart,
+  swatch,
+} from '@/components/ui/simulation-standard';
 import type { SimulationComponentProps } from '@/shared/types/simulation';
 
 // Integrate sin(pi*x) from 0 to 1, exact answer = 2/pi ~ 0.6366
@@ -72,9 +78,9 @@ export default function MonteCarloIntegrationStats({}: SimulationComponentProps)
       <div className="grid grid-cols-2 gap-4">
         <CanvasChart
           data={[
-            { x: outsideX, y: outsideY, type: 'scatter', mode: 'markers', marker: { color: '#ef4444', size: 2, opacity: 0.4 }, name: 'Outside' },
-            { x: insideX, y: insideY, type: 'scatter', mode: 'markers', marker: { color: '#10b981', size: 2, opacity: 0.4 }, name: 'Inside' },
-            { x: curveX, y: curveY, type: 'scatter', mode: 'lines', line: { color: '#3b82f6', width: 2.5 }, name: 'sin(pi*x)' },
+            { x: outsideX, y: outsideY, type: 'scatter', mode: 'markers', marker: { color: swatch.red, size: 2, opacity: 0.4 }, name: 'Outside' },
+            { x: insideX, y: insideY, type: 'scatter', mode: 'markers', marker: { color: swatch.green, size: 2, opacity: 0.4 }, name: 'Inside' },
+            { x: curveX, y: curveY, type: 'scatter', mode: 'lines', line: { color: swatch.blue, width: 2.5 }, name: 'sin(pi*x)' },
           ]}
           layout={{
             height: 320,
@@ -85,14 +91,14 @@ export default function MonteCarloIntegrationStats({}: SimulationComponentProps)
         />
         <CanvasChart
           data={[
-            { x: estimates.n, y: estimates.val, type: 'scatter', mode: 'lines', line: { color: '#3b82f6', width: 2 }, name: 'Estimate' },
+            { x: estimates.n, y: estimates.val, type: 'scatter', mode: 'lines', line: { color: swatch.blue, width: 2 }, name: 'Estimate' },
           ]}
           layout={{
             height: 320,
             xaxis: { title: { text: 'N samples' } },
             yaxis: { title: { text: 'Integral estimate' } },
             shapes: [
-              { type: 'line', x0: 0, x1: numSamples, y0: trueVal, y1: trueVal, line: { color: '#ef4444', width: 1.5, dash: 'dash' } },
+              { type: 'line', x0: 0, x1: numSamples, y0: trueVal, y1: trueVal, line: { color: swatch.red, width: 1.5, dash: 'dash' } },
             ],
           }}
           style={{ width: '100%' }}

@@ -1,10 +1,16 @@
 "use client";
 
 import { useState, useMemo } from 'react';
-import { Slider } from '@/components/ui/slider';
-import { CanvasChart } from '@/components/ui/canvas-chart';
-import { SimulationPanel, SimulationConfig, SimulationLabel } from '@/components/ui/simulation-panel';
-import { SimulationMain } from '@/components/ui/simulation-main';
+import {
+  SimulationPanel,
+  SimulationConfig,
+  SimulationMain,
+  SimulationLabel,
+  Slider,
+  CanvasChart,
+  swatch,
+  tint,
+} from '@/components/ui/simulation-standard';
 import type { SimulationComponentProps } from '@/shared/types/simulation';
 
 export default function SpaghettiTrajectory({}: SimulationComponentProps) {
@@ -44,7 +50,7 @@ export default function SpaghettiTrajectory({}: SimulationComponentProps) {
 
   const pathTraces: any[] = trajectories.map((tr, i) => ({
     x: tVals, y: tr, type: 'scatter', mode: 'lines',
-    line: { color: '#3b82f6', width: 0.8 },
+    line: { color: swatch.blue, width: 0.8 },
     opacity: 0.3,
     showlegend: i === 0,
     name: i === 0 ? 'Individual paths' : undefined,
@@ -67,10 +73,10 @@ export default function SpaghettiTrajectory({}: SimulationComponentProps) {
       <SimulationMain>
       <CanvasChart
         data={[
-          { x: tVals, y: upperBand, type: 'scatter', mode: 'lines', line: { color: '#ef4444', width: 0 }, showlegend: false },
-          { x: tVals, y: lowerBand, type: 'scatter', mode: 'lines', line: { color: '#ef4444', width: 0 }, fill: 'tonexty', fillcolor: 'rgba(239,68,68,0.12)', name: 'Mean ± 2 SD' },
+          { x: tVals, y: upperBand, type: 'scatter', mode: 'lines', line: { color: swatch.red, width: 0 }, showlegend: false },
+          { x: tVals, y: lowerBand, type: 'scatter', mode: 'lines', line: { color: swatch.red, width: 0 }, fill: 'tonexty', fillcolor: tint(swatch.red, 0.12), name: 'Mean ± 2 SD' },
           ...pathTraces,
-          { x: tVals, y: meanTraj, type: 'scatter', mode: 'lines', line: { color: '#ef4444', width: 3 }, name: 'Mean trajectory' },
+          { x: tVals, y: meanTraj, type: 'scatter', mode: 'lines', line: { color: swatch.red, width: 3 }, name: 'Mean trajectory' },
         ]}
         layout={{
           height: 420,

@@ -1,8 +1,14 @@
 "use client";
 
 import { useState } from 'react';
-import { SimulationPanel } from '@/components/ui/simulation-panel';
-import { SimulationMain } from '@/components/ui/simulation-main';
+import {
+  SimulationPanel,
+  SimulationSvg,
+  SimulationMain,
+  SimulationNote,
+  swatch,
+  tint,
+} from '@/components/ui/simulation-standard';
 import type { SimulationComponentProps } from '@/shared/types/simulation';
 
 interface LayerInfo {
@@ -30,11 +36,11 @@ export default function UNetArchitecture({}: SimulationComponentProps) {
   const layerColor = (type: string, isHovered: boolean) => {
     const alpha = isHovered ? 0.75 : 0.6;
     switch (type) {
-      case 'encoder': return `rgba(59, 130, 246, ${alpha})`;
-      case 'bottleneck': return `rgba(139, 92, 246, ${alpha})`;
-      case 'decoder': return `rgba(16, 185, 129, ${alpha})`;
-      case 'output': return `rgba(239, 68, 68, ${alpha})`;
-      default: return `rgba(100, 100, 100, ${alpha})`;
+      case 'encoder': return tint(swatch.blue, alpha);
+      case 'bottleneck': return tint(swatch.purple, alpha);
+      case 'decoder': return tint(swatch.green, alpha);
+      case 'output': return tint(swatch.red, alpha);
+      default: return tint(swatch.gray, alpha);
     }
   };
 
@@ -67,7 +73,7 @@ export default function UNetArchitecture({}: SimulationComponentProps) {
   return (
     <SimulationPanel title="U-Net Architecture">
       <SimulationMain scaleMode="contain">
-      <svg viewBox="0 0 780 220" className="w-full h-auto" style={{ maxHeight: 350 }}>
+      <SimulationSvg label="U-Net encoder, skip connections and decoder" viewBox="0 0 780 220" maxHeight={350}>
         {/* Skip connections (draw first, behind) */}
         {skips.map((skip, i) => {
           const from = positions[skip.from];
@@ -115,7 +121,7 @@ export default function UNetArchitecture({}: SimulationComponentProps) {
                 key={`arrow-${i}`}
                 x1={x1} y1={y1}
                 x2={x2} y2={y2}
-                stroke="#666"
+                stroke={swatch.gray}
                 strokeWidth={1.5}
                 markerEnd="url(#unet-arrow)"
               />
@@ -127,7 +133,7 @@ export default function UNetArchitecture({}: SimulationComponentProps) {
               key={`arrow-${i}`}
               x1={sx} y1={sy}
               x2={ex} y2={ey}
-              stroke="#666"
+              stroke={swatch.gray}
               strokeWidth={1.5}
               markerEnd="url(#unet-arrow)"
             />
@@ -136,7 +142,7 @@ export default function UNetArchitecture({}: SimulationComponentProps) {
 
         <defs>
           <marker id="unet-arrow" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto">
-            <path d="M0,0 L0,6 L6,3 z" fill="#666" />
+            <path d="M0,0 L0,6 L6,3 z" fill={swatch.gray} />
           </marker>
         </defs>
 
@@ -185,25 +191,25 @@ export default function UNetArchitecture({}: SimulationComponentProps) {
         })}
 
         {/* Labels */}
-        <text x="100" y="195" textAnchor="middle" fill="currentColor" className="text-blue-400" fontSize={11} fontWeight={600}>Encoder</text>
-        <text x="390" y="195" textAnchor="middle" fill="currentColor" className="text-purple-400" fontSize={11} fontWeight={600}>Bottleneck</text>
-        <text x="630" y="195" textAnchor="middle" fill="currentColor" className="text-green-400" fontSize={11} fontWeight={600}>Decoder</text>
-        <text x="390" y="12" textAnchor="middle" fill="currentColor" className="text-yellow-400" fontSize={10}>Skip Connections (dashed)</text>
-      </svg>
+        <text x="100" y="195" textAnchor="middle" fill="currentColor" className="text-[var(--sim-blue)]" fontSize={11} fontWeight={600}>Encoder</text>
+        <text x="390" y="195" textAnchor="middle" fill="currentColor" className="text-[var(--sim-purple)]" fontSize={11} fontWeight={600}>Bottleneck</text>
+        <text x="630" y="195" textAnchor="middle" fill="currentColor" className="text-[var(--sim-green)]" fontSize={11} fontWeight={600}>Decoder</text>
+        <text x="390" y="12" textAnchor="middle" fill="currentColor" className="text-[var(--sim-amber)]" fontSize={10}>Skip Connections (dashed)</text>
+      </SimulationSvg>
       </SimulationMain>
 
       {/* Info panel */}
-      <div className="mt-4 p-3 bg-[var(--surface-2)] rounded text-sm text-[var(--text-muted)]">
+      <SimulationNote>
         {hoveredLayer !== null ? (
           <div>
             <span className="font-semibold text-[var(--text-strong)]">{LAYERS[hoveredLayer].label}</span>
-            <span className="ml-2 text-blue-400">[{LAYERS[hoveredLayer].dims}]</span>
+            <span className="ml-2 text-[var(--sim-blue)]">[{LAYERS[hoveredLayer].dims}]</span>
             <p className="mt-1">{LAYERS[hoveredLayer].description}</p>
           </div>
         ) : (
-          <p>Hover over a layer to see its dimensions and role. The <strong className="text-blue-400">encoder</strong> downsamples to extract features, the <strong className="text-purple-400">bottleneck</strong> captures high-level context, and the <strong className="text-green-400">decoder</strong> upsamples with <strong className="text-yellow-400">skip connections</strong> preserving fine spatial detail.</p>
+          <p>Hover over a layer to see its dimensions and role. The <strong className="text-[var(--sim-blue)]">encoder</strong> downsamples to extract features, the <strong className="text-[var(--sim-purple)]">bottleneck</strong> captures high-level context, and the <strong className="text-[var(--sim-green)]">decoder</strong> upsamples with <strong className="text-[var(--sim-amber)]">skip connections</strong> preserving fine spatial detail.</p>
         )}
-      </div>
+      </SimulationNote>
     </SimulationPanel>
   );
 }

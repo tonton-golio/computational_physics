@@ -47,7 +47,7 @@ src/
     topics/             TopicsSearchGrid.tsx (point cloud + search)
     ui/                 button, card, canvas-chart, canvas-heatmap, code-editor,
                         CodeToggleBlock, figure-lightbox, fullscreen-button,
-                        simulation-main, simulation-panel, label, slider, table
+                        simulation-standard, simulation-main, simulation-panel, label, slider, table
     visualization/
       *Simulations.tsx  11 topic simulation registries
       InteractiveGraph.tsx              fallback graph component
@@ -75,8 +75,7 @@ src/
     observability/      logger.ts, request-metrics.ts
     supabase/           client.ts (browser), server.ts (server with cookie sync)
   lib/
-    canvas-theme.ts     shared dark/light theme for canvas components
-    chart-colors.ts     color palette constants
+    canvas-theme.ts     light and dark simulation inks, data scales and canvas fonts
     content.ts          re-exports TOPICS and TopicSlug from topic-config
     figure-definitions.ts   aggregated figure metadata
     markdown-to-html.ts     markdown + LaTeX + placeholder conversion

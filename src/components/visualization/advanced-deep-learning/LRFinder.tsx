@@ -1,10 +1,18 @@
 "use client";
 
 import { useState, useMemo } from 'react';
-import { CanvasChart, type ChartTrace, type ChartLayout } from '@/components/ui/canvas-chart';
-import { Slider } from '@/components/ui/slider';
-import { SimulationPanel, SimulationConfig, SimulationResults, SimulationLabel } from '@/components/ui/simulation-panel';
-import { SimulationMain } from '@/components/ui/simulation-main';
+import {
+  SimulationPanel,
+  SimulationConfig,
+  SimulationMain,
+  SimulationResults,
+  SimulationLabel,
+  Slider,
+  CanvasChart,
+  swatch,
+  type ChartTrace,
+  type ChartLayout,
+} from '@/components/ui/simulation-standard';
 import type { SimulationComponentProps } from '@/shared/types/simulation';
 
 function rng(seed: number) {
@@ -48,9 +56,9 @@ export default function LRFinder({}: SimulationComponentProps) {
   }, [smoothed]);
 
   const traces: ChartTrace[] = [
-    { x: lrs, y: losses, type: 'scatter', mode: 'lines', line: { color: '#6366f1', width: 1 }, name: 'Raw loss', opacity: 0.4 },
-    { x: lrs, y: smoothed, type: 'scatter', mode: 'lines', line: { color: '#3b82f6', width: 2.5 }, name: 'Smoothed loss' },
-    { x: [lrs[minIdx]], y: [smoothed[minIdx]], type: 'scatter', mode: 'markers', marker: { size: 10, color: '#10b981' }, name: 'Suggested LR' },
+    { x: lrs, y: losses, type: 'scatter', mode: 'lines', line: { color: swatch.indigo, width: 1 }, name: 'Raw loss', opacity: 0.4 },
+    { x: lrs, y: smoothed, type: 'scatter', mode: 'lines', line: { color: swatch.blue, width: 2.5 }, name: 'Smoothed loss' },
+    { x: [lrs[minIdx]], y: [smoothed[minIdx]], type: 'scatter', mode: 'markers', marker: { size: 10, color: swatch.green }, name: 'Suggested LR' },
   ];
 
   const layout: ChartLayout = {
@@ -58,7 +66,7 @@ export default function LRFinder({}: SimulationComponentProps) {
     yaxis: { title: { text: 'Loss' } },
     margin: { t: 30, b: 50, l: 60, r: 30 },
     shapes: [{ type: 'line', x0: lrs[minIdx], x1: lrs[minIdx], y0: 0, y1: 4,
-      line: { color: '#10b981', width: 1.5, dash: 'dash' } }],
+      line: { color: swatch.green, width: 1.5, dash: 'dash' } }],
   };
 
   return (
@@ -66,11 +74,11 @@ export default function LRFinder({}: SimulationComponentProps) {
       <SimulationConfig>
         <div className="space-y-4">
           <div>
-            <SimulationLabel className="block text-sm text-[var(--text-muted)] mb-1">Batch size: {batchSize}</SimulationLabel>
+            <SimulationLabel>Batch size: {batchSize}</SimulationLabel>
             <Slider min={8} max={512} step={8} value={[batchSize]} onValueChange={([v]) => setBatchSize(v)} />
           </div>
           <div>
-            <SimulationLabel className="block text-sm text-[var(--text-muted)] mb-1">Model complexity: {complexity.toFixed(1)}</SimulationLabel>
+            <SimulationLabel>Model complexity: {complexity.toFixed(1)}</SimulationLabel>
             <Slider min={0.5} max={3.0} step={0.1} value={[complexity]} onValueChange={([v]) => setComplexity(v)} />
           </div>
         </div>
@@ -80,9 +88,9 @@ export default function LRFinder({}: SimulationComponentProps) {
       </SimulationMain>
       <SimulationResults>
         <div className="p-3 bg-[var(--surface-2)] rounded text-xs text-[var(--text-muted)] space-y-2">
-          <p><span className="text-amber-400 font-semibold">Too small:</span> Loss is flat — the learning rate makes no meaningful progress.</p>
-          <p><span className="text-green-400 font-semibold">Just right:</span> Loss decreases steadily. Suggested LR: {lrs[minIdx]?.toExponential(1)}.</p>
-          <p><span className="text-red-400 font-semibold">Too large:</span> Loss diverges — updates overshoot and destabilize training.</p>
+          <p><span className="text-[var(--sim-amber)] font-semibold">Too small:</span> Loss is flat — the learning rate makes no meaningful progress.</p>
+          <p><span className="text-[var(--sim-green)] font-semibold">Just right:</span> Loss decreases steadily. Suggested LR: {lrs[minIdx]?.toExponential(1)}.</p>
+          <p><span className="text-[var(--sim-red)] font-semibold">Too large:</span> Loss diverges — updates overshoot and destabilize training.</p>
           <p className="mt-2">Larger batch sizes reduce noise. Higher complexity shifts the optimal range.</p>
         </div>
       </SimulationResults>

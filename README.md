@@ -49,7 +49,7 @@ Lessons embed interactives with a placeholder syntax — `[[simulation <id>]]`, 
 | `npm run build` · `npm start` | Production build · serve |
 | `npm test` · `npm run test:e2e` | Unit tests (Vitest) · E2E smoke (Playwright) |
 | `npm run lint` | ESLint |
-| `npm run check:simulations` | Validate `[[simulation]]` placeholders ↔ registry |
+| `npm run check:simulations` | Validate `[[simulation]]` placeholders, registry IDs and shared visualization rules |
 | `npm run perf:budget` · `npm run perf:analyze` | Enforce route bundle budgets · bundle analysis |
 | `npm run build:points` | Rebuild the Topics 2D point cloud (needs [`uv`](https://docs.astral.sh/uv/) + `OPENAI_API_KEY`) |
 

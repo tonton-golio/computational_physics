@@ -1,8 +1,15 @@
 "use client";
 
 import { useState, useMemo } from 'react';
-import { SimulationPanel, SimulationSettings, SimulationButton } from '@/components/ui/simulation-panel';
-import { SimulationMain } from '@/components/ui/simulation-main';
+import {
+  SimulationPanel,
+  SimulationSvg,
+  SimulationSettings,
+  SimulationMain,
+  SimulationNote,
+  SimulationButton,
+  swatch,
+} from '@/components/ui/simulation-standard';
 import type { SimulationComponentProps } from '@/shared/types/simulation';
 
 interface Node {
@@ -79,14 +86,14 @@ export default function BackpropFlow({}: SimulationComponentProps) {
 
   const nodeColor = (node: Node, isActive: boolean) => {
     if (!isActive) return 'var(--surface-3)';
-    if (node.type === 'input') return '#3b82f6';
-    if (node.type === 'output') return '#ef4444';
-    return '#8b5cf6';
+    if (node.type === 'input') return swatch.blue;
+    if (node.type === 'output') return swatch.red;
+    return swatch.purple;
   };
 
   const edgeColor = (idx: number) => {
     if (!activeEdges.has(idx)) return 'var(--text-soft)';
-    return phase === 'forward' ? '#3b82f6' : '#ef4444';
+    return phase === 'forward' ? swatch.blue : swatch.red;
   };
 
   return (
@@ -123,13 +130,13 @@ export default function BackpropFlow({}: SimulationComponentProps) {
       </SimulationSettings>
 
       <SimulationMain scaleMode="contain">
-      <svg viewBox="0 0 830 260" className="w-full h-auto" style={{ maxHeight: 300 }}>
+      <SimulationSvg label="Forward and backward passes through the network" viewBox="0 0 830 260" maxHeight={300}>
         <defs>
           <marker id="arrow-fwd" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
-            <path d="M0,0 L0,6 L8,3 z" fill="#3b82f6" />
+            <path d="M0,0 L0,6 L8,3 z" fill={swatch.blue} />
           </marker>
           <marker id="arrow-bwd" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
-            <path d="M0,0 L0,6 L8,3 z" fill="#ef4444" />
+            <path d="M0,0 L0,6 L8,3 z" fill={swatch.red} />
           </marker>
           <marker id="arrow-dim" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
             <path d="M0,0 L0,6 L8,3 z" fill="var(--text-soft)" />
@@ -188,7 +195,7 @@ export default function BackpropFlow({}: SimulationComponentProps) {
                 x={node.x}
                 y={node.y + 5}
                 textAnchor="middle"
-                fill={isActive ? '#000' : 'var(--text-muted)'}
+                fill={isActive ? 'var(--surface-1)' : 'var(--text-muted)'}
                 fontSize={12}
                 fontWeight={isActive ? 600 : 400}
               >
@@ -197,16 +204,16 @@ export default function BackpropFlow({}: SimulationComponentProps) {
             </g>
           );
         })}
-      </svg>
+      </SimulationSvg>
       </SimulationMain>
 
-      <div className="mt-4 p-3 bg-[var(--surface-2)] rounded text-sm text-[var(--text-muted)]">
+      <SimulationNote>
         {phase === 'forward' ? (
-          <p><strong className="text-blue-400">Forward pass:</strong> Data flows left to right through the computation graph. Each node computes its operation using incoming values, producing activations that feed into the next operation.</p>
+          <p><strong className="text-[var(--sim-blue)]">Forward pass:</strong> Data flows left to right through the computation graph. Each node computes its operation using incoming values, producing activations that feed into the next operation.</p>
         ) : (
-          <p><strong className="text-red-400">Backward pass:</strong> Gradients flow right to left using the chain rule. Each node computes the local gradient and multiplies it by the upstream gradient, passing the result to its inputs.</p>
+          <p><strong className="text-[var(--sim-red)]">Backward pass:</strong> Gradients flow right to left using the chain rule. Each node computes the local gradient and multiplies it by the upstream gradient, passing the result to its inputs.</p>
         )}
-      </div>
+      </SimulationNote>
     </SimulationPanel>
   );
 }

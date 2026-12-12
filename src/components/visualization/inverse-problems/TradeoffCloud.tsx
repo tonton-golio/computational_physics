@@ -2,10 +2,17 @@
 
 import { useState, useMemo } from 'react';
 import { mulberry32 } from '@/lib/math';
-import { Slider } from '@/components/ui/slider';
-import { CanvasChart } from '@/components/ui/canvas-chart';
-import { SimulationPanel, SimulationConfig, SimulationLabel } from '@/components/ui/simulation-panel';
-import { SimulationMain } from '@/components/ui/simulation-main';
+import {
+  SimulationPanel,
+  SimulationNote,
+  SimulationConfig,
+  SimulationMain,
+  SimulationLabel,
+  Slider,
+  CanvasChart,
+  swatch,
+  tint,
+} from '@/components/ui/simulation-standard';
 import type { SimulationComponentProps } from '@/shared/types/simulation';
 
 function randn(rng: () => number): number {
@@ -64,15 +71,15 @@ export default function TradeoffCloud({}: SimulationComponentProps) {
       <SimulationConfig>
         <div className="grid grid-cols-3 gap-4">
           <div>
-            <SimulationLabel className="mb-1 block text-sm text-[var(--text-muted)]">Noise: {noiseLevel.toFixed(3)}</SimulationLabel>
+            <SimulationLabel>Noise: {noiseLevel.toFixed(3)}</SimulationLabel>
             <Slider value={[noiseLevel]} onValueChange={([v]) => setNoiseLevel(v)} min={0.005} max={0.3} step={0.005} />
           </div>
           <div>
-            <SimulationLabel className="mb-1 block text-sm text-[var(--text-muted)]">Samples: {nSamples}</SimulationLabel>
+            <SimulationLabel>Samples: {nSamples}</SimulationLabel>
             <Slider value={[nSamples]} onValueChange={([v]) => setNSamples(v)} min={100} max={800} step={50} />
           </div>
           <div>
-            <SimulationLabel className="mb-1 block text-sm text-[var(--text-muted)]">True depth: {trueDepth.toFixed(1)}</SimulationLabel>
+            <SimulationLabel>True depth: {trueDepth.toFixed(1)}</SimulationLabel>
             <Slider value={[trueDepth]} onValueChange={([v]) => setTrueDepth(v)} min={1.0} max={6.0} step={0.5} />
           </div>
         </div>
@@ -82,9 +89,9 @@ export default function TradeoffCloud({}: SimulationComponentProps) {
         <CanvasChart
           data={[
             { x: result.depths, y: result.slips, type: 'scatter', mode: 'markers',
-              marker: { size: 3, color: 'rgba(59,130,246,0.4)' }, name: 'MCMC samples' },
+              marker: { size: 3, color: tint(swatch.blue, 0.4) }, name: 'MCMC samples' },
             { x: [trueDepth], y: [trueSlip], type: 'scatter', mode: 'markers',
-              marker: { size: 10, color: '#ef4444' }, name: 'True values' },
+              marker: { size: 10, color: swatch.red }, name: 'True values' },
           ]}
           layout={{
             title: { text: `Depth-Slip Trade-off (r = ${result.corr.toFixed(3)})` },
@@ -96,31 +103,32 @@ export default function TradeoffCloud({}: SimulationComponentProps) {
         <div className="space-y-2">
           <CanvasChart
             data={[{ x: result.dBins, y: result.dCounts, type: 'bar',
-              marker: { color: '#3b82f6' }, opacity: 0.7, name: 'Depth marginal' }]}
+              marker: { color: swatch.blue }, opacity: 0.7, name: 'Depth marginal' }]}
             layout={{
               title: { text: 'Depth Marginal' }, xaxis: { title: { text: 'Depth' } },
               yaxis: { title: { text: 'Count' } }, height: 190,
               margin: { t: 30, b: 40, l: 50, r: 15 },
               shapes: [{ type: 'line', x0: trueDepth, x1: trueDepth, y0: 0, y1: 1, yref: 'paper',
-                line: { color: '#ef4444', dash: 'dash', width: 1.5 } }],
+                line: { color: swatch.red, dash: 'dash', width: 1.5 } }],
             }}
             style={{ width: '100%' }}
           />
           <CanvasChart
             data={[{ x: result.sBins, y: result.sCounts, type: 'bar',
-              marker: { color: '#10b981' }, opacity: 0.7, name: 'Slip marginal' }]}
+              marker: { color: swatch.green }, opacity: 0.7, name: 'Slip marginal' }]}
             layout={{
               title: { text: 'Slip Marginal' }, xaxis: { title: { text: 'Slip' } },
               yaxis: { title: { text: 'Count' } }, height: 190,
               margin: { t: 30, b: 40, l: 50, r: 15 },
               shapes: [{ type: 'line', x0: trueSlip, x1: trueSlip, y0: 0, y1: 1, yref: 'paper',
-                line: { color: '#ef4444', dash: 'dash', width: 1.5 } }],
+                line: { color: swatch.red, dash: 'dash', width: 1.5 } }],
             }}
             style={{ width: '100%' }}
           />
         </div>
       </div>
-      <div className="mt-4 border-l-4 border-blue-500 pl-4 text-sm text-[var(--text-muted)]">
+      </SimulationMain>
+      <SimulationNote>
         <p className="font-medium text-[var(--text-strong)] mb-1">What to notice</p>
         <p>
           The scatter cloud is elongated along the depth-slip trade-off direction: deeper faults
@@ -128,8 +136,7 @@ export default function TradeoffCloud({}: SimulationComponentProps) {
           Increasing noise stretches the cloud. The correlation coefficient r quantifies the
           trade-off strength. Marginal histograms show individual parameter uncertainty.
         </p>
-      </div>
-      </SimulationMain>
+      </SimulationNote>
     </SimulationPanel>
   );
 }

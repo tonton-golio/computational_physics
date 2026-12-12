@@ -1,10 +1,16 @@
 "use client";
 
 import { useState, useMemo } from 'react';
-import { Slider } from '@/components/ui/slider';
-import { CanvasChart } from '@/components/ui/canvas-chart';
-import { SimulationPanel, SimulationConfig, SimulationResults, SimulationLabel } from '@/components/ui/simulation-panel';
-import { SimulationMain } from '@/components/ui/simulation-main';
+import {
+  SimulationPanel,
+  SimulationConfig,
+  SimulationMain,
+  SimulationResults,
+  SimulationLabel,
+  Slider,
+  CanvasChart,
+  swatch,
+} from '@/components/ui/simulation-standard';
 import type { SimulationComponentProps } from '@/shared/types/simulation';
 
 export default function InteractionSurface({}: SimulationComponentProps) {
@@ -17,7 +23,7 @@ export default function InteractionSurface({}: SimulationComponentProps) {
     const aLevels = [0, 1, 2];
     const bLevels = [0, 1, 2];
     const bLabels = ['B=Low', 'B=Med', 'B=High'];
-    const colors = ['#3b82f6', '#10b981', '#f59e0b'];
+    const colors = [swatch.blue, swatch.green, swatch.amber];
 
     // Response: y = baseline + mainA*a + mainB*b + interaction*a*b
     const baseline = 10;

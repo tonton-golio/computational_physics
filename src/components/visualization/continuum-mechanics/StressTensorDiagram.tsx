@@ -1,7 +1,13 @@
 "use client";
 
-import { SimulationPanel } from '@/components/ui/simulation-panel';
-import { SimulationMain } from '@/components/ui/simulation-main';
+import {
+  SimulationPanel,
+  SimulationSvg,
+  SimulationMain,
+  SimulationLegend,
+  swatch,
+  tint,
+} from '@/components/ui/simulation-standard';
 import type { SimulationComponentProps } from '@/shared/types/simulation';
 
 function Arrow({ x1, y1, x2, y2, color }: { x1: number; y1: number; x2: number; y2: number; color: string }) {
@@ -42,13 +48,13 @@ export default function StressTensorDiagram({}: SimulationComponentProps) {
   const btr = { x: ftr.x + dz, y: ftr.y - dz };
 
   const faceStyle = (opacity: number) => ({
-    fill: `rgba(59, 130, 246, ${opacity})`,
-    stroke: 'rgba(147, 197, 253, 0.7)',
+    fill: tint(swatch.blue, opacity),
+    stroke: tint(swatch.blue, 0.7),
     strokeWidth: 1.5,
   });
 
-  const arrowColor = '#f59e0b';
-  const shearColor = '#34d399';
+  const arrowColor = swatch.amber;
+  const shearColor = swatch.green;
   const labelColor = 'var(--text-strong)';
   const subLabelColor = 'var(--text-muted)';
 
@@ -71,7 +77,7 @@ export default function StressTensorDiagram({}: SimulationComponentProps) {
   return (
     <SimulationPanel title="Cauchy Stress Tensor" caption="The nine components of the stress tensor acting on an infinitesimal cube element. Normal stresses (yellow) act perpendicular to each face; shear stresses (green) act tangent to them.">
       <SimulationMain scaleMode="contain">
-        <svg viewBox="0 0 520 400" className="w-full max-w-lg mx-auto" style={{ maxHeight: 380 }}>
+        <SimulationSvg label="Normal and shear stress components" viewBox="0 0 520 400" maxWidth={512} maxHeight={380}>
         {/* Back faces (partially visible) */}
         <polygon
           points={`${btl.x},${btl.y} ${btr.x},${btr.y} ${br.x},${br.y} ${bl.x},${bl.y}`}
@@ -94,9 +100,9 @@ export default function StressTensorDiagram({}: SimulationComponentProps) {
         />
 
         {/* Coordinate axes */}
-        <Arrow x1={80} y1={350} x2={140} y2={350} color="#6b7280" />
-        <Arrow x1={80} y1={350} x2={80} y2={295} color="#6b7280" />
-        <Arrow x1={80} y1={350} x2={115} y2={320} color="#6b7280" />
+        <Arrow x1={80} y1={350} x2={140} y2={350} color={swatch.gray} />
+        <Arrow x1={80} y1={350} x2={80} y2={295} color={swatch.gray} />
+        <Arrow x1={80} y1={350} x2={115} y2={320} color={swatch.gray} />
         <text x={148} y={354} fill={subLabelColor} fontSize={14} fontStyle="italic">x</text>
         <text x={72} y={290} fill={subLabelColor} fontSize={14} fontStyle="italic">y</text>
         <text x={120} y={316} fill={subLabelColor} fontSize={14} fontStyle="italic">z</text>
@@ -104,60 +110,56 @@ export default function StressTensorDiagram({}: SimulationComponentProps) {
         {/* === RIGHT FACE (x-face): normal = +x === */}
         {/* σ_xx: normal stress pointing right */}
         <Arrow x1={rightFaceMid.x} y1={rightFaceMid.y} x2={rightFaceMid.x + aLen} y2={rightFaceMid.y} color={arrowColor} />
-        <text x={rightFaceMid.x + aLen + 4} y={rightFaceMid.y + 5} fill={labelColor} fontSize={13} fontFamily="serif" fontStyle="italic">
+        <text x={rightFaceMid.x + aLen + 4} y={rightFaceMid.y + 5} fill={labelColor} fontSize={13} fontStyle="italic">
           &sigma;<tspan baselineShift="sub" fontSize={10}>xx</tspan>
         </text>
         {/* σ_xy: shear on x-face in y-direction */}
         <Arrow x1={rightFaceMid.x} y1={rightFaceMid.y} x2={rightFaceMid.x} y2={rightFaceMid.y - aLen} color={shearColor} />
-        <text x={rightFaceMid.x + 4} y={rightFaceMid.y - aLen - 4} fill={labelColor} fontSize={13} fontFamily="serif" fontStyle="italic">
+        <text x={rightFaceMid.x + 4} y={rightFaceMid.y - aLen - 4} fill={labelColor} fontSize={13} fontStyle="italic">
           &sigma;<tspan baselineShift="sub" fontSize={10}>xy</tspan>
         </text>
         {/* σ_xz: shear on x-face in z-direction */}
         <Arrow x1={rightFaceMid.x} y1={rightFaceMid.y} x2={rightFaceMid.x + dz * 0.65} y2={rightFaceMid.y - dz * 0.65} color={shearColor} />
-        <text x={rightFaceMid.x + dz * 0.65 + 4} y={rightFaceMid.y - dz * 0.65 - 2} fill={labelColor} fontSize={13} fontFamily="serif" fontStyle="italic">
+        <text x={rightFaceMid.x + dz * 0.65 + 4} y={rightFaceMid.y - dz * 0.65 - 2} fill={labelColor} fontSize={13} fontStyle="italic">
           &sigma;<tspan baselineShift="sub" fontSize={10}>xz</tspan>
         </text>
 
         {/* === TOP FACE (y-face): normal = +y === */}
         {/* σ_yy: normal stress pointing up */}
         <Arrow x1={topFaceMid.x} y1={topFaceMid.y} x2={topFaceMid.x} y2={topFaceMid.y - aLen} color={arrowColor} />
-        <text x={topFaceMid.x + 4} y={topFaceMid.y - aLen - 4} fill={labelColor} fontSize={13} fontFamily="serif" fontStyle="italic">
+        <text x={topFaceMid.x + 4} y={topFaceMid.y - aLen - 4} fill={labelColor} fontSize={13} fontStyle="italic">
           &sigma;<tspan baselineShift="sub" fontSize={10}>yy</tspan>
         </text>
         {/* σ_yx: shear on y-face in x-direction */}
         <Arrow x1={topFaceMid.x} y1={topFaceMid.y} x2={topFaceMid.x + aLen} y2={topFaceMid.y} color={shearColor} />
-        <text x={topFaceMid.x + aLen + 4} y={topFaceMid.y + 5} fill={labelColor} fontSize={13} fontFamily="serif" fontStyle="italic">
+        <text x={topFaceMid.x + aLen + 4} y={topFaceMid.y + 5} fill={labelColor} fontSize={13} fontStyle="italic">
           &sigma;<tspan baselineShift="sub" fontSize={10}>yx</tspan>
         </text>
         {/* σ_yz: shear on y-face in z-direction */}
         <Arrow x1={topFaceMid.x} y1={topFaceMid.y} x2={topFaceMid.x + dz * 0.65} y2={topFaceMid.y - dz * 0.65} color={shearColor} />
-        <text x={topFaceMid.x + dz * 0.65 + 4} y={topFaceMid.y - dz * 0.65 - 2} fill={labelColor} fontSize={13} fontFamily="serif" fontStyle="italic">
+        <text x={topFaceMid.x + dz * 0.65 + 4} y={topFaceMid.y - dz * 0.65 - 2} fill={labelColor} fontSize={13} fontStyle="italic">
           &sigma;<tspan baselineShift="sub" fontSize={10}>yz</tspan>
         </text>
 
         {/* === FRONT FACE (z-face): normal = -z (towards viewer) === */}
         {/* σ_zz: normal stress pointing towards viewer (approximated as diagonal) */}
         <Arrow x1={frontFaceMid.x} y1={frontFaceMid.y} x2={frontFaceMid.x - dz * 0.65} y2={frontFaceMid.y + dz * 0.65} color={arrowColor} />
-        <text x={frontFaceMid.x - dz * 0.65 - 36} y={frontFaceMid.y + dz * 0.65 + 14} fill={labelColor} fontSize={13} fontFamily="serif" fontStyle="italic">
+        <text x={frontFaceMid.x - dz * 0.65 - 36} y={frontFaceMid.y + dz * 0.65 + 14} fill={labelColor} fontSize={13} fontStyle="italic">
           &sigma;<tspan baselineShift="sub" fontSize={10}>zz</tspan>
         </text>
         {/* σ_zx: shear on z-face in x-direction */}
         <Arrow x1={frontFaceMid.x} y1={frontFaceMid.y} x2={frontFaceMid.x + aLen} y2={frontFaceMid.y} color={shearColor} />
-        <text x={frontFaceMid.x + aLen + 4} y={frontFaceMid.y + 5} fill={labelColor} fontSize={13} fontFamily="serif" fontStyle="italic">
+        <text x={frontFaceMid.x + aLen + 4} y={frontFaceMid.y + 5} fill={labelColor} fontSize={13} fontStyle="italic">
           &sigma;<tspan baselineShift="sub" fontSize={10}>zx</tspan>
         </text>
         {/* σ_zy: shear on z-face in y-direction */}
         <Arrow x1={frontFaceMid.x} y1={frontFaceMid.y} x2={frontFaceMid.x} y2={frontFaceMid.y - aLen} color={shearColor} />
-        <text x={frontFaceMid.x - 30} y={frontFaceMid.y - aLen - 4} fill={labelColor} fontSize={13} fontFamily="serif" fontStyle="italic">
+        <text x={frontFaceMid.x - 30} y={frontFaceMid.y - aLen - 4} fill={labelColor} fontSize={13} fontStyle="italic">
           &sigma;<tspan baselineShift="sub" fontSize={10}>zy</tspan>
         </text>
-        </svg>
+        </SimulationSvg>
       </SimulationMain>
-      <div className="mt-2 text-xs text-[var(--text-soft)] text-center">
-        <span className="inline-block w-3 h-0.5 mr-1 align-middle" style={{ background: arrowColor }} /> Normal stresses
-        <span className="mx-3">|</span>
-        <span className="inline-block w-3 h-0.5 mr-1 align-middle" style={{ background: shearColor }} /> Shear stresses
-      </div>
+      <SimulationLegend items={[{ color: arrowColor, label: 'Normal stresses' }, { color: shearColor, label: 'Shear stresses' }]} />
     </SimulationPanel>
   );
 }

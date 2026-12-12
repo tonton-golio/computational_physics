@@ -1,10 +1,18 @@
 "use client";
 
 import React, { useMemo, useState } from 'react';
-import { Slider } from '@/components/ui/slider';
-import { CanvasChart } from '@/components/ui/canvas-chart';
-import { SimulationPanel, SimulationSettings, SimulationConfig, SimulationResults, SimulationLabel, SimulationButton } from '@/components/ui/simulation-panel';
-import { SimulationMain } from '@/components/ui/simulation-main';
+import {
+  SimulationPanel,
+  SimulationSettings,
+  SimulationConfig,
+  SimulationMain,
+  SimulationResults,
+  SimulationLabel,
+  SimulationButton,
+  Slider,
+  CanvasChart,
+  swatch,
+} from '@/components/ui/simulation-standard';
 import type { SimulationComponentProps } from '@/shared/types/simulation';
 import { gaussianNoise } from './ml-utils';
 
@@ -64,7 +72,7 @@ export default function TreeSplitImpurityDemo({}: SimulationComponentProps): Rea
       };
     }, [data, threshold, splitFeature]);
 
-  const colors = data.labels.map((l) => (l === 0 ? '#3b82f6' : '#ef4444'));
+  const colors = data.labels.map((l) => (l === 0 ? swatch.blue : swatch.red));
   const featureLabel = splitFeature === 0 ? 'x\u2081' : 'x\u2082';
 
   return (
@@ -114,7 +122,7 @@ export default function TreeSplitImpurityDemo({}: SimulationComponentProps): Rea
                 y: [0, 1],
                 type: 'scatter' as const,
                 mode: 'lines' as const,
-                line: { color: '#fbbf24', width: 3 },
+                line: { color: swatch.amber, width: 3 },
                 name: 'Split',
               }]
             : [{
@@ -122,7 +130,7 @@ export default function TreeSplitImpurityDemo({}: SimulationComponentProps): Rea
                 y: [threshold, threshold],
                 type: 'scatter' as const,
                 mode: 'lines' as const,
-                line: { color: '#fbbf24', width: 3 },
+                line: { color: swatch.amber, width: 3 },
                 name: 'Split',
               }]),
         ]}

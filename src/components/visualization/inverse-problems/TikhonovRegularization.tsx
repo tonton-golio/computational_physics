@@ -1,13 +1,18 @@
 "use client";
 
 import { useState, useMemo } from 'react';
-import { Slider } from '@/components/ui/slider';
-import { CanvasChart } from '@/components/ui/canvas-chart';
-import { CanvasHeatmap } from '@/components/ui/canvas-heatmap';
-import { SimulationPanel, SimulationConfig, SimulationLabel } from '@/components/ui/simulation-panel';
-import { SimulationMain } from '@/components/ui/simulation-main';
+import {
+  SimulationPanel,
+  SimulationNote,
+  SimulationConfig,
+  SimulationMain,
+  SimulationLabel,
+  Slider,
+  CanvasChart,
+  CanvasHeatmap,
+  swatch,
+} from '@/components/ui/simulation-standard';
 import type { SimulationComponentProps } from '@/shared/types/simulation';
-
 
 const G_CONST = 6.674e-11;
 
@@ -188,19 +193,19 @@ export default function TikhonovRegularization({}: SimulationComponentProps) {
       <SimulationConfig>
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
           <div>
-            <SimulationLabel className="text-[var(--text-muted)] text-xs">Depth cells: {nDepthCells}</SimulationLabel>
+            <SimulationLabel>Depth cells: {nDepthCells}</SimulationLabel>
             <Slider min={8} max={40} step={1} value={[nDepthCells]} onValueChange={([v]) => setNDepthCells(v)} />
           </div>
           <div>
-            <SimulationLabel className="text-[var(--text-muted)] text-xs">log10(eps_min): {epsExpMin}</SimulationLabel>
+            <SimulationLabel>log10(eps_min): {epsExpMin}</SimulationLabel>
             <Slider min={-15} max={Math.min(-5, epsExpMax - 1)} step={1} value={[epsExpMin]} onValueChange={([v]) => setEpsExpMin(v)} />
           </div>
           <div>
-            <SimulationLabel className="text-[var(--text-muted)] text-xs">log10(eps_max): {epsExpMax}</SimulationLabel>
+            <SimulationLabel>log10(eps_max): {epsExpMax}</SimulationLabel>
             <Slider min={Math.max(-10, epsExpMin + 1)} max={0} step={1} value={[epsExpMax]} onValueChange={([v]) => setEpsExpMax(v)} />
           </div>
           <div>
-            <SimulationLabel className="text-[var(--text-muted)] text-xs">Epsilon steps: {nEps}</SimulationLabel>
+            <SimulationLabel>Epsilon steps: {nEps}</SimulationLabel>
             <Slider min={5} max={30} step={1} value={[nEps]} onValueChange={([v]) => setNEps(v)} />
           </div>
         </div>
@@ -236,7 +241,7 @@ export default function TikhonovRegularization({}: SimulationComponentProps) {
               mode: 'text+lines+markers' as const,
               textposition: 'bottom left',
               marker: { color: result.epsValues.map((_, i) => i), colorscale: 'Viridis', size: 8 },
-              line: { color: 'var(--text-muted)' },
+              line: { color: swatch.gray },
               name: 'L-curve',
             },
           ]}
@@ -258,7 +263,7 @@ export default function TikhonovRegularization({}: SimulationComponentProps) {
             y: result.mTrue,
             type: 'scatter' as const,
             mode: 'lines' as const,
-            line: { color: '#22d3ee', width: 3, dash: 'dash' },
+            line: { color: swatch.cyan, width: 3, dash: 'dash' },
             name: 'True model',
           },
           ...result.solutionGrid.filter((_, i) => i % Math.max(1, Math.floor(result.solutionGrid.length / 5)) === 0).map((sol, idx) => ({
@@ -281,11 +286,11 @@ export default function TikhonovRegularization({}: SimulationComponentProps) {
         }}
         style={{ width: '100%' }}
       />
-      <p className="text-[var(--text-soft)] text-xs mt-3">
+      </SimulationMain>
+      <SimulationNote>
         The bend in the L-curve suggests a trade-off between data misfit and model norm.
         Compare the recovered profiles with the true density.
-      </p>
-      </SimulationMain>
+      </SimulationNote>
     </SimulationPanel>
   );
 }

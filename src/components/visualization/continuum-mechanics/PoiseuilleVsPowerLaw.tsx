@@ -1,10 +1,19 @@
 "use client";
 
 import { useState, useMemo } from 'react';
-import { Slider } from '@/components/ui/slider';
-import { CanvasChart, type ChartTrace } from '@/components/ui/canvas-chart';
-import { SimulationPanel, SimulationSettings, SimulationConfig, SimulationLabel, SimulationCheckbox } from '@/components/ui/simulation-panel';
-import { SimulationMain } from '@/components/ui/simulation-main';
+import {
+  SimulationPanel,
+  SimulationSettings,
+  SimulationConfig,
+  SimulationMain,
+  SimulationNote,
+  SimulationLabel,
+  SimulationCheckbox,
+  Slider,
+  CanvasChart,
+  swatch,
+  type ChartTrace,
+} from '@/components/ui/simulation-standard';
 import type { SimulationComponentProps } from '@/shared/types/simulation';
 
 /**
@@ -56,7 +65,7 @@ export default function PoiseuilleVsPowerLaw({}: SimulationComponentProps) {
         x: vNewtonArr,
         y: rArr,
         name: 'Newtonian (n=1)',
-        line: { color: '#8fa3c4', width: 2, dash: 'dash' },
+        line: { color: swatch.gray, width: 2, dash: 'dash' },
       },
       {
         type: 'scatter',
@@ -64,7 +73,7 @@ export default function PoiseuilleVsPowerLaw({}: SimulationComponentProps) {
         x: vPowerArr,
         y: rArr,
         name: `Power-law (n=${n.toFixed(1)})`,
-        line: { color: '#3b82f6', width: 2.5 },
+        line: { color: swatch.blue, width: 2.5 },
       },
     ];
 
@@ -75,7 +84,7 @@ export default function PoiseuilleVsPowerLaw({}: SimulationComponentProps) {
         x: vGlacierArr,
         y: rArr,
         name: 'Glen\'s law (n = ⅓)',
-        line: { color: '#10b981', width: 2, dash: 'dot' },
+        line: { color: swatch.green, width: 2, dash: 'dot' },
       });
     }
 
@@ -108,9 +117,9 @@ export default function PoiseuilleVsPowerLaw({}: SimulationComponentProps) {
       <SimulationMain>
         <CanvasChart data={data} layout={layout} style={{ width: '100%', height: 420 }} />
       </SimulationMain>
-      <p className="mt-3 text-xs text-[var(--text-muted)]">
+      <SimulationNote>
         For n &lt; 1, shear concentrates near the wall and the velocity profile flattens near the axis.
-      </p>
+      </SimulationNote>
     </SimulationPanel>
   );
 }

@@ -1,10 +1,18 @@
 "use client";
 
 import { useState, useMemo } from 'react';
-import { Slider } from '@/components/ui/slider';
-import { CanvasHeatmap } from '@/components/ui/canvas-heatmap';
-import { SimulationPanel, SimulationConfig, SimulationLabel } from '@/components/ui/simulation-panel';
-import { SimulationMain } from '@/components/ui/simulation-main';
+import {
+  SimulationPanel,
+  SimulationSvg,
+  SimulationNote,
+  SimulationConfig,
+  SimulationMain,
+  SimulationLabel,
+  Slider,
+  CanvasHeatmap,
+  swatch,
+  tint,
+} from '@/components/ui/simulation-standard';
 import type { SimulationComponentProps } from '@/shared/types/simulation';
 
 /**
@@ -135,7 +143,7 @@ function RayGrid({ N, rays, anomalyRow, anomalyCol }: { N: number; rays: { path:
   const height = N * cellSize;
 
   return (
-    <svg width={width} height={height} className="border border-[var(--border)] rounded">
+    <SimulationSvg label="Ray paths through the reconstruction grid" viewBox={`0 0 ${width} ${height}`} maxWidth={width}>
       {/* Grid cells */}
       {Array.from({ length: N * N }).map((_, i) => {
         const r = Math.floor(i / N);
@@ -148,7 +156,7 @@ function RayGrid({ N, rays, anomalyRow, anomalyCol }: { N: number; rays: { path:
             y={r * cellSize}
             width={cellSize}
             height={cellSize}
-            fill={isAnomaly ? 'rgba(239, 68, 68, 0.4)' : 'transparent'}
+            fill={isAnomaly ? tint(swatch.red, 0.4) : 'transparent'}
             stroke="var(--border)"
             strokeWidth={0.5}
           />
@@ -165,25 +173,25 @@ function RayGrid({ N, rays, anomalyRow, anomalyCol }: { N: number; rays: { path:
             key={idx}
             points={points}
             fill="none"
-            stroke={isLeft ? '#3b82f6' : '#fb923c'}
+            stroke={isLeft ? swatch.blue : swatch.orange}
             strokeWidth={1.5}
             opacity={0.6}
           />
         );
       })}
       {/* Source markers */}
-      <circle cx={cellSize / 2} cy={cellSize / 2} r={4} fill="#3b82f6" />
-      <circle cx={width - cellSize / 2} cy={cellSize / 2} r={4} fill="#fb923c" />
+      <circle cx={cellSize / 2} cy={cellSize / 2} r={4} fill={swatch.blue} />
+      <circle cx={width - cellSize / 2} cy={cellSize / 2} r={4} fill={swatch.orange} />
       {/* Anomaly marker */}
       <circle
         cx={anomalyCol * cellSize + cellSize / 2}
         cy={anomalyRow * cellSize + cellSize / 2}
         r={6}
         fill="none"
-        stroke="#ef4444"
+        stroke={swatch.red}
         strokeWidth={2}
       />
-    </svg>
+    </SimulationSvg>
   );
 }
 
@@ -225,19 +233,19 @@ export default function LinearTomography({}: SimulationComponentProps) {
       <SimulationConfig>
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
           <div>
-            <SimulationLabel className="text-[var(--text-muted)] text-xs">Grid Size: {N}</SimulationLabel>
+            <SimulationLabel>Grid Size: {N}</SimulationLabel>
             <Slider min={6} max={14} step={1} value={[N]} onValueChange={([v]) => setN(v)} />
           </div>
           <div>
-            <SimulationLabel className="text-[var(--text-muted)] text-xs">Anomaly Row: {anomalyRow}</SimulationLabel>
+            <SimulationLabel>Anomaly Row: {anomalyRow}</SimulationLabel>
             <Slider min={2} max={N - 3} step={1} value={[anomalyRow]} onValueChange={([v]) => setAnomalyRow(v)} />
           </div>
           <div>
-            <SimulationLabel className="text-[var(--text-muted)] text-xs">Anomaly Col: {anomalyCol}</SimulationLabel>
+            <SimulationLabel>Anomaly Col: {anomalyCol}</SimulationLabel>
             <Slider min={2} max={N - 3} step={1} value={[anomalyCol]} onValueChange={([v]) => setAnomalyCol(v)} />
           </div>
           <div>
-            <SimulationLabel className="text-[var(--text-muted)] text-xs">Smoothing: {epsilon.toFixed(2)}</SimulationLabel>
+            <SimulationLabel>Smoothing: {epsilon.toFixed(2)}</SimulationLabel>
             <Slider min={0.01} max={1} step={0.01} value={[epsilon]} onValueChange={([v]) => setEpsilon(v)} />
           </div>
         </div>
@@ -247,7 +255,7 @@ export default function LinearTomography({}: SimulationComponentProps) {
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           {/* Ray visualization */}
           <div className="flex flex-col items-center">
-            <h4 className="text-sm font-medium mb-2 text-[var(--text)]">Ray Geometry</h4>
+            <h4 className="text-sm font-medium mb-2 text-[var(--text-strong)]">Ray Geometry</h4>
             <RayGrid N={N} rays={result.rays} anomalyRow={anomalyRow} anomalyCol={anomalyCol} />
             <p className="text-xs text-[var(--text-soft)] mt-2 text-center">
               Blue rays from top-left, orange from top-right
@@ -256,7 +264,7 @@ export default function LinearTomography({}: SimulationComponentProps) {
 
           {/* True model */}
           <div className="flex flex-col items-center">
-            <h4 className="text-sm font-medium mb-2 text-[var(--text)]">True Model</h4>
+            <h4 className="text-sm font-medium mb-2 text-[var(--text-strong)]">True Model</h4>
             <CanvasHeatmap
               ariaLabel="Original model"
               data={[{
@@ -278,7 +286,7 @@ export default function LinearTomography({}: SimulationComponentProps) {
 
           {/* Predicted model */}
           <div className="flex flex-col items-center">
-            <h4 className="text-sm font-medium mb-2 text-[var(--text)]">Reconstructed</h4>
+            <h4 className="text-sm font-medium mb-2 text-[var(--text-strong)]">Reconstructed</h4>
             <CanvasHeatmap
               ariaLabel="Reconstructed model"
               data={[{
@@ -299,13 +307,13 @@ export default function LinearTomography({}: SimulationComponentProps) {
           </div>
         </div>
 
-        <div className="mt-4 p-3 bg-[var(--surface-alt)] rounded-lg">
+      </SimulationMain>
+      <SimulationNote>
           <p className="text-xs text-[var(--text-soft)]">
             Both images use the same color range from 0 to 0.5. Values outside this range saturate.
             Compare the reconstruction where rays cross at several angles with regions sampled by few rays.
           </p>
-        </div>
-      </SimulationMain>
+      </SimulationNote>
     </SimulationPanel>
   );
 }

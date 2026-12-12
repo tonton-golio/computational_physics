@@ -1,10 +1,20 @@
 "use client";
 
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Slider } from '@/components/ui/slider';
-import { CanvasChart } from '@/components/ui/canvas-chart';
-import { SimulationPanel, SimulationSettings, SimulationConfig, SimulationResults, SimulationLabel, SimulationButton, SimulationPlayButton, SimulationCheckbox } from '@/components/ui/simulation-panel';
-import { SimulationMain } from '@/components/ui/simulation-main';
+import {
+  SimulationPanel,
+  SimulationSettings,
+  SimulationConfig,
+  SimulationMain,
+  SimulationResults,
+  SimulationLabel,
+  SimulationButton,
+  SimulationPlayButton,
+  SimulationCheckbox,
+  Slider,
+  CanvasChart,
+  swatch,
+} from '@/components/ui/simulation-standard';
 import type { SimulationComponentProps } from '@/shared/types/simulation';
 import { mulberry32, gaussianPair, linspace } from './ml-utils';
 
@@ -252,7 +262,7 @@ export default function GanForgerArena({}: SimulationComponentProps): React.Reac
                 type: 'scatter',
                 mode: 'lines',
                 name: 'Target (real)',
-                line: { color: '#3b82f6', width: 2 },
+                line: { color: swatch.blue, width: 2 },
                 fill: 'tozeroy',
               },
               {
@@ -261,7 +271,7 @@ export default function GanForgerArena({}: SimulationComponentProps): React.Reac
                 type: 'scatter',
                 mode: 'lines',
                 name: 'Generator (fake)',
-                line: { color: '#ef4444', width: 2 },
+                line: { color: swatch.red, width: 2 },
                 fill: 'tozeroy',
               },
             ]}
@@ -286,7 +296,7 @@ export default function GanForgerArena({}: SimulationComponentProps): React.Reac
                   type: 'scatter',
                   mode: 'lines',
                   name: 'Discriminator',
-                  line: { color: '#3b82f6', width: 2 },
+                  line: { color: swatch.blue, width: 2 },
                 },
                 {
                   x: Array.from({ length: state.gLoss.length }, (_, i) => i),
@@ -294,7 +304,7 @@ export default function GanForgerArena({}: SimulationComponentProps): React.Reac
                   type: 'scatter',
                   mode: 'lines',
                   name: 'Generator',
-                  line: { color: '#ef4444', width: 2 },
+                  line: { color: swatch.red, width: 2 },
                 },
               ]}
               layout={{
@@ -311,9 +321,16 @@ export default function GanForgerArena({}: SimulationComponentProps): React.Reac
           )}
         </div>
         </div>
+      </SimulationMain>
+      <SimulationResults>
+        <div className="text-sm text-[var(--text-muted)]">
+          Epoch: {state.epoch}/200
+          <br />
+          Diversity: {currentDiversity.toFixed(2)}
+        </div>
 
         {modeCollapse && currentDiversity < 1.5 && state.epoch > 10 && (
-          <div className="mt-3 rounded bg-red-900/30 p-3 text-sm text-red-300">
+          <div className="mt-3 rounded bg-[var(--sim-red)]/30 p-3 text-sm text-[var(--sim-red)]">
             Mode collapse detected. The generator is only producing samples from
             one mode of the target distribution. Diversity score dropped to{' '}
             {currentDiversity.toFixed(2)}. In real GANs, this happens when the
@@ -322,19 +339,12 @@ export default function GanForgerArena({}: SimulationComponentProps): React.Reac
         )}
 
         {!modeCollapse && state.epoch >= 150 && currentDiversity > 2.0 && (
-          <div className="mt-3 rounded bg-emerald-900/30 p-3 text-sm text-emerald-300">
+          <div className="mt-3 rounded bg-[var(--sim-green)]/30 p-3 text-sm text-[var(--sim-green)]">
             Near equilibrium. The generator has learned to match all three modes of the
             target distribution. Both networks have become experts at their respective
             tasks.
           </div>
         )}
-      </SimulationMain>
-      <SimulationResults>
-        <div className="text-sm text-[var(--text-muted)]">
-          Epoch: {state.epoch}/200
-          <br />
-          Diversity: {currentDiversity.toFixed(2)}
-        </div>
       </SimulationResults>
     </SimulationPanel>
   );

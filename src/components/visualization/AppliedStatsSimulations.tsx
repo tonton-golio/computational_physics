@@ -1,7 +1,15 @@
 'use client';
 
 import React, { useState, useMemo } from 'react';
-import { CanvasChart } from '@/components/ui/canvas-chart';
+import {
+  SimulationPanel,
+  SimulationConfig,
+  SimulationMain,
+  SimulationResults,
+  SimulationLabel,
+  Slider,
+  CanvasChart,
+} from '@/components/ui/simulation-standard';
 import RegressionAnalysis from './applied-statistics/RegressionAnalysis';
 import DataExploration from './applied-statistics/DataExploration';
 import BayesianInference from './applied-statistics/BayesianInference';
@@ -25,14 +33,6 @@ import PriorInfluence from './applied-statistics/PriorInfluence';
 import ProfileLikelihood from './applied-statistics/ProfileLikelihood';
 import OverfittingCarousel from './applied-statistics/OverfittingCarousel';
 import ROCLive from './applied-statistics/ROCLive';
-import {
-  SimulationPanel,
-  SimulationConfig,
-  SimulationResults,
-  SimulationLabel,
-} from '@/components/ui/simulation-panel';
-import { SimulationMain } from '@/components/ui/simulation-main';
-import { Slider } from '@/components/ui/slider';
 import { mean, variance, randUniform } from '@/lib/stats-helpers';
 import type { SimulationComponentProps } from '@/shared/types/simulation';
 
@@ -118,7 +118,7 @@ function HypothesisTestingSim() {
     >
       <SimulationConfig>
         {values.map((value, i) => (
-          <label key={i} className="flex-1 min-w-36">
+          <SimulationLabel key={i} className="flex-1 min-w-36">
             Group {i + 1}
             <input
               type="text"
@@ -126,7 +126,7 @@ function HypothesisTestingSim() {
               onChange={(event) => setValues(values.map((old, j) => (i === j ? event.target.value : old)))}
               className="mt-1 w-full p-2 bg-[var(--surface-2)] border border-[var(--border-strong)] rounded"
             />
-          </label>
+          </SimulationLabel>
         ))}
       </SimulationConfig>
       {valid && (

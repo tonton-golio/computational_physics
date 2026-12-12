@@ -1,10 +1,21 @@
 "use client";
 
+import {
+  SimulationPanel,
+  SimulationCanvas,
+  SimulationNote,
+  SimulationSettings,
+  SimulationConfig,
+  SimulationMain,
+  SimulationResults,
+  SimulationLabel,
+  SimulationButton,
+  Slider,
+  tint,
+} from '@/components/ui/simulation-standard';
 import { useCanvasTheme } from '@/lib/use-theme';
+import { canvasFont } from '@/lib/canvas-theme';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Slider } from '@/components/ui/slider';
-import { SimulationPanel, SimulationSettings, SimulationConfig, SimulationResults, SimulationLabel, SimulationButton } from '@/components/ui/simulation-panel';
-import { SimulationMain } from '@/components/ui/simulation-main';
 import type { SimulationComponentProps } from '@/shared/types/simulation';
 
 function relu(x: number): number {
@@ -174,9 +185,9 @@ export default function ForwardBackwardPass({}: SimulationComponentProps): React
 
           ctx.strokeStyle = showConn
             ? phase === 'forward'
-              ? 'rgba(59, 130, 246, 0.6)'
-              : 'rgba(239, 68, 68, 0.5)'
-            : 'rgba(100, 116, 139, 0.2)';
+              ? tint(theme.colors.blue, 0.6)
+              : tint(theme.colors.red, 0.5)
+            : tint(theme.colors.gray, 0.2);
           ctx.lineWidth = showConn ? 2 : 1;
           ctx.beginPath();
           ctx.moveTo(src.x + nodeR, src.y);
@@ -195,7 +206,7 @@ export default function ForwardBackwardPass({}: SimulationComponentProps): React
                 ? src.y + (dst.y - src.y) * t
                 : dst.y + (src.y - dst.y) * t;
             ctx.fillStyle =
-              phase === 'forward' ? '#3b82f6' : '#ef4444';
+              phase === 'forward' ? theme.colors.blue : theme.colors.red;
             ctx.beginPath();
             ctx.arc(dotX, dotY, 4, 0, Math.PI * 2);
             ctx.fill();
@@ -205,7 +216,7 @@ export default function ForwardBackwardPass({}: SimulationComponentProps): React
     }
 
     // Draw nodes
-    const layerColors = ['#3b82f6', '#10b981', '#f59e0b'];
+    const layerColors = [theme.colors.blue, theme.colors.green, theme.colors.amber];
     const layerLabels = ['Input', 'Hidden (ReLU)', 'Output'];
 
     for (let li = 0; li < layers.length; li++) {
@@ -216,7 +227,7 @@ export default function ForwardBackwardPass({}: SimulationComponentProps): React
         if (phase === 'backward' && animProgress > 0.3) {
           const gMag = layerGradMag[li][ni];
           const alpha = Math.min(0.4, gMag * 0.8);
-          ctx.fillStyle = `rgba(239, 68, 68, ${alpha})`;
+          ctx.fillStyle = tint(theme.colors.red, alpha);
           ctx.beginPath();
           ctx.arc(x, y, nodeR + 8, 0, Math.PI * 2);
           ctx.fill();
@@ -228,8 +239,8 @@ export default function ForwardBackwardPass({}: SimulationComponentProps): React
         ctx.fill();
 
         // Value
-        ctx.fillStyle = 'black';
-        ctx.font = 'bold 12px system-ui';
+        ctx.fillStyle = theme.bg;
+        ctx.font = canvasFont(12, 600);
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.fillText(nodeValues[li][ni], x, y);
@@ -237,14 +248,14 @@ export default function ForwardBackwardPass({}: SimulationComponentProps): React
 
       // Layer label
       ctx.fillStyle = theme.text;
-      ctx.font = '11px system-ui';
+      ctx.font = canvasFont(11);
       ctx.textAlign = 'center';
       ctx.fillText(layerLabels[li], layerX[li], H - 12);
     }
 
     // Loss display
     ctx.fillStyle = theme.series[1];
-    ctx.font = 'bold 13px system-ui';
+    ctx.font = canvasFont(13, 600);
     ctx.textAlign = 'left';
     ctx.fillText(
       `Loss = ${net.loss.toFixed(4)}`,
@@ -252,7 +263,7 @@ export default function ForwardBackwardPass({}: SimulationComponentProps): React
       H / 2 - 10,
     );
     ctx.fillStyle = theme.text;
-    ctx.font = '11px system-ui';
+    ctx.font = canvasFont(11);
     ctx.fillText(
       `Target = ${TARGET}`,
       W * 0.82,
@@ -261,7 +272,7 @@ export default function ForwardBackwardPass({}: SimulationComponentProps): React
 
     // Phase label
     ctx.fillStyle = phase === 'forward' ? theme.series[3] : theme.series[1];
-    ctx.font = 'bold 13px system-ui';
+    ctx.font = canvasFont(13, 600);
     ctx.textAlign = 'center';
     ctx.fillText(
       phase === 'forward' ? 'FORWARD PASS' : 'BACKWARD PASS',
@@ -271,7 +282,7 @@ export default function ForwardBackwardPass({}: SimulationComponentProps): React
 
     // Gradient values in backward mode
     if (phase === 'backward' && animProgress > 0.5) {
-      ctx.font = '10px system-ui';
+      ctx.font = canvasFont(10);
       ctx.textAlign = 'center';
       for (let li = 0; li < layers.length; li++) {
         for (let ni = 0; ni < layers[li]; ni++) {
@@ -328,15 +339,12 @@ export default function ForwardBackwardPass({}: SimulationComponentProps): React
 
       <SimulationMain scaleMode="contain">
         <div ref={containerRef} className="w-full">
-          <canvas
+          <SimulationCanvas aria-label="Activations and gradients through the network"
             ref={canvasRef}
-            className="w-full rounded-xl bg-[var(--surface-2,#27272a)]"
+            className="w-full"
           />
         </div>
 
-        <div className="mt-3 text-xs text-[var(--text-muted)]">
-          Blue nodes show values flowing forward (input to output). Red glow shows gradient magnitude flowing backward. Green = healthy gradient, amber = shrinking, red = vanishing.
-        </div>
       </SimulationMain>
       <SimulationResults>
         <div className="text-sm text-[var(--text-muted)]">
@@ -344,6 +352,9 @@ export default function ForwardBackwardPass({}: SimulationComponentProps): React
           <div>Half squared error: {net.loss.toFixed(4)}</div>
         </div>
       </SimulationResults>
+      <SimulationNote>
+          Blue nodes show values flowing forward (input to output). Red glow shows gradient magnitude flowing backward. Green = healthy gradient, amber = shrinking, red = vanishing.
+      </SimulationNote>
     </SimulationPanel>
   );
 }

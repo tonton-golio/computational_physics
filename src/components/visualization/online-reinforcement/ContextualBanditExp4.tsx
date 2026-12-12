@@ -1,12 +1,16 @@
 "use client";
 
 import { useMemo, useState } from 'react';
-import { Slider } from '@/components/ui/slider';
-import { CanvasChart } from '@/components/ui/canvas-chart';
-import { SimulationPanel, SimulationLabel, SimulationConfig } from '@/components/ui/simulation-panel';
-import { SimulationMain } from '@/components/ui/simulation-main';
+import {
+  SimulationPanel,
+  SimulationConfig,
+  SimulationMain,
+  SimulationLabel,
+  Slider,
+  CanvasChart,
+  swatch,
+} from '@/components/ui/simulation-standard';
 import type { SimulationComponentProps } from '@/shared/types/simulation';
-
 
 export default function ContextualBanditExp4({}: SimulationComponentProps) {
   const [rounds, setRounds] = useState(400);
@@ -48,9 +52,9 @@ export default function ContextualBanditExp4({}: SimulationComponentProps) {
       <SimulationMain>
       <CanvasChart
         data={[
-          { x, y: cumExp4, type: 'scatter', mode: 'lines', name: 'Learner cumulative reward', line: { color: '#60a5fa', width: 2 } },
-          { x, y: cumOracle, type: 'scatter', mode: 'lines', name: 'Best contextual policy', line: { color: '#4ade80', width: 2 } },
-          { x, y: regret, type: 'scatter', mode: 'lines', name: 'Regret', line: { color: '#f87171', width: 2, dash: 'dot' } },
+          { x, y: cumExp4, type: 'scatter', mode: 'lines', name: 'Learner cumulative reward', line: { color: swatch.blue, width: 2 } },
+          { x, y: cumOracle, type: 'scatter', mode: 'lines', name: 'Best contextual policy', line: { color: swatch.green, width: 2 } },
+          { x, y: regret, type: 'scatter', mode: 'lines', name: 'Regret', line: { color: swatch.red, width: 2, dash: 'dot' } },
         ]}
         layout={{
           title: { text: 'Four policies, two actions' },

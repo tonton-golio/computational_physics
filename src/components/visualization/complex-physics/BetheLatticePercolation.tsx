@@ -1,12 +1,23 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { CanvasChart } from '@/components/ui/canvas-chart';
-import { SimulationMain } from '@/components/ui/simulation-main';
-import { Slider } from '@/components/ui/slider';
-import { SimulationPanel, SimulationConfig, SimulationResults, SimulationAux, SimulationLabel } from '@/components/ui/simulation-panel';
-import type { SimulationComponentProps } from '@/shared/types/simulation';
+import {
+  SimulationPanel,
+  SimulationCanvas,
+  SimulationComparison,
+  SimulationConfig,
+  SimulationMain,
+  SimulationAux,
+  SimulationResults,
+  SimulationLabel,
+  Slider,
+  CanvasChart,
+  swatch,
+  tint,
+} from '@/components/ui/simulation-standard';
 import { useTheme } from '@/lib/use-theme';
+import { getCanvasTheme, cyclicInk } from '@/lib/canvas-theme';
+import type { SimulationComponentProps } from '@/shared/types/simulation';
 
 // ---------------------------------------------------------------------------
 // PRNG
@@ -216,7 +227,8 @@ function TreeCanvas({
       if (!ctx) return;
       ctx.scale(dpr, dpr);
 
-      ctx.fillStyle = isDark ? '#0a0a0f' : '#f0f4ff';
+      const palette = getCanvasTheme(isDark);
+      ctx.fillStyle = palette.bg;
       ctx.fillRect(0, 0, size, size);
 
       const n = nodes.length;
@@ -229,7 +241,7 @@ function TreeCanvas({
           if (adj[i][j] > 0) {
             const [x1, y1] = positions[i];
             const [x2, y2] = positions[j];
-            ctx.strokeStyle = isDark ? 'rgba(60, 80, 120, 0.25)' : 'rgba(60, 80, 120, 0.2)';
+            ctx.strokeStyle = tint(palette.axis, 0.35);
             ctx.lineWidth = 1;
             ctx.beginPath();
             ctx.moveTo(x1, y1);
@@ -245,13 +257,13 @@ function TreeCanvas({
           if (percolatedAdj[i][j] > 0) {
             const [x1, y1] = positions[i];
             const [x2, y2] = positions[j];
-            ctx.strokeStyle = isDark ? 'rgba(68, 136, 255, 0.3)' : 'rgba(36, 88, 201, 0.25)';
+            ctx.strokeStyle = tint(palette.colors.blue, 0.3);
             ctx.lineWidth = 4;
             ctx.beginPath();
             ctx.moveTo(x1, y1);
             ctx.lineTo(x2, y2);
             ctx.stroke();
-            ctx.strokeStyle = isDark ? 'rgba(68, 136, 255, 0.9)' : 'rgba(36, 88, 201, 0.8)';
+            ctx.strokeStyle = palette.colors.blue;
             ctx.lineWidth = 1.5;
             ctx.beginPath();
             ctx.moveTo(x1, y1);
@@ -265,30 +277,30 @@ function TreeCanvas({
       for (let i = 0; i < n; i++) {
         const [nx, ny] = positions[i];
         const compId = componentOf[i];
-        const hue = numComponents <= 1 ? 35 : (compId * 137.508) % 360;
+        const color = cyclicInk(palette, numComponents <= 1 ? 35 : (compId * 137.508) % 360);
 
         if (isDark) {
           // Glow halo
-          ctx.fillStyle = `hsla(${hue}, 80%, 55%, 0.15)`;
+          ctx.fillStyle = tint(color, 0.15);
           ctx.beginPath();
           ctx.arc(nx, ny, nodeRadius * 2.5, 0, Math.PI * 2);
           ctx.fill();
         }
 
         // Outer ring
-        ctx.fillStyle = isDark ? `hsla(${hue}, 80%, 55%, 0.6)` : `hsla(${hue}, 70%, 45%, 0.4)`;
+        ctx.fillStyle = tint(color, 0.5);
         ctx.beginPath();
         ctx.arc(nx, ny, nodeRadius * 1.5, 0, Math.PI * 2);
         ctx.fill();
 
         // Core
-        ctx.fillStyle = isDark ? `hsl(${hue}, 80%, 65%)` : `hsl(${hue}, 70%, 45%)`;
+        ctx.fillStyle = color;
         ctx.beginPath();
         ctx.arc(nx, ny, nodeRadius, 0, Math.PI * 2);
         ctx.fill();
 
         // Highlight dot
-        ctx.fillStyle = isDark ? `hsla(${hue}, 60%, 85%, 0.9)` : `hsla(${hue}, 50%, 75%, 0.9)`;
+        ctx.fillStyle = tint(palette.textStrong, 0.8);
         ctx.beginPath();
         ctx.arc(nx, ny, nodeRadius * 0.4, 0, Math.PI * 2);
         ctx.fill();
@@ -305,9 +317,9 @@ function TreeCanvas({
     <div
       ref={containerRef}
       className="w-full rounded-lg overflow-hidden"
-      style={{ aspectRatio: '1 / 1', background: isDark ? '#0a0a0f' : '#f0f4ff' }}
+      style={{ aspectRatio: '1 / 1' }}
     >
-      <canvas ref={canvasRef} style={{ display: 'block' }} />
+      <SimulationCanvas aria-label="Connected components of the Cayley tree" ref={canvasRef} />
     </div>
   );
 }
@@ -366,13 +378,8 @@ export default function BetheLatticePercolation({}: SimulationComponentProps) {
           <Slider aria-label="Random seed" value={[seed]} onValueChange={([v]) => setSeed(v)} min={1} max={200} step={1} />
         </div>
       </SimulationConfig>
-      <SimulationResults>
-        <div className="text-sm text-[var(--text-muted)]">
-          {nodes.length} nodes · Infinite tree threshold p<sub>c</sub> = 1/(z − 1) ≈ {theoreticalPc.toFixed(3)} · Connected components N(p) = {numComponents}
-        </div>
-      </SimulationResults>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <SimulationComparison>
         <SimulationMain scaleMode="contain">
           <TreeCanvas
             nodes={nodes}
@@ -392,7 +399,7 @@ export default function BetheLatticePercolation({}: SimulationComponentProps) {
                 y: npCurve.Ns,
                 type: 'scatter',
                 mode: 'lines+markers',
-                line: { color: '#34d399', width: 2 },
+                line: { color: swatch.green, width: 2 },
                 marker: { size: 5 },
               },
               {
@@ -400,7 +407,7 @@ export default function BetheLatticePercolation({}: SimulationComponentProps) {
                 y: [Math.min(...npCurve.Ns), Math.max(...npCurve.Ns)],
                 type: 'scatter',
                 mode: 'lines',
-                line: { color: '#ef4444', dash: 'dash' },
+                line: { color: swatch.red, dash: 'dash' },
               },
             ]}
             layout={{
@@ -413,7 +420,12 @@ export default function BetheLatticePercolation({}: SimulationComponentProps) {
             style={{ width: '100%', height: 360 }}
           />
         </SimulationAux>
-      </div>
+      </SimulationComparison>
+      <SimulationResults>
+        <div className="text-sm text-[var(--text-muted)]">
+          {nodes.length} nodes · Infinite tree threshold p<sub>c</sub> = 1/(z − 1) ≈ {theoreticalPc.toFixed(3)} · Connected components N(p) = {numComponents}
+        </div>
+      </SimulationResults>
     </SimulationPanel>
   );
 }

@@ -1,10 +1,17 @@
 "use client";
 
 import { useState, useMemo } from 'react';
-import { Slider } from '@/components/ui/slider';
-import { CanvasChart } from '@/components/ui/canvas-chart';
-import { SimulationPanel, SimulationConfig, SimulationResults, SimulationLabel } from '@/components/ui/simulation-panel';
-import { SimulationMain } from '@/components/ui/simulation-main';
+import {
+  SimulationPanel,
+  SimulationConfig,
+  SimulationMain,
+  SimulationResults,
+  SimulationNote,
+  SimulationLabel,
+  Slider,
+  CanvasChart,
+  swatch,
+} from '@/components/ui/simulation-standard';
 import type { SimulationComponentProps } from '@/shared/types/simulation';
 
 /**
@@ -148,7 +155,7 @@ export default function BifurcationDiagram({}: SimulationComponentProps) {
       y: stableBranchY,
       type: 'scatter',
       mode: 'markers',
-      marker: { color: '#3b82f6', size: 3 },
+      marker: { color: swatch.blue, size: 3 },
       name: 'Stable',
     },
     // Unstable branch
@@ -157,7 +164,7 @@ export default function BifurcationDiagram({}: SimulationComponentProps) {
       y: unstableBranchY,
       type: 'scatter',
       mode: 'markers',
-      marker: { color: '#9ca3af', size: 2 },
+      marker: { color: swatch.gray, size: 2 },
       name: 'Unstable',
     },
     // Vertical marker line at current gamma
@@ -166,7 +173,7 @@ export default function BifurcationDiagram({}: SimulationComponentProps) {
       y: [0, X_MAX],
       type: 'scatter',
       mode: 'lines',
-      line: { color: '#f97316', width: 1.5, dash: 'dash' },
+      line: { color: swatch.orange, width: 1.5, dash: 'dash' },
       showlegend: false,
     },
     // Current steady states as filled circles
@@ -176,9 +183,9 @@ export default function BifurcationDiagram({}: SimulationComponentProps) {
       type: 'scatter',
       mode: 'markers',
       marker: {
-        color: currentStates.map((s) => (s.stable ? '#3b82f6' : '#9ca3af')),
+        color: currentStates.map((s) => (s.stable ? swatch.blue : swatch.gray)),
         size: 10,
-        line: { width: 2, color: '#f97316' },
+        line: { width: 2, color: swatch.orange },
       },
       name: 'Current states',
     },
@@ -191,7 +198,7 @@ export default function BifurcationDiagram({}: SimulationComponentProps) {
       y: saddleNodes.map((sn) => sn.x),
       type: 'scatter',
       mode: 'markers',
-      marker: { color: '#ef4444', size: 8, symbol: 'diamond' },
+      marker: { color: swatch.red, size: 8, symbol: 'diamond' },
       name: 'Saddle-node',
     });
   }
@@ -257,13 +264,13 @@ export default function BifurcationDiagram({}: SimulationComponentProps) {
       )}
       </SimulationResults>
 
-      <div className="mt-4 text-sm text-[var(--text-muted)]">
+      <SimulationNote>
         <p>
           {saddleNodes.length
             ? 'Between the folds, two stable steady states coexist. Under a slow sweep of γ, the jump from one branch to the other depends on the sweep direction.'
             : 'There is a single steady state for each positive γ. At low degradation rates it lies above the plot.'}
         </p>
-      </div>
+      </SimulationNote>
     </SimulationPanel>
   );
 }

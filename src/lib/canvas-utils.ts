@@ -39,16 +39,3 @@ export function setupCanvasDpi(
   ctx.clearRect(0, 0, width, height);
   return ctx;
 }
-
-/**
- * Create a ResizeObserver that calls `redraw` whenever `container` resizes.
- * Returns a cleanup function.
- */
-export function createCanvasResizeObserver(
-  container: HTMLElement,
-  redraw: () => void,
-): () => void {
-  const ro = new ResizeObserver(redraw);
-  ro.observe(container);
-  return () => ro.disconnect();
-}

@@ -1,20 +1,23 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import { CanvasChart } from '@/components/ui/canvas-chart';
-import { SimulationMain } from '@/components/ui/simulation-main';
-import { Slider } from '@/components/ui/slider';
 import {
   SimulationPanel,
+  SimulationCanvas,
+  SimulationComparison,
   SimulationSettings,
   SimulationConfig,
-  SimulationResults,
+  SimulationMain,
   SimulationAux,
+  SimulationResults,
   SimulationLabel,
   SimulationToggle,
-} from '@/components/ui/simulation-panel';
-import { generateGrid, findClusters, type LatticeType } from '@/features/simulation/percolation';
+  Slider,
+  CanvasChart,
+  swatch,
+} from '@/components/ui/simulation-standard';
 import { getCanvasTheme } from '@/lib/canvas-theme';
+import { generateGrid, findClusters, type LatticeType } from '@/features/simulation/percolation';
 import { useCanvasPlot } from '@/lib/use-canvas-plot';
 
 const lattices = {
@@ -35,8 +38,8 @@ function GridCanvas({
   const { clusterMap, spanning } = clusters;
   const size = clusterMap.length;
   const { containerRef, canvasRef } = useCanvasPlot((ctx, width, height) => {
-    const { grid, series, bg } = getCanvasTheme();
-    const colors = [series[0], series[3], series[4], series[5], series[6]];
+    const { grid, colors: ink, bg } = getCanvasTheme();
+    const colors = [ink.ink, ink.blue, ink.purple, ink.green, ink.pink];
     ctx.fillStyle = bg;
     ctx.fillRect(0, 0, width, height);
     const side = Math.min(width, height);
@@ -78,7 +81,7 @@ function GridCanvas({
     for (let i = 0; i < size; i++) {
       for (let j = 0; j < size; j++) {
         const id = clusterMap[i][j];
-        ctx.fillStyle = id < 0 ? grid : spanning.has(id) ? series[1] : colors[id % colors.length];
+        ctx.fillStyle = id < 0 ? grid : spanning.has(id) ? ink.orange : colors[id % colors.length];
         const x = (j + (triangular && i % 2 ? 0.5 : 0)) * dx;
         const y = i * dy + (honeycomb ? ((i + j) % 2 ? 0.25 : -0.25) * bond : 0);
         if (lattice === 'square') {
@@ -94,10 +97,9 @@ function GridCanvas({
 
   return (
     <div ref={containerRef} className="plot aspect-square w-full">
-      <canvas
+      <SimulationCanvas
         ref={canvasRef}
         className="block h-full w-full"
-        role="img"
         aria-label={`${size} by ${size} ${lattice} lattice. Spanning clusters: ${spanning.size}.`}
       />
     </div>
@@ -169,7 +171,7 @@ export default function PercolationSim() {
           />
         </div>
       </SimulationConfig>
-      <div className="grid items-center gap-4 md:grid-cols-2">
+      <SimulationComparison>
         <SimulationMain scaleMode="contain">
           <GridCanvas lattice={lattice} clusters={clusters} />
         </SimulationMain>
@@ -181,7 +183,7 @@ export default function PercolationSim() {
                 x: [p],
                 y: [clusters.numClusters],
                 mode: 'markers',
-                marker: { color: 'var(--accent)', size: 10 },
+                marker: { color: swatch.orange, size: 10 },
               },
             ]}
             layout={{
@@ -198,14 +200,14 @@ export default function PercolationSim() {
                   y0: 0,
                   y1: 1,
                   yref: 'paper',
-                  line: { color: 'var(--accent)', width: 1.5, dash: 'dash' },
+                  line: { color: swatch.orange, width: 1.5, dash: 'dash' },
                 },
               ],
             }}
             style={{ width: '100%', height: 360 }}
           />
         </SimulationAux>
-      </div>
+      </SimulationComparison>
       <SimulationResults>
         <div className="flex flex-wrap gap-x-6 gap-y-2 text-[var(--text-muted)]">
           <span>Clusters · {clusters.numClusters}</span>

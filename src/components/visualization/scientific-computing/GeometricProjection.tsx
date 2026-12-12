@@ -4,10 +4,17 @@ import { useState, useMemo } from 'react';
 import { Canvas } from '@react-three/fiber';
 import { OrbitControls, Html, Line } from '@react-three/drei';
 import * as THREE from 'three';
-import { Slider } from '@/components/ui/slider';
-import { SimulationPanel, SimulationConfig, SimulationResults, SimulationLabel } from '@/components/ui/simulation-panel';
-import { SimulationMain } from '@/components/ui/simulation-main';
+import {
+  SimulationPanel,
+  SimulationReadout,
+  SimulationConfig,
+  SimulationMain,
+  SimulationResults,
+  SimulationLabel,
+  Slider,
+} from '@/components/ui/simulation-standard';
 import { useTheme } from '@/lib/use-theme';
+import { getCanvasTheme, canvasFamily } from '@/lib/canvas-theme';
 import type { SimulationComponentProps } from '@/shared/types/simulation';
 
 type Vec3 = [number, number, number];
@@ -75,7 +82,7 @@ function Arrow3D({ from, to, color, label, lineWidth = 2.5, dashed = false, labe
             transform: labelAlign === 'left' ? 'translateX(-60%)' : labelAlign === 'right' ? 'translateX(60%)' : undefined,
             fontSize: 13,
             fontWeight: 'bold',
-            fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace',
+            fontFamily: canvasFamily,
             whiteSpace: 'nowrap',
             textShadow: '0 0 3px var(--surface-1)',
           }}
@@ -123,7 +130,7 @@ function AxisLines({ isDark }: { isDark: boolean }) {
   return (
     <lineSegments geometry={geo}>
       <lineBasicMaterial
-        color={isDark ? '#8f8f88' : '#85837c'}
+        color={getCanvasTheme(isDark).axis}
         transparent
         opacity={0.55}
       />
@@ -204,14 +211,14 @@ function Scene({ result, isDark }: { result: ProjectionResult; isDark: boolean }
       {/* Lighting */}
       <ambientLight intensity={isDark ? 0.3 : 0.6} />
       <directionalLight position={[5, 8, 5]} intensity={isDark ? 0.5 : 0.8} />
-      <directionalLight position={[-3, -2, -5]} intensity={isDark ? 0.15 : 0.3} color="#8888ff" />
+      <directionalLight position={[-3, -2, -5]} intensity={isDark ? 0.15 : 0.3} color={getCanvasTheme(isDark).colors.indigo} />
 
       <AxisLines isDark={isDark} />
 
       {/* Column space plane fill */}
       <mesh geometry={planeGeo}>
         <meshBasicMaterial
-          color="#3b82f6"
+          color={getCanvasTheme(isDark).colors.blue}
           transparent
           opacity={isDark ? 0.06 : 0.1}
           side={THREE.DoubleSide}
@@ -219,7 +226,7 @@ function Scene({ result, isDark }: { result: ProjectionResult; isDark: boolean }
       </mesh>
 
       {/* Column space plane border */}
-      <Line points={planeBorder} color="#3b82f6" lineWidth={1} transparent opacity={0.25} />
+      <Line points={planeBorder} color={getCanvasTheme(isDark).colors.blue} lineWidth={1} transparent opacity={0.25} />
 
       {/* Col(A) label */}
       <Html position={planeLabelPos} center style={{ pointerEvents: 'none' }}>
@@ -229,7 +236,7 @@ function Scene({ result, isDark }: { result: ProjectionResult; isDark: boolean }
             whiteSpace: 'nowrap',
             fontSize: 12,
             fontStyle: 'italic',
-            fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace',
+            fontFamily: canvasFamily,
           }}
         >
           Col(A)
@@ -237,20 +244,20 @@ function Scene({ result, isDark }: { result: ProjectionResult; isDark: boolean }
       </Html>
 
       {/* Column vectors */}
-      <Arrow3D from={origin} to={a1Tip} color="#8b5cf6" label="a₁" />
-      <Arrow3D from={origin} to={a2Tip} color="#ec4899" label="a₂" />
+      <Arrow3D from={origin} to={a1Tip} color={getCanvasTheme(isDark).colors.purple} label="a₁" />
+      <Arrow3D from={origin} to={a2Tip} color={getCanvasTheme(isDark).colors.pink} label="a₂" />
 
       {/* Data vector b */}
-      <Arrow3D from={origin} to={bVec} color="#ef4444" label="b" labelAlign="right" lineWidth={3} />
+      <Arrow3D from={origin} to={bVec} color={getCanvasTheme(isDark).colors.red} label="b" labelAlign="right" lineWidth={3} />
 
       {/* Projection b_hat */}
-      <Arrow3D from={origin} to={bHatVec} color="#10b981" label="b̂ = Ax̂" labelAlign="right" lineWidth={3} />
+      <Arrow3D from={origin} to={bHatVec} color={getCanvasTheme(isDark).colors.green} label="b̂ = Ax̂" labelAlign="right" lineWidth={3} />
 
       {/* Residual (dashed) */}
-      <Arrow3D from={bHatVec} to={bVec} color="#f59e0b" label="r = b − Ax̂" labelAlign="left" lineWidth={2} dashed />
+      <Arrow3D from={bHatVec} to={bVec} color={getCanvasTheme(isDark).colors.amber} label="r = b − Ax̂" labelAlign="left" lineWidth={2} dashed />
 
       {/* Right-angle mark */}
-      {rightAngle && <Line points={rightAngle} color="#f59e0b" lineWidth={1.5} />}
+      {rightAngle && <Line points={rightAngle} color={getCanvasTheme(isDark).colors.amber} lineWidth={1.5} />}
 
       {/* Camera controls */}
       <OrbitControls
@@ -346,8 +353,8 @@ export default function GeometricProjection({}: SimulationComponentProps) {
       </SimulationConfig>
 
       <SimulationMain
-        className="w-full rounded-md border border-[var(--border)] overflow-hidden"
-        style={{ height: 420, background: isDark ? '#181817' : '#fcfaf5' }}
+        className="w-full overflow-hidden"
+        style={{ height: 420 }}
         scaleMode="fill"
       >
         <Canvas
@@ -355,39 +362,39 @@ export default function GeometricProjection({}: SimulationComponentProps) {
           dpr={[1, 2]}
           style={{ width: '100%', height: '100%' }}
         >
-          <color attach="background" args={[isDark ? '#181817' : '#fcfaf5']} />
+          <color attach="background" args={[getCanvasTheme(isDark).bg]} />
           <Scene result={result} isDark={isDark} />
         </Canvas>
       </SimulationMain>
 
       <SimulationResults>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-          <div className="rounded-md border border-[var(--border)] bg-[var(--surface-2)]/50 p-2.5 text-center">
+          <SimulationReadout>
             <div className="text-xs text-[var(--text-muted)]">||r||</div>
             <div className="text-sm font-mono font-semibold text-[var(--accent)]">
               {result.rNorm.toFixed(4)}
             </div>
-          </div>
-          <div className="rounded-md border border-[var(--border)] bg-[var(--surface-2)]/50 p-2.5 text-center">
+          </SimulationReadout>
+          <SimulationReadout>
             <div className="text-xs text-[var(--text-muted)]">r &middot; a1</div>
             <div className="text-sm font-mono font-semibold text-[var(--text-strong)]">
               {result.rDotA1.toExponential(2)}
             </div>
-          </div>
-          <div className="rounded-md border border-[var(--border)] bg-[var(--surface-2)]/50 p-2.5 text-center">
+          </SimulationReadout>
+          <SimulationReadout>
             <div className="text-xs text-[var(--text-muted)]">r &middot; a2</div>
             <div className="text-sm font-mono font-semibold text-[var(--text-strong)]">
               {result.rDotA2.toExponential(2)}
             </div>
-          </div>
-          <div className="rounded-md border border-[var(--border)] bg-[var(--surface-2)]/50 p-2.5 text-center">
+          </SimulationReadout>
+          <SimulationReadout>
             <div className="text-xs text-[var(--text-muted)]">
               x&#770; = ({result.x0.toFixed(2)}, {result.x1.toFixed(2)})
             </div>
             <div className="text-sm font-mono font-semibold text-[var(--text-strong)]">
               Coefficients
             </div>
-          </div>
+          </SimulationReadout>
         </div>
       </SimulationResults>
     </SimulationPanel>

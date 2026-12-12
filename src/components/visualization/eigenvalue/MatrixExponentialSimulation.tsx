@@ -1,10 +1,15 @@
 "use client";
 
 import { useState, useMemo } from 'react';
-import { CanvasChart } from '@/components/ui/canvas-chart';
-import { SimulationPanel, SimulationSettings, SimulationResults, SimulationButton } from '@/components/ui/simulation-panel';
-import { SimulationMain } from '@/components/ui/simulation-main';
-import { COLORS } from '@/lib/chart-colors';
+import {
+  SimulationPanel,
+  SimulationSettings,
+  SimulationMain,
+  SimulationResults,
+  SimulationButton,
+  CanvasChart,
+  swatch,
+} from '@/components/ui/simulation-standard';
 import type { SimulationComponentProps } from '@/shared/types/simulation';
 import { type Matrix2x2, computeUnitEllipse, matrixExp } from './eigen-utils';
 
@@ -20,11 +25,11 @@ export default function MatrixExponentialSimulation({}: SimulationComponentProps
 
     const data = [
       // Unit circle
-      { x: circleX, y: circleY, type: 'scatter' as const, mode: 'lines' as const, line: { color: 'var(--text-muted)', width: 1 }, name: 'Unit circle', showlegend: false },
+      { x: circleX, y: circleY, type: 'scatter' as const, mode: 'lines' as const, line: { color: swatch.gray, width: 1 }, name: 'Unit circle', showlegend: false },
       // Linear transformation (A)
-      { x: linearX, y: linearY, type: 'scatter' as const, mode: 'lines' as const, line: { color: COLORS.primary, width: 2 }, name: 'A \u2022 circle' },
+      { x: linearX, y: linearY, type: 'scatter' as const, mode: 'lines' as const, line: { color: swatch.blue, width: 2 }, name: 'A \u2022 circle' },
       // Exponential transformation (e^A)
-      { x: expX, y: expY, type: 'scatter' as const, mode: 'lines' as const, line: { color: COLORS.secondary, width: 2 }, name: 'e^A \u2022 circle' },
+      { x: expX, y: expY, type: 'scatter' as const, mode: 'lines' as const, line: { color: swatch.pink, width: 2 }, name: 'e^A \u2022 circle' },
     ];
 
     const extent = 1.1 * Math.max(1, ...[...linearX, ...linearY, ...expX, ...expY].map(Math.abs));

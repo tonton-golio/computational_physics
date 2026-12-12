@@ -1,10 +1,16 @@
 "use client";
 
 import { useState, useMemo } from 'react';
-import { CanvasChart } from '@/components/ui/canvas-chart';
-import { Slider } from '@/components/ui/slider';
-import { SimulationPanel, SimulationConfig, SimulationResults, SimulationLabel } from '@/components/ui/simulation-panel';
-import { SimulationMain } from '@/components/ui/simulation-main';
+import {
+  SimulationPanel,
+  SimulationConfig,
+  SimulationMain,
+  SimulationResults,
+  SimulationLabel,
+  Slider,
+  CanvasChart,
+  swatch,
+} from '@/components/ui/simulation-standard';
 import type { SimulationComponentProps } from '@/shared/types/simulation';
 import { gaussPdf } from '@/lib/math';
 
@@ -163,7 +169,7 @@ export default function AppliedStatsSim6({}: SimulationComponentProps) {
                 histnorm: 'probability density',
                 nbinsx: Math.max(15, Math.floor(sampleSize ** 0.5)),
                 name: 'Sample',
-                marker: { color: '#ef4444' },
+                marker: { color: swatch.red },
                 opacity: 0.5,
               } as any,
               {
@@ -171,7 +177,7 @@ export default function AppliedStatsSim6({}: SimulationComponentProps) {
                 y: result.yPdf,
                 type: 'scatter',
                 mode: 'lines',
-                line: { color: 'cyan', width: 2, dash: 'dash' },
+                line: { color: swatch.cyan, width: 2, dash: 'dash' },
                 name: 'MLE fit',
               },
             ]}
@@ -191,7 +197,7 @@ export default function AppliedStatsSim6({}: SimulationComponentProps) {
                 y: result.muLL,
                 type: 'scatter',
                 mode: 'lines',
-                line: { color: '#3b82f6', width: 2 },
+                line: { color: swatch.blue, width: 2 },
                 name: 'LL(mu)',
               },
               {
@@ -199,7 +205,7 @@ export default function AppliedStatsSim6({}: SimulationComponentProps) {
                 y: result.sigLL,
                 type: 'scatter',
                 mode: 'lines',
-                line: { color: '#f59e0b', width: 2 },
+                line: { color: swatch.amber, width: 2 },
                 name: 'LL(sigma)',
               },
             ]}

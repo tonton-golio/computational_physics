@@ -1,16 +1,19 @@
 "use client";
 
+import {
+  SimulationPanel,
+  SimulationCanvas,
+  SimulationReadout,
+  SimulationConfig,
+  SimulationMain,
+  SimulationResults,
+  SimulationLabel,
+  Slider,
+} from '@/components/ui/simulation-standard';
 import { useCanvasTheme } from '@/lib/use-theme';
-import { plotColor } from '@/lib/canvas-theme';
+import { canvasFont } from '@/lib/canvas-theme';
 import { useState, useMemo, useRef, useEffect, useCallback } from 'react';
-import { Slider } from '@/components/ui/slider';
-import { SimulationPanel, SimulationConfig, SimulationResults, SimulationLabel } from '@/components/ui/simulation-panel';
-import { SimulationMain } from '@/components/ui/simulation-main';
 import type { SimulationComponentProps } from '@/shared/types/simulation';
-
-const TRACE_COLORS = [
-  '#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#ec4899',
-];
 
 /**
  * Interactive 2x2 condition number amplifier.
@@ -174,7 +177,7 @@ export default function ConditionNumberDemo({}: SimulationComponentProps) {
       ctx.stroke();
       // Label
       ctx.fillStyle = theme.text;
-      ctx.font = `bold 13px ${'ui-monospace, SFMono-Regular, Menlo, monospace'}`;
+      ctx.font = canvasFont(13, 600);
       ctx.textAlign = 'center';
       ctx.fillText(label, cx, padY - 8);
     };
@@ -213,8 +216,8 @@ export default function ConditionNumberDemo({}: SimulationComponentProps) {
       ctx.fill();
 
       // Label
-      ctx.fillStyle = color === TRACE_COLORS[0] ? theme.series[3] : plotColor(theme, color);
-      ctx.font = `bold 12px ${'ui-monospace, SFMono-Regular, Menlo, monospace'}`;
+      ctx.fillStyle = color;
+      ctx.font = canvasFont(12, 600);
       ctx.textAlign = 'left';
       ctx.fillText(label, ex + 6, ey + (label === 'b' || label === 'x' ? 14 : -6));
     };
@@ -223,20 +226,20 @@ export default function ConditionNumberDemo({}: SimulationComponentProps) {
     drawAxes(lcx, lcy, leftScale, 'Column Space (b)');
 
     // Draw column vectors (dim)
-    drawArrow(lcx, lcy, leftScale, result.a1[0], result.a1[1], TRACE_COLORS[4] ?? '#888', 'a1', 1.5);
-    drawArrow(lcx, lcy, leftScale, result.a2[0], result.a2[1], TRACE_COLORS[5] ?? '#888', 'a2', 1.5);
+    drawArrow(lcx, lcy, leftScale, result.a1[0], result.a1[1], theme.colors.purple, 'a1', 1.5);
+    drawArrow(lcx, lcy, leftScale, result.a2[0], result.a2[1], theme.colors.pink, 'a2', 1.5);
 
     // Draw b
-    drawArrow(lcx, lcy, leftScale, result.b[0], result.b[1], TRACE_COLORS[0], 'b', 2.5);
+    drawArrow(lcx, lcy, leftScale, result.b[0], result.b[1], theme.colors.blue, 'b', 2.5);
     // Draw b'
-    drawArrow(lcx, lcy, leftScale, result.bp[0], result.bp[1], TRACE_COLORS[1], "b'", 2.5);
+    drawArrow(lcx, lcy, leftScale, result.bp[0], result.bp[1], theme.colors.green, "b'", 2.5);
 
     // Draw db as dashed
     const bEndX = lcx + result.b[0] * leftScale;
     const bEndY = lcy - result.b[1] * leftScale;
     const bpEndX = lcx + result.bp[0] * leftScale;
     const bpEndY = lcy - result.bp[1] * leftScale;
-    ctx.strokeStyle = TRACE_COLORS[1];
+    ctx.strokeStyle = theme.colors.green;
     ctx.lineWidth = 1.5;
     ctx.setLineDash([4, 4]);
     ctx.beginPath();
@@ -249,16 +252,16 @@ export default function ConditionNumberDemo({}: SimulationComponentProps) {
     drawAxes(rcx, rcy, rightScale, 'Solution Space (x)');
 
     // Draw x
-    drawArrow(rcx, rcy, rightScale, result.x[0], result.x[1], TRACE_COLORS[2], 'x', 2.5);
+    drawArrow(rcx, rcy, rightScale, result.x[0], result.x[1], theme.colors.amber, 'x', 2.5);
     // Draw x'
-    drawArrow(rcx, rcy, rightScale, result.xp[0], result.xp[1], TRACE_COLORS[3], "x'", 2.5);
+    drawArrow(rcx, rcy, rightScale, result.xp[0], result.xp[1], theme.colors.red, "x'", 2.5);
 
     // Draw dx as dashed
     const xEndX = rcx + result.x[0] * rightScale;
     const xEndY = rcy - result.x[1] * rightScale;
     const xpEndX = rcx + result.xp[0] * rightScale;
     const xpEndY = rcy - result.xp[1] * rightScale;
-    ctx.strokeStyle = TRACE_COLORS[3];
+    ctx.strokeStyle = theme.colors.red;
     ctx.lineWidth = 1.5;
     ctx.setLineDash([4, 4]);
     ctx.beginPath();
@@ -319,39 +322,39 @@ export default function ConditionNumberDemo({}: SimulationComponentProps) {
       </SimulationConfig>
 
       <SimulationMain scaleMode="contain">
-        <canvas
+        <SimulationCanvas aria-label="Input perturbations and their effect on the solution"
           ref={canvasRef}
-          className="w-full rounded-md border border-[var(--border)]"
+          className="w-full"
           style={{ height: 320 }}
         />
       </SimulationMain>
 
       <SimulationResults>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-          <div className="rounded-md border border-[var(--border)] bg-[var(--surface-2)]/50 p-2.5 text-center">
+          <SimulationReadout>
             <div className="text-xs text-[var(--text-muted)]">cond(A)</div>
             <div className="text-base font-mono font-semibold text-[var(--text-strong)]">
               {result.condA < 1e6 ? result.condA.toFixed(1) : result.condA.toExponential(1)}
             </div>
-          </div>
-          <div className="rounded-md border border-[var(--border)] bg-[var(--surface-2)]/50 p-2.5 text-center">
+          </SimulationReadout>
+          <SimulationReadout>
             <div className="text-xs text-[var(--text-muted)]">||db||/||b||</div>
             <div className="text-base font-mono font-semibold text-[var(--text-strong)]">
               {(result.relErrB * 100).toFixed(2)}%
             </div>
-          </div>
-          <div className="rounded-md border border-[var(--border)] bg-[var(--surface-2)]/50 p-2.5 text-center">
+          </SimulationReadout>
+          <SimulationReadout>
             <div className="text-xs text-[var(--text-muted)]">||dx||/||x||</div>
             <div className="text-base font-mono font-semibold text-[var(--text-strong)]">
               {(result.relErrX * 100).toFixed(2)}%
             </div>
-          </div>
-          <div className="rounded-md border border-[var(--border)] bg-[var(--surface-2)]/50 p-2.5 text-center">
+          </SimulationReadout>
+          <SimulationReadout>
             <div className="text-xs text-[var(--text-muted)]">Amplification</div>
             <div className="text-base font-mono font-semibold text-[var(--accent)]">
               {result.amplification.toFixed(1)}x
             </div>
-          </div>
+          </SimulationReadout>
         </div>
       </SimulationResults>
     </SimulationPanel>

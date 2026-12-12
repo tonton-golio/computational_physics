@@ -1,10 +1,15 @@
 "use client";
 
 import React, { useEffect, useMemo, useState } from 'react';
-import { Slider } from '@/components/ui/slider';
-import { CanvasChart } from '@/components/ui/canvas-chart';
-import { SimulationPanel, SimulationConfig, SimulationLabel } from '@/components/ui/simulation-panel';
-import { SimulationMain } from '@/components/ui/simulation-main';
+import {
+  SimulationPanel,
+  SimulationNote,
+  SimulationConfig,
+  SimulationMain,
+  SimulationLabel,
+  Slider,
+  CanvasChart,
+} from '@/components/ui/simulation-standard';
 import type { SimulationComponentProps } from '@/shared/types/simulation';
 import { generateSwissRoll, pca2d } from './ml-utils';
 
@@ -123,11 +128,11 @@ export default function SwissRollExplorer({}: SimulationComponentProps): React.R
             </div>
           ))}
         </div>
-        <p className="mt-3 text-sm text-[var(--text-muted)]">
+      </SimulationMain>
+      <SimulationNote>
           Color marks position along the roll. PCA projects the surface linearly.
           Compare how well t-SNE and UMAP keep nearby points together as the neighborhood size changes.
-        </p>
-      </SimulationMain>
+      </SimulationNote>
     </SimulationPanel>
   );
 }

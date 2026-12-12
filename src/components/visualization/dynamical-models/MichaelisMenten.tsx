@@ -1,10 +1,16 @@
 "use client";
 
 import { useState, useMemo } from 'react';
-import { Slider } from '@/components/ui/slider';
-import { CanvasChart } from '@/components/ui/canvas-chart';
-import { SimulationPanel, SimulationConfig, SimulationLabel } from '@/components/ui/simulation-panel';
-import { SimulationMain } from '@/components/ui/simulation-main';
+import {
+  SimulationPanel,
+  SimulationConfig,
+  SimulationMain,
+  SimulationNote,
+  SimulationLabel,
+  Slider,
+  CanvasChart,
+  swatch,
+} from '@/components/ui/simulation-standard';
 import type { SimulationComponentProps } from '@/shared/types/simulation';
 
 /**
@@ -52,25 +58,25 @@ export default function MichaelisMenten({}: SimulationComponentProps) {
         data={[
           {
             x: xVals, y: yVals, type: 'scatter', mode: 'lines',
-            line: { color: '#3b82f6', width: 2.5 },
+            line: { color: swatch.blue, width: 2.5 },
             name: 'Growth rate',
           },
           // lambda_max horizontal asymptote
           {
             x: [0, 10], y: [lambdaMax, lambdaMax], type: 'scatter', mode: 'lines',
-            line: { color: '#6b7280', dash: 'dash', width: 1 },
+            line: { color: swatch.gray, dash: 'dash', width: 1 },
             showlegend: false,
           },
           // K_S vertical marker
           {
             x: [Ks, Ks], y: [0, lambdaMax * 0.5], type: 'scatter', mode: 'lines',
-            line: { color: '#6b7280', dash: 'dash', width: 1 },
+            line: { color: swatch.gray, dash: 'dash', width: 1 },
             showlegend: false,
           },
           // lambda_max/2 horizontal marker
           {
             x: [0, Ks], y: [lambdaMax * 0.5, lambdaMax * 0.5], type: 'scatter', mode: 'lines',
-            line: { color: '#6b7280', dash: 'dash', width: 1 },
+            line: { color: swatch.gray, dash: 'dash', width: 1 },
             showlegend: false,
           },
           // Annotation points
@@ -79,7 +85,7 @@ export default function MichaelisMenten({}: SimulationComponentProps) {
             type: 'scatter', mode: 'text',
             text: ['lambda_max'],
             textposition: 'top right',
-            textfont: { color: '#9ca3af', size: 12 },
+            textfont: { color: swatch.gray, size: 12 },
             showlegend: false,
           },
           {
@@ -87,7 +93,7 @@ export default function MichaelisMenten({}: SimulationComponentProps) {
             type: 'scatter', mode: 'text',
             text: ['K_S'],
             textposition: 'top right',
-            textfont: { color: '#9ca3af', size: 12 },
+            textfont: { color: swatch.gray, size: 12 },
             showlegend: false,
           },
         ] as any}
@@ -110,7 +116,7 @@ export default function MichaelisMenten({}: SimulationComponentProps) {
       />
       </SimulationMain>
 
-      <div className="mt-3 text-sm text-[var(--text-muted)]">
+      <SimulationNote>
         <p>
           The <strong className="text-[var(--text-muted)]">Monod equation</strong> describes bacterial growth rate as a function
           of nutrient concentration, analogous to the Michaelis-Menten equation for enzyme kinetics.
@@ -119,7 +125,7 @@ export default function MichaelisMenten({}: SimulationComponentProps) {
           The half-saturation constant K_S is the substrate concentration at which the growth rate
           is half its maximum value.
         </p>
-      </div>
+      </SimulationNote>
     </SimulationPanel>
   );
 }

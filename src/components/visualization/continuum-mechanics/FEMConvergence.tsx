@@ -1,10 +1,16 @@
 "use client";
 
 import { useState, useMemo } from 'react';
-import { Slider } from '@/components/ui/slider';
-import { CanvasChart } from '@/components/ui/canvas-chart';
-import { SimulationPanel, SimulationConfig, SimulationLabel } from '@/components/ui/simulation-panel';
-import { SimulationMain } from '@/components/ui/simulation-main';
+import {
+  SimulationPanel,
+  SimulationConfig,
+  SimulationMain,
+  SimulationNote,
+  SimulationLabel,
+  Slider,
+  CanvasChart,
+  swatch,
+} from '@/components/ui/simulation-standard';
 import type { SimulationComponentProps } from '@/shared/types/simulation';
 
 /**
@@ -137,8 +143,8 @@ export default function FEMConvergence({}: SimulationComponentProps) {
         x: neArr,
         y: errArr,
         name: 'FEM L\u00b2 error',
-        line: { color: '#3b82f6', width: 2 },
-        marker: { color: '#3b82f6', size: 4 },
+        line: { color: swatch.blue, width: 2 },
+        marker: { color: swatch.blue, size: 4 },
       },
       {
         type: 'scatter' as const,
@@ -146,7 +152,7 @@ export default function FEMConvergence({}: SimulationComponentProps) {
         x: h2X,
         y: h2Ref,
         name: 'O(h\u00b2) reference',
-        line: { color: '#ef4444', width: 2, dash: 'dash' as const },
+        line: { color: swatch.red, width: 2, dash: 'dash' as const },
       },
     ];
 
@@ -174,10 +180,10 @@ export default function FEMConvergence({}: SimulationComponentProps) {
           style={{ width: '100%', height: 400 }}
         />
       </SimulationMain>
-      <p className="mt-3 text-xs text-[var(--text-muted)]">
+      <SimulationNote>
         The dashed line shows the predicted slope of −2. For this quadratic
         solution, quadratic elements would reproduce the exact profile up to roundoff.
-      </p>
+      </SimulationNote>
     </SimulationPanel>
   );
 }

@@ -1,10 +1,16 @@
 "use client";
 
 import { useState, useMemo } from 'react';
-import { Slider } from '@/components/ui/slider';
-import { CanvasChart } from '@/components/ui/canvas-chart';
-import { SimulationPanel, SimulationConfig, SimulationLabel } from '@/components/ui/simulation-panel';
-import { SimulationMain } from '@/components/ui/simulation-main';
+import {
+  SimulationPanel,
+  SimulationConfig,
+  SimulationMain,
+  SimulationNote,
+  SimulationLabel,
+  Slider,
+  CanvasChart,
+  swatch,
+} from '@/components/ui/simulation-standard';
 import type { SimulationComponentProps } from '@/shared/types/simulation';
 
 /** Log-space factorial using Stirling-like summation for large n */
@@ -68,14 +74,14 @@ export default function BinomialDistribution({}: SimulationComponentProps) {
         data={[
           {
             x: kVals, y: y1, type: 'scatter', mode: 'lines+markers',
-            marker: { size: 5, color: '#f97316' },
-            line: { color: '#f97316', width: 2 },
+            marker: { size: 5, color: swatch.orange },
+            line: { color: swatch.orange, width: 2 },
             name: `N=${N1}, p=${p1.toFixed(2)}`,
           },
           {
             x: kVals, y: y2, type: 'scatter', mode: 'lines+markers',
-            marker: { size: 5, color: '#3b82f6' },
-            line: { color: '#3b82f6', width: 2 },
+            marker: { size: 5, color: swatch.blue },
+            line: { color: swatch.blue, width: 2 },
             name: `N=${N2}, p=${p2.toFixed(2)}`,
           },
         ] as any}
@@ -91,19 +97,19 @@ export default function BinomialDistribution({}: SimulationComponentProps) {
             title: { text: 'P(k)' },
             range: [0, 1],
           },
-          legend: { x: 0.65, y: 0.95, bgcolor: 'rgba(0,0,0,0.3)' },
+          legend: { x: 0.65, y: 0.95, bgcolor: 'transparent' },
         }}
         style={{ width: '100%' }}
       />
       </SimulationMain>
 
-      <div className="mt-3 text-sm text-[var(--text-muted)]">
+      <SimulationNote>
         <p>
           The <strong className="text-[var(--text-muted)]">binomial distribution</strong> gives the probability of observing exactly <em>k</em> successes
           in <em>N</em> independent trials, each with success probability <em>p</em>.
           Mean = Np, Variance = Np(1-p).
         </p>
-      </div>
+      </SimulationNote>
     </SimulationPanel>
   );
 }

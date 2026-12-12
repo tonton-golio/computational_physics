@@ -1,11 +1,21 @@
 "use client";
 
 import React, { useState, useEffect, useRef, useCallback } from 'react';
-import { Slider } from '@/components/ui/slider';
-import { SimulationPanel, SimulationSettings, SimulationConfig, SimulationResults, SimulationLabel, SimulationPlayButton, SimulationButton } from '@/components/ui/simulation-panel';
-import { SimulationMain } from '@/components/ui/simulation-main';
-import type { SimulationComponentProps } from '@/shared/types/simulation';
+import {
+  SimulationPanel,
+  SimulationSettings,
+  SimulationConfig,
+  SimulationMain,
+  SimulationResults,
+  SimulationLabel,
+  SimulationButton,
+  SimulationPlayButton,
+  Slider,
+  tint,
+} from '@/components/ui/simulation-standard';
 import { useTheme } from '@/lib/use-theme';
+import { getCanvasTheme } from '@/lib/canvas-theme';
+import type { SimulationComponentProps } from '@/shared/types/simulation';
 
 const SIZE = 50;
 
@@ -136,6 +146,7 @@ function GameOfLifeCanvas({ gridRef, isDark, onCellToggle }: CanvasProps) {
         const canvasWidth = containerRef.current?.clientWidth || 600;
         const cellSize = canvasWidth / SIZE;
 
+        const palette = getCanvasTheme(isDark);
         p.setup = () => {
           p.createCanvas(canvasWidth, canvasWidth);
           p.pixelDensity(Math.min(2, Math.ceil(window.devicePixelRatio || 1)));
@@ -146,15 +157,13 @@ function GameOfLifeCanvas({ gridRef, isDark, onCellToggle }: CanvasProps) {
           const grid = gridRef.current;
           if (!grid) return;
 
-          if (isDark) p.background(7, 7, 16);
-          else p.background(240, 244, 255);
+          p.background(palette.bg);
 
           const ctx = p.drawingContext as CanvasRenderingContext2D;
           p.noStroke();
 
           // Dead cells
-          if (isDark) p.fill(18, 18, 36);
-          else p.fill(223, 232, 251);
+          p.fill(palette.grid);
           for (let i = 0; i < SIZE; i++) {
             for (let j = 0; j < SIZE; j++) {
               if (grid[i][j] === 0) {
@@ -165,12 +174,10 @@ function GameOfLifeCanvas({ gridRef, isDark, onCellToggle }: CanvasProps) {
 
           // Alive cells with glow in dark mode
           if (isDark) {
-            ctx.shadowColor = 'rgba(0, 255, 204, 0.6)';
+            ctx.shadowColor = tint(palette.colors.cyan, 0.6);
             ctx.shadowBlur = 8;
-            p.fill(0, 255, 204);
-          } else {
-            p.fill(0, 170, 136);
           }
+          p.fill(palette.colors.cyan);
           for (let i = 0; i < SIZE; i++) {
             for (let j = 0; j < SIZE; j++) {
               if (grid[i][j] === 1) {
@@ -341,8 +348,8 @@ export default function GameOfLife({}: SimulationComponentProps) {
       {/* 2D Canvas */}
       <SimulationMain
         scaleMode="contain"
-        className="w-full rounded-lg overflow-hidden"
-        style={{ background: isDark ? '#070710' : '#f0f4ff' }}
+        className="w-full overflow-hidden"
+
       >
         <GameOfLifeCanvas gridRef={gridRef} isDark={isDark} onCellToggle={toggleCell} />
       </SimulationMain>

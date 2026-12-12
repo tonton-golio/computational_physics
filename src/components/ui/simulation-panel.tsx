@@ -1,50 +1,74 @@
-"use client";
+'use client';
 
-import * as React from "react"
-import { cn } from "@/lib/utils"
-import { useSimulationFullscreen } from "@/lib/simulation-fullscreen-context"
-import { SimulationMainContext } from "@/components/ui/simulation-main"
+import * as React from 'react';
+import { cn } from '@/lib/utils';
+import { simulationVariables } from '@/lib/canvas-theme';
 
-interface SimulationPanelProps extends React.HTMLAttributes<HTMLDivElement> {
-  title?: string
-  caption?: string
-  children?: React.ReactNode
+interface SimulationPanelProps {
+  title: string;
+  caption?: string;
+  children: React.ReactNode;
 }
 
-function SimulationPanel({
-  title,
-  caption,
-  children,
-  className,
-  ...props
-}: SimulationPanelProps) {
-  const isFullscreen = useSimulationFullscreen();
-  const captionText = caption;
+// Keep the same DOM in fullscreen so sliders and animated canvases retain state.
+function SimulationPanel({ title, caption, children }: SimulationPanelProps) {
   return (
-    <div
-      className={cn(
-        "sim-panel w-full min-w-0 bg-[var(--surface-1)] p-3 sm:p-5",
-        className,
-      )}
-      {...props}
-    >
-      {title && !isFullscreen && (
-        <h3 className="pr-12 text-lg mb-3 text-[var(--text-strong)] tracking-tight">
-          {title}
-        </h3>
-      )}
-      {title && isFullscreen && (
-        <div data-sim-slot="title" className="sim-fs-title-center">{title}</div>
-      )}
-      {captionText && !isFullscreen && (
-        <p className="text-[var(--text-muted)] text-sm mb-4">{captionText}</p>
-      )}
-      {captionText && isFullscreen && (
-        <div data-sim-slot="caption" className="text-sm text-[var(--text-muted)]">{captionText}</div>
-      )}
+    <div className="sim-panel" style={simulationVariables as React.CSSProperties}>
+      <h3 data-sim-slot="title">{title}</h3>
+      {caption && <p data-sim-slot="caption">{caption}</p>}
       {children}
     </div>
-  )
+  );
+}
+
+function SimulationNote({ children }: { children: React.ReactNode }) {
+  return <div data-sim-slot="note">{children}</div>;
+}
+
+// Keep a main plot beside its auxiliary plot when the figure has room.
+function SimulationComparison({ children }: { children: React.ReactNode }) {
+  return <div data-sim-slot="comparison">{children}</div>;
+}
+
+interface LegendItem {
+  color: string;
+  label: React.ReactNode;
+  dash?: string;
+}
+
+type LegendProps = { items: LegendItem[] } | { scale: string[]; low: string; high: string };
+
+function SimulationLegend(props: LegendProps) {
+  if ('scale' in props) {
+    return (
+      <div className="chart-legend" data-sim-slot="legend">
+        {props.low}
+        <span
+          aria-hidden="true"
+          style={{ background: `linear-gradient(to right, ${props.scale.join(', ')})` }}
+        />
+        {props.high}
+      </div>
+    );
+  }
+  const { items } = props;
+  if (!items.length) return null;
+  return (
+    <div className="chart-legend" data-sim-slot="legend">
+      {items.map(({ color, label, dash }, index) => (
+        <span key={index}>
+          <i
+            aria-hidden="true"
+            style={{
+              borderColor: color,
+              borderStyle: dash === 'dot' ? 'dotted' : dash?.includes('dash') ? 'dashed' : 'solid',
+            }}
+          />
+          {label}
+        </span>
+      ))}
+    </div>
+  );
 }
 
 function SimulationLabel({
@@ -54,37 +78,24 @@ function SimulationLabel({
 }: React.LabelHTMLAttributes<HTMLLabelElement>) {
   return (
     <label
-      className={cn(
-        "block text-sm font-medium text-[var(--text-muted)] mb-1.5",
-        className,
-      )}
+      className={cn('block text-sm font-medium text-[var(--text-muted)] mb-1.5', className)}
       {...props}
     >
       {children}
     </label>
-  )
+  );
 }
 
 interface SimulationToggleProps {
-  options: { label: string; value: string }[]
-  value: string
-  onChange: (value: string) => void
-  className?: string
+  options: { label: string; value: string }[];
+  value: string;
+  onChange: (value: string) => void;
+  className?: string;
 }
 
-function SimulationToggle({
-  options,
-  value,
-  onChange,
-  className,
-}: SimulationToggleProps) {
+function SimulationToggle({ options, value, onChange, className }: SimulationToggleProps) {
   return (
-    <div
-      className={cn(
-        "switch-group max-w-full",
-        className,
-      )}
-    >
+    <div className={cn('switch-group max-w-full', className)}>
       {options.map((opt) => (
         <button
           type="button"
@@ -96,7 +107,7 @@ function SimulationToggle({
         </button>
       ))}
     </div>
-  )
+  );
 }
 
 /* ---------- SimulationSettings ---------- */
@@ -109,7 +120,7 @@ function SimulationSettings({
   return (
     <div
       data-sim-slot="settings"
-      className={cn("flex flex-wrap items-center gap-3 py-3", className)}
+      className={cn('flex flex-wrap items-center gap-3 py-3', className)}
       {...props}
     >
       {children}
@@ -119,22 +130,9 @@ function SimulationSettings({
 
 /* ---------- SimulationConfig ---------- */
 
-function SimulationConfig({
-  className,
-  children,
-  ...props
-}: React.HTMLAttributes<HTMLDivElement>) {
-  const isFullscreen = useSimulationFullscreen();
+function SimulationConfig({ className, children, ...props }: React.HTMLAttributes<HTMLDivElement>) {
   return (
-    <div
-      data-sim-slot="config"
-      className={cn(
-        !isFullscreen && "flex flex-wrap items-end gap-6 py-3",
-        isFullscreen && "flex flex-col gap-3",
-        className,
-      )}
-      {...props}
-    >
+    <div data-sim-slot="config" className={className} {...props}>
       {children}
     </div>
   );
@@ -153,9 +151,9 @@ function SimulationResults({
   ...props
 }: SimulationResultsProps) {
   return (
-    <div data-sim-slot="results" className={cn("space-y-2 py-2", className)} {...props}>
+    <div data-sim-slot="results" className={cn('space-y-2', className)} {...props}>
       {alertContent && (
-        <div className="rounded-md border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-sm text-amber-800 dark:text-amber-300">
+        <div className="border border-[var(--danger-border)] bg-[var(--danger-surface)] px-3 py-2 text-[var(--accent-strong)]">
           {alertContent}
         </div>
       )}
@@ -164,63 +162,56 @@ function SimulationResults({
   );
 }
 
+function SimulationReadout({ children }: { children: React.ReactNode }) {
+  return <div data-sim-slot="readout">{children}</div>;
+}
+
 /* ---------- SimulationAux ---------- */
 
-function SimulationAux({
-  className,
-  children,
-  ...props
-}: React.HTMLAttributes<HTMLDivElement>) {
+function SimulationAux({ className, children, ...props }: React.HTMLAttributes<HTMLDivElement>) {
   return (
-    <SimulationMainContext.Provider value="aux">
-      <div data-sim-slot="aux" className={cn("space-y-4", className)} {...props}>
-        {children}
-      </div>
-    </SimulationMainContext.Provider>
+    <div data-sim-slot="aux" className={cn('space-y-4', className)} {...props}>
+      {children}
+    </div>
   );
 }
 
 /* ---------- SimulationButton ---------- */
 
 const BUTTON_VARIANTS = {
-  primary:
-    "bg-flare hover:bg-lava text-black border-flare",
+  primary: 'bg-flare hover:bg-lava text-black border-flare',
   secondary:
-    "bg-[var(--surface-1)] hover:bg-[var(--surface-2)] border-[var(--border-strong)] text-[var(--text-strong)]",
+    'bg-[var(--surface-1)] hover:bg-[var(--surface-2)] border-[var(--border-strong)] text-[var(--text-strong)]',
   danger:
-    "bg-red-600 hover:bg-red-700 text-white",
-} as const
+    'bg-[var(--danger-surface)] hover:bg-[var(--accent-strong)] hover:text-[var(--accent-ink)] text-[var(--accent-strong)] border-[var(--danger-border)]',
+} as const;
 
-interface SimulationButtonProps
-  extends React.ButtonHTMLAttributes<HTMLButtonElement> {
-  variant?: keyof typeof BUTTON_VARIANTS
+interface SimulationButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
+  variant?: keyof typeof BUTTON_VARIANTS;
 }
 
-function SimulationButton({
-  variant = "secondary",
-  className,
-  ...props
-}: SimulationButtonProps) {
+function SimulationButton({ variant = 'secondary', className, ...props }: SimulationButtonProps) {
   return (
     <button
+      type="button"
       className={cn(
-        "border px-3 py-2 font-mono text-xs transition-colors disabled:opacity-40",
+        'border px-3 py-2 font-mono text-xs transition-colors disabled:opacity-40',
         BUTTON_VARIANTS[variant],
-        className,
+        className
       )}
       {...props}
     />
-  )
+  );
 }
 
 /* ---------- SimulationPlayButton ---------- */
 
 interface SimulationPlayButtonProps {
-  isRunning: boolean
-  onToggle: () => void
-  className?: string
-  disabled?: boolean
-  labels?: { play?: string; pause?: string }
+  isRunning: boolean;
+  onToggle: () => void;
+  className?: string;
+  disabled?: boolean;
+  labels?: { play?: string; pause?: string };
 }
 
 function SimulationPlayButton({
@@ -230,28 +221,28 @@ function SimulationPlayButton({
   disabled,
   labels,
 }: SimulationPlayButtonProps) {
-  const playLabel = labels?.play ?? "Play"
-  const pauseLabel = labels?.pause ?? "Pause"
+  const playLabel = labels?.play ?? 'Play';
+  const pauseLabel = labels?.pause ?? 'Pause';
   return (
     <SimulationButton
-      variant={isRunning ? "secondary" : "primary"}
+      variant={isRunning ? 'secondary' : 'primary'}
       onClick={onToggle}
       className={className}
       disabled={disabled}
     >
       {isRunning ? pauseLabel : playLabel}
     </SimulationButton>
-  )
+  );
 }
 
 /* ---------- SimulationCheckbox ---------- */
 
 interface SimulationCheckboxProps {
-  checked: boolean
-  onChange: (checked: boolean) => void
-  label: string
-  className?: string
-  style?: React.CSSProperties
+  checked: boolean;
+  onChange: (checked: boolean) => void;
+  label: string;
+  className?: string;
+  style?: React.CSSProperties;
 }
 
 function SimulationCheckbox({
@@ -264,8 +255,8 @@ function SimulationCheckbox({
   return (
     <label
       className={cn(
-        "flex items-center gap-2 text-sm text-[var(--text-muted)] cursor-pointer select-none",
-        className,
+        'flex items-center gap-2 text-sm text-[var(--text-muted)] cursor-pointer select-none',
+        className
       )}
       style={style}
     >
@@ -277,18 +268,22 @@ function SimulationCheckbox({
       />
       {label}
     </label>
-  )
+  );
 }
 
 export {
   SimulationPanel,
+  SimulationComparison,
+  SimulationNote,
+  SimulationLegend,
   SimulationLabel,
   SimulationToggle,
   SimulationSettings,
   SimulationConfig,
   SimulationResults,
+  SimulationReadout,
   SimulationAux,
   SimulationButton,
   SimulationPlayButton,
   SimulationCheckbox,
-}
+};

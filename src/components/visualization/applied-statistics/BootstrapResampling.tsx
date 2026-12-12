@@ -2,12 +2,17 @@
 
 import { useState, useMemo } from 'react';
 import { mulberry32, gaussianPair } from '@/lib/math';
-import { CanvasChart } from '@/components/ui/canvas-chart';
-import { Slider } from '@/components/ui/slider';
-import { SimulationPanel, SimulationConfig, SimulationResults, SimulationLabel } from '@/components/ui/simulation-panel';
-import { SimulationMain } from '@/components/ui/simulation-main';
+import {
+  SimulationPanel,
+  SimulationConfig,
+  SimulationMain,
+  SimulationResults,
+  SimulationLabel,
+  Slider,
+  CanvasChart,
+  swatch,
+} from '@/components/ui/simulation-standard';
 import type { SimulationComponentProps } from '@/shared/types/simulation';
-
 
 /**
  * Error Propagation Area Demo.
@@ -97,7 +102,7 @@ export default function AppliedStatsSim8({}: SimulationComponentProps) {
                 y: result.edgeWy,
                 type: 'scatter',
                 mode: 'markers',
-                marker: { color: '#facc15', opacity: 0.45, size: 3 },
+                marker: { color: swatch.amber, opacity: 0.45, size: 3 },
                 name: 'Width edge',
               },
               {
@@ -105,7 +110,7 @@ export default function AppliedStatsSim8({}: SimulationComponentProps) {
                 y: result.edgeLy,
                 type: 'scatter',
                 mode: 'markers',
-                marker: { color: '#facc15', opacity: 0.45, size: 3 },
+                marker: { color: swatch.amber, opacity: 0.45, size: 3 },
                 name: 'Length edge',
               },
               {
@@ -113,7 +118,7 @@ export default function AppliedStatsSim8({}: SimulationComponentProps) {
                 y: [0, 0, L, L, 0],
                 type: 'scatter',
                 mode: 'lines',
-                line: { color: '#ffffff', width: 1.5 },
+                line: { color: swatch.ink, width: 1.5 },
                 name: 'Nominal rect',
               },
             ]}
@@ -131,7 +136,7 @@ export default function AppliedStatsSim8({}: SimulationComponentProps) {
               x: result.areas,
               type: 'histogram',
               nbinsx: 50,
-              marker: { color: '#3b82f6' },
+              marker: { color: swatch.blue },
               opacity: 0.6,
               name: 'Area distribution',
             }]}

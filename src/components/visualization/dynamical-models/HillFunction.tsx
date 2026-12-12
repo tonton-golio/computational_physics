@@ -1,10 +1,16 @@
 "use client";
 
 import { useState, useMemo } from 'react';
-import { CanvasChart } from '@/components/ui/canvas-chart';
-import { Slider } from '@/components/ui/slider';
-import { SimulationPanel, SimulationConfig, SimulationLabel } from '@/components/ui/simulation-panel';
-import { SimulationMain } from '@/components/ui/simulation-main';
+import {
+  SimulationPanel,
+  SimulationConfig,
+  SimulationMain,
+  SimulationNote,
+  SimulationLabel,
+  Slider,
+  CanvasChart,
+  swatch,
+} from '@/components/ui/simulation-standard';
 import type { SimulationComponentProps } from '@/shared/types/simulation';
 
 export default function HillFunction({}: SimulationComponentProps) {
@@ -79,7 +85,7 @@ export default function HillFunction({}: SimulationComponentProps) {
                 y: yRepression,
                 type: 'scatter',
                 mode: 'lines',
-                line: { color: '#f97316', width: 2.5 },
+                line: { color: swatch.orange, width: 2.5 },
                 name: 'Repression',
               },
               {
@@ -87,7 +93,7 @@ export default function HillFunction({}: SimulationComponentProps) {
                 y: [0.5, 0.5],
                 type: 'scatter',
                 mode: 'lines',
-                line: { color: '#6b7280', dash: 'dash', width: 1 },
+                line: { color: swatch.gray, dash: 'dash', width: 1 },
                 showlegend: false,
               },
               {
@@ -95,7 +101,7 @@ export default function HillFunction({}: SimulationComponentProps) {
                 y: [0, 1],
                 type: 'scatter',
                 mode: 'lines',
-                line: { color: '#6b7280', dash: 'dash', width: 1 },
+                line: { color: swatch.gray, dash: 'dash', width: 1 },
                 showlegend: false,
               },
             ] as any}
@@ -114,7 +120,7 @@ export default function HillFunction({}: SimulationComponentProps) {
                 y: yActivation,
                 type: 'scatter',
                 mode: 'lines',
-                line: { color: '#3b82f6', width: 2.5 },
+                line: { color: swatch.blue, width: 2.5 },
                 name: 'Activation',
               },
               {
@@ -122,7 +128,7 @@ export default function HillFunction({}: SimulationComponentProps) {
                 y: [0.5, 0.5],
                 type: 'scatter',
                 mode: 'lines',
-                line: { color: '#6b7280', dash: 'dash', width: 1 },
+                line: { color: swatch.gray, dash: 'dash', width: 1 },
                 showlegend: false,
               },
               {
@@ -130,7 +136,7 @@ export default function HillFunction({}: SimulationComponentProps) {
                 y: [0, 1],
                 type: 'scatter',
                 mode: 'lines',
-                line: { color: '#6b7280', dash: 'dash', width: 1 },
+                line: { color: swatch.gray, dash: 'dash', width: 1 },
                 showlegend: false,
               },
             ] as any}
@@ -144,13 +150,13 @@ export default function HillFunction({}: SimulationComponentProps) {
       </div>
       </SimulationMain>
 
-      <div className="mt-4 text-sm text-[var(--text-muted)]">
+      <SimulationNote>
         <p>
           The <strong className="text-[var(--text-muted)]">Hill function</strong> models cooperative binding of transcription factors to promoter regions.
           The dissociation constant <em>K</em> sets the threshold concentration at which the function reaches half its maximum value.
           The Hill coefficient <em>H</em> controls the steepness of the response: higher values create a more switch-like behavior.
         </p>
-      </div>
+      </SimulationNote>
     </SimulationPanel>
   );
 }

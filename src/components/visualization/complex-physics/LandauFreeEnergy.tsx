@@ -1,10 +1,16 @@
 "use client";
 
 import { useState, useMemo } from 'react';
-import { CanvasChart } from '@/components/ui/canvas-chart';
-import { Slider } from '@/components/ui/slider';
-import { SimulationPanel, SimulationConfig, SimulationLabel } from '@/components/ui/simulation-panel';
-import { SimulationMain } from '@/components/ui/simulation-main';
+import {
+  SimulationPanel,
+  SimulationResults,
+  SimulationConfig,
+  SimulationMain,
+  SimulationLabel,
+  Slider,
+  CanvasChart,
+  swatch,
+} from '@/components/ui/simulation-standard';
 import type { SimulationComponentProps } from '@/shared/types/simulation';
 
 function computeLandau(t: number, a4: number) {
@@ -57,7 +63,7 @@ export default function LandauFreeEnergy({}: SimulationComponentProps) {
       y: data.F,
       type: 'scatter',
       mode: 'lines',
-      line: { color: '#8b5cf6', width: 2 },
+      line: { color: swatch.purple, width: 2 },
       name: 'F(m)',
     },
   ];
@@ -68,7 +74,7 @@ export default function LandauFreeEnergy({}: SimulationComponentProps) {
       y: data.minima.map((p) => p.f),
       type: 'scatter',
       mode: 'markers',
-      marker: { color: '#ef4444', size: 8 },
+      marker: { color: swatch.red, size: 8 },
       name: 'Minima',
     });
   }
@@ -119,7 +125,8 @@ export default function LandauFreeEnergy({}: SimulationComponentProps) {
         style={{ width: '100%', height: 400 }}
       />
 
-        <p className="text-sm text-[var(--text-soft)]">
+      </SimulationMain>
+      <SimulationResults>
           {a4 < 0
             ? <>First-order transition at t = a₄²/4 = {Number(transition.toFixed(4))}. </>
             : a4 === 0 ? 'Tricritical point at t = 0. ' : 'Continuous transition at t = 0. '}
@@ -128,8 +135,7 @@ export default function LandauFreeEnergy({}: SimulationComponentProps) {
             : t < transition && !atTransition
               ? 'Two symmetric minima have the lowest free energy.'
               : 'The global minimum is at m = 0.'}
-        </p>
-      </SimulationMain>
+      </SimulationResults>
     </SimulationPanel>
   );
 }

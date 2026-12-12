@@ -2,13 +2,19 @@
 
 import { useMemo, useState } from 'react';
 import { mulberry32, gaussianPair } from '@/lib/math';
-import { Slider } from '@/components/ui/slider';
-import { CanvasChart } from '@/components/ui/canvas-chart';
-import { CanvasHeatmap } from '@/components/ui/canvas-heatmap';
-import { SimulationPanel, SimulationConfig, SimulationResults, SimulationLabel } from '@/components/ui/simulation-panel';
-import { SimulationMain } from '@/components/ui/simulation-main';
+import {
+  SimulationPanel,
+  SimulationReadout,
+  SimulationConfig,
+  SimulationMain,
+  SimulationResults,
+  SimulationLabel,
+  Slider,
+  CanvasChart,
+  CanvasHeatmap,
+  swatch,
+} from '@/components/ui/simulation-standard';
 import type { SimulationComponentProps } from '@/shared/types/simulation';
-
 
 const G_CONST = 6.674e-11;
 const X_OBS = [2, 4, 6, 8, 10, 12, 16, 18, 20, 22, 24, 26, 28, 30, 32, 36, 38, 40];
@@ -149,31 +155,31 @@ export default function VerticalFaultMCMC({}: SimulationComponentProps) {
       <SimulationConfig>
         <div className="grid grid-cols-2 lg:grid-cols-7 gap-3">
           <div>
-            <SimulationLabel className="text-[var(--text-muted)] text-xs">Walkers: {nWalkers}</SimulationLabel>
+            <SimulationLabel>Walkers: {nWalkers}</SimulationLabel>
             <Slider min={2} max={24} step={1} value={[nWalkers]} onValueChange={([v]) => setNWalkers(v)} />
           </div>
           <div>
-            <SimulationLabel className="text-[var(--text-muted)] text-xs">Steps: {nSteps}</SimulationLabel>
+            <SimulationLabel>Steps: {nSteps}</SimulationLabel>
             <Slider min={120} max={1200} step={20} value={[nSteps]} onValueChange={([v]) => { setNSteps(v); setBurnIn(b => Math.min(b, v - 10)); }} />
           </div>
           <div>
-            <SimulationLabel className="text-[var(--text-muted)] text-xs">Burn-in: {burnIn}</SimulationLabel>
+            <SimulationLabel>Burn-in: {burnIn}</SimulationLabel>
             <Slider min={20} max={Math.min(500, nSteps - 10)} step={10} value={[burnIn]} onValueChange={([v]) => setBurnIn(v)} />
           </div>
           <div>
-            <SimulationLabel className="text-[var(--text-muted)] text-xs">Height step (m): {proposalH}</SimulationLabel>
+            <SimulationLabel>Height step (m): {proposalH}</SimulationLabel>
             <Slider min={30} max={1200} step={10} value={[proposalH]} onValueChange={([v]) => setProposalH(v)} />
           </div>
           <div>
-            <SimulationLabel className="text-[var(--text-muted)] text-xs">Density step (kg/m³): {proposalRho}</SimulationLabel>
+            <SimulationLabel>Density step (kg/m³): {proposalRho}</SimulationLabel>
             <Slider min={5} max={300} step={5} value={[proposalRho]} onValueChange={([v]) => setProposalRho(v)} />
           </div>
           <div>
-            <SimulationLabel className="text-[var(--text-muted)] text-xs">Beta: {beta.toFixed(2)}</SimulationLabel>
+            <SimulationLabel>Beta: {beta.toFixed(2)}</SimulationLabel>
             <Slider min={0.2} max={2.0} step={0.05} value={[beta]} onValueChange={([v]) => setBeta(v)} />
           </div>
           <div>
-            <SimulationLabel className="text-[var(--text-muted)] text-xs">Seed: {seed}</SimulationLabel>
+            <SimulationLabel>Seed: {seed}</SimulationLabel>
             <Slider min={1} max={300} step={1} value={[seed]} onValueChange={([v]) => setSeed(v)} />
           </div>
         </div>
@@ -203,7 +209,7 @@ export default function VerticalFaultMCMC({}: SimulationComponentProps) {
               y0: 0,
               y1: 1,
               yref: 'paper',
-              line: { color: '#22d3ee', dash: 'dash' },
+              line: { color: swatch.cyan, dash: 'dash' },
             }],
             margin: { t: 40, b: 50, l: 60, r: 20 },
           }}
@@ -215,7 +221,7 @@ export default function VerticalFaultMCMC({}: SimulationComponentProps) {
               x: Array.from({ length: result.acceptanceRates.length }, (_, i) => `w${i + 1}`),
               y: result.acceptanceRates,
               type: 'bar' as const,
-              marker: { color: '#60a5fa' },
+              marker: { color: swatch.blue },
               opacity: 0.8,
               name: 'acceptance',
             },
@@ -238,7 +244,7 @@ export default function VerticalFaultMCMC({}: SimulationComponentProps) {
               type: 'scatter' as const,
               mode: 'markers' as const,
               name: 'observed',
-              marker: { color: '#fbbf24', size: 7, symbol: 'x' },
+              marker: { color: swatch.amber, size: 7, symbol: 'x' },
             },
             {
               x: X_OBS,
@@ -247,7 +253,7 @@ export default function VerticalFaultMCMC({}: SimulationComponentProps) {
               mode: 'lines+markers' as const,
               name: 'best prediction',
               marker: { size: 4 },
-              line: { color: '#22d3ee', width: 2 },
+              line: { color: swatch.cyan, width: 2 },
             },
           ]}
           layout={{
@@ -295,18 +301,18 @@ export default function VerticalFaultMCMC({}: SimulationComponentProps) {
       </SimulationMain>
       <SimulationResults>
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-3 text-sm">
-        <div className="bg-[var(--surface-1)] rounded p-3 border border-[var(--border-strong)]">
+        <SimulationReadout>
           <div className="text-[var(--text-soft)]">Best loss</div>
           <div className="text-[var(--text-strong)] font-mono">{result.globalBestLoss.toExponential(3)}</div>
-        </div>
-        <div className="bg-[var(--surface-1)] rounded p-3 border border-[var(--border-strong)]">
+        </SimulationReadout>
+        <SimulationReadout>
           <div className="text-[var(--text-soft)]">Best slab heights (m)</div>
           <div className="text-[var(--text-strong)] font-mono">{result.globalBestHeights.map((v) => v.toFixed(0)).join(', ')}</div>
-        </div>
-        <div className="bg-[var(--surface-1)] rounded p-3 border border-[var(--border-strong)]">
+        </SimulationReadout>
+        <SimulationReadout>
           <div className="text-[var(--text-soft)]">Best slab densities (kg/m^3)</div>
           <div className="text-[var(--text-strong)] font-mono">{result.globalBestRhos.map((v) => v.toFixed(0)).join(', ')}</div>
-        </div>
+        </SimulationReadout>
       </div>
       </SimulationResults>
     </SimulationPanel>

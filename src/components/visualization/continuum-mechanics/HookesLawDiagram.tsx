@@ -1,9 +1,13 @@
 "use client";
 
 import { useMemo } from 'react';
-import { CanvasChart } from '@/components/ui/canvas-chart';
-import { SimulationPanel } from '@/components/ui/simulation-panel';
-import { SimulationMain } from '@/components/ui/simulation-main';
+import {
+  SimulationPanel,
+  SimulationMain,
+  CanvasChart,
+  swatch,
+  tint,
+} from '@/components/ui/simulation-standard';
 import type { SimulationComponentProps } from '@/shared/types/simulation';
 
 /**
@@ -63,7 +67,7 @@ export default function HookesLawDiagram({}: SimulationComponentProps) {
           x: elasticEps,
           y: elasticSig,
           fill: 'tozeroy' as const,
-          fillcolor: 'rgba(59, 130, 246, 0.10)',
+          fillcolor: tint(swatch.blue, 0.10),
           line: { color: 'transparent', width: 0 },
           name: 'Elastic region',
           showlegend: true,
@@ -75,7 +79,7 @@ export default function HookesLawDiagram({}: SimulationComponentProps) {
           x: eps.filter((_, i) => eps[i] <= yieldEps * 1.3),
           y: linear.filter((_, i) => eps[i] <= yieldEps * 1.3),
           name: "Hooke's Law  \u03c3 = E\u03b5",
-          line: { color: '#3b82f6', width: 2, dash: 'dash' as const },
+          line: { color: swatch.blue, width: 2, dash: 'dash' as const },
         },
         // Full nonlinear curve
         {
@@ -84,7 +88,7 @@ export default function HookesLawDiagram({}: SimulationComponentProps) {
           x: eps,
           y: nonlinear,
           name: 'Material response',
-          line: { color: '#ef4444', width: 2.5 },
+          line: { color: swatch.red, width: 2.5 },
         },
         // Yield point marker
         {
@@ -93,14 +97,14 @@ export default function HookesLawDiagram({}: SimulationComponentProps) {
           x: [yieldEps],
           y: [sigmaY],
           name: 'Yield point',
-          marker: { color: '#f59e0b', size: 9, symbol: 'diamond' },
+          marker: { color: swatch.amber, size: 9, symbol: 'diamond' },
         },
       ],
       layout: {
         xaxis: { title: { text: 'Strain \u03b5' } },
         yaxis: { title: { text: 'Stress \u03c3 [GPa]' } },
         height: 400,
-        legend: { bgcolor: 'rgba(0,0,0,0)' },
+        legend: { bgcolor: 'transparent' },
         margin: { t: 20, b: 55, l: 65, r: 20 },
         annotations: [
           {
@@ -108,14 +112,14 @@ export default function HookesLawDiagram({}: SimulationComponentProps) {
             y: sigmaY * 0.45,
             text: 'Linear<br>elastic',
             showarrow: false,
-            font: { color: '#93c5fd', size: 12 },
+            font: { color: swatch.blue, size: 12 },
           },
           {
             x: maxStrain * 0.7,
             y: nonlinear[Math.round(numPoints * 0.7)] * 0.95,
             text: 'Plastic<br>hardening',
             showarrow: false,
-            font: { color: '#fca5a5', size: 12 },
+            font: { color: swatch.red, size: 12 },
           },
         ],
       },

@@ -2,10 +2,17 @@
 
 import { useState, useMemo } from 'react';
 import { gaussianPair, mulberry32 } from '@/lib/math';
-import { Slider } from '@/components/ui/slider';
-import { CanvasChart } from '@/components/ui/canvas-chart';
-import { SimulationPanel, SimulationConfig, SimulationResults, SimulationLabel } from '@/components/ui/simulation-panel';
-import { SimulationMain } from '@/components/ui/simulation-main';
+import {
+  SimulationPanel,
+  SimulationConfig,
+  SimulationMain,
+  SimulationResults,
+  SimulationLegend,
+  SimulationLabel,
+  Slider,
+  CanvasChart,
+  swatch,
+} from '@/components/ui/simulation-standard';
 import type { SimulationComponentProps } from '@/shared/types/simulation';
 
 function gammaRandom(shape: number, rng: () => number): number {
@@ -90,7 +97,7 @@ export default function WhichAverage({}: SimulationComponentProps) {
       <SimulationMain>
       <CanvasChart
         data={[
-          { x: bins, y: counts, type: 'bar', marker: { color: '#3b82f6' }, opacity: 0.8, name: 'Histogram' },
+          { x: bins, y: counts, type: 'bar', marker: { color: swatch.blue }, opacity: 0.8, name: 'Histogram' },
         ]}
         layout={{
           height: 300,
@@ -98,20 +105,20 @@ export default function WhichAverage({}: SimulationComponentProps) {
           xaxis: { title: { text: 'Value' } },
           yaxis: { title: { text: 'Count' }, range: [0, maxCount * 1.15] },
           shapes: [
-            { type: 'line', x0: mean, x1: mean, y0: 0, y1: maxCount * 1.1, line: { color: '#ef4444', width: 2.5, dash: 'solid' } },
-            { type: 'line', x0: median, x1: median, y0: 0, y1: maxCount * 1.1, line: { color: '#10b981', width: 2.5, dash: 'dash' } },
-            { type: 'line', x0: mode, x1: mode, y0: 0, y1: maxCount * 1.1, line: { color: '#8b5cf6', width: 2.5, dash: 'dot' } },
+            { type: 'line', x0: mean, x1: mean, y0: 0, y1: maxCount * 1.1, line: { color: swatch.red, width: 2.5, dash: 'solid' } },
+            { type: 'line', x0: median, x1: median, y0: 0, y1: maxCount * 1.1, line: { color: swatch.green, width: 2.5, dash: 'dash' } },
+            { type: 'line', x0: mode, x1: mode, y0: 0, y1: maxCount * 1.1, line: { color: swatch.purple, width: 2.5, dash: 'dot' } },
           ],
         }}
         style={{ width: '100%' }}
       />
       </SimulationMain>
       <SimulationResults>
-        <div className="text-sm text-[var(--text-muted)] flex flex-wrap gap-4">
-          <span><span className="inline-block w-3 h-3 rounded mr-1" style={{ background: '#ef4444' }} /> Mean: {mean.toFixed(2)}</span>
-          <span><span className="inline-block w-3 h-3 rounded mr-1" style={{ background: '#10b981' }} /> Median: {median.toFixed(2)}</span>
-          <span><span className="inline-block w-3 h-3 rounded mr-1" style={{ background: '#8b5cf6' }} /> Mode: {mode.toFixed(2)}</span>
-        </div>
+        <SimulationLegend items={[
+          { color: swatch.red, label: `Mean: ${mean.toFixed(2)}` },
+          { color: swatch.green, label: `Median: ${median.toFixed(2)}`, dash: 'dash' },
+          { color: swatch.purple, label: `Mode: ${mode.toFixed(2)}`, dash: 'dot' },
+        ]} />
       </SimulationResults>
     </SimulationPanel>
   );

@@ -1,12 +1,18 @@
 "use client";
 
 import { useMemo, useState } from 'react';
-import { Slider } from '@/components/ui/slider';
-import { CanvasChart } from '@/components/ui/canvas-chart';
-import { SimulationPanel, SimulationLabel, SimulationButton, SimulationSettings, SimulationConfig } from '@/components/ui/simulation-panel';
-import { SimulationMain } from '@/components/ui/simulation-main';
+import {
+  SimulationPanel,
+  SimulationSettings,
+  SimulationConfig,
+  SimulationMain,
+  SimulationLabel,
+  SimulationButton,
+  Slider,
+  CanvasChart,
+  swatch,
+} from '@/components/ui/simulation-standard';
 import type { SimulationComponentProps } from '@/shared/types/simulation';
-
 
 function mulberry32(a: number) {
   return function () {
@@ -51,8 +57,8 @@ export default function MonteCarloConvergence({}: SimulationComponentProps) {
       <SimulationMain>
       <CanvasChart
         data={[
-          { x, y: estimates, type: 'scatter', mode: 'lines', name: 'MC estimate', line: { color: '#60a5fa', width: 2 } },
-          { x, y: truth, type: 'scatter', mode: 'lines', name: 'True value', line: { color: '#4ade80', width: 2, dash: 'dot' } },
+          { x, y: estimates, type: 'scatter', mode: 'lines', name: 'MC estimate', line: { color: swatch.blue, width: 2 } },
+          { x, y: truth, type: 'scatter', mode: 'lines', name: 'True value', line: { color: swatch.green, width: 2, dash: 'dot' } },
         ]}
         layout={{
           title: { text: 'Law of large numbers in episodic returns' },

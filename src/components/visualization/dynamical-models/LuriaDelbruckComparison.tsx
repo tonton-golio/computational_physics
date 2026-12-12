@@ -2,10 +2,17 @@
 
 import { useState, useMemo } from 'react';
 import { mulberry32 } from '@/lib/math';
-import { Slider } from '@/components/ui/slider';
-import { CanvasChart } from '@/components/ui/canvas-chart';
-import { SimulationPanel, SimulationConfig, SimulationLabel } from '@/components/ui/simulation-panel';
-import { SimulationMain } from '@/components/ui/simulation-main';
+import {
+  SimulationPanel,
+  SimulationReadout,
+  SimulationConfig,
+  SimulationMain,
+  SimulationNote,
+  SimulationLabel,
+  Slider,
+  CanvasChart,
+  swatch,
+} from '@/components/ui/simulation-standard';
 import type { SimulationComponentProps } from '@/shared/types/simulation';
 
 /* ── Seeded pseudo-random number generator ─────────────────────────────── */
@@ -121,7 +128,7 @@ export default function LuriaDelbruckComparison({}: SimulationComponentProps) {
     x: ks,
     y: directed.counts,
     type: 'bar' as const,
-    marker: { color: '#3b82f6' },
+    marker: { color: swatch.blue },
     name: 'Directed (Poisson)',
     opacity: 0.8,
   };
@@ -135,7 +142,7 @@ export default function LuriaDelbruckComparison({}: SimulationComponentProps) {
     x: ks,
     y: normalCounts,
     type: 'bar' as const,
-    marker: { color: '#f97316' },
+    marker: { color: swatch.orange },
     name: 'Spontaneous (LD)',
     opacity: 0.8,
   };
@@ -144,7 +151,7 @@ export default function LuriaDelbruckComparison({}: SimulationComponentProps) {
     x: ks,
     y: jackpotCounts,
     type: 'bar' as const,
-    marker: { color: '#ef4444' },
+    marker: { color: swatch.red },
     name: 'Jackpot cultures',
     opacity: 0.9,
   };
@@ -197,24 +204,24 @@ export default function LuriaDelbruckComparison({}: SimulationComponentProps) {
             style={{ width: '100%', height: chartHeight }}
           />
           <div className="mt-2 grid grid-cols-3 gap-2 text-sm">
-            <div className="bg-[var(--surface-1)] border border-[var(--border-strong)] rounded p-3">
+            <SimulationReadout>
               <div className="text-[var(--text-soft)]">Mean</div>
               <div className="text-[var(--text-strong)] font-mono">
                 {directed.stats.mean.toFixed(2)}
               </div>
-            </div>
-            <div className="bg-[var(--surface-1)] border border-[var(--border-strong)] rounded p-3">
+            </SimulationReadout>
+            <SimulationReadout>
               <div className="text-[var(--text-soft)]">Variance</div>
               <div className="text-[var(--text-strong)] font-mono">
                 {directed.stats.variance.toFixed(2)}
               </div>
-            </div>
-            <div className="bg-[var(--surface-1)] border border-[var(--border-strong)] rounded p-3">
+            </SimulationReadout>
+            <SimulationReadout>
               <div className="text-[var(--text-soft)]">Fano factor</div>
               <div className="text-[var(--text-strong)] font-mono">
                 {directed.stats.fano.toFixed(2)}
               </div>
-            </div>
+            </SimulationReadout>
           </div>
         </div>
 
@@ -233,31 +240,31 @@ export default function LuriaDelbruckComparison({}: SimulationComponentProps) {
             style={{ width: '100%', height: chartHeight }}
           />
           <div className="mt-2 grid grid-cols-3 gap-2 text-sm">
-            <div className="bg-[var(--surface-1)] border border-[var(--border-strong)] rounded p-3">
+            <SimulationReadout>
               <div className="text-[var(--text-soft)]">Mean</div>
               <div className="text-[var(--text-strong)] font-mono">
                 {spontaneous.stats.mean.toFixed(2)}
               </div>
-            </div>
-            <div className="bg-[var(--surface-1)] border border-[var(--border-strong)] rounded p-3">
+            </SimulationReadout>
+            <SimulationReadout>
               <div className="text-[var(--text-soft)]">Variance</div>
               <div className="text-[var(--text-strong)] font-mono">
                 {spontaneous.stats.variance.toFixed(2)}
               </div>
-            </div>
-            <div className="bg-[var(--surface-1)] border border-[var(--border-strong)] rounded p-3">
+            </SimulationReadout>
+            <SimulationReadout>
               <div className="text-[var(--text-soft)]">Fano factor</div>
               <div className="text-[var(--text-strong)] font-mono">
                 {spontaneous.stats.fano.toFixed(2)}
               </div>
-            </div>
+            </SimulationReadout>
           </div>
         </div>
       </div>
       </SimulationMain>
 
       {/* ── Explanation ────────────────────────────────────────────────── */}
-      <div className="mt-3 text-sm text-[var(--text-muted)] space-y-2">
+      <SimulationNote>
         <p>
           <strong className="text-[var(--text-muted)]">Directed mutation hypothesis:</strong>{' '}
           Mutations are induced by the selective agent. Every cell has the same small
@@ -278,7 +285,7 @@ export default function LuriaDelbruckComparison({}: SimulationComponentProps) {
           observed variance in bacterial resistance counts vastly exceeded the Poisson
           prediction, confirming that mutations are spontaneous and not directed.
         </p>
-      </div>
+      </SimulationNote>
     </SimulationPanel>
   );
 }

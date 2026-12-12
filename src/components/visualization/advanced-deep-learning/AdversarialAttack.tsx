@@ -1,16 +1,28 @@
 "use client";
 
+import {
+  SimulationPanel,
+  SimulationCanvas,
+  SimulationConfig,
+  SimulationMain,
+  SimulationAux,
+  SimulationResults,
+  SimulationNote,
+  SimulationLabel,
+  Slider,
+  CanvasChart,
+  swatch,
+  tint,
+  type ChartTrace,
+} from '@/components/ui/simulation-standard';
 import { useCanvasTheme } from '@/lib/use-theme';
+import { canvasFont, dataPixel } from '@/lib/canvas-theme';
 import { useState, useMemo, useRef, useEffect } from 'react';
-import { Slider } from '@/components/ui/slider';
-import { CanvasChart, type ChartTrace } from '@/components/ui/canvas-chart';
-import { SimulationMain } from '@/components/ui/simulation-main';
-import { SimulationPanel, SimulationConfig, SimulationResults, SimulationAux, SimulationLabel } from '@/components/ui/simulation-panel';
 import type { SimulationComponentProps } from '@/shared/types/simulation';
 
 const SZ = 12, CELL = 20, NC = 4;
 const CNAMES = ['Circle', 'Cross', 'Line', 'Square'];
-const CCOLS = ['#3b82f6', '#10b981', '#f59e0b', '#ef4444'];
+const CCOLS = [swatch.blue, swatch.green, swatch.amber, swatch.red];
 
 function rng(seed: number) {
   return () => { let t = (seed += 0x6d2b79f5); t = Math.imul(t ^ (t >>> 15), t | 1);
@@ -54,9 +66,9 @@ function drawImg(ctx: CanvasRenderingContext2D, img: number[][], ox: number, oy:
   const rng = Math.max(hi - lo, 0.01);
   for (let y = 0; y < SZ; y++) for (let x = 0; x < SZ; x++) {
     const b = ((img[y][x] - lo) / rng * 220) | 0;
-    ctx.fillStyle = `rgb(${b},${b},${b + 20})`; ctx.fillRect(ox + x * CELL, oy + y * CELL, CELL - 1, CELL - 1);
+    ctx.fillStyle = dataPixel(b, b, b + 20); ctx.fillRect(ox + x * CELL, oy + y * CELL, CELL - 1, CELL - 1);
   }
-  ctx.fillStyle = ink; ctx.font = '11px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+  ctx.fillStyle = ink; ctx.font = canvasFont(11); ctx.textAlign = 'center'; ctx.textBaseline = 'top';
   ctx.fillText(label, ox + SZ * CELL / 2, oy + SZ * CELL + 4);
 }
 
@@ -86,7 +98,7 @@ export default function AdversarialAttack({}: SimulationComponentProps) {
       const ctx = canvas.getContext('2d'); if (!ctx) return;
       ctx.scale(dpr, dpr); ctx.clearRect(0, 0, w, h);
       drawImg(ctx, original, 0, 0, 'Original', theme.text);
-      ctx.fillStyle = theme.text; ctx.font = '18px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillStyle = theme.text; ctx.font = canvasFont(18); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       ctx.fillText('+', pw + gap / 2, pw / 2);
       ctx.fillText('=', pw * 2 + gap * 1.5, pw / 2);
       drawImg(ctx, pert.map(r => r.map(v => v * 5 + 0.5)), pw + gap, 0, `Perturbation (eps=${epsilon.toFixed(2)})`, theme.text);
@@ -98,7 +110,7 @@ export default function AdversarialAttack({}: SimulationComponentProps) {
   }, [original, pert, adv, epsilon, theme]);
 
   const barTraces: ChartTrace[] = [
-    { x: CNAMES, y: origConf, type: 'bar', marker: { color: CCOLS.map(c => c + '99') }, name: 'Original' },
+    { x: CNAMES, y: origConf, type: 'bar', marker: { color: CCOLS.map(c => tint(c, 0.6)) }, name: 'Original' },
     { x: CNAMES, y: advConf, type: 'bar', marker: { color: CCOLS }, name: 'Adversarial' },
   ];
 
@@ -117,17 +129,17 @@ export default function AdversarialAttack({}: SimulationComponentProps) {
       <SimulationConfig>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 w-full">
           <div>
-            <SimulationLabel className="block text-sm text-[var(--text-muted)] mb-1">Perturbation ε: {epsilon.toFixed(2)}</SimulationLabel>
+            <SimulationLabel>Perturbation ε: {epsilon.toFixed(2)}</SimulationLabel>
             <Slider min={0} max={0.5} step={0.01} value={[epsilon]} onValueChange={([v]) => setEpsilon(v)} />
           </div>
           <div>
-            <SimulationLabel className="block text-sm text-[var(--text-muted)] mb-1">Input pattern: {CNAMES[patType]}</SimulationLabel>
+            <SimulationLabel>Input pattern: {CNAMES[patType]}</SimulationLabel>
             <Slider min={0} max={NC - 1} step={1} value={[patType]} onValueChange={([v]) => setPatType(v)} />
           </div>
         </div>
       </SimulationConfig>
       <SimulationMain scaleMode="contain" className="flex justify-center mb-4 overflow-x-auto">
-        <div ref={containerRef}><canvas ref={canvasRef} style={{ display: 'block', borderRadius: '4px' }} /></div>
+        <div ref={containerRef}><SimulationCanvas aria-label="Original, perturbation and perturbed images" ref={canvasRef} /></div>
       </SimulationMain>
       <SimulationAux>
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
@@ -135,7 +147,7 @@ export default function AdversarialAttack({}: SimulationComponentProps) {
             yaxis: { title: { text: 'Probability' }, range: [0, 1] }, margin: { t: 40, b: 50, l: 60, r: 20 },
             barmode: 'group', bargap: 0.3 }} style={{ width: '100%', height: 320 }} />
           <CanvasChart data={[...sweepTraces, { x: [epsilon, epsilon], y: [0, 1], type: 'scatter', mode: 'lines',
-            line: { color: '#f59e0b', width: 1.5, dash: 'dash' }, showlegend: false }]}
+            line: { color: swatch.amber, width: 1.5, dash: 'dash' }, showlegend: false }]}
             layout={{ title: { text: 'Confidence vs. ε' }, xaxis: { title: { text: 'ε' } },
               yaxis: { title: { text: 'Probability' }, range: [0, 1] }, margin: { t: 40, b: 50, l: 60, r: 20 } }}
             style={{ width: '100%', height: 320 }} />
@@ -143,15 +155,15 @@ export default function AdversarialAttack({}: SimulationComponentProps) {
       </SimulationAux>
       {pred !== patType && (
         <SimulationResults>
-          <div className="p-3 bg-[var(--danger-surface)] border border-red-500/30 rounded text-sm text-[var(--accent-strong)]">
+          <div className="p-3 bg-[var(--danger-surface)] border border-[var(--sim-red)]/30 rounded text-sm text-[var(--accent-strong)]">
             Classification flipped: {CNAMES[patType]} {'->'} {CNAMES[pred]} at ε = {epsilon.toFixed(2)}
           </div>
         </SimulationResults>
       )}
-      <div className="mt-4 p-3 bg-[var(--surface-2)] rounded text-sm text-[var(--text-muted)]">
+      <SimulationNote>
         The image perturbations and class probabilities are illustrative. The fast gradient
         sign method (FGSM) uses the sign of a loss gradient computed from a trained model.
-      </div>
+      </SimulationNote>
     </SimulationPanel>
   );
 }

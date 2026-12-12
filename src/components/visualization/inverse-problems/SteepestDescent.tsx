@@ -2,13 +2,19 @@
 
 import { useState, useMemo } from 'react';
 import { mulberry32, clamp } from '@/lib/math';
-import { Slider } from '@/components/ui/slider';
-import { CanvasChart } from '@/components/ui/canvas-chart';
-import { CanvasHeatmap } from '@/components/ui/canvas-heatmap';
-import { SimulationPanel, SimulationSettings, SimulationConfig, SimulationLabel } from '@/components/ui/simulation-panel';
-import { SimulationMain } from '@/components/ui/simulation-main';
+import {
+  SimulationPanel,
+  SimulationNote,
+  SimulationSettings,
+  SimulationConfig,
+  SimulationMain,
+  SimulationLabel,
+  Slider,
+  CanvasChart,
+  CanvasHeatmap,
+  swatch,
+} from '@/components/ui/simulation-standard';
 import type { SimulationComponentProps } from '@/shared/types/simulation';
-
 
 // Cost function: f(x,y) = a*sin(x*b) + c*cos(y*d) + e*x + c1*y + x^4/100 + (y-1)^4/100 + y/4 + 2
 function costFunction(x: number, y: number, params: number[]): number {
@@ -84,7 +90,7 @@ export default function SteepestDescent({}: SimulationComponentProps) {
     <SimulationPanel title="Steepest Descent Optimization" caption="Gradient descent on a non-convex surface. The optimizer follows the negative gradient with a given learning rate. Observe how step size and number of iterations affect convergence.">
       <SimulationSettings>
         <div>
-          <SimulationLabel className="text-[var(--text-muted)] text-sm">Learning rate: {lr}</SimulationLabel>
+          <SimulationLabel>Learning rate: {lr}</SimulationLabel>
           <select aria-label="Learning rate"
             value={lr}
             onChange={(e) => setLr(parseFloat(e.target.value))}
@@ -99,7 +105,7 @@ export default function SteepestDescent({}: SimulationComponentProps) {
       <SimulationConfig>
         <div className="grid grid-cols-2 gap-4">
           <div>
-            <SimulationLabel className="text-[var(--text-muted)] text-sm">Steps: {nSteps}</SimulationLabel>
+            <SimulationLabel>Steps: {nSteps}</SimulationLabel>
             <Slider
               min={1} max={100} step={1} value={[nSteps]}
               onValueChange={([v]) => setNSteps(v)}
@@ -107,7 +113,7 @@ export default function SteepestDescent({}: SimulationComponentProps) {
             />
           </div>
           <div>
-            <SimulationLabel className="text-[var(--text-muted)] text-sm">Random start (seed): {seed}</SimulationLabel>
+            <SimulationLabel>Random start (seed): {seed}</SimulationLabel>
             <Slider
               min={1} max={20} step={1} value={[seed]}
               onValueChange={([v]) => setSeed(v)}
@@ -130,7 +136,7 @@ export default function SteepestDescent({}: SimulationComponentProps) {
             }]}
             layout={{
               title: { text: 'Cost and descent path' },
-              paths: [{ x: result.pathX, y: result.pathY, color: '#22d3ee' }],
+              paths: [{ x: result.pathX, y: result.pathY, color: swatch.cyan }],
               xaxis: { title: { text: 'x' } },
               yaxis: { title: { text: 'y' } },
               height: 450,
@@ -145,8 +151,8 @@ export default function SteepestDescent({}: SimulationComponentProps) {
             y: result.pathZ,
             type: 'scatter' as const,
             mode: 'lines+markers' as const,
-            marker: { color: '#f472b6', size: 4 },
-            line: { color: '#f472b6' },
+            marker: { color: swatch.pink, size: 4 },
+            line: { color: swatch.pink },
             name: 'Cost f(x,y)',
           }]}
           layout={{
@@ -159,10 +165,10 @@ export default function SteepestDescent({}: SimulationComponentProps) {
           style={{ width: '100%' }}
         />
       </div>
-      <p className="text-[var(--text-soft)] text-xs mt-3">
-        Try different starting seeds and learning rates to see how the optimizer can get stuck in local minima or overshoot.
-      </p>
       </SimulationMain>
+      <SimulationNote>
+        Try different starting seeds and learning rates to see how the optimizer can get stuck in local minima or overshoot.
+      </SimulationNote>
     </SimulationPanel>
   );
 }

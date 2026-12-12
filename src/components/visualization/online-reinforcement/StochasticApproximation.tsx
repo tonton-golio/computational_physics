@@ -1,12 +1,18 @@
 "use client";
 
 import { useMemo, useState } from 'react';
-import { Slider } from '@/components/ui/slider';
-import { CanvasChart } from '@/components/ui/canvas-chart';
-import { SimulationPanel, SimulationLabel, SimulationButton, SimulationSettings, SimulationConfig } from '@/components/ui/simulation-panel';
-import { SimulationMain } from '@/components/ui/simulation-main';
+import {
+  SimulationPanel,
+  SimulationSettings,
+  SimulationConfig,
+  SimulationMain,
+  SimulationLabel,
+  SimulationButton,
+  Slider,
+  CanvasChart,
+  swatch,
+} from '@/components/ui/simulation-standard';
 import type { SimulationComponentProps } from '@/shared/types/simulation';
-
 
 function mulberry32(a: number) {
   return function () {
@@ -60,8 +66,8 @@ export default function StochasticApproximation({}: SimulationComponentProps) {
       <SimulationMain>
       <CanvasChart
         data={[
-          { x: Array.from({ length: xs.length }, (_, i) => i), y: xs, type: 'scatter', mode: 'lines', name: 'x_k', line: { color: '#60a5fa', width: 2 } },
-          { x: Array.from({ length: ys.length }, (_, i) => i), y: ys.map((v) => Math.log10(v + 1e-6)), type: 'scatter', mode: 'lines', name: 'log10 residual', line: { color: '#facc15', width: 2 } },
+          { x: Array.from({ length: xs.length }, (_, i) => i), y: xs, type: 'scatter', mode: 'lines', name: 'x_k', line: { color: swatch.blue, width: 2 } },
+          { x: Array.from({ length: ys.length }, (_, i) => i), y: ys.map((v) => Math.log10(v + 1e-6)), type: 'scatter', mode: 'lines', name: 'log10 residual', line: { color: swatch.amber, width: 2 } },
         ]}
         layout={{
           title: { text: 'Convergence behavior under noisy updates' },

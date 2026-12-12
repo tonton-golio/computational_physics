@@ -1,11 +1,13 @@
 "use client";
 
 import { useMemo } from 'react';
-import { CanvasChart } from '@/components/ui/canvas-chart';
-import { SimulationPanel } from '@/components/ui/simulation-panel';
-import { SimulationMain } from '@/components/ui/simulation-main';
+import {
+  SimulationPanel,
+  SimulationMain,
+  CanvasChart,
+  swatch,
+} from '@/components/ui/simulation-standard';
 import type { SimulationComponentProps } from '@/shared/types/simulation';
-
 
 export default function FTLInstability({}: SimulationComponentProps) {
   const rounds = 200;
@@ -22,9 +24,9 @@ export default function FTLInstability({}: SimulationComponentProps) {
       <SimulationMain>
       <CanvasChart
         data={[
-          { x: t, y: actions.map((a) => a * 4), type: 'scatter', mode: 'lines', name: 'FTL action (scaled)', line: { color: '#c084fc', width: 1 } },
-          { x: t, y: ftlLoss, type: 'scatter', mode: 'lines', name: 'FTL cumulative loss', line: { color: '#f87171', width: 2 } },
-          { x: t, y: regularizedLoss, type: 'scatter', mode: 'lines', name: 'Hedge expected loss (η = 0.2)', line: { color: '#4ade80', width: 2 } },
+          { x: t, y: actions.map((a) => a * 4), type: 'scatter', mode: 'lines', name: 'FTL action (scaled)', line: { color: swatch.purple, width: 1 } },
+          { x: t, y: ftlLoss, type: 'scatter', mode: 'lines', name: 'FTL cumulative loss', line: { color: swatch.red, width: 2 } },
+          { x: t, y: regularizedLoss, type: 'scatter', mode: 'lines', name: 'Hedge expected loss (η = 0.2)', line: { color: swatch.green, width: 2 } },
         ]}
         layout={{
           title: { text: 'Oscillation under adversarial alternation' },

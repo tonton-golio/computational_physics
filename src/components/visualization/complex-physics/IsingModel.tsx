@@ -1,12 +1,22 @@
 "use client";
 
 import { useState, useMemo, useRef, useEffect } from 'react';
-import { CanvasChart } from '@/components/ui/canvas-chart';
-import { SimulationMain } from '@/components/ui/simulation-main';
-import { Slider } from '@/components/ui/slider';
-import { SimulationPanel, SimulationSettings, SimulationConfig, SimulationAux, SimulationLabel, SimulationButton } from '@/components/ui/simulation-panel';
+import {
+  SimulationPanel,
+  SimulationSettings,
+  SimulationConfig,
+  SimulationMain,
+  SimulationAux,
+  SimulationLabel,
+  SimulationButton,
+  SimulationToggle,
+  Slider,
+  CanvasChart,
+  swatch,
+} from '@/components/ui/simulation-standard';
+import { useCanvasTheme, useTheme } from '@/lib/use-theme';
+import { getCanvasTheme, sceneLight } from '@/lib/canvas-theme';
 import type { SimulationComponentProps } from '@/shared/types/simulation';
-import { useTheme } from '@/lib/use-theme';
 import { Canvas } from '@react-three/fiber';
 import { OrbitControls } from '@react-three/drei';
 import { EffectComposer, Bloom } from '@react-three/postprocessing';
@@ -83,11 +93,10 @@ function runIsing(size: number, nsteps: number, beta: number, nsnapshots: number
 
 // ---------- R3F instanced spin grid ----------
 
-const colorUp = new THREE.Color('#ff3b00');
-const colorDown = new THREE.Color('#70706b');
 const dummy = new THREE.Object3D();
 
 function SpinGrid({ grid }: { grid: number[][] }) {
+  const palette = useCanvasTheme();
   const meshRef = useRef<THREE.InstancedMesh>(null);
   const size = grid.length;
   const count = size * size;
@@ -96,6 +105,8 @@ function SpinGrid({ grid }: { grid: number[][] }) {
     const mesh = meshRef.current;
     if (!mesh) return;
 
+    const colorUp = new THREE.Color(palette.colors.red);
+    const colorDown = new THREE.Color(palette.colors.gray);
     const colorArray = new Float32Array(count * 3);
     const halfSize = size / 2;
 
@@ -123,7 +134,7 @@ function SpinGrid({ grid }: { grid: number[][] }) {
     );
 
     mesh.computeBoundingSphere();
-  }, [grid, size, count]);
+  }, [grid, size, count, palette]);
 
   return (
     <instancedMesh ref={meshRef} args={[undefined, undefined, count]}>
@@ -131,7 +142,7 @@ function SpinGrid({ grid }: { grid: number[][] }) {
       <meshStandardMaterial
         vertexColors
         toneMapped={false}
-        emissive="#ffffff"
+        emissive={sceneLight.white}
         emissiveIntensity={0.15}
       />
     </instancedMesh>
@@ -175,6 +186,15 @@ export default function IsingModel({}: SimulationComponentProps) {
         <SimulationButton variant="primary" onClick={() => setSeed(s => s + 1)}>
           Re-run
         </SimulationButton>
+        <span>Snapshot</span>
+        <SimulationToggle
+          options={result.snapshots.map((snap, idx) => ({
+            value: String(idx),
+            label: `${idx + 1} (t=${snap.step})`,
+          }))}
+          value={String(snapshotIndex)}
+          onChange={(value) => setSelectedSnapshot(Number(value))}
+        />
       </SimulationSettings>
       <SimulationConfig>
         <div>
@@ -213,7 +233,7 @@ export default function IsingModel({}: SimulationComponentProps) {
       </SimulationConfig>
 
       {/* 3D Spin Grid */}
-      <SimulationMain className="w-full rounded-lg overflow-hidden" style={{ height: "min(82cqi, 450px)", background: isDark ? '#181817' : '#fcfaf5' }}>
+      <SimulationMain className="w-full overflow-hidden" style={{ height: "min(82cqi, 450px)" }}>
         <Canvas
           camera={{
             position: [cameraDistance * 0.6, cameraDistance * 0.7, cameraDistance * 0.6],
@@ -223,10 +243,10 @@ export default function IsingModel({}: SimulationComponentProps) {
           }}
           gl={{ antialias: true, toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.2 }}
         >
-          <color attach="background" args={[isDark ? '#181817' : '#fcfaf5']} />
+          <color attach="background" args={[getCanvasTheme(isDark).bg]} />
           <ambientLight intensity={isDark ? 0.3 : 0.6} />
           <directionalLight position={[10, 20, 10]} intensity={isDark ? 1.0 : 1.4} />
-          <directionalLight position={[-10, 15, -10]} intensity={isDark ? 0.4 : 0.6} color={isDark ? '#ffffff' : '#f4f1ea'} />
+          <directionalLight position={[-10, 15, -10]} intensity={isDark ? 0.4 : 0.6} color={isDark ? sceneLight.white : sceneLight.paper} />
           <SpinGrid grid={activeGrid} />
           {isDark && (
             <EffectComposer>
@@ -248,32 +268,6 @@ export default function IsingModel({}: SimulationComponentProps) {
         </Canvas>
       </SimulationMain>
 
-      {/* Snapshot selector */}
-      <div className="flex items-center gap-2 flex-wrap">
-        <span className="text-sm text-[var(--text-muted)] mr-1">Snapshot:</span>
-        {result.snapshots.map((snap, idx) => {
-          const isActive = idx === snapshotIndex;
-          return (
-            <button
-              key={idx}
-              onClick={() => setSelectedSnapshot(idx)}
-              className={`
-                px-3 py-1.5 rounded text-sm font-medium transition-colors
-                ${isActive
-                  ? 'bg-[var(--accent-strong)] text-[var(--accent-ink)]'
-                  : 'bg-[var(--surface-1)] text-[var(--text-muted)] hover:bg-[var(--border-strong)] hover:text-[var(--text-strong)]'
-                }
-              `}
-            >
-              {idx + 1}
-              <span className="ml-1 text-xs">
-                (t={snap.step})
-              </span>
-            </button>
-          );
-        })}
-      </div>
-
       {/* Energy and magnetization time series */}
       <SimulationAux>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -283,7 +277,7 @@ export default function IsingModel({}: SimulationComponentProps) {
                 y: result.energyHistory,
                 type: 'scatter',
                 mode: 'lines',
-                line: { color: '#ef4444', width: 1 },
+                line: { color: swatch.red, width: 1 },
                 name: 'Energy',
               },
             ]}
@@ -302,7 +296,7 @@ export default function IsingModel({}: SimulationComponentProps) {
                 y: result.magnetizationHistory.map(Math.abs),
                 type: 'scatter',
                 mode: 'lines',
-                line: { color: '#f59e0b', width: 1 },
+                line: { color: swatch.amber, width: 1 },
                 name: '|Magnetization|',
               },
             ]}

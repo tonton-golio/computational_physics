@@ -1,13 +1,13 @@
 'use client';
 
 import { useState } from 'react';
-import { SimulationMain } from '@/components/ui/simulation-main';
 import {
-  SimulationButton,
   SimulationPanel,
   SimulationSettings,
+  SimulationMain,
   SimulationResults,
-} from '@/components/ui/simulation-panel';
+  SimulationButton,
+} from '@/components/ui/simulation-standard';
 
 // Keep the row operations exact so each intermediate matrix can be checked by hand.
 const initial = [

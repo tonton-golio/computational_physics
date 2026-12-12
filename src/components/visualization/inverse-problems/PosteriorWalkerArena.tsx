@@ -2,10 +2,17 @@
 
 import { useState, useMemo } from 'react';
 import { mulberry32, gaussianPair } from '@/lib/math';
-import { Slider } from '@/components/ui/slider';
-import { CanvasChart } from '@/components/ui/canvas-chart';
-import { SimulationPanel, SimulationConfig, SimulationLabel } from '@/components/ui/simulation-panel';
-import { SimulationMain } from '@/components/ui/simulation-main';
+import {
+  SimulationPanel,
+  SimulationNote,
+  SimulationConfig,
+  SimulationMain,
+  SimulationLabel,
+  Slider,
+  CanvasChart,
+  swatch,
+  tint,
+} from '@/components/ui/simulation-standard';
 import type { SimulationComponentProps } from '@/shared/types/simulation';
 
 // 2D bimodal posterior: sum of two Gaussians with correlation
@@ -98,26 +105,26 @@ export default function PosteriorWalkerArena({}: SimulationComponentProps) {
     return { walkerTraces, burnSamples, postSamples, contourLines };
   }, [nWalkers, stepSize, nSteps, burnIn]);
 
-  const COLORS = ['#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#ec4899', '#06b6d4', '#84cc16'];
+  const COLORS = [swatch.blue, swatch.green, swatch.amber, swatch.red, swatch.purple, swatch.pink, swatch.cyan, swatch.lime];
 
   return (
     <SimulationPanel title="Posterior Walker Arena">
       <SimulationConfig>
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
           <div>
-            <SimulationLabel className="mb-1 block text-sm text-[var(--text-muted)]">Walkers: {nWalkers}</SimulationLabel>
+            <SimulationLabel>Walkers: {nWalkers}</SimulationLabel>
             <Slider value={[nWalkers]} onValueChange={([v]) => setNWalkers(v)} min={1} max={8} step={1} />
           </div>
           <div>
-            <SimulationLabel className="mb-1 block text-sm text-[var(--text-muted)]">Step size: {stepSize.toFixed(2)}</SimulationLabel>
+            <SimulationLabel>Step size: {stepSize.toFixed(2)}</SimulationLabel>
             <Slider value={[stepSize]} onValueChange={([v]) => setStepSize(v)} min={0.05} max={2.0} step={0.05} />
           </div>
           <div>
-            <SimulationLabel className="mb-1 block text-sm text-[var(--text-muted)]">Steps: {nSteps}</SimulationLabel>
+            <SimulationLabel>Steps: {nSteps}</SimulationLabel>
             <Slider value={[nSteps]} onValueChange={([v]) => { setNSteps(v); setBurnIn(b => Math.min(b, v - 10)); }} min={50} max={500} step={10} />
           </div>
           <div>
-            <SimulationLabel className="mb-1 block text-sm text-[var(--text-muted)]">Burn-in: {burnIn}</SimulationLabel>
+            <SimulationLabel>Burn-in: {burnIn}</SimulationLabel>
             <Slider value={[burnIn]} onValueChange={([v]) => setBurnIn(v)} min={0} max={Math.min(200, nSteps - 10)} step={10} />
           </div>
         </div>
@@ -131,7 +138,7 @@ export default function PosteriorWalkerArena({}: SimulationComponentProps) {
             ...result.contourLines.map((cl, i) => ({
               x: cl.x, y: cl.y,
               type: 'scatter' as const, mode: 'markers' as const,
-              marker: { size: 1.5, color: `rgba(100,200,100,${0.15 + i * 0.1})` },
+              marker: { size: 1.5, color: tint(swatch.green, 0.15 + i * 0.1) },
               showlegend: i === 0,
               name: i === 0 ? 'Posterior contours' : '',
             })),
@@ -159,13 +166,13 @@ export default function PosteriorWalkerArena({}: SimulationComponentProps) {
             {
               x: result.burnSamples.x, y: result.burnSamples.y,
               type: 'scatter', mode: 'markers',
-              marker: { size: 3, color: 'rgba(239,68,68,0.4)' },
+              marker: { size: 3, color: tint(swatch.red, 0.4) },
               name: 'Burn-in samples',
             },
             {
               x: result.postSamples.x, y: result.postSamples.y,
               type: 'scatter', mode: 'markers',
-              marker: { size: 3, color: 'rgba(59,130,246,0.5)' },
+              marker: { size: 3, color: tint(swatch.blue, 0.5) },
               name: 'Post-burn-in samples',
             },
           ]}
@@ -180,15 +187,15 @@ export default function PosteriorWalkerArena({}: SimulationComponentProps) {
         />
       </div>
 
-      <div className="mt-4 border-l-4 border-blue-500 pl-4 text-sm text-[var(--text-muted)]">
+      </SimulationMain>
+      <SimulationNote>
         <p className="font-medium text-[var(--text-strong)] mb-1">What to notice</p>
         <p>
           The posterior is bimodal (two peaks). Walkers must find both modes to characterize the
           full distribution. Small steps can trap a walker in one mode. Large steps
           can lead to frequent rejections. Compare the paths before and after burn-in.
         </p>
-      </div>
-      </SimulationMain>
+      </SimulationNote>
     </SimulationPanel>
   );
 }

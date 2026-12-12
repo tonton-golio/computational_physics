@@ -1,10 +1,20 @@
 "use client";
 
 import { useState, useMemo } from 'react';
-import { Slider } from '@/components/ui/slider';
-import { CanvasHeatmap } from '@/components/ui/canvas-heatmap';
-import { SimulationPanel, SimulationSettings, SimulationConfig, SimulationResults, SimulationLabel, SimulationToggle } from '@/components/ui/simulation-panel';
-import { SimulationMain } from '@/components/ui/simulation-main';
+import {
+  SimulationPanel,
+  SimulationSettings,
+  SimulationConfig,
+  SimulationMain,
+  SimulationResults,
+  SimulationLegend,
+  SimulationLabel,
+  SimulationToggle,
+  Slider,
+  CanvasHeatmap,
+} from '@/components/ui/simulation-standard';
+import { useCanvasTheme } from '@/lib/use-theme';
+import { mixInk } from '@/lib/canvas-theme';
 import type { SimulationComponentProps } from '@/shared/types/simulation';
 
 /**
@@ -80,18 +90,6 @@ const POLYNOMIALS = [
     },
   },
 ];
-
-// Root colors (index-based)
-const ROOT_HUES = [0, 0.33, 0.66, 0.17, 0.83];
-
-function hslToRgb(h: number, s: number, l: number): [number, number, number] {
-  const a = s * Math.min(l, 1 - l);
-  const f = (n: number) => {
-    const k = (n + h * 12) % 12;
-    return l - a * Math.max(Math.min(k - 3, 9 - k, 1), -1);
-  };
-  return [f(0), f(8), f(4)];
-}
 
 export default function BasinsOfAttraction({}: SimulationComponentProps) {
   const [polyIdx, setPolyIdx] = useState(0);
@@ -181,24 +179,25 @@ export default function BasinsOfAttraction({}: SimulationComponentProps) {
   }, [poly, resolution, maxIter, zoom]);
 
   // Build a custom colorscale that assigns distinct hues to each root
+  const theme = useCanvasTheme();
+  const roots = useMemo(() => [theme.colors.red, theme.colors.green, theme.colors.blue, theme.colors.amber, theme.colors.purple], [theme]);
   const colorscale = useMemo(() => {
     const nRoots = poly.roots.length;
     const stops: Array<[number, string]> = [];
-    stops.push([0, 'rgb(10,10,10)']);
+    stops.push([0, theme.bg]);
     for (let r = 0; r < nRoots; r++) {
       const base = r / nRoots;
       const end = (r + 1) / nRoots;
-      const [cr, cg, cb] = hslToRgb(ROOT_HUES[r % ROOT_HUES.length], 0.85, 0.2);
-      const [br, bg, bb] = hslToRgb(ROOT_HUES[r % ROOT_HUES.length], 0.9, 0.6);
-      stops.push([base + 0.001, `rgb(${Math.round(cr * 255)},${Math.round(cg * 255)},${Math.round(cb * 255)})`]);
-      stops.push([end - 0.001, `rgb(${Math.round(br * 255)},${Math.round(bg * 255)},${Math.round(bb * 255)})`]);
+      const color = roots[r % roots.length];
+      stops.push([base + 0.001, mixInk(theme.bg, color, 0.35)]);
+      stops.push([end - 0.001, color]);
     }
-    stops.push([1, `rgb(200,200,100)`]);
+    stops.push([1, theme.bg]);
     return stops;
-  }, [poly.roots.length]);
+  }, [poly.roots.length, roots, theme]);
 
   return (
-    <SimulationPanel title="Newton's Method: Basins of Attraction" caption="Each point in the complex plane is colored by which root Newton's method converges to. The fractal boundaries reveal the chaotic sensitivity to initial conditions. Brighter colors indicate faster convergence.">
+    <SimulationPanel title="Newton's Method: Basins of Attraction" caption="Each point in the complex plane is colored by which root Newton's method converges to. The fractal boundaries reveal the chaotic sensitivity to initial conditions. Stronger colors indicate faster convergence.">
       <SimulationSettings>
         <div>
           <SimulationLabel>Polynomial</SimulationLabel>
@@ -269,18 +268,10 @@ export default function BasinsOfAttraction({}: SimulationComponentProps) {
       </SimulationMain>
 
       <SimulationResults>
-        <div className="flex flex-wrap gap-3">
-          {poly.roots.map((root, i) => {
-            const [r, g, b] = hslToRgb(ROOT_HUES[i % ROOT_HUES.length], 0.9, 0.5);
-            const color = `rgb(${Math.round(r * 255)},${Math.round(g * 255)},${Math.round(b * 255)})`;
-            return (
-              <div key={i} className="flex items-center gap-2 text-sm text-[var(--text-muted)]">
-                <div className="w-3 h-3 rounded-full" style={{ backgroundColor: color }} />
-                Root {i + 1}: ({root[0].toFixed(3)}, {root[1].toFixed(3)}i)
-              </div>
-            );
-          })}
-        </div>
+        <SimulationLegend items={poly.roots.map((root, i) => ({
+          color: roots[i % roots.length],
+          label: `Root ${i + 1}: (${root[0].toFixed(3)}, ${root[1].toFixed(3)}i)`,
+        }))} />
       </SimulationResults>
     </SimulationPanel>
   );

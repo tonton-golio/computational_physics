@@ -1,12 +1,17 @@
 "use client";
 
 import { useState, useMemo } from 'react';
-import { Slider } from '@/components/ui/slider';
-import { CanvasChart } from '@/components/ui/canvas-chart';
-import { SimulationPanel, SimulationLabel, SimulationConfig } from '@/components/ui/simulation-panel';
-import { SimulationMain } from '@/components/ui/simulation-main';
+import {
+  SimulationPanel,
+  SimulationConfig,
+  SimulationMain,
+  SimulationNote,
+  SimulationLabel,
+  Slider,
+  CanvasChart,
+  swatch,
+} from '@/components/ui/simulation-standard';
 import type { SimulationComponentProps } from '@/shared/types/simulation';
-
 
 function mulberry32(a: number) {
   return function () {
@@ -78,7 +83,7 @@ export default function BernoulliTrials({}: SimulationComponentProps) {
     <SimulationPanel title="Bernoulli Trials: Bounds Illustration">
       <SimulationConfig>
         <div>
-          <SimulationLabel className="text-[var(--text-strong)]">
+          <SimulationLabel>
             Probability of heads (p): {pHeads.toFixed(2)}
           </SimulationLabel>
           <Slider
@@ -91,7 +96,7 @@ export default function BernoulliTrials({}: SimulationComponentProps) {
           />
         </div>
         <div>
-          <SimulationLabel className="text-[var(--text-strong)]">
+          <SimulationLabel>
             Number of draws (n): {nDraws}
           </SimulationLabel>
           <Slider
@@ -104,7 +109,7 @@ export default function BernoulliTrials({}: SimulationComponentProps) {
           />
         </div>
         <div>
-          <SimulationLabel className="text-[var(--text-strong)]">
+          <SimulationLabel>
             Number of experiments: {nExp.toLocaleString()}
           </SimulationLabel>
           <Slider
@@ -127,7 +132,7 @@ export default function BernoulliTrials({}: SimulationComponentProps) {
             type: 'scatter',
             mode: 'lines+markers',
             name: 'Empirical P(X̄ ≥ α)',
-            line: { color: '#60a5fa', width: 2 },
+            line: { color: swatch.blue, width: 2 },
             marker: { size: 4 },
           },
           {
@@ -136,7 +141,7 @@ export default function BernoulliTrials({}: SimulationComponentProps) {
             type: 'scatter',
             mode: 'lines',
             name: 'Markov bound',
-            line: { color: '#f87171', width: 2, dash: 'dash' },
+            line: { color: swatch.red, width: 2, dash: 'dash' },
           },
           {
             x: plotData.alphas,
@@ -144,7 +149,7 @@ export default function BernoulliTrials({}: SimulationComponentProps) {
             type: 'scatter',
             mode: 'lines',
             name: 'Chebyshev bound',
-            line: { color: '#facc15', width: 2, dash: 'dot' },
+            line: { color: swatch.amber, width: 2, dash: 'dot' },
           },
           {
             x: plotData.alphas,
@@ -152,7 +157,7 @@ export default function BernoulliTrials({}: SimulationComponentProps) {
             type: 'scatter',
             mode: 'lines',
             name: "Hoeffding's bound",
-            line: { color: '#4ade80', width: 2, dash: 'dashdot' },
+            line: { color: swatch.green, width: 2, dash: 'dashdot' },
           },
         ]}
         layout={{
@@ -172,12 +177,12 @@ export default function BernoulliTrials({}: SimulationComponentProps) {
       />
       </SimulationMain>
 
-      <div className="mt-3 text-xs text-[var(--text-soft)]">
+      <SimulationNote>
         <p>
           The bounds apply to the true probability. With finitely many experiments
           the empirical fraction can fluctuate above a bound.
         </p>
-      </div>
+      </SimulationNote>
     </SimulationPanel>
   );
 }

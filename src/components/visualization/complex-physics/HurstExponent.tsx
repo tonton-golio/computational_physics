@@ -1,10 +1,17 @@
 "use client";
 
 import { useState, useMemo } from 'react';
-import { CanvasChart } from '@/components/ui/canvas-chart';
-import { Slider } from '@/components/ui/slider';
-import { SimulationPanel, SimulationSettings, SimulationConfig, SimulationLabel, SimulationButton } from '@/components/ui/simulation-panel';
-import { SimulationMain } from '@/components/ui/simulation-main';
+import {
+  SimulationPanel,
+  SimulationSettings,
+  SimulationConfig,
+  SimulationMain,
+  SimulationLabel,
+  SimulationButton,
+  Slider,
+  CanvasChart,
+  swatch,
+} from '@/components/ui/simulation-standard';
 import type { SimulationComponentProps } from '@/shared/types/simulation';
 
 function generateBrownianTimeSeries(length: number, drift: number, volatility: number): number[] {
@@ -150,7 +157,7 @@ export default function HurstExponent({}: SimulationComponentProps) {
             y: timeSeries,
             type: 'scatter',
             mode: 'lines',
-            line: { color: '#3b82f6', width: 1.5 },
+            line: { color: swatch.blue, width: 1.5 },
           }]}
           layout={{
             title: { text: 'Simulated Price Series (GBM)', font: { size: 13 } },
@@ -167,7 +174,7 @@ export default function HurstExponent({}: SimulationComponentProps) {
               y: varData.vars,
               type: 'scatter',
               mode: 'markers',
-              marker: { color: '#10b981', size: 6 },
+              marker: { color: swatch.green, size: 6 },
               name: 'Data',
             },
           ]}
@@ -189,7 +196,7 @@ export default function HurstExponent({}: SimulationComponentProps) {
             y: hurstValues.map(h => h.H),
             type: 'scatter',
             mode: 'markers',
-            marker: { color: '#f59e0b', size: 8 },
+            marker: { color: swatch.amber, size: 8 },
             name: 'H',
           },
           {
@@ -197,7 +204,7 @@ export default function HurstExponent({}: SimulationComponentProps) {
             y: [0.5, 0.5],
             type: 'scatter',
             mode: 'lines',
-            line: { color: '#ef4444', width: 1, dash: 'dash' },
+            line: { color: swatch.red, width: 1, dash: 'dash' },
             name: 'H = 0.5 (Brownian)',
           },
         ]}

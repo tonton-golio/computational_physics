@@ -1,11 +1,15 @@
 "use client";
 
-import { useCanvasTheme } from '@/lib/use-theme';
-import { plotColor } from '@/lib/canvas-theme';
 import { useState, useMemo } from 'react';
-import { CanvasChart } from '@/components/ui/canvas-chart';
-import { SimulationPanel, SimulationSettings } from '@/components/ui/simulation-panel';
-import { SimulationMain } from '@/components/ui/simulation-main';
+import {
+  SimulationPanel,
+  SimulationSettings,
+  SimulationMain,
+  SimulationNote,
+  SimulationButton,
+  CanvasChart,
+  swatch,
+} from '@/components/ui/simulation-standard';
 import type { SimulationComponentProps } from '@/shared/types/simulation';
 
 /**
@@ -38,7 +42,7 @@ const MOTIFS: MotifInfo[] = [
     shortName: 'NAR',
     personality: 'The Thermostat',
     description: 'Gene X represses its own production.',
-    color: '#3b82f6',
+    color: swatch.blue,
   },
   {
     id: 'positive-feedback',
@@ -46,7 +50,7 @@ const MOTIFS: MotifInfo[] = [
     shortName: 'PF',
     personality: 'The Commitment Device',
     description: 'Gene X activates itself. Creates bistability and memory. Once the cell commits to the high state, it stays there.',
-    color: '#22c55e',
+    color: swatch.green,
   },
   {
     id: 'feed-forward-loop',
@@ -54,7 +58,7 @@ const MOTIFS: MotifInfo[] = [
     shortName: 'FFL',
     personality: 'The Delay Timer',
     description: 'X activates Z directly and through Y. Z requires both X and Y (AND gate). Brief signals are filtered out; only sustained signals pass.',
-    color: '#f97316',
+    color: swatch.orange,
   },
   {
     id: 'toggle-switch',
@@ -62,7 +66,7 @@ const MOTIFS: MotifInfo[] = [
     shortName: 'TS',
     personality: 'The Memory Bank',
     description: 'Genes U and V mutually repress each other. One wins and stays dominant. A pulse of inducer flips the switch.',
-    color: '#a855f7',
+    color: swatch.purple,
   },
 ];
 
@@ -213,7 +217,6 @@ function simulateToggle(tMax: number, dt: number): { t: number[]; u: number[]; v
 }
 
 export default function MotifGallery({}: SimulationComponentProps) {
-  const theme = useCanvasTheme();
   const [selectedMotif, setSelectedMotif] = useState<MotifId>('negative-autoregulation');
 
   const selected = MOTIFS.find(m => m.id === selectedMotif)!;
@@ -229,12 +232,12 @@ export default function MotifGallery({}: SimulationComponentProps) {
           traces: [
             {
               x: t, y: x, type: 'scatter', mode: 'lines',
-              line: { color: '#3b82f6', width: 2.5 },
+              line: { color: swatch.blue, width: 2.5 },
               name: 'With feedback (NAR)',
             },
             {
               x: t, y: xNoFB, type: 'scatter', mode: 'lines',
-              line: { color: '#9ca3af', width: 2, dash: 'dash' },
+              line: { color: swatch.gray, width: 2, dash: 'dash' },
               name: 'Without feedback',
             },
           ],
@@ -249,12 +252,12 @@ export default function MotifGallery({}: SimulationComponentProps) {
           traces: [
             {
               x: t, y: xHigh, type: 'scatter', mode: 'lines',
-              line: { color: '#22c55e', width: 2.5 },
+              line: { color: swatch.green, width: 2.5 },
               name: 'Start high',
             },
             {
               x: t, y: xLow, type: 'scatter', mode: 'lines',
-              line: { color: '#ef4444', width: 2.5 },
+              line: { color: swatch.red, width: 2.5 },
               name: 'Start low',
             },
           ],
@@ -269,17 +272,17 @@ export default function MotifGallery({}: SimulationComponentProps) {
           traces: [
             {
               x: r.t, y: r.signal, type: 'scatter', mode: 'lines',
-              line: { color: '#9ca3af', width: 1.5, dash: 'dash' },
+              line: { color: swatch.gray, width: 1.5, dash: 'dash' },
               name: 'Signal X (scaled)',
             },
             {
               x: r.t, y: r.y, type: 'scatter', mode: 'lines',
-              line: { color: '#f97316', width: 2 },
+              line: { color: swatch.orange, width: 2 },
               name: 'Intermediate Y',
             },
             {
               x: r.t, y: r.z, type: 'scatter', mode: 'lines',
-              line: { color: '#3b82f6', width: 2.5 },
+              line: { color: swatch.blue, width: 2.5 },
               name: 'Output Z',
             },
           ],
@@ -294,12 +297,12 @@ export default function MotifGallery({}: SimulationComponentProps) {
           traces: [
             {
               x: t, y: u, type: 'scatter', mode: 'lines',
-              line: { color: '#a855f7', width: 2.5 },
+              line: { color: swatch.purple, width: 2.5 },
               name: 'Gene U',
             },
             {
               x: t, y: v, type: 'scatter', mode: 'lines',
-              line: { color: '#ec4899', width: 2.5 },
+              line: { color: swatch.pink, width: 2.5 },
               name: 'Gene V',
             },
           ],
@@ -316,29 +319,20 @@ export default function MotifGallery({}: SimulationComponentProps) {
         {/* Motif selector buttons */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
           {MOTIFS.map(motif => (
-            <button
+            <SimulationButton
               key={motif.id}
               onClick={() => setSelectedMotif(motif.id)}
-              className="text-left p-3 rounded-lg border-2 transition-colors"
-              style={{
-                borderColor: selectedMotif === motif.id ? motif.color : 'var(--border-strong)',
-                backgroundColor: selectedMotif === motif.id ? 'var(--surface-2)' : 'transparent',
-              }}
+              className="text-left"
+              aria-pressed={selectedMotif === motif.id}
             >
-              <div className="text-sm font-semibold" style={{ color: plotColor(theme, motif.color) }}>
+              <div className="text-sm font-semibold" style={{ color: motif.color }}>
                 {motif.shortName}
               </div>
               <div className="text-xs text-[var(--text-muted)] mt-0.5">
                 {motif.personality}
               </div>
-            </button>
+            </SimulationButton>
           ))}
-        </div>
-
-        {/* Selected motif info */}
-        <div className="p-3 rounded-lg bg-[var(--surface-2)]">
-          <div className="font-semibold text-[var(--text-strong)] mb-1">{selected.title}</div>
-          <p className="text-sm text-[var(--text-muted)]">{selected.description}</p>
         </div>
       </SimulationSettings>
 
@@ -364,8 +358,8 @@ export default function MotifGallery({}: SimulationComponentProps) {
       </SimulationMain>
 
       {/* Motif-specific observations */}
-      <div className="mt-4 border-l-4 pl-4 text-sm text-[var(--text-muted)]"
-        style={{ borderColor: selected.color }}>
+      <SimulationNote>
+        <p><strong>{selected.title}</strong> {selected.description}</p>
         <p className="font-medium text-[var(--text-strong)] mb-1">What to notice</p>
         {selectedMotif === 'negative-autoregulation' && (
           <p>
@@ -396,7 +390,7 @@ export default function MotifGallery({}: SimulationComponentProps) {
             This is biological memory &mdash; the pulse is gone, but the switch remembers.
           </p>
         )}
-      </div>
+      </SimulationNote>
     </SimulationPanel>
   );
 }

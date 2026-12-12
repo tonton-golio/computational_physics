@@ -1,12 +1,21 @@
 "use client";
 
 import { useMemo, useState, useRef, useEffect } from 'react';
-import { CanvasChart } from '@/components/ui/canvas-chart';
-import { SimulationMain } from '@/components/ui/simulation-main';
-import { Slider } from '@/components/ui/slider';
-import { SimulationPanel, SimulationConfig, SimulationResults, SimulationAux, SimulationLabel } from '@/components/ui/simulation-panel';
-import type { SimulationComponentProps } from '@/shared/types/simulation';
+import {
+  SimulationPanel,
+  SimulationComparison,
+  SimulationConfig,
+  SimulationMain,
+  SimulationAux,
+  SimulationResults,
+  SimulationLabel,
+  Slider,
+  CanvasChart,
+  swatch,
+} from '@/components/ui/simulation-standard';
 import { useTheme } from '@/lib/use-theme';
+import { getCanvasTheme, rgbChannels } from '@/lib/canvas-theme';
+import type { SimulationComponentProps } from '@/shared/types/simulation';
 
 function mandelbrotMask(resolution: number, maxIter: number, exponent: number): number[][] {
   const mask: number[][] = [];
@@ -103,6 +112,7 @@ function FractalCanvas({ mask, resolution, isDark }: { mask: number[][]; resolut
         const canvasWidth = containerRef.current?.clientWidth || 600;
         const canvasHeight = Math.round(canvasWidth * (2.8 / 3.4));
 
+        const palette = getCanvasTheme(isDark);
         p.setup = () => {
           p.createCanvas(canvasWidth, canvasHeight);
           p.pixelDensity(Math.min(2, Math.ceil(window.devicePixelRatio || 1)));
@@ -114,6 +124,8 @@ function FractalCanvas({ mask, resolution, isDark }: { mask: number[][]; resolut
           const base = p.createGraphics(w, h);
           base.pixelDensity(1);
           base.loadPixels();
+          const filled = rgbChannels(palette.colors.cyan);
+          const empty = rgbChannels(palette.bg);
 
           for (let py = 0; py < h; py++) {
             for (let px = 0; px < w; px++) {
@@ -123,38 +135,16 @@ function FractalCanvas({ mask, resolution, isDark }: { mask: number[][]; resolut
                 mask[Math.min(mi, resolution - 1)]?.[Math.min(mj, resolution - 1)] ?? 0;
 
               const idx = (py * w + px) * 4;
-              if (val === 1) {
-                if (isDark) {
-                  base.pixels[idx] = 0;
-                  base.pixels[idx + 1] = 255;
-                  base.pixels[idx + 2] = 221;
-                } else {
-                  base.pixels[idx] = 0;
-                  base.pixels[idx + 1] = 160;
-                  base.pixels[idx + 2] = 140;
-                }
-                base.pixels[idx + 3] = 255;
-              } else {
-                if (isDark) {
-                  base.pixels[idx] = 11;
-                  base.pixels[idx + 1] = 18;
-                  base.pixels[idx + 2] = 32;
-                } else {
-                  base.pixels[idx] = 223;
-                  base.pixels[idx + 1] = 232;
-                  base.pixels[idx + 2] = 251;
-                }
-                base.pixels[idx + 3] = 255;
-              }
+              const rgb = val === 1 ? filled : empty;
+              base.pixels[idx] = rgb[0];
+              base.pixels[idx + 1] = rgb[1];
+              base.pixels[idx + 2] = rgb[2];
+              base.pixels[idx + 3] = 255;
             }
           }
           base.updatePixels();
 
-          if (isDark) {
-            p.background(11, 18, 32);
-          } else {
-            p.background(240, 244, 255);
-          }
+          p.background(palette.bg);
           const ctx = p.drawingContext as CanvasRenderingContext2D;
 
           if (isDark) {
@@ -222,13 +212,10 @@ export default function FractalDimension({}: SimulationComponentProps) {
           <Slider aria-label="Power of z" value={[exponent]} onValueChange={([v]) => setExponent(v)} min={1.5} max={4.0} step={0.1} />
         </div>
       </SimulationConfig>
-      <SimulationResults>
-        <div className="text-sm text-[var(--text-muted)]">Estimated box-counting fractal dimension D ≈ {boxes.slope.toFixed(3)}</div>
-      </SimulationResults>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <SimulationComparison>
         {/* p5.js Fractal Rendering */}
-        <SimulationMain scaleMode="contain" className="rounded-lg overflow-hidden" style={{ background: isDark ? '#0a0a0f' : '#f0f4ff' }}>
+        <SimulationMain scaleMode="contain" className="overflow-hidden">
           <FractalCanvas mask={mask} resolution={resolution} isDark={isDark} />
         </SimulationMain>
 
@@ -241,7 +228,7 @@ export default function FractalDimension({}: SimulationComponentProps) {
                 y: boxes.counts.map(v => Math.log(v)),
                 type: 'scatter',
                 mode: 'lines+markers',
-                line: { color: '#f59e0b', width: 2 },
+                line: { color: swatch.amber, width: 2 },
                 marker: { size: 6 },
               },
             ]}
@@ -255,7 +242,10 @@ export default function FractalDimension({}: SimulationComponentProps) {
             style={{ width: '100%', height: 360 }}
           />
         </SimulationAux>
-      </div>
+      </SimulationComparison>
+      <SimulationResults>
+        <div className="text-sm text-[var(--text-muted)]">Estimated box-counting fractal dimension D ≈ {boxes.slope.toFixed(3)}</div>
+      </SimulationResults>
     </SimulationPanel>
   );
 }

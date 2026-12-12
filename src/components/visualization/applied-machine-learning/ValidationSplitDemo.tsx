@@ -1,10 +1,15 @@
 "use client";
 
 import React, { useMemo, useState } from 'react';
-import { Slider } from '@/components/ui/slider';
-import { CanvasChart } from '@/components/ui/canvas-chart';
-import { SimulationPanel, SimulationConfig, SimulationLabel } from '@/components/ui/simulation-panel';
-import { SimulationMain } from '@/components/ui/simulation-main';
+import {
+  SimulationPanel,
+  SimulationConfig,
+  SimulationMain,
+  SimulationLabel,
+  Slider,
+  CanvasChart,
+  swatch,
+} from '@/components/ui/simulation-standard';
 import type { SimulationComponentProps } from '@/shared/types/simulation';
 
 export default function ValidationSplitDemo({}: SimulationComponentProps): React.ReactElement {
@@ -67,7 +72,7 @@ export default function ValidationSplitDemo({}: SimulationComponentProps): React
             />
           </div>
           <div className="flex items-end">
-            <span className="rounded bg-[var(--surface-2,#27272a)] px-3 py-1.5 text-sm text-[var(--text-strong)]">
+            <span className="rounded bg-[var(--surface-2)] px-3 py-1.5 text-sm text-[var(--text-strong)]">
               Test: {testPct}%
             </span>
           </div>
@@ -78,13 +83,13 @@ export default function ValidationSplitDemo({}: SimulationComponentProps): React
         </div>
         {/* Visual split bar */}
         <div className="flex h-6 w-full overflow-hidden rounded-full text-xs font-medium">
-          <div className="flex items-center justify-center bg-blue-600 text-white" style={{ width: `${trainPct}%` }}>
+          <div className="flex items-center justify-center bg-[var(--sim-blue)] text-[var(--surface-1)]" style={{ width: `${trainPct}%` }}>
             Train
           </div>
-          <div className="flex items-center justify-center bg-amber-500 text-black" style={{ width: `${valPct}%` }}>
+          <div className="flex items-center justify-center bg-[var(--sim-amber)] text-[var(--surface-1)]" style={{ width: `${valPct}%` }}>
             Val
           </div>
-          <div className="flex items-center justify-center bg-emerald-600 text-white" style={{ width: `${testPct}%` }}>
+          <div className="flex items-center justify-center bg-[var(--sim-green)] text-[var(--surface-1)]" style={{ width: `${testPct}%` }}>
             Test
           </div>
         </div>
@@ -92,11 +97,11 @@ export default function ValidationSplitDemo({}: SimulationComponentProps): React
       <SimulationMain>
         <CanvasChart
         data={[
-          { x: curves.x, y: curves.train, type: 'scatter', mode: 'lines', name: 'Training loss', line: { color: '#3b82f6', width: 2 } },
-          { x: curves.x, y: curves.val, type: 'scatter', mode: 'lines', name: 'Validation loss', line: { color: '#f59e0b', width: 2 } },
-          { x: curves.x, y: curves.test, type: 'scatter', mode: 'lines', name: 'Test loss', line: { color: '#10b981', width: 2 } },
+          { x: curves.x, y: curves.train, type: 'scatter', mode: 'lines', name: 'Training loss', line: { color: swatch.blue, width: 2 } },
+          { x: curves.x, y: curves.val, type: 'scatter', mode: 'lines', name: 'Validation loss', line: { color: swatch.amber, width: 2 } },
+          { x: curves.x, y: curves.test, type: 'scatter', mode: 'lines', name: 'Test loss', line: { color: swatch.green, width: 2 } },
           // Early stopping line
-          { x: [overfitStart, overfitStart], y: [0, 1.2], type: 'scatter', mode: 'lines', name: 'Early stop', line: { color: '#ef4444', width: 1 } },
+          { x: [overfitStart, overfitStart], y: [0, 1.2], type: 'scatter', mode: 'lines', name: 'Early stop', line: { color: swatch.red, width: 1 } },
         ]}
         layout={{
           xaxis: { title: { text: 'Epoch' } },
@@ -106,7 +111,7 @@ export default function ValidationSplitDemo({}: SimulationComponentProps): React
         style={{ width: '100%', height: 360 }}
       />
         {trainPct < 45 && (
-          <div className="mt-2 text-sm text-amber-400">
+          <div className="mt-2 text-sm text-[var(--sim-amber)]">
             With only {trainPct}% training data, curves are noisy and overfitting starts earlier.
           </div>
         )}

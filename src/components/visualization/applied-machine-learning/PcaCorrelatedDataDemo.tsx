@@ -1,10 +1,16 @@
 "use client";
 
 import React, { useMemo, useState } from 'react';
-import { Slider } from '@/components/ui/slider';
-import { CanvasChart } from '@/components/ui/canvas-chart';
-import { SimulationPanel, SimulationConfig, SimulationResults, SimulationLabel } from '@/components/ui/simulation-panel';
-import { SimulationMain } from '@/components/ui/simulation-main';
+import {
+  SimulationPanel,
+  SimulationConfig,
+  SimulationMain,
+  SimulationResults,
+  SimulationLabel,
+  Slider,
+  CanvasChart,
+  swatch,
+} from '@/components/ui/simulation-standard';
 import type { SimulationComponentProps } from '@/shared/types/simulation';
 import { gaussianNoise } from './ml-utils';
 
@@ -50,9 +56,9 @@ export default function PcaCorrelatedDataDemo({}: SimulationComponentProps): Rea
       <SimulationMain>
         <CanvasChart
           data={[
-            { x: data.x, y: data.y, type: 'scatter', mode: 'markers', marker: { color: '#3b82f6', size: 6, opacity: 0.6 }, name: 'Data' },
-            { x: [0, 2.5 * data.pcx], y: [0, 2.5 * data.pcy], type: 'scatter', mode: 'lines', line: { color: '#ec4899', width: 4 }, name: 'PC1' },
-            { x: [0, -2.5 * data.pcy], y: [0, 2.5 * data.pcx], type: 'scatter', mode: 'lines', line: { color: '#10b981', width: 4 }, name: 'PC2' },
+            { x: data.x, y: data.y, type: 'scatter', mode: 'markers', marker: { color: swatch.blue, size: 6, opacity: 0.6 }, name: 'Data' },
+            { x: [0, 2.5 * data.pcx], y: [0, 2.5 * data.pcy], type: 'scatter', mode: 'lines', line: { color: swatch.pink, width: 4 }, name: 'PC1' },
+            { x: [0, -2.5 * data.pcy], y: [0, 2.5 * data.pcx], type: 'scatter', mode: 'lines', line: { color: swatch.green, width: 4 }, name: 'PC2' },
           ]}
           layout={{
             xaxis: { title: { text: 'x1' } },

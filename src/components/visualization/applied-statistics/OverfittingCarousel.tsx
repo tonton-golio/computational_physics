@@ -1,10 +1,16 @@
 "use client";
 
 import { useState, useMemo } from 'react';
-import { Slider } from '@/components/ui/slider';
-import { CanvasChart } from '@/components/ui/canvas-chart';
-import { SimulationPanel, SimulationConfig, SimulationResults, SimulationLabel } from '@/components/ui/simulation-panel';
-import { SimulationMain } from '@/components/ui/simulation-main';
+import {
+  SimulationPanel,
+  SimulationConfig,
+  SimulationMain,
+  SimulationResults,
+  SimulationLabel,
+  Slider,
+  CanvasChart,
+  swatch,
+} from '@/components/ui/simulation-standard';
 import type { SimulationComponentProps } from '@/shared/types/simulation';
 
 function polyFit(xs: number[], ys: number[], degree: number): number[] {
@@ -126,9 +132,9 @@ export default function OverfittingCarousel({}: SimulationComponentProps) {
       <div className="grid grid-cols-2 gap-4">
         <CanvasChart
           data={[
-            { x: trainX, y: trainY, type: 'scatter', mode: 'markers', marker: { color: '#3b82f6', size: 6 }, name: 'Train' },
-            { x: testX, y: testY, type: 'scatter', mode: 'markers', marker: { color: '#f59e0b', size: 6 }, name: 'Test' },
-            { x: fitX, y: fitY, type: 'scatter', mode: 'lines', line: { color: '#ef4444', width: 2 }, name: `Degree ${degree} fit` },
+            { x: trainX, y: trainY, type: 'scatter', mode: 'markers', marker: { color: swatch.blue, size: 6 }, name: 'Train' },
+            { x: testX, y: testY, type: 'scatter', mode: 'markers', marker: { color: swatch.amber, size: 6 }, name: 'Test' },
+            { x: fitX, y: fitY, type: 'scatter', mode: 'lines', line: { color: swatch.red, width: 2 }, name: `Degree ${degree} fit` },
           ]}
           layout={{
             height: 350,
@@ -142,13 +148,13 @@ export default function OverfittingCarousel({}: SimulationComponentProps) {
             {
               x: degreeErrors.map((e) => e.deg), y: degreeErrors.map((e) => e.train),
               type: 'scatter', mode: 'lines+markers',
-              line: { color: '#3b82f6', width: 2 }, marker: { color: '#3b82f6', size: 5 },
+              line: { color: swatch.blue, width: 2 }, marker: { color: swatch.blue, size: 5 },
               name: 'Train error',
             },
             {
               x: degreeErrors.map((e) => e.deg), y: degreeErrors.map((e) => e.test),
               type: 'scatter', mode: 'lines+markers',
-              line: { color: '#ef4444', width: 2 }, marker: { color: '#ef4444', size: 5 },
+              line: { color: swatch.red, width: 2 }, marker: { color: swatch.red, size: 5 },
               name: 'Test error',
             },
           ]}
@@ -157,7 +163,7 @@ export default function OverfittingCarousel({}: SimulationComponentProps) {
             xaxis: { title: { text: 'Polynomial degree' } },
             yaxis: { title: { text: 'MSE' } },
             shapes: [
-              { type: 'line', x0: degree, x1: degree, y0: 0, y1: 10, line: { color: '#94a3b8', width: 1, dash: 'dash' } },
+              { type: 'line', x0: degree, x1: degree, y0: 0, y1: 10, line: { color: swatch.gray, width: 1, dash: 'dash' } },
             ],
           }}
           style={{ width: '100%' }}

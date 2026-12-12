@@ -1,10 +1,17 @@
 "use client";
 
 import { useState, useMemo } from 'react';
-import { Slider } from '@/components/ui/slider';
-import { CanvasChart } from '@/components/ui/canvas-chart';
-import { SimulationPanel, SimulationConfig, SimulationResults, SimulationLabel } from '@/components/ui/simulation-panel';
-import { SimulationMain } from '@/components/ui/simulation-main';
+import {
+  SimulationPanel,
+  SimulationConfig,
+  SimulationMain,
+  SimulationResults,
+  SimulationNote,
+  SimulationLabel,
+  Slider,
+  CanvasChart,
+  swatch,
+} from '@/components/ui/simulation-standard';
 import type { SimulationComponentProps } from '@/shared/types/simulation';
 
 /**
@@ -110,7 +117,7 @@ export default function ProductionDegradationCrossings({}: SimulationComponentPr
       y: prodY,
       type: 'scatter',
       mode: 'lines',
-      line: { color: '#3b82f6', width: 2.5 },
+      line: { color: swatch.blue, width: 2.5 },
       name: 'Production f(X)',
     },
     // Degradation line
@@ -119,7 +126,7 @@ export default function ProductionDegradationCrossings({}: SimulationComponentPr
       y: degY,
       type: 'scatter',
       mode: 'lines',
-      line: { color: '#ef4444', width: 2.5 },
+      line: { color: swatch.red, width: 2.5 },
       name: 'Degradation \u03B3X',
     },
   ];
@@ -131,7 +138,7 @@ export default function ProductionDegradationCrossings({}: SimulationComponentPr
       y: stableCrossings.map(c => gamma * c.x),
       type: 'scatter',
       mode: 'markers',
-      marker: { color: '#22c55e', size: 12, line: { width: 2, color: '#ffffff' } },
+      marker: { color: swatch.green, size: 12, line: { width: 2, color: swatch.ink } },
       name: 'Stable steady state',
     });
   }
@@ -143,7 +150,7 @@ export default function ProductionDegradationCrossings({}: SimulationComponentPr
       y: unstableCrossings.map(c => gamma * c.x),
       type: 'scatter',
       mode: 'markers',
-      marker: { color: '#9ca3af', size: 10, line: { width: 2, color: '#ffffff' } },
+      marker: { color: swatch.gray, size: 10, line: { width: 2, color: swatch.ink } },
       name: 'Unstable steady state',
     });
   }
@@ -199,7 +206,7 @@ export default function ProductionDegradationCrossings({}: SimulationComponentPr
 
       <SimulationResults>
         <div className="text-sm font-medium">
-          <span className={isBistable ? 'text-orange-400' : 'text-green-400'}>
+          <span className={isBistable ? 'text-[var(--sim-orange)]' : 'text-[var(--sim-green)]'}>
             {numCrossings} crossing{numCrossings !== 1 ? 's' : ''} &mdash;{' '}
             {isBistable ? 'Bistable (two stable + one unstable)' :
              numCrossings === 1 ? 'Monostable (one stable steady state)' :
@@ -208,14 +215,14 @@ export default function ProductionDegradationCrossings({}: SimulationComponentPr
         </div>
       </SimulationResults>
 
-      <div className="mt-4 border-l-4 border-blue-500 pl-4 text-sm text-[var(--text-muted)]">
+      <SimulationNote>
         <p className="font-medium text-[var(--text-strong)] mb-1">What to notice</p>
         <p>
           At a crossing the production rate equals the loss rate γX.
           With n = 4 and a small positive basal rate, vary γ to find two stable
           steady states separated by an unstable one.
         </p>
-      </div>
+      </SimulationNote>
     </SimulationPanel>
   );
 }

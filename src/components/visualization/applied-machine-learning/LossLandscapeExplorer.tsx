@@ -4,11 +4,25 @@ import { setupCanvasDpi } from '@/lib/canvas-utils';
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { clamp } from '@/lib/math';
-import { Slider } from '@/components/ui/slider';
-import { CanvasChart } from '@/components/ui/canvas-chart';
-import { CanvasHeatmap } from '@/components/ui/canvas-heatmap';
-import { SimulationMain } from '@/components/ui/simulation-main';
-import { SimulationPanel, SimulationSettings, SimulationConfig, SimulationResults, SimulationAux, SimulationLabel, SimulationButton, SimulationCheckbox } from '@/components/ui/simulation-panel';
+import {
+  SimulationPanel,
+  SimulationCanvas,
+  SimulationComparison,
+  SimulationSettings,
+  SimulationConfig,
+  SimulationMain,
+  SimulationAux,
+  SimulationResults,
+  SimulationLabel,
+  SimulationButton,
+  SimulationCheckbox,
+  Slider,
+  CanvasChart,
+  CanvasHeatmap,
+  swatch,
+  tint,
+} from '@/components/ui/simulation-standard';
+import { useCanvasTheme } from '@/lib/use-theme';
 import type { SimulationComponentProps } from '@/shared/types/simulation';
 import { linspace } from './ml-utils';
 
@@ -124,10 +138,10 @@ function TrailOverlay({
 }) {
   const ref = useRef<HTMLCanvasElement>(null);
 
+  const theme = useCanvasTheme();
   useEffect(() => {
     const canvas = ref.current;
     if (!canvas || trail.length === 0) return;
-
 
     // Match parent dimensions
     const parent = canvas.parentElement;
@@ -149,7 +163,7 @@ function TrailOverlay({
 
       // Draw trail line
       if (trail.length > 1) {
-        ctx.strokeStyle = 'rgba(239, 68, 68, 0.8)';
+        ctx.strokeStyle = tint(theme.colors.red, 0.8);
         ctx.lineWidth = 2;
         ctx.beginPath();
         ctx.moveTo(toX(trail[0][0]), toY(trail[0][1]));
@@ -160,28 +174,28 @@ function TrailOverlay({
       }
 
       // Start marker
-      ctx.fillStyle = '#22d3ee';
+      ctx.fillStyle = theme.colors.cyan;
       ctx.beginPath();
       ctx.arc(toX(trail[0][0]), toY(trail[0][1]), 6, 0, Math.PI * 2);
       ctx.fill();
 
       // Current position
       const last = trail[trail.length - 1];
-      ctx.fillStyle = '#ef4444';
+      ctx.fillStyle = theme.colors.red;
       ctx.beginPath();
       ctx.arc(toX(last[0]), toY(last[1]), 8, 0, Math.PI * 2);
       ctx.fill();
-      ctx.strokeStyle = 'white';
+      ctx.strokeStyle = theme.bg;
       ctx.lineWidth = 2;
       ctx.stroke();
     };
     const observer = new ResizeObserver(draw);
     observer.observe(parent);
     return () => observer.disconnect();
-  }, [trail, gridRange, gridSize]);
+  }, [trail, gridRange, gridSize, theme]);
 
   return (
-    <canvas
+    <SimulationCanvas aria-label="Optimizer path on the loss landscape"
       ref={ref}
       className="pointer-events-none absolute inset-0 w-full h-full"
       style={{ zIndex: 10 }}
@@ -296,7 +310,7 @@ export default function LossLandscapeExplorer({}: SimulationComponentProps): Rea
               aria-label="Optimizer"
               value={optimizer}
               onChange={(e) => setOptimizer(e.target.value as Optimizer)}
-              className="mt-1 w-full rounded bg-[var(--surface-2,#27272a)] px-3 py-1.5 text-sm text-[var(--text-strong)]"
+              className="mt-1 w-full rounded bg-[var(--surface-2)] px-3 py-1.5 text-sm text-[var(--text-strong)]"
             >
               <option value="gd">Gradient Descent</option>
               <option value="momentum">Momentum</option>
@@ -340,7 +354,7 @@ export default function LossLandscapeExplorer({}: SimulationComponentProps): Rea
         </div>
       </SimulationConfig>
 
-      <div className={showContour ? 'grid grid-cols-1 gap-4 md:grid-cols-2' : ''}>
+      <SimulationComparison>
         <SimulationMain scaleMode="contain" className="relative">
           {/* Heatmap landscape */}
           <CanvasHeatmap
@@ -374,7 +388,7 @@ export default function LossLandscapeExplorer({}: SimulationComponentProps): Rea
                   type: 'scatter',
                   mode: 'lines',
                   name: 'Loss',
-                  line: { color: '#ef4444', width: 2 },
+                  line: { color: swatch.red, width: 2 },
                 },
               ]}
               layout={{
@@ -386,14 +400,14 @@ export default function LossLandscapeExplorer({}: SimulationComponentProps): Rea
             />
           </SimulationAux>
         )}
-      </div>
+      </SimulationComparison>
 
       <SimulationResults>
         <span className="text-xs text-[var(--text-muted)]">
           Steps: {stepCountRef.current}
         </span>
         {trail.length > 0 && !running && stepCountRef.current >= 50 && (
-          <div className="mt-3 rounded bg-[var(--surface-2,#27272a)] p-3 text-sm text-[var(--text-muted)]">
+          <div className="mt-3 rounded bg-[var(--surface-2)] p-3 text-sm text-[var(--text-muted)]">
             Final loss: {lossHistory[lossHistory.length - 1]?.toFixed(4)} after{' '}
             {stepCountRef.current} steps with {optimizer.toUpperCase()}.
           </div>

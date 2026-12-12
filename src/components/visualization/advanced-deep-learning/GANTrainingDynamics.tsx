@@ -1,10 +1,17 @@
 "use client";
 
 import { useState, useMemo } from 'react';
-import { CanvasChart } from '@/components/ui/canvas-chart';
-import { Slider } from '@/components/ui/slider';
-import { SimulationPanel, SimulationConfig, SimulationLabel } from '@/components/ui/simulation-panel';
-import { SimulationMain } from '@/components/ui/simulation-main';
+import {
+  SimulationPanel,
+  SimulationConfig,
+  SimulationMain,
+  SimulationNote,
+  SimulationLabel,
+  Slider,
+  CanvasChart,
+  swatch,
+  tint,
+} from '@/components/ui/simulation-standard';
 import type { SimulationComponentProps } from '@/shared/types/simulation';
 
 function mulberry32(seed: number) {
@@ -75,7 +82,7 @@ export default function GANTrainingDynamics({}: SimulationComponentProps) {
       x: steps,
       y: data.gLoss,
       mode: 'lines',
-      line: { color: '#3b82f6', width: 2 },
+      line: { color: swatch.blue, width: 2 },
       name: 'Generator loss',
     },
     {
@@ -83,7 +90,7 @@ export default function GANTrainingDynamics({}: SimulationComponentProps) {
       x: steps,
       y: data.dLoss,
       mode: 'lines',
-      line: { color: '#ef4444', width: 2 },
+      line: { color: swatch.red, width: 2 },
       name: 'Discriminator loss',
     },
   ];
@@ -95,8 +102,8 @@ export default function GANTrainingDynamics({}: SimulationComponentProps) {
       y: data.diversity,
       mode: 'lines',
       fill: 'tozeroy',
-      line: { color: '#10b981', width: 2 },
-      fillcolor: 'rgba(16, 185, 129, 0.15)',
+      line: { color: swatch.green, width: 2 },
+      fillcolor: tint(swatch.green, 0.15),
       name: 'Mode diversity',
     },
   ];
@@ -106,19 +113,19 @@ export default function GANTrainingDynamics({}: SimulationComponentProps) {
       <SimulationConfig>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 w-full">
           <div>
-            <SimulationLabel className="block text-sm text-[var(--text-muted)] mb-1">
+            <SimulationLabel>
               Discriminator LR factor: {dLR.toFixed(2)}
             </SimulationLabel>
             <Slider min={0.1} max={2} step={0.1} value={[dLR]} onValueChange={([v]) => setDLR(v)} className="w-full" />
           </div>
           <div>
-            <SimulationLabel className="block text-sm text-[var(--text-muted)] mb-1">
+            <SimulationLabel>
               Generator LR factor: {gLR.toFixed(2)}
             </SimulationLabel>
             <Slider min={0.1} max={2} step={0.1} value={[gLR]} onValueChange={([v]) => setGLR(v)} className="w-full" />
           </div>
           <div>
-            <SimulationLabel className="block text-sm text-[var(--text-muted)] mb-1">
+            <SimulationLabel>
               Mode collapse risk: {collapseProb.toFixed(0)}%
             </SimulationLabel>
             <Slider min={0} max={100} step={5} value={[collapseProb]} onValueChange={([v]) => setCollapseProb(v)} className="w-full" />
@@ -151,13 +158,13 @@ export default function GANTrainingDynamics({}: SimulationComponentProps) {
         </div>
       </SimulationMain>
 
-      <div className="mt-4 p-3 bg-[var(--surface-2)] rounded text-sm text-[var(--text-muted)]">
+      <SimulationNote>
         {collapseProb > 30 ? (
-          <p><strong className="text-red-400">Mode collapse detected:</strong> The generator has converged to producing only a few modes. Notice how diversity drops sharply while generator loss may appear low. The discriminator oscillates as it alternately detects and misses the collapsed modes.</p>
+          <p><strong className="text-[var(--sim-red)]">Mode collapse detected:</strong> The generator has converged to producing only a few modes. Notice how diversity drops sharply while generator loss may appear low. The discriminator oscillates as it alternately detects and misses the collapsed modes.</p>
         ) : (
           <p>The adversarial training shows characteristic oscillation between generator and discriminator losses. Stable training occurs when neither network dominates. Adjust the learning rate ratio to see how imbalanced training affects convergence.</p>
         )}
-      </div>
+      </SimulationNote>
     </SimulationPanel>
   );
 }

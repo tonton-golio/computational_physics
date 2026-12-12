@@ -1,10 +1,15 @@
 "use client";
 
 import { useState, useMemo } from 'react';
-import { CanvasChart } from '@/components/ui/canvas-chart';
-import { Slider } from '@/components/ui/slider';
-import { SimulationPanel, SimulationConfig, SimulationLabel } from '@/components/ui/simulation-panel';
-import { SimulationMain } from '@/components/ui/simulation-main';
+import {
+  SimulationPanel,
+  SimulationConfig,
+  SimulationMain,
+  SimulationLabel,
+  Slider,
+  CanvasChart,
+  swatch,
+} from '@/components/ui/simulation-standard';
 import type { SimulationComponentProps } from '@/shared/types/simulation';
 
 // Pre-computed susceptibility data for 2D Ising model near Tc
@@ -36,7 +41,7 @@ function generateSusceptibilityData(L: number) {
 }
 
 const SIZES = [16, 32, 64, 128];
-const COLORS = ['#8b5cf6', '#3b82f6', '#10b981', '#f59e0b'];
+const COLORS = [swatch.purple, swatch.blue, swatch.green, swatch.amber];
 
 export default function DataCollapse({}: SimulationComponentProps) {
   const [gammaOverNu, setGammaOverNu] = useState(1.75);

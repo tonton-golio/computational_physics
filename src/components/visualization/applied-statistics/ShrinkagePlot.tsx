@@ -1,10 +1,16 @@
 "use client";
 
 import { useState, useMemo } from 'react';
-import { Slider } from '@/components/ui/slider';
-import { CanvasChart } from '@/components/ui/canvas-chart';
-import { SimulationPanel, SimulationConfig, SimulationResults, SimulationLabel } from '@/components/ui/simulation-panel';
-import { SimulationMain } from '@/components/ui/simulation-main';
+import {
+  SimulationPanel,
+  SimulationConfig,
+  SimulationMain,
+  SimulationResults,
+  SimulationLabel,
+  Slider,
+  CanvasChart,
+  swatch,
+} from '@/components/ui/simulation-standard';
 import type { SimulationComponentProps } from '@/shared/types/simulation';
 
 export default function ShrinkagePlot({}: SimulationComponentProps) {
@@ -33,7 +39,7 @@ export default function ShrinkagePlot({}: SimulationComponentProps) {
     y: [i, i],
     type: 'scatter',
     mode: 'lines',
-    line: { color: '#94a3b8', width: 1.5 },
+    line: { color: swatch.gray, width: 1.5 },
     showlegend: false,
   }));
 
@@ -52,12 +58,12 @@ export default function ShrinkagePlot({}: SimulationComponentProps) {
           {
             x: rawMeans, y: rawMeans.map((_, i) => i),
             type: 'scatter', mode: 'markers',
-            marker: { color: '#3b82f6', size: 8 }, name: 'Raw means',
+            marker: { color: swatch.blue, size: 8 }, name: 'Raw means',
           },
           {
             x: shrunkMeans, y: shrunkMeans.map((_, i) => i),
             type: 'scatter', mode: 'markers',
-            marker: { color: '#ef4444', size: 8 }, name: 'Shrunk means',
+            marker: { color: swatch.red, size: 8 }, name: 'Shrunk means',
           },
         ]}
         layout={{
@@ -71,7 +77,7 @@ export default function ShrinkagePlot({}: SimulationComponentProps) {
           shapes: [
             {
               type: 'line', x0: grandMean, x1: grandMean, y0: -0.5, y1: rawMeans.length - 0.5,
-              line: { color: '#10b981', width: 2, dash: 'dash' },
+              line: { color: swatch.green, width: 2, dash: 'dash' },
             },
           ],
         }}

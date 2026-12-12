@@ -1,10 +1,12 @@
 "use client";
 
 import { useState, useMemo } from 'react';
-import { CanvasChart } from '@/components/ui/canvas-chart';
-import { SimulationPanel } from '@/components/ui/simulation-panel';
-import { SimulationMain } from '@/components/ui/simulation-main';
-import { COLORS } from '@/lib/chart-colors';
+import {
+  SimulationPanel,
+  SimulationMain,
+  CanvasChart,
+  swatch,
+} from '@/components/ui/simulation-standard';
 import type { SimulationComponentProps } from '@/shared/types/simulation';
 import type { Matrix2x2 } from './eigen-utils';
 
@@ -42,7 +44,7 @@ export default function GershgorinCircles({}: SimulationComponentProps) {
       marker?: { size: number; color: string; symbol: string; line?: { width: number } };
       name: string;
     }> = [];
-    const colors = [COLORS.primary, COLORS.secondary, COLORS.tertiary];
+    const colors = [swatch.blue, swatch.pink, swatch.green];
 
     for (let i = 0; i < n; i++) {
       // Draw circle
@@ -68,7 +70,7 @@ export default function GershgorinCircles({}: SimulationComponentProps) {
       y: eigenvalues.map(() => 0),
       type: 'scatter' as const,
       mode: 'markers' as const,
-      marker: { size: 12, color: COLORS.warning, symbol: 'x', line: { width: 3 } },
+      marker: { size: 12, color: swatch.amber, symbol: 'x', line: { width: 3 } },
       name: 'Eigenvalues',
     });
 

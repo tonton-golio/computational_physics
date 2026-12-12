@@ -1,9 +1,16 @@
 "use client";
 
+import {
+  SimulationPanel,
+  SimulationCanvas,
+  SimulationMain,
+  SimulationNote,
+  swatch,
+  tint,
+} from '@/components/ui/simulation-standard';
 import { useCanvasTheme } from '@/lib/use-theme';
+import { plotColor, canvasFont } from '@/lib/canvas-theme';
 import { useRef, useEffect, useCallback } from 'react';
-import { SimulationPanel } from '@/components/ui/simulation-panel';
-import { SimulationMain } from '@/components/ui/simulation-main';
 import type { SimulationComponentProps } from '@/shared/types/simulation';
 
 /**
@@ -28,19 +35,19 @@ interface Edge {
 }
 
 const NODES: Node[] = [
-  { id: 'cont', label: 'Continuum\nApproximation', x: 0.12, y: 0.15, color: '#3b82f6', chapter: 'Ch 1' },
-  { id: 'tens', label: 'Stress &\nStrain Tensors', x: 0.35, y: 0.12, color: '#8b5cf6', chapter: 'Ch 2-3' },
-  { id: 'hook', label: "Hooke's Law\n(Constitutive)", x: 0.55, y: 0.08, color: '#10b981', chapter: 'Ch 3' },
-  { id: 'cauc', label: "Cauchy's\nEquation", x: 0.5, y: 0.35, color: '#ef4444', chapter: 'Ch 4' },
-  { id: 'euler', label: "Euler's\nEquation", x: 0.25, y: 0.52, color: '#f59e0b', chapter: 'Ch 5' },
-  { id: 'bern', label: "Bernoulli's\nTheorem", x: 0.08, y: 0.65, color: '#f59e0b', chapter: 'Ch 5' },
-  { id: 'ns', label: 'Navier-\nStokes', x: 0.50, y: 0.55, color: '#ec4899', chapter: 'Ch 6' },
-  { id: 'pois', label: 'Pipe &\nChannel Flow', x: 0.75, y: 0.48, color: '#ec4899', chapter: 'Ch 7' },
-  { id: 'grav', label: 'Gravity\nWaves', x: 0.30, y: 0.75, color: '#06b6d4', chapter: 'Ch 8' },
-  { id: 'stok', label: 'Stokes\n(Creeping) Flow', x: 0.70, y: 0.70, color: '#84cc16', chapter: 'Ch 9' },
-  { id: 'weak', label: 'Weak Form\n& FEM', x: 0.88, y: 0.85, color: '#f97316', chapter: 'Ch 10-11' },
-  { id: 'nav', label: 'Navier-Cauchy\n(Elastic)', x: 0.80, y: 0.20, color: '#10b981', chapter: 'Ch 3-4' },
-  { id: 'glac', label: 'Glacier\nSimulation', x: 0.55, y: 0.88, color: '#f97316', chapter: 'Ch 12' },
+  { id: 'cont', label: 'Continuum\nApproximation', x: 0.12, y: 0.15, color: swatch.blue, chapter: 'Ch 1' },
+  { id: 'tens', label: 'Stress &\nStrain Tensors', x: 0.35, y: 0.12, color: swatch.purple, chapter: 'Ch 2-3' },
+  { id: 'hook', label: "Hooke's Law\n(Constitutive)", x: 0.55, y: 0.08, color: swatch.green, chapter: 'Ch 3' },
+  { id: 'cauc', label: "Cauchy's\nEquation", x: 0.5, y: 0.35, color: swatch.red, chapter: 'Ch 4' },
+  { id: 'euler', label: "Euler's\nEquation", x: 0.25, y: 0.52, color: swatch.amber, chapter: 'Ch 5' },
+  { id: 'bern', label: "Bernoulli's\nTheorem", x: 0.08, y: 0.65, color: swatch.amber, chapter: 'Ch 5' },
+  { id: 'ns', label: 'Navier-\nStokes', x: 0.50, y: 0.55, color: swatch.pink, chapter: 'Ch 6' },
+  { id: 'pois', label: 'Pipe &\nChannel Flow', x: 0.75, y: 0.48, color: swatch.pink, chapter: 'Ch 7' },
+  { id: 'grav', label: 'Gravity\nWaves', x: 0.30, y: 0.75, color: swatch.cyan, chapter: 'Ch 8' },
+  { id: 'stok', label: 'Stokes\n(Creeping) Flow', x: 0.70, y: 0.70, color: swatch.lime, chapter: 'Ch 9' },
+  { id: 'weak', label: 'Weak Form\n& FEM', x: 0.88, y: 0.85, color: swatch.orange, chapter: 'Ch 10-11' },
+  { id: 'nav', label: 'Navier-Cauchy\n(Elastic)', x: 0.80, y: 0.20, color: swatch.green, chapter: 'Ch 3-4' },
+  { id: 'glac', label: 'Glacier\nSimulation', x: 0.55, y: 0.88, color: swatch.orange, chapter: 'Ch 12' },
 ];
 
 const EDGES: Edge[] = [
@@ -131,7 +138,7 @@ export default function UnifiedMap({}: SimulationComponentProps) {
         const mx = (x0 + x1) / 2;
         const my = (y0 + y1) / 2;
         ctx.fillStyle = theme.text;
-        ctx.font = '10px sans-serif';
+        ctx.font = canvasFont(10);
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         const vertical = x0 === x1;
@@ -150,8 +157,8 @@ export default function UnifiedMap({}: SimulationComponentProps) {
       const y = pad + n.y * ph;
 
       // Background circle
-      ctx.fillStyle = n.color + '20';
-      ctx.strokeStyle = n.color;
+      ctx.fillStyle = tint(plotColor(theme, n.color), 0.125);
+      ctx.strokeStyle = plotColor(theme, n.color);
       ctx.lineWidth = 2;
       ctx.beginPath();
       ctx.arc(x, y, radius, 0, Math.PI * 2);
@@ -160,7 +167,7 @@ export default function UnifiedMap({}: SimulationComponentProps) {
 
       // Label
       ctx.fillStyle = theme.textStrong;
-      ctx.font = 'bold 10px sans-serif';
+      ctx.font = canvasFont(10, 600);
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       const lines = n.label.split('\n');
@@ -171,7 +178,7 @@ export default function UnifiedMap({}: SimulationComponentProps) {
       // Chapter tag
       if (n.chapter) {
         ctx.fillStyle = theme.text;
-        ctx.font = '9px sans-serif';
+        ctx.font = canvasFont(9);
         ctx.fillText(n.chapter, x, y + 21);
       }
     }
@@ -190,14 +197,14 @@ export default function UnifiedMap({}: SimulationComponentProps) {
     <SimulationPanel title="The Map of Continuum Mechanics" caption="How the key concepts connect. Every path starts from the continuum approximation, passes through tensors and Cauchy's equation, then branches into solids, inviscid flow, viscous flow, and numerical methods.">
       <SimulationMain scaleMode="contain">
         <div ref={containerRef} style={{ width: '100%' }}>
-          <canvas ref={canvasRef} style={{ display: 'block', borderRadius: '4px' }} />
+          <SimulationCanvas aria-label="Connections between continuum mechanics models" ref={canvasRef} />
         </div>
       </SimulationMain>
-      <p className="mt-3 text-xs text-[var(--text-muted)]">
+      <SimulationNote>
         Arrows show the logical dependency between topics. The constitutive law
         (Hooke&apos;s law for solids, Newtonian viscosity for fluids) is the fork
         that separates the elastic and fluid branches.
-      </p>
+      </SimulationNote>
     </SimulationPanel>
   );
 }

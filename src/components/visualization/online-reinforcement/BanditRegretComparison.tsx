@@ -1,12 +1,16 @@
 "use client";
 
 import { useMemo, useState } from 'react';
-import { Slider } from '@/components/ui/slider';
-import { CanvasChart } from '@/components/ui/canvas-chart';
-import { SimulationPanel, SimulationLabel, SimulationConfig } from '@/components/ui/simulation-panel';
-import { SimulationMain } from '@/components/ui/simulation-main';
+import {
+  SimulationPanel,
+  SimulationConfig,
+  SimulationMain,
+  SimulationLabel,
+  Slider,
+  CanvasChart,
+  swatch,
+} from '@/components/ui/simulation-standard';
 import type { SimulationComponentProps } from '@/shared/types/simulation';
-
 
 export default function BanditRegretComparison({}: SimulationComponentProps) {
   const [horizon, setHorizon] = useState(1000);
@@ -27,10 +31,10 @@ export default function BanditRegretComparison({}: SimulationComponentProps) {
       <SimulationMain>
       <CanvasChart
         data={[
-          { x: t, y: ucb, type: 'scatter', mode: 'lines', name: 'UCB1 (stochastic)', line: { color: '#4ade80', width: 3 } },
-          { x: t, y: exp3, type: 'scatter', mode: 'lines', name: 'EXP3 (adversarial)', line: { color: '#60a5fa', width: 2 } },
-          { x: t, y: epsGreedy, type: 'scatter', mode: 'lines', name: 'epsilon-greedy', line: { color: '#facc15', width: 2 } },
-          { x: t, y: random, type: 'scatter', mode: 'lines', name: 'random', line: { color: '#f87171', width: 2, dash: 'dot' } },
+          { x: t, y: ucb, type: 'scatter', mode: 'lines', name: 'UCB1 (stochastic)', line: { color: swatch.green, width: 3 } },
+          { x: t, y: exp3, type: 'scatter', mode: 'lines', name: 'EXP3 (adversarial)', line: { color: swatch.blue, width: 2 } },
+          { x: t, y: epsGreedy, type: 'scatter', mode: 'lines', name: 'epsilon-greedy', line: { color: swatch.amber, width: 2 } },
+          { x: t, y: random, type: 'scatter', mode: 'lines', name: 'random', line: { color: swatch.red, width: 2, dash: 'dot' } },
         ]}
         layout={{
           title: { text: 'Typical cumulative regret scaling (illustrative)' },

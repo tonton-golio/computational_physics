@@ -1,3 +1,4 @@
+import { swatch } from '@/lib/canvas-theme';
 /**
  * Shared utilities for Applied Machine Learning simulations.
  */
@@ -9,8 +10,8 @@ export { linspace, pseudoRandom, mulberry32, gaussianNoise, gaussianPair } from 
 
 /** Cluster color palette. */
 export const CLUSTER_COLORS = [
-  '#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#ec4899',
-  '#06b6d4', '#84cc16', '#f97316', '#6366f1',
+  swatch.blue, swatch.green, swatch.amber, swatch.red, swatch.purple, swatch.pink,
+  swatch.cyan, swatch.lime, swatch.orange, swatch.indigo,
 ] as const;
 
 /**

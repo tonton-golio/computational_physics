@@ -1,10 +1,17 @@
 "use client";
 
 import { useState, useMemo } from 'react';
-import { Slider } from '@/components/ui/slider';
-import { CanvasChart } from '@/components/ui/canvas-chart';
-import { SimulationPanel, SimulationConfig, SimulationResults, SimulationLabel } from '@/components/ui/simulation-panel';
-import { SimulationMain } from '@/components/ui/simulation-main';
+import {
+  SimulationPanel,
+  SimulationConfig,
+  SimulationMain,
+  SimulationResults,
+  SimulationLabel,
+  Slider,
+  CanvasChart,
+  swatch,
+  tint,
+} from '@/components/ui/simulation-standard';
 import type { SimulationComponentProps } from '@/shared/types/simulation';
 
 export default function ROCLive({}: SimulationComponentProps) {
@@ -90,24 +97,24 @@ export default function ROCLive({}: SimulationComponentProps) {
       <div className="grid grid-cols-2 gap-4">
         <CanvasChart
           data={[
-            { x: distX, y: dist0, type: 'scatter', mode: 'lines', line: { color: '#3b82f6', width: 2 }, fill: 'tozeroy', fillcolor: 'rgba(59,130,246,0.15)', name: 'Background' },
-            { x: distX, y: dist1, type: 'scatter', mode: 'lines', line: { color: '#ef4444', width: 2 }, fill: 'tozeroy', fillcolor: 'rgba(239,68,68,0.15)', name: 'Signal' },
+            { x: distX, y: dist0, type: 'scatter', mode: 'lines', line: { color: swatch.blue, width: 2 }, fill: 'tozeroy', fillcolor: tint(swatch.blue, 0.15), name: 'Background' },
+            { x: distX, y: dist1, type: 'scatter', mode: 'lines', line: { color: swatch.red, width: 2 }, fill: 'tozeroy', fillcolor: tint(swatch.red, 0.15), name: 'Signal' },
           ]}
           layout={{
             height: 320,
             xaxis: { title: { text: 'Score' } },
             yaxis: { title: { text: 'Density' } },
             shapes: [
-              { type: 'line', x0: threshVal, x1: threshVal, y0: 0, y1: 0.45, line: { color: '#10b981', width: 2, dash: 'dash' } },
+              { type: 'line', x0: threshVal, x1: threshVal, y0: 0, y1: 0.45, line: { color: swatch.green, width: 2, dash: 'dash' } },
             ],
           }}
           style={{ width: '100%' }}
         />
         <CanvasChart
           data={[
-            { x: rocX, y: rocY, type: 'scatter', mode: 'lines', line: { color: '#3b82f6', width: 2.5 }, name: 'ROC curve' },
-            { x: [fpr], y: [tpr], type: 'scatter', mode: 'markers', marker: { color: '#ef4444', size: 10 }, name: 'Current threshold' },
-            { x: [0, 1], y: [0, 1], type: 'scatter', mode: 'lines', line: { color: '#94a3b8', width: 1, dash: 'dash' }, name: 'Random' },
+            { x: rocX, y: rocY, type: 'scatter', mode: 'lines', line: { color: swatch.blue, width: 2.5 }, name: 'ROC curve' },
+            { x: [fpr], y: [tpr], type: 'scatter', mode: 'markers', marker: { color: swatch.red, size: 10 }, name: 'Current threshold' },
+            { x: [0, 1], y: [0, 1], type: 'scatter', mode: 'lines', line: { color: swatch.gray, width: 1, dash: 'dash' }, name: 'Random' },
           ]}
           layout={{
             height: 320,
