@@ -1,6 +1,6 @@
 # Versioning
 
-The landing page displays a version string in the format `VXX.YY.ZZZ`.
+The landing page records a version string in the format `VXX.YY.ZZZ`.
 
 | Segment | Meaning | Who bumps it |
 |---------|---------|--------------|
@@ -8,7 +8,7 @@ The landing page displays a version string in the format `VXX.YY.ZZZ`.
 | `YY` | Minor — new topics added to the platform | Any contributor |
 | `ZZZ` | Patch — content updates, fixes, and improvements | Any contributor |
 
-Current version: **V02.01.002**
+Current version: **V02.01.003**
 
 ## Pre-commit checklist
 
@@ -16,11 +16,8 @@ Before every commit, update the following:
 
 ### 1. Bump the version number
 
-The version string is hardcoded in `src/app/page.tsx` on the landing page header line:
-
-```tsx
-<p className="...">koala brain :: V02.01.002</p>
-```
+The cover section in `src/app/page.tsx` carries a `data-version` attribute.
+This keeps the release identifiable without adding text to the cover.
 
 Bump the appropriate segment based on your change (see table above) and update both:
 - The version in `src/app/page.tsx`

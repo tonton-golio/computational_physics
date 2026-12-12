@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useMemo } from 'react';
-import { unitBallFraction } from '@/lib/math';
+import { unitBallFraction, parkMiller } from '@/lib/math';
 import {
   SimulationPanel,
   SimulationReadout,
@@ -16,14 +16,6 @@ import {
 } from '@/components/ui/simulation-standard';
 import type { SimulationComponentProps } from '@/shared/types/simulation';
 
-function seededRandom(seed: number): () => number {
-  let s = seed;
-  return () => {
-    s = (s * 16807 + 0) % 2147483647;
-    return s / 2147483647;
-  };
-}
-
 export default function MonteCarloIntegration({}: SimulationComponentProps) {
   const [nPointsExp, setNPointsExp] = useState(10);
   const [nDim, setNDim] = useState(2);
@@ -31,7 +23,7 @@ export default function MonteCarloIntegration({}: SimulationComponentProps) {
   const nPoints = Math.pow(2, nPointsExp);
 
   const result = useMemo(() => {
-    const rng = seededRandom(42);
+    const rng = parkMiller(42);
 
     // Generate random points in [-1, 1]^nDim
     const points: number[][] = [];

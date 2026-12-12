@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useMemo } from 'react';
+import { parkMiller } from '@/lib/math';
 import {
   SimulationPanel,
   SimulationConfig,
@@ -19,20 +20,12 @@ import type { SimulationComponentProps } from '@/shared/types/simulation';
  * showing the 1/sqrt(N) convergence that underpins the continuum approximation.
  */
 
-function seededRandom(seed: number) {
-  let s = seed;
-  return () => {
-    s = (s * 16807 + 0) % 2147483647;
-    return s / 2147483647;
-  };
-}
-
 export default function AveragingVolume({}: SimulationComponentProps) {
   const [nParticles, setNParticles] = useState(2000);
   const [seed] = useState(42);
 
   const { fluctData, theoreticalData } = useMemo(() => {
-    const rng = seededRandom(seed);
+    const rng = parkMiller(seed);
     const particles = Array.from({ length: nParticles }, () => ({
       x: rng(),
       y: rng(),

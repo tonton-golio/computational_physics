@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from 'react';
-import { unitBallFraction } from '@/lib/math';
+import { unitBallFraction, parkMiller } from '@/lib/math';
 import {
   SimulationPanel,
   SimulationReadout,
@@ -15,14 +15,6 @@ import {
 } from '@/components/ui/simulation-standard';
 import type { SimulationComponentProps } from '@/shared/types/simulation';
 
-function seededRandom(seed: number): () => number {
-  let s = Math.max(1, Math.floor(seed));
-  return () => {
-    s = (s * 16807) % 2147483647;
-    return s / 2147483647;
-  };
-}
-
 export default function SphereInCubeMC({}: SimulationComponentProps) {
   const [nDims, setNDims] = useState(4);
   const [nPointsExp, setNPointsExp] = useState(12);
@@ -30,7 +22,7 @@ export default function SphereInCubeMC({}: SimulationComponentProps) {
   const nPoints = Math.pow(2, nPointsExp);
 
   const result = useMemo(() => {
-    const rng = seededRandom(seed);
+    const rng = parkMiller(seed);
     const insideFlags: boolean[] = [];
     const points2D: Array<[number, number]> = [];
 

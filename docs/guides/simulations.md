@@ -65,10 +65,14 @@ Chart types: `ChartTrace` (with `type: 'scatter' | 'histogram' | 'bar'`), `Chart
 
 ## Web Workers
 
-Two simulations use Web Workers for heavy computation:
+The Lotka–Volterra and order processing workers delegate to pure functions in
+`src/domain/simulation/`. Import those same functions for synchronous fallbacks.
+Use `mulberry32` or `parkMiller` from `src/lib/math.ts` for repeatable samples.
+Keep the generator and seed stable when comparing parameter settings.
 
 - `src/workers/simulation/lotka-volterra.worker.ts` — Euler-method ODE solver
 - `src/workers/simulation/mdp-simulation.worker.ts` — MDP cost simulation
+- `src/workers/simulation/swiss-roll.worker.ts` — t-SNE and UMAP projections
 
 Client wrapper: `src/features/simulation/simulation-worker.client.ts` (LRU cache, 120 entries).
 

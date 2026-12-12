@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useMemo } from 'react';
+import { mulberry32 } from '@/lib/math';
 import {
   SimulationPanel,
   SimulationSettings,
@@ -66,15 +67,6 @@ const PRESET_KERNELS: Record<Exclude<KernelType, 'custom'>, { name: string; kern
     description: 'Creates a 3D raised effect by emphasizing directional intensity differences.',
   },
 };
-
-function mulberry32(seed: number) {
-  return function () {
-    let t = (seed += 0x6d2b79f5);
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
 
 function generateImage(size: number, pattern: string): number[][] {
   const rng = mulberry32(123);

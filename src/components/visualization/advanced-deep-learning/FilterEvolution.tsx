@@ -18,16 +18,12 @@ import {
 import { useCanvasTheme } from '@/lib/use-theme';
 import { mixInk, canvasFont } from '@/lib/canvas-theme';
 import { useState, useMemo, useRef, useEffect } from 'react';
+import { mulberry32 } from '@/lib/math';
 import type { SimulationComponentProps } from '@/shared/types/simulation';
 
 const FS = 5, NF = 6, CELL = 26;
 const NAMES = ['Horiz. edge', 'Vert. edge', 'Diag. edge', 'Gaussian', 'Laplacian', 'Gabor'];
 const COLORS = [swatch.blue, swatch.green, swatch.amber, swatch.red, swatch.purple, swatch.pink];
-
-function rng(seed: number) {
-  return () => { let t = (seed += 0x6d2b79f5); t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
-}
 
 const mkF = (fn: (r: number, c: number) => number) =>
   Array.from({ length: FS }, (_, r) => Array.from({ length: FS }, (_, c) => fn(r, c)));
@@ -60,7 +56,7 @@ export default function FilterEvolution({}: SimulationComponentProps) {
 
   const initFilters = useMemo(() =>
     Array.from({ length: NF }, (_, f) => {
-      const r = rng(f * 1000 + 7);
+      const r = mulberry32(f * 1000 + 7);
       return mkF(() => (r() - 0.5) * 2);
     }), []);
 

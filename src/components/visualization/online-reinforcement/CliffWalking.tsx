@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useMemo, useCallback } from 'react';
-import { clamp } from '@/lib/math';
+import { clamp, mulberry32 } from '@/lib/math';
 import {
   SimulationPanel,
   SimulationSettings,
@@ -27,15 +27,6 @@ function step(r: number, c: number, a: number): [number, number, number] {
   const nc = clamp(c + ACTIONS[a][1], 0, COLS - 1);
   if (isCliff(nr, nc)) return [START[0], START[1], -100];
   return [nr, nc, -1];
-}
-
-function mulberry32(a: number) {
-  return function () {
-    let t = (a += 0x6d2b79f5);
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
 }
 
 function epsGreedy(Q: Float64Array, s: number, eps: number, rng: () => number): number {

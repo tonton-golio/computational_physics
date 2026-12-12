@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useMemo } from 'react';
+import { mulberry32 } from '@/lib/math';
 import {
   SimulationPanel,
   SimulationConfig,
@@ -15,13 +16,8 @@ import {
 } from '@/components/ui/simulation-standard';
 import type { SimulationComponentProps } from '@/shared/types/simulation';
 
-function rng(seed: number) {
-  return () => { let t = (seed += 0x6d2b79f5); t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
-}
-
 function simulateLRFinder(batchSize: number, complexity: number) {
-  const r = rng(42), steps = 200, lrMin = 1e-6, lrMax = 10;
+  const r = mulberry32(42), steps = 200, lrMin = 1e-6, lrMax = 10;
   const lrs: number[] = [], losses: number[] = [], smoothed: number[] = [];
   const noise = 2 / Math.sqrt(batchSize);
   const optLog = -2.5 + (complexity - 1) * 0.3, divLog = optLog + 1.8;

@@ -34,6 +34,16 @@ export function mulberry32(seed: number): () => number {
   };
 }
 
+/** Park–Miller generator for simulations seeded with integers in [1, 2147483646]. */
+export function parkMiller(seed: number): () => number {
+  const modulus = 2147483647;
+  let state = Math.max(1, Math.floor(seed) % modulus);
+  return () => {
+    state = (state * 16807) % modulus;
+    return state / modulus;
+  };
+}
+
 /** Gaussian noise using Box-Muller transform with deterministic seed. */
 export function gaussianNoise(seed: number, scale: number): number {
   const u1 = Math.max(pseudoRandom(seed), 1e-8);

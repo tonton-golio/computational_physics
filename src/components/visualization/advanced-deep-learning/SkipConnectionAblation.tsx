@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useMemo } from 'react';
+import { mulberry32 } from '@/lib/math';
 import {
   SimulationPanel,
   SimulationSettings,
@@ -17,13 +18,8 @@ import {
 } from '@/components/ui/simulation-standard';
 import type { SimulationComponentProps } from '@/shared/types/simulation';
 
-function rng(seed: number) {
-  return () => { let t = (seed += 0x6d2b79f5); t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
-}
-
 function simulate(depth: number, skip: boolean, lr: number) {
-  const r = rng(depth * 100 + (skip ? 1 : 0)), N = 100;
+  const r = mulberry32(depth * 100 + (skip ? 1 : 0)), N = 100;
   const train: number[] = [], val: number[] = [], grad: number[] = [];
   const vf = skip ? 1 : Math.pow(0.85, depth), eLR = lr * vf;
   let loss = 2.5, vLoss = 2.6;

@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from 'react';
-import { gaussianPair } from '@/lib/math';
+import { gaussianPair, mulberry32 } from '@/lib/math';
 import {
   SimulationPanel,
   SimulationSettings,
@@ -20,16 +20,6 @@ const STOCK_PRESETS: Record<string, { drift: number; vol: number }> = {
   AAPL: { drift: 0.0008, vol: 0.021 },
   TSLA: { drift: 0.001, vol: 0.035 },
 };
-
-function mulberry32(seed: number) {
-  let s = seed >>> 0;
-  return () => {
-    s += 0x6D2B79F5;
-    let t = Math.imul(s ^ (s >>> 15), 1 | s);
-    t ^= t + Math.imul(t ^ (t >>> 7), 61 | t);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
 
 function generateStockSeries(n: number, drift: number, vol: number, rand: () => number): number[] {
   const series = [100];

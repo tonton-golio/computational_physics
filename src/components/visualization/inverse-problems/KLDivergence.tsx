@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useMemo } from 'react';
+import { parkMiller } from '@/lib/math';
 import {
   SimulationPanel,
   SimulationNote,
@@ -12,14 +13,6 @@ import {
   swatch,
 } from '@/components/ui/simulation-standard';
 import type { SimulationComponentProps } from '@/shared/types/simulation';
-
-function seededRandom(seed: number): () => number {
-  let s = seed;
-  return () => {
-    s = (s * 16807 + 0) % 2147483647;
-    return s / 2147483647;
-  };
-}
 
 function boxMullerNormal(rng: () => number, mu: number, sigma: number): number {
   const u1 = rng();
@@ -35,8 +28,8 @@ export default function KLDivergence({}: SimulationComponentProps) {
   const [scale2, setScale2] = useState(1.0);
 
   const result = useMemo(() => {
-    const rng1 = seededRandom(123);
-    const rng2 = seededRandom(456);
+    const rng1 = parkMiller(123);
+    const rng2 = parkMiller(456);
     const sampleSize = 400;
 
     const x1: number[] = [];

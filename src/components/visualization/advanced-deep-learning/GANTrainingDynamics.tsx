@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useMemo } from 'react';
+import { mulberry32 } from '@/lib/math';
 import {
   SimulationPanel,
   SimulationConfig,
@@ -13,15 +14,6 @@ import {
   tint,
 } from '@/components/ui/simulation-standard';
 import type { SimulationComponentProps } from '@/shared/types/simulation';
-
-function mulberry32(seed: number) {
-  return function () {
-    let t = (seed += 0x6d2b79f5);
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
 
 function simulateGAN(dLR: number, gLR: number, collapseProb: number, seed: number) {
   const rng = mulberry32(seed);

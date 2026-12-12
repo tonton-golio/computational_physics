@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useMemo, useCallback, useRef, useEffect } from 'react';
+import { parkMiller } from '@/lib/math';
 import {
   SimulationPanel,
   SimulationReadout,
@@ -16,14 +17,6 @@ import {
 } from '@/components/ui/simulation-standard';
 import type { SimulationComponentProps } from '@/shared/types/simulation';
 
-function seededRandom(seed: number) {
-  let s = seed;
-  return () => {
-    s = (s * 16807 + 0) % 2147483647;
-    return s / 2147483647;
-  };
-}
-
 export default function LeastSquaresDemo({}: SimulationComponentProps) {
   const [nPoints, setNPoints] = useState(40);
   const [noiseLevel, setNoiseLevel] = useState(0.8);
@@ -35,7 +28,7 @@ export default function LeastSquaresDemo({}: SimulationComponentProps) {
   const animRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   const generateData = useCallback((s: number) => {
-    const rng = seededRandom(s);
+    const rng = parkMiller(s);
     const trueA = 2.5;
     const trueB = 1.0;
     const xs: number[] = [];

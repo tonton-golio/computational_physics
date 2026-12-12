@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useMemo } from 'react';
-import { gaussianPair } from '@/lib/math';
+import { gaussianPair, parkMiller } from '@/lib/math';
 import {
   SimulationPanel,
   SimulationNote,
@@ -14,10 +14,6 @@ import {
 } from '@/components/ui/simulation-standard';
 import type { SimulationComponentProps } from '@/shared/types/simulation';
 
-function seededRandom(seed: number): () => number {
-  let s = seed;
-  return () => { s = (s * 16807 + 0) % 2147483647; return s / 2147483647; };
-}
 function vecNorm(v: number[]): number {
   return Math.sqrt(v.reduce((s, x) => s + x * x, 0));
 }
@@ -49,7 +45,7 @@ export default function LCurveConstruction({}: SimulationComponentProps) {
   const [nParams, setNParams] = useState(20);
 
   const result = useMemo(() => {
-    const rng = seededRandom(42), nData = 30, n = nParams;
+    const rng = parkMiller(42), nData = 30, n = nParams;
     const G: number[][] = [];
     for (let i = 0; i < nData; i++) {
       const row: number[] = [], ti = (i + 1) / nData;

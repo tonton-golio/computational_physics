@@ -18,16 +18,12 @@ import {
 import { useCanvasTheme } from '@/lib/use-theme';
 import { canvasFont, dataPixel } from '@/lib/canvas-theme';
 import { useState, useMemo, useRef, useEffect } from 'react';
+import { mulberry32 } from '@/lib/math';
 import type { SimulationComponentProps } from '@/shared/types/simulation';
 
 const SZ = 12, CELL = 20, NC = 4;
 const CNAMES = ['Circle', 'Cross', 'Line', 'Square'];
 const CCOLS = [swatch.blue, swatch.green, swatch.amber, swatch.red];
-
-function rng(seed: number) {
-  return () => { let t = (seed += 0x6d2b79f5); t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
-}
 
 function genPattern(type: number): number[][] {
   const img = Array.from({ length: SZ }, () => Array(SZ).fill(0));
@@ -41,7 +37,7 @@ function genPattern(type: number): number[][] {
 }
 
 function computeGrad(img: number[][], cls: number): number[][] {
-  const r = rng(cls * 1000 + 42);
+  const r = mulberry32(cls * 1000 + 42);
   return Array.from({ length: SZ }, (_, y) =>
     Array.from({ length: SZ }, (_, x) =>
       (img[y][x] > 0.3 ? -0.8 : 0.3) + Math.sin(x * 1.2 + cls) * Math.cos(y * 0.8 + cls) * 0.5 + (r() - 0.5) * 0.4

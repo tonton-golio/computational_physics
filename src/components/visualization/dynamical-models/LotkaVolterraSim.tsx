@@ -1,5 +1,7 @@
 "use client";
 
+import { LruCache } from '@/lib/lru-cache';
+import { solveLotkaVolterra } from '@/domain/simulation/lotka-volterra';
 import { useEffect, useState, useMemo } from 'react';
 import {
   SimulationPanel,
@@ -14,31 +16,6 @@ import {
 import { runLotkaVolterraWorker, type LotkaVolterraResult } from '@/features/simulation/simulation-worker.client';
 import type { SimulationComponentProps } from '@/shared/types/simulation';
 
-function solveLotkaVolterra(alpha: number, beta: number, gamma: number, delta: number, x0: number, y0: number, dt: number, steps: number): { t: number[], x: number[], y: number[] } {
-  const t: number[] = [];
-  const x: number[] = [];
-  const y: number[] = [];
-
-  let currentX = x0;
-  let currentY = y0;
-  let currentT = 0;
-
-  for (let i = 0; i < steps; i++) {
-    t.push(currentT);
-    x.push(currentX);
-    y.push(currentY);
-
-    const dx = (alpha * currentX - beta * currentX * currentY) * dt;
-    const dy = (-gamma * currentY + delta * currentX * currentY) * dt;
-
-    currentX += dx;
-    currentY += dy;
-    currentT += dt;
-  }
-
-  return { t, x, y };
-}
-
 function computeBifurcation(beta: number, gamma: number, delta: number, alphaRange: number[], x0: number, y0: number): { alpha: number[], minX: number[], maxX: number[], minY: number[], maxY: number[] } {
   const alpha: number[] = [];
   const minX: number[] = [];
@@ -47,7 +24,9 @@ function computeBifurcation(beta: number, gamma: number, delta: number, alphaRan
   const maxY: number[] = [];
 
   alphaRange.forEach(a => {
-    const solution = solveLotkaVolterra(a, beta, gamma, delta, x0, y0, 0.01, 10000);
+    const solution = solveLotkaVolterra({
+      alpha: a, beta, gamma, delta, x0, y0, dt: 0.01, steps: 10000,
+    });
     const xs = solution.x.slice(1000); // skip transient
     const ys = solution.y.slice(1000);
     alpha.push(a);
@@ -60,12 +39,7 @@ function computeBifurcation(beta: number, gamma: number, delta: number, alphaRan
   return { alpha, minX, maxX, minY, maxY };
 }
 
-const bifurcationCache = new Map<string, { alpha: number[]; minX: number[]; maxX: number[]; minY: number[]; maxY: number[] }>();
-const MAX_BIFURCATION_CACHE_ENTRIES = 16;
-
-function getBifurcationCacheKey(beta: number, gamma: number, delta: number, x0: number, y0: number): string {
-  return [beta, gamma, delta, x0, y0].map((value) => value.toFixed(6)).join('|');
-}
+const bifurcationCache = new LruCache<ReturnType<typeof computeBifurcation>>(16);
 
 function getCachedBifurcation(
   beta: number,
@@ -74,23 +48,13 @@ function getCachedBifurcation(
   x0: number,
   y0: number,
   alphaRange: number[]
-): { alpha: number[]; minX: number[]; maxX: number[]; minY: number[]; maxY: number[] } {
-  const key = getBifurcationCacheKey(beta, gamma, delta, x0, y0);
+) {
+  const key = JSON.stringify([beta, gamma, delta, x0, y0, alphaRange]);
   const cached = bifurcationCache.get(key);
-  if (cached) {
-    bifurcationCache.delete(key);
-    bifurcationCache.set(key, cached);
-    return cached;
-  }
+  if (cached) return cached;
 
   const result = computeBifurcation(beta, gamma, delta, alphaRange, x0, y0);
   bifurcationCache.set(key, result);
-  if (bifurcationCache.size > MAX_BIFURCATION_CACHE_ENTRIES) {
-    const oldestKey = bifurcationCache.keys().next().value;
-    if (oldestKey) {
-      bifurcationCache.delete(oldestKey);
-    }
-  }
   return result;
 }
 
@@ -109,9 +73,8 @@ export default function LotkaVolterraSim({}: SimulationComponentProps) {
   const x0Value = x0[0];
   const y0Value = y0[0];
 
-  useEffect(() => {
-    let active = true;
-    void runLotkaVolterraWorker({
+  const params = useMemo(
+    () => ({
       alpha: alphaValue,
       beta: betaValue,
       gamma: gammaValue,
@@ -120,7 +83,13 @@ export default function LotkaVolterraSim({}: SimulationComponentProps) {
       y0: y0Value,
       dt: 0.01,
       steps: 2000,
-    })
+    }),
+    [alphaValue, betaValue, gammaValue, deltaValue, x0Value, y0Value]
+  );
+
+  useEffect(() => {
+    let active = true;
+    void runLotkaVolterraWorker(params)
       .then((result) => {
         if (!active) return;
         setWorkerSolution(result);
@@ -133,13 +102,12 @@ export default function LotkaVolterraSim({}: SimulationComponentProps) {
     return () => {
       active = false;
     };
-  }, [alphaValue, betaValue, gammaValue, deltaValue, x0Value, y0Value]);
+  }, [params]);
 
-  const fallbackSolution = useMemo(
-    () => solveLotkaVolterra(alphaValue, betaValue, gammaValue, deltaValue, x0Value, y0Value, 0.01, 2000),
-    [alphaValue, betaValue, gammaValue, deltaValue, x0Value, y0Value]
+  const baseSolution = useMemo(
+    () => workerSolution ?? solveLotkaVolterra(params),
+    [params, workerSolution]
   );
-  const baseSolution = workerSolution ?? fallbackSolution;
 
   const timeSeriesData = useMemo(() => {
     return [

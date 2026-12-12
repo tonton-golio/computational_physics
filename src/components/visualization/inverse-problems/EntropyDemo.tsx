@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useMemo } from 'react';
-import { gaussianPair, gaussPdf } from '@/lib/math';
+import { gaussianPair, gaussPdf, parkMiller } from '@/lib/math';
 import {
   SimulationPanel,
   SimulationNote,
@@ -15,14 +15,6 @@ import {
 } from '@/components/ui/simulation-standard';
 import type { SimulationComponentProps } from '@/shared/types/simulation';
 
-function seededRandom(seed: number): () => number {
-  let s = seed;
-  return () => {
-    s = (s * 16807 + 0) % 2147483647;
-    return s / 2147483647;
-  };
-}
-
 export default function EntropyDemo({}: SimulationComponentProps) {
   const [loc, setLoc] = useState(-8);
   const [scale, setScale] = useState(3.0);
@@ -30,7 +22,7 @@ export default function EntropyDemo({}: SimulationComponentProps) {
   const size = Math.pow(2, sizeExp);
 
   const result = useMemo(() => {
-    const rng = seededRandom(42);
+    const rng = parkMiller(42);
 
     // Discrete: sample from normal, round to integers
     const xDiscrete: number[] = [];

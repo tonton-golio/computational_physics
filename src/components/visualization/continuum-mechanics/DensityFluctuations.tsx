@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useRef, useEffect, useCallback, useState } from 'react';
+import { parkMiller } from '@/lib/math';
 import {
   SimulationPanel,
   SimulationCanvas,
@@ -19,14 +20,6 @@ import type { SimulationComponentProps } from '@/shared/types/simulation';
  */
 
 const PARTICLE_COUNT = 600;
-function seededRandom(seed: number) {
-  let s = seed;
-  return () => {
-    s = (s * 16807 + 0) % 2147483647;
-    return s / 2147483647;
-  };
-}
-
 interface PanelProps {
   particles: { x: number; y: number }[];
   gridN: number;
@@ -129,7 +122,7 @@ export default function DensityFluctuations({}: SimulationComponentProps) {
   const [seed] = useState(42);
 
   const particles = React.useMemo(() => {
-    const rng = seededRandom(seed);
+    const rng = parkMiller(seed);
     return Array.from({ length: PARTICLE_COUNT }, () => ({
       x: rng(),
       y: rng(),
