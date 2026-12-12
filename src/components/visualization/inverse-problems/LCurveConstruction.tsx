@@ -12,33 +12,8 @@ import {
   CanvasChart,
   swatch,
 } from '@/components/ui/simulation-standard';
+import { matVecMul, prepareTikhonov } from '@/domain/simulation/regularization';
 import type { SimulationComponentProps } from '@/shared/types/simulation';
-
-function vecNorm(v: number[]): number {
-  return Math.sqrt(v.reduce((s, x) => s + x * x, 0));
-}
-function solveTikhonov(GtG: number[][], Gtd: number[], eps: number, n: number): number[] {
-  const A = GtG.map(row => [...row]), b = [...Gtd];
-  for (let i = 0; i < n; i++) A[i][i] += eps * eps;
-  for (let col = 0; col < n; col++) {
-    let mx = Math.abs(A[col][col]), mr = col;
-    for (let r = col + 1; r < n; r++) if (Math.abs(A[r][col]) > mx) { mx = Math.abs(A[r][col]); mr = r; }
-    [A[col], A[mr]] = [A[mr], A[col]]; [b[col], b[mr]] = [b[mr], b[col]];
-    if (Math.abs(A[col][col]) < 1e-30) continue;
-    for (let r = col + 1; r < n; r++) {
-      const f = A[r][col] / A[col][col];
-      for (let j = col; j < n; j++) A[r][j] -= f * A[col][j];
-      b[r] -= f * b[col];
-    }
-  }
-  const m = new Array(n).fill(0);
-  for (let i = n - 1; i >= 0; i--) {
-    let s = b[i];
-    for (let j = i + 1; j < n; j++) s -= A[i][j] * m[j];
-    m[i] = Math.abs(A[i][i]) > 1e-30 ? s / A[i][i] : 0;
-  }
-  return m;
-}
 
 export default function LCurveConstruction({}: SimulationComponentProps) {
   const [noiseLevel, setNoiseLevel] = useState(0.05);
@@ -56,21 +31,15 @@ export default function LCurveConstruction({}: SimulationComponentProps) {
       const s = (j + 0.5) / n;
       return Math.sin(2 * Math.PI * s) * Math.exp(-2 * (s - 0.5) ** 2);
     });
-    const dObs = G.map(row => row.reduce((s, g, j) => s + g * mTrue[j], 0) + noiseLevel * gaussianPair(rng)[0]);
-    const GtG: number[][] = Array.from({ length: n }, () => new Array(n).fill(0));
-    for (let i = 0; i < n; i++)
-      for (let j = 0; j <= i; j++) {
-        let s = 0; for (let k = 0; k < nData; k++) s += G[k][i] * G[k][j];
-        GtG[i][j] = s; GtG[j][i] = s;
-      }
-    const Gtd = new Array(n).fill(0);
-    for (let i = 0; i < n; i++) for (let k = 0; k < nData; k++) Gtd[i] += G[k][i] * dObs[k];
+    const dObs = matVecMul(G, mTrue).map((value) => value + noiseLevel * gaussianPair(rng)[0]);
+    const solve = prepareTikhonov(G, dObs);
     const nEps = 40, epsVals: number[] = [], residNorms: number[] = [], solNorms: number[] = [];
     for (let i = 0; i < nEps; i++) epsVals.push(Math.pow(10, -4 + 4 * i / (nEps - 1)));
     for (const eps of epsVals) {
-      const mSol = solveTikhonov(GtG, Gtd, eps, n);
-      residNorms.push(vecNorm(dObs.map((d, i) => d - G[i].reduce((s, g, j) => s + g * mSol[j], 0))));
-      solNorms.push(vecNorm(mSol));
+      const mSol = solve(eps);
+      const predicted = matVecMul(G, mSol);
+      residNorms.push(Math.hypot(...dObs.map((d, i) => d - predicted[i])));
+      solNorms.push(Math.hypot(...mSol));
     }
     const logR = residNorms.map(r => Math.log10(Math.max(r, 1e-20)));
     const logM = solNorms.map(m => Math.log10(Math.max(m, 1e-20)));
@@ -84,9 +53,9 @@ export default function LCurveConstruction({}: SimulationComponentProps) {
     const xModel = Array.from({ length: n }, (_, j) => (j + 0.5) / n);
     return {
       residNorms, solNorms, epsVals, cornerIdx, mTrue, xModel,
-      mCorner: solveTikhonov(GtG, Gtd, epsVals[cornerIdx], n),
-      mUnder: solveTikhonov(GtG, Gtd, epsVals[1], n),
-      mOver: solveTikhonov(GtG, Gtd, epsVals[nEps - 2], n),
+      mCorner: solve(epsVals[cornerIdx]),
+      mUnder: solve(epsVals[1]),
+      mOver: solve(epsVals[nEps - 2]),
     };
   }, [noiseLevel, nParams]);
 

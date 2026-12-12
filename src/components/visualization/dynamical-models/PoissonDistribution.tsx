@@ -11,22 +11,8 @@ import {
   CanvasChart,
   swatch,
 } from '@/components/ui/simulation-standard';
+import { poissonPMF } from '@/domain/simulation/count-distributions';
 import type { SimulationComponentProps } from '@/shared/types/simulation';
-
-/** Log-space factorial */
-function logFactorial(n: number): number {
-  if (n <= 1) return 0;
-  let s = 0;
-  for (let i = 2; i <= n; i++) s += Math.log(i);
-  return s;
-}
-
-/** Poisson PMF: P(k; lambda) = lambda^k * exp(-lambda) / k! */
-function poissonPMF(k: number, lambda: number): number {
-  if (lambda <= 0) return k === 0 ? 1 : 0;
-  const logP = k * Math.log(lambda) - lambda - logFactorial(k);
-  return Math.exp(logP);
-}
 
 export default function PoissonDistribution({}: SimulationComponentProps) {
   const [m1, setM1] = useState(1);

@@ -11,25 +11,8 @@ import {
   CanvasChart,
   swatch,
 } from '@/components/ui/simulation-standard';
+import { binomialPMF } from '@/domain/simulation/count-distributions';
 import type { SimulationComponentProps } from '@/shared/types/simulation';
-
-/** Log-space factorial using Stirling-like summation for large n */
-function logFactorial(n: number): number {
-  if (n <= 1) return 0;
-  let s = 0;
-  for (let i = 2; i <= n; i++) s += Math.log(i);
-  return s;
-}
-
-/** Binomial PMF: P(k; N, p) = C(N,k) * p^k * (1-p)^(N-k) */
-function binomialPMF(k: number, N: number, p: number): number {
-  if (k < 0 || k > N) return 0;
-  if (p === 0) return k === 0 ? 1 : 0;
-  if (p === 1) return k === N ? 1 : 0;
-  const logP = logFactorial(N) - logFactorial(k) - logFactorial(N - k)
-    + k * Math.log(p) + (N - k) * Math.log(1 - p);
-  return Math.exp(logP);
-}
 
 export default function BinomialDistribution({}: SimulationComponentProps) {
   const [N1, setN1] = useState(10);

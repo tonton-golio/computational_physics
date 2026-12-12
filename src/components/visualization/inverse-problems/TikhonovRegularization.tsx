@@ -12,6 +12,7 @@ import {
   CanvasHeatmap,
   swatch,
 } from '@/components/ui/simulation-standard';
+import { matVecMul, prepareTikhonov } from '@/domain/simulation/regularization';
 import type { SimulationComponentProps } from '@/shared/types/simulation';
 
 const G_CONST = 6.674e-11;
@@ -36,86 +37,6 @@ function buildGMatrix(xs: number[], zs: number[]): number[][] {
     G.push(row);
   }
   return G;
-}
-
-function matVecMul(G: number[][], v: number[]): number[] {
-  return G.map(row => row.reduce((s, g, j) => s + g * v[j], 0));
-}
-
-function vecNorm(v: number[]): number {
-  return Math.sqrt(v.reduce((s, x) => s + x * x, 0));
-}
-
-/**
- * Tikhonov solve: m = (G^T G + eps^2 I)^{-1} G^T d
- */
-function solveTikhonov(G: number[][], d: number[], eps: number): number[] {
-  const nParams = G[0].length;
-  const nData = G.length;
-
-  // G^T G + eps^2 I
-  const A: number[][] = [];
-  for (let i = 0; i < nParams; i++) {
-    A.push(new Array(nParams).fill(0));
-  }
-  for (let i = 0; i < nParams; i++) {
-    for (let j = 0; j <= i; j++) {
-      let s = 0;
-      for (let k = 0; k < nData; k++) {
-        s += G[k][i] * G[k][j];
-      }
-      A[i][j] = s;
-      A[j][i] = s;
-    }
-    A[i][i] += eps * eps;
-  }
-
-  // G^T d
-  const b: number[] = new Array(nParams).fill(0);
-  for (let i = 0; i < nParams; i++) {
-    for (let k = 0; k < nData; k++) {
-      b[i] += G[k][i] * d[k];
-    }
-  }
-
-  // Gaussian elimination
-  const n = nParams;
-  const M = A.map(row => [...row]);
-  const rhs = [...b];
-
-  for (let col = 0; col < n; col++) {
-    let maxVal = Math.abs(M[col][col]);
-    let maxRow = col;
-    for (let r = col + 1; r < n; r++) {
-      if (Math.abs(M[r][col]) > maxVal) {
-        maxVal = Math.abs(M[r][col]);
-        maxRow = r;
-      }
-    }
-    [M[col], M[maxRow]] = [M[maxRow], M[col]];
-    [rhs[col], rhs[maxRow]] = [rhs[maxRow], rhs[col]];
-
-    if (Math.abs(M[col][col]) < 1e-30) continue;
-
-    for (let r = col + 1; r < n; r++) {
-      const factor = M[r][col] / M[col][col];
-      for (let j = col; j < n; j++) {
-        M[r][j] -= factor * M[col][j];
-      }
-      rhs[r] -= factor * rhs[col];
-    }
-  }
-
-  const m = new Array(n).fill(0);
-  for (let i = n - 1; i >= 0; i--) {
-    let s = rhs[i];
-    for (let j = i + 1; j < n; j++) {
-      s -= M[i][j] * m[j];
-    }
-    m[i] = Math.abs(M[i][i]) > 1e-30 ? s / M[i][i] : 0;
-  }
-
-  return m;
 }
 
 export default function TikhonovRegularization({}: SimulationComponentProps) {
@@ -163,13 +84,14 @@ export default function TikhonovRegularization({}: SimulationComponentProps) {
     const residuals: number[] = [];
     const modelNorms: number[] = [];
 
+    const solve = prepareTikhonov(G, dObsNoisy);
     for (const eps of epsValues) {
-      const mSol = solveTikhonov(G, dObsNoisy, eps);
+      const mSol = solve(eps);
       solutions.push(mSol);
       const dPred = matVecMul(G, mSol);
       const resid = dObsNoisy.map((d, i) => d - dPred[i]);
-      residuals.push(vecNorm(resid));
-      modelNorms.push(vecNorm(mSol));
+      residuals.push(Math.hypot(...resid));
+      modelNorms.push(Math.hypot(...mSol));
     }
 
     // Build a 2D array for the heatmap: rows = epsilon, cols = depth

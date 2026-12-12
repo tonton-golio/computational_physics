@@ -309,3 +309,9 @@ preserves the trace and the infinite Ising chain has zero magnetization at zero 
 for finite positive temperature. Distinguish model parameters from measured quantities
 in the controls and legends. The error-versus-step experiment changes its error model
 while the browser keeps the same arithmetic.
+
+Use the shared kernels in `src/domain/simulation/` when a comparison and a standalone
+experiment use the same physics. The bar examples share `solveBar`, the stress plots
+share `stressStrainCurve` and both number-state plots share `fockWigner`. For a sweep
+of regularization strengths, call `prepareTikhonov` once for a fixed matrix and data
+vector, then reuse the returned solver for each positive strength.

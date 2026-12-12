@@ -15,6 +15,7 @@ import {
   type ChartTrace,
   type ChartLayout,
 } from '@/components/ui/simulation-standard';
+import { fockWigner } from '@/domain/simulation/fock-state';
 import type { SimulationComponentProps } from '@/shared/types/simulation';
 
 type StateType = 'vacuum' | 'coherent' | 'squeezed' | 'number' | 'cat';
@@ -31,19 +32,6 @@ function factorial(n: number): number {
     factCache[i] = r;
   }
   return r;
-}
-
-// Laguerre polynomial L_n(x) via recurrence
-function laguerre(n: number, x: number): number {
-  if (n === 0) return 1;
-  if (n === 1) return 1 - x;
-  let l0 = 1, l1 = 1 - x;
-  for (let k = 2; k <= n; k++) {
-    const l2 = ((2 * k - 1 - x) * l1 - (k - 1) * l0) / k;
-    l0 = l1;
-    l1 = l2;
-  }
-  return l1;
 }
 
 // Compute Wigner function for different states
@@ -90,9 +78,7 @@ function computeWigner(
         }
 
         case 'number': {
-          // W_n(x,p) = ((-1)^n / pi) * L_n(2(x^2 + p^2)) * exp(-(x^2 + p^2))
-          const r2 = x * x + p * p;
-          val = (Math.pow(-1, n_state) / Math.PI) * laguerre(n_state, 2 * r2) * Math.exp(-r2);
+          val = fockWigner(n_state, x, p);
           break;
         }
 

@@ -8,6 +8,7 @@ import {
   swatch,
   tint,
 } from '@/components/ui/simulation-standard';
+import { stressStrainCurve } from '@/domain/simulation/stress-strain';
 import type { SimulationComponentProps } from '@/shared/types/simulation';
 
 /**
@@ -19,35 +20,11 @@ export default function HookesLawDiagram({}: SimulationComponentProps) {
     const E = 200;          // Young's modulus (GPa)
     const sigmaY = 0.30;    // Yield stress (GPa)
     const n = 8;            // Ramberg-Osgood exponent
-    const alpha = 0.002;
     const maxStrain = 0.06;
     const numPoints = 300;
 
-    function solveSigma(targetEps: number): number {
-      if (targetEps <= 0) return 0;
-      let lo = 0;
-      let hi = E * targetEps * 2;
-      for (let i = 0; i < 80; i++) {
-        const mid = (lo + hi) / 2;
-        const eps = mid / E + alpha * Math.pow(mid / sigmaY, n);
-        if (eps < targetEps) lo = mid;
-        else hi = mid;
-      }
-      return (lo + hi) / 2;
-    }
-
-    const eps: number[] = [];
-    const linear: number[] = [];
-    const nonlinear: number[] = [];
-    for (let i = 0; i <= numPoints; i++) {
-      const e = (i / numPoints) * maxStrain;
-      eps.push(e);
-      linear.push(E * e);
-      nonlinear.push(solveSigma(e));
-    }
-
-    // Yield point (0.2 % offset)
-    const yieldEps = sigmaY / E + alpha;
+    const { strain: eps, linear, nonlinear, yieldStrain: yieldEps, stressAt } =
+      stressStrainCurve(E, sigmaY, n, maxStrain, numPoints);
 
     // Elastic region shading (vertical fill from 0 to yield strain)
     const elasticEps: number[] = [];
@@ -55,7 +32,7 @@ export default function HookesLawDiagram({}: SimulationComponentProps) {
     for (let i = 0; i <= 100; i++) {
       const e = (i / 100) * yieldEps;
       elasticEps.push(e);
-      elasticSig.push(solveSigma(e));
+      elasticSig.push(stressAt(e));
     }
 
     return {

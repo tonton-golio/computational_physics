@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from 'react';
-import { gaussianPair } from '@/lib/math';
+import { gaussianPair, clamp } from '@/lib/math';
 import {
   SimulationPanel,
   SimulationReadout,
@@ -14,6 +14,7 @@ import {
   swatch,
   tint,
 } from '@/components/ui/simulation-standard';
+import { matVecMul } from '@/domain/simulation/regularization';
 import type { SimulationComponentProps } from '@/shared/types/simulation';
 
 const X_OBS = [535, 749, 963, 1177, 1391, 1605, 1819, 2033, 2247, 2461, 2675, 2889];
@@ -25,10 +26,6 @@ function seededRandom(seed: number): () => number {
     s = (s * 1103515245 + 12345) % 2147483648;
     return s / 2147483648;
   };
-}
-
-function clip(v: number, lo: number, hi: number): number {
-  return Math.max(lo, Math.min(hi, v));
 }
 
 function makeForwardMatrix(xs: number[], kernelWidth: number): number[][] {
@@ -43,10 +40,6 @@ function makeForwardMatrix(xs: number[], kernelWidth: number): number[][] {
     K.push(row.map((v) => v / (s || 1)));
   }
   return K;
-}
-
-function matVecMul(A: number[][], v: number[]): number[] {
-  return A.map((row) => row.reduce((sum, aij, i) => sum + aij * v[i], 0));
 }
 
 function forward(thickness: number[], K: number[][], scale: number): number[] {
@@ -66,7 +59,7 @@ function mseLoss(obs: number[], pred: number[]): number {
 function percentile(values: number[], p: number): number {
   if (values.length === 0) return 0;
   const sorted = [...values].sort((a, b) => a - b);
-  const idx = clip(Math.floor((sorted.length - 1) * p), 0, sorted.length - 1);
+  const idx = clamp(Math.floor((sorted.length - 1) * p), 0, sorted.length - 1);
   return sorted[idx];
 }
 
@@ -110,7 +103,7 @@ export default function GlacierThicknessMCMC({}: SimulationComponentProps) {
       let accepted = 0;
 
       for (let step = 0; step < nSteps; step++) {
-        const proposal = thickness.map((h) => clip(h + gaussianPair(rng)[0] * proposalStd, 20, 900));
+        const proposal = thickness.map((h) => clamp(h + gaussianPair(rng)[0] * proposalStd, 20, 900));
         const predNew = forward(proposal, K, scale);
         const newLoss = mseLoss(D_OBS, predNew) + smoothnessWeight * roughness(proposal);
 

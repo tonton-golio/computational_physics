@@ -14,6 +14,7 @@ import {
   type ChartTrace,
   type ChartLayout,
 } from '@/components/ui/simulation-standard';
+import { poissonPMF } from '@/domain/simulation/count-distributions';
 import type { SimulationComponentProps } from '@/shared/types/simulation';
 
 /**
@@ -27,12 +28,6 @@ import type { SimulationComponentProps } from '@/shared/types/simulation';
  * where P(n) = e^{-|α|²} |alpha|^{2n} / n! (Poisson)
  * and Omega_n = 2g * sqrt(n+1) (at resonance) or sqrt(Delta^2 + 4g^2(n+1)) (detuned)
  */
-function factorial(n: number): number {
-  let r = 1;
-  for (let i = 2; i <= n; i++) r *= i;
-  return r;
-}
-
 export default function JaynesCummingsRevival({}: SimulationComponentProps) {
   const [meanN, setMeanN] = useState(15);
   const [coupling, setCoupling] = useState(1.0);
@@ -49,7 +44,7 @@ export default function JaynesCummingsRevival({}: SimulationComponentProps) {
     // Poisson weights
     const P: number[] = [];
     for (let n = 0; n <= nMax; n++) {
-      P.push(Math.exp(-nbar) * Math.pow(nbar, n) / factorial(n));
+      P.push(poissonPMF(n, nbar));
     }
 
     // Linearize Ωₙ near the mean. Poisson width √n̄ gives the 1/e

@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from 'react';
-import { mulberry32, gaussianPair } from '@/lib/math';
+import { mulberry32, gaussianPair, clamp } from '@/lib/math';
 import {
   SimulationPanel,
   SimulationReadout,
@@ -23,10 +23,6 @@ const D_OBS = [
   3.5852089e-8, 3.0216871e-8, 2.572369e-8, 2.210488e-8, 1.9160639e-8, 1.674152e-8,
   1.473511e-8, 1.305617e-8, 1.163955e-8, 9.4032977e-9, 8.5137701e-9, 7.7420141e-9,
 ];
-
-function clip(v: number, lo: number, hi: number): number {
-  return Math.max(lo, Math.min(hi, v));
-}
 
 function cumulativeZ(heights: number[]): number[] {
   const zs: number[] = [];
@@ -96,8 +92,8 @@ export default function VerticalFaultMCMC({}: SimulationComponentProps) {
       let accepted = 0;
 
       for (let step = 0; step < nSteps; step++) {
-        const proposalHeights = heights.map((h) => clip(h + gaussianPair(rng)[0] * proposalH, 2000, 10000));
-        const proposalRhos = rhos.map((rho) => clip(rho + gaussianPair(rng)[0] * proposalRho, -2000, 2000));
+        const proposalHeights = heights.map((h) => clamp(h + gaussianPair(rng)[0] * proposalH, 2000, 10000));
+        const proposalRhos = rhos.map((rho) => clamp(rho + gaussianPair(rng)[0] * proposalRho, -2000, 2000));
         const predNew = forwardModel(proposalHeights, proposalRhos, X_OBS);
         const newLoss = loss(D_OBS, predNew, sigma);
 

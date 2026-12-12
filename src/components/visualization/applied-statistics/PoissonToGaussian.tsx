@@ -10,14 +10,9 @@ import {
   CanvasChart,
   swatch,
 } from '@/components/ui/simulation-standard';
+import { poissonPMF } from '@/domain/simulation/count-distributions';
+import { gaussPdf } from '@/lib/math';
 import type { SimulationComponentProps } from '@/shared/types/simulation';
-
-function poissonPMF(k: number, lam: number): number {
-  // Use log to avoid overflow for large lambda
-  let logP = k * Math.log(lam) - lam;
-  for (let i = 2; i <= k; i++) logP -= Math.log(i);
-  return Math.exp(logP);
-}
 
 export default function PoissonToGaussian({}: SimulationComponentProps) {
   const [lambda, setLambda] = useState(5);
@@ -31,9 +26,7 @@ export default function PoissonToGaussian({}: SimulationComponentProps) {
     for (let k = 0; k <= maxK; k++) {
       ks.push(k);
       pVals.push(poissonPMF(k, lambda));
-      // Gaussian approximation
-      const z = (k - lambda) / sig;
-      gVals.push((1 / (sig * Math.sqrt(2 * Math.PI))) * Math.exp(-0.5 * z * z));
+      gVals.push(gaussPdf(k, lambda, sig));
     }
     return { kVals: ks, poissonVals: pVals, gaussVals: gVals };
   }, [lambda]);

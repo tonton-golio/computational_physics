@@ -11,6 +11,7 @@ import {
   CanvasChart,
   swatch,
 } from '@/components/ui/simulation-standard';
+import { stressStrainCurve, YIELD_OFFSET } from '@/domain/simulation/stress-strain';
 import type { SimulationComponentProps } from '@/shared/types/simulation';
 
 export default function StressStrainCurve({}: SimulationComponentProps) {
@@ -20,54 +21,16 @@ export default function StressStrainCurve({}: SimulationComponentProps) {
   const [maxStrain, setMaxStrain] = useState(0.05);
 
   const plotData = useMemo(() => {
-    const numPoints = 200;
-    const E = youngsMod;
-    const sigmaY = yieldStress;
-    const n = hardeningExp;
-
-    // alpha for Ramberg-Osgood: epsilon = sigma/E + alpha*(sigma/sigmaY)^n * (sigmaY/E)
-    // Standard form: epsilon = sigma/E + (sigmaY/E) * (sigma/sigmaY)^n
-    // We use: epsilon = sigma/E + 0.002 * (sigma/sigmaY)^n  (0.2% offset convention)
-    const alpha = 0.002;
-
-    const epsilonValues: number[] = [];
-    const linearSigma: number[] = [];
-    const nonlinearSigma: number[] = [];
-
-    // Solve for sigma given epsilon using bisection (Ramberg-Osgood is epsilon(sigma))
-    function solveSigma(targetEps: number): number {
-      if (targetEps <= 0) return 0;
-      let lo = 0;
-      let hi = E * targetEps * 2;
-      for (let iter = 0; iter < 80; iter++) {
-        const mid = (lo + hi) / 2;
-        const eps = mid / E + alpha * Math.pow(mid / sigmaY, n);
-        if (eps < targetEps) {
-          lo = mid;
-        } else {
-          hi = mid;
-        }
-      }
-      return (lo + hi) / 2;
-    }
-
-    for (let i = 0; i <= numPoints; i++) {
-      const eps = (i / numPoints) * maxStrain;
-      epsilonValues.push(eps);
-      linearSigma.push(E * eps);
-      nonlinearSigma.push(solveSigma(eps));
-    }
-
-    // Yield point marker (0.2% offset line intersects nonlinear curve)
-    const yieldEps = sigmaY / E + alpha;
-    const yieldSig = sigmaY;
+    const { strain: epsilonValues, linear: linearSigma, nonlinear: nonlinearSigma, yieldStrain: yieldEps } =
+      stressStrainCurve(youngsMod, yieldStress, hardeningExp, maxStrain, 200);
+    const yieldSig = yieldStress;
 
     // 0.2% offset line for reference
     const offsetLineEps: number[] = [];
     const offsetLineSig: number[] = [];
     for (let i = 0; i <= 50; i++) {
-      const sig = (i / 50) * sigmaY * 1.3;
-      offsetLineEps.push(sig / E + alpha);
+      const sig = (i / 50) * yieldStress * 1.3;
+      offsetLineEps.push(sig / youngsMod + YIELD_OFFSET);
       offsetLineSig.push(sig);
     }
 
@@ -102,7 +65,7 @@ export default function StressStrainCurve({}: SimulationComponentProps) {
           mode: 'markers' as const,
           x: [yieldEps],
           y: [yieldSig],
-          name: `Yield point (${sigmaY.toFixed(2)} GPa)`,
+          name: `Yield point (${yieldStress.toFixed(2)} GPa)`,
           marker: { color: swatch.amber, size: 10, symbol: 'diamond' },
         },
       ],

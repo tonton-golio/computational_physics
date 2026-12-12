@@ -1,4 +1,4 @@
-"use client";
+'use client';
 
 import { useState, useMemo } from 'react';
 import {
@@ -9,165 +9,64 @@ import {
   SimulationLabel,
   Slider,
   CanvasChart,
+  type ChartTrace,
   swatch,
 } from '@/components/ui/simulation-standard';
+import { computeBarL2Error } from '@/domain/simulation/fem-bar';
 import type { SimulationComponentProps } from '@/shared/types/simulation';
-
-/**
- * FEM convergence study: error vs number of elements for the 1D bar problem.
- * Exact solution: u(x) = x - x^2/2 (unit bar, fixed at x=0, uniform load).
- * Shows how increasing element count reduces the L2 error, with theoretical
- * convergence rate O(h^(p+1)) for polynomial degree p.
- */
-
-function gaussElim(A: number[][], b: number[]): number[] {
-  const n = A.length;
-  const a = A.map(row => [...row]);
-  const bb = [...b];
-  for (let p = 0; p < n; p++) {
-    let max = p;
-    for (let i = p + 1; i < n; i++) {
-      if (Math.abs(a[i][p]) > Math.abs(a[max][p])) max = i;
-    }
-    [a[p], a[max]] = [a[max], a[p]];
-    [bb[p], bb[max]] = [bb[max], bb[p]];
-    for (let i = p + 1; i < n; i++) {
-      const alpha = a[i][p] / a[p][p];
-      bb[i] -= alpha * bb[p];
-      for (let j = p; j < n; j++) a[i][j] -= alpha * a[p][j];
-    }
-  }
-  const x = Array(n).fill(0);
-  for (let i = n - 1; i >= 0; i--) {
-    let sum = 0;
-    for (let j = i + 1; j < n; j++) sum += a[i][j] * x[j];
-    x[i] = (bb[i] - sum) / a[i][i];
-  }
-  return x;
-}
-
-function exactSolution(x: number) {
-  return x - x * x / 2;
-}
-
-function solveFEM(ne: number): { X: number[]; U: number[] } {
-  const n = ne + 1;
-  const le = 1 / ne;
-  const kf = 1 / le;
-
-  const K = Array.from({ length: n }, () => Array(n).fill(0));
-  for (let e = 0; e < ne; e++) {
-    K[e][e] += kf;
-    K[e][e + 1] -= kf;
-    K[e + 1][e] -= kf;
-    K[e + 1][e + 1] += kf;
-  }
-
-  const f = Array(n).fill(0);
-  for (let e = 0; e < ne; e++) {
-    f[e] += le / 2;
-    f[e + 1] += le / 2;
-  }
-
-  // BC: u(0) = 0
-  for (let i = 0; i < n; i++) { K[0][i] = 0; K[i][0] = 0; }
-  K[0][0] = 1;
-  f[0] = 0;
-
-  const U = gaussElim(K, f);
-  const X = Array.from({ length: n }, (_, i) => i * le);
-  return { X, U };
-}
-
-function computeL2Error(ne: number): number {
-  const { X, U } = solveFEM(ne);
-  // L2 error: integrate (u_fem - u_exact)^2 using Simpson's rule on each element
-  let errorSq = 0;
-  for (let e = 0; e < ne; e++) {
-    const x0 = X[e], x1 = X[e + 1];
-    const u0 = U[e], u1 = U[e + 1];
-    const nQuad = 10;
-    const dx = (x1 - x0) / nQuad;
-    for (let q = 0; q < nQuad; q++) {
-      const xm = x0 + (q + 0.5) * dx;
-      const t = (xm - x0) / (x1 - x0);
-      const uFem = u0 * (1 - t) + u1 * t;
-      const uEx = exactSolution(xm);
-      errorSq += (uFem - uEx) ** 2 * dx;
-    }
-  }
-  return Math.sqrt(errorSq);
-}
 
 export default function FEMConvergence({}: SimulationComponentProps) {
   const [maxElements, setMaxElements] = useState(32);
 
-  const { errorTraces, rateInfo } = useMemo(() => {
-    const elemCounts = [];
-    for (let ne = 1; ne <= maxElements; ne++) {
-      elemCounts.push(ne);
-    }
+  const { errorTraces, rate } = useMemo(() => {
+    const counts = Array.from({ length: maxElements }, (_, i) => i + 1);
+    const errors = counts.map(computeBarL2Error);
+    const reference = counts.map((n) => errors[0] / n ** 2);
 
-    const neArr: number[] = [];
-    const errArr: number[] = [];
-    const hArr: number[] = [];
+    // Compare the finest mesh with one two elements coarser (h = 1 / n).
+    const last = counts.length - 1;
+    const rate =
+      Math.log(errors[last - 2] / errors[last]) / Math.log(counts[last] / counts[last - 2]);
 
-    for (const ne of elemCounts) {
-      const err = computeL2Error(ne);
-      neArr.push(ne);
-      hArr.push(1 / ne);
-      errArr.push(err);
-    }
-
-    // Theoretical O(h^2) reference line for linear elements
-    const h2Ref: number[] = [];
-    const h2X: number[] = [];
-    const c = errArr[0] / (hArr[0] ** 2);
-    for (const h of hArr) {
-      h2X.push(1 / h); // ne
-      h2Ref.push(c * h ** 2);
-    }
-
-    // Compute empirical convergence rate
-    const n1 = Math.max(0, neArr.length - 3);
-    const n2 = neArr.length - 1;
-    let rate = 0;
-    if (n2 > n1 && errArr[n1] > 0 && errArr[n2] > 0) {
-      rate = Math.log(errArr[n1] / errArr[n2]) / Math.log(hArr[n1] / hArr[n2]);
-    }
-
-    const errorTraces = [
+    const errorTraces: ChartTrace[] = [
       {
-        type: 'scatter' as const,
-        mode: 'lines+markers' as const,
-        x: neArr,
-        y: errArr,
+        type: 'scatter',
+        mode: 'lines+markers',
+        x: counts,
+        y: errors,
         name: 'FEM L\u00b2 error',
         line: { color: swatch.blue, width: 2 },
         marker: { color: swatch.blue, size: 4 },
       },
       {
-        type: 'scatter' as const,
-        mode: 'lines' as const,
-        x: h2X,
-        y: h2Ref,
+        type: 'scatter',
+        mode: 'lines',
+        x: counts,
+        y: reference,
         name: 'O(h\u00b2) reference',
-        line: { color: swatch.red, width: 2, dash: 'dash' as const },
+        line: { color: swatch.red, width: 2, dash: 'dash' },
       },
     ];
 
-    return { errorTraces, rateInfo: rate };
+    return { errorTraces, rate };
   }, [maxElements]);
 
   return (
-    <SimulationPanel title="FEM Convergence: Error vs Number of Elements" caption={`Linear finite elements approximate the exact solution u(x) = x \u2212 x\u00b2/2. The L\u00b2 error decreases as O(h\u00b2) for linear elements, confirming optimal convergence. Empirical rate: ${rateInfo.toFixed(2)}.`}>
+    <SimulationPanel
+      title="FEM Convergence: Error vs Number of Elements"
+      caption={`The L² error measures the gap between the linear elements and the exact parabola u(x) = x − x²/2. The measured convergence order is ${rate.toFixed(2)}.`}
+    >
       <SimulationConfig>
         <div className="max-w-xs">
-          <SimulationLabel>
-            Max elements: {maxElements}
-          </SimulationLabel>
-          <Slider min={4} max={64} step={1} value={[maxElements]}
-            onValueChange={([v]) => setMaxElements(v)} className="w-full" />
+          <SimulationLabel>Max elements: {maxElements}</SimulationLabel>
+          <Slider
+            min={4}
+            max={64}
+            step={1}
+            value={[maxElements]}
+            onValueChange={([v]) => setMaxElements(v)}
+            className="w-full"
+          />
         </div>
       </SimulationConfig>
       <SimulationMain>
@@ -181,8 +80,8 @@ export default function FEMConvergence({}: SimulationComponentProps) {
         />
       </SimulationMain>
       <SimulationNote>
-        The dashed line shows the predicted slope of −2. For this quadratic
-        solution, quadratic elements would reproduce the exact profile up to roundoff.
+        The dashed line shows the predicted slope of −2. For this quadratic solution, quadratic
+        elements would reproduce the exact profile up to roundoff.
       </SimulationNote>
     </SimulationPanel>
   );

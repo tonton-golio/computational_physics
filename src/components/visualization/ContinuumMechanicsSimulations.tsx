@@ -11,6 +11,7 @@ import {
   SimulationCheckbox,
   Slider,
   CanvasChart,
+  type ChartTrace,
   swatch,
   tint,
 } from '@/components/ui/simulation-standard';
@@ -32,6 +33,7 @@ import StokesFlowDemo from './continuum-mechanics/StokesFlowDemo';
 import GlacierCrossSection from './continuum-mechanics/GlacierCrossSection';
 import FEMConvergence from './continuum-mechanics/FEMConvergence';
 import UnifiedMap from './continuum-mechanics/UnifiedMap';
+import { exactBarDisplacement, solveBar } from '@/domain/simulation/fem-bar';
 import type { SimulationComponentProps } from '@/shared/types/simulation';
 
 // Stress-Strain Simulation (legacy, kept for backward compatibility)
@@ -173,110 +175,24 @@ function StressStrainSim({}: SimulationComponentProps) {
   );
 }
 
-// Gaussian elimination with partial pivoting
-function gaussElim(A: number[][], b: number[]): number[] {
-  const n = A.length;
-  const a = A.map((row) => [...row]);
-  const bb = [...b];
-  for (let p = 0; p < n; p++) {
-    let max = p;
-    for (let i = p + 1; i < n; i++) {
-      if (Math.abs(a[i][p]) > Math.abs(a[max][p])) max = i;
-    }
-    [a[p], a[max]] = [a[max], a[p]];
-    [bb[p], bb[max]] = [bb[max], bb[p]];
-    for (let i = p + 1; i < n; i++) {
-      const alpha = a[i][p] / a[p][p];
-      bb[i] -= alpha * bb[p];
-      for (let j = p; j < n; j++) a[i][j] -= alpha * a[p][j];
-    }
-  }
-  const x = Array(n).fill(0);
-  for (let i = n - 1; i >= 0; i--) {
-    let sum = 0;
-    for (let j = i + 1; j < n; j++) sum += a[i][j] * x[j];
-    x[i] = (bb[i] - sum) / a[i][i];
-  }
-  return x;
-}
-
-// FEM 1D Bar Simulation
 function FEM1DBarSim({}: SimulationComponentProps) {
   const [ne, setNe] = useState(3);
   const [showBasis, setShowBasis] = useState(true);
 
-  // Problem: 1D bar, fixed at x=0, free at x=1, uniform distributed load q
-  // EA = L = q = 1  =>  exact: u(x) = x - x^2/2
-
-  const fem = useMemo(() => {
-    const n = ne + 1;
-    const le = 1 / ne;
-    const kf = 1 / le;
-
-    const K = Array.from({ length: n }, () => Array(n).fill(0));
-    for (let e = 0; e < ne; e++) {
-      K[e][e] += kf;
-      K[e][e + 1] -= kf;
-      K[e + 1][e] -= kf;
-      K[e + 1][e + 1] += kf;
-    }
-
-    const f = Array(n).fill(0);
-    for (let e = 0; e < ne; e++) {
-      f[e] += le / 2;
-      f[e + 1] += le / 2;
-    }
-
-    // BC: u(0) = 0
-    for (let i = 0; i < n; i++) {
-      K[0][i] = 0;
-      K[i][0] = 0;
-    }
-    K[0][0] = 1;
-    f[0] = 0;
-
-    const U = gaussElim(K, f);
-    const X = Array.from({ length: n }, (_, i) => i * le);
-    return { U, X };
-  }, [ne]);
+  const fem = useMemo(() => solveBar(ne), [ne]);
 
   const data = useMemo(() => {
-    // Exact solution at fine resolution
     const exactX = Array.from({ length: 200 }, (_, i) => i / 199);
-    const exactU = exactX.map((x) => x - (x * x) / 2);
+    const traces: ChartTrace[] = [];
+    const { x, u } = fem;
 
-    const traces: {
-      x: number[];
-      y: number[];
-      mode?: string;
-      fill?: string;
-      fillcolor?: string;
-      line?: { color: string; width?: number; dash?: string };
-      marker?: { color: string; size?: number };
-      name?: string;
-      showlegend?: boolean;
-    }[] = [];
-
-    // Basis functions (hat functions scaled by nodal displacement)
+    // Each weighted hat ends at the next node except at the free tip.
     if (showBasis) {
-      const { U, X } = fem;
-      for (let i = 1; i < U.length; i++) {
-        if (Math.abs(U[i]) < 1e-14) continue;
-        const hx: number[] = [];
-        const hy: number[] = [];
-        if (i > 0) {
-          hx.push(X[i - 1]);
-          hy.push(0);
-        }
-        hx.push(X[i]);
-        hy.push(U[i]);
-        if (i < U.length - 1) {
-          hx.push(X[i + 1]);
-          hy.push(0);
-        }
+      for (let i = 1; i < u.length; i++) {
+        const isTip = i === u.length - 1;
         traces.push({
-          x: hx,
-          y: hy,
+          x: x.slice(i - 1, i + 2),
+          y: isTip ? [0, u[i]] : [0, u[i], 0],
           mode: 'lines',
           fill: 'tozeroy',
           fillcolor: tint(swatch.amber, 0.12),
@@ -289,7 +205,7 @@ function FEM1DBarSim({}: SimulationComponentProps) {
     // Exact solution
     traces.push({
       x: exactX,
-      y: exactU,
+      y: exactX.map(exactBarDisplacement),
       mode: 'lines',
       line: { color: swatch.gray, width: 2, dash: 'dash' },
       name: 'Exact',
@@ -297,8 +213,8 @@ function FEM1DBarSim({}: SimulationComponentProps) {
 
     // FEM solution
     traces.push({
-      x: fem.X,
-      y: fem.U,
+      x,
+      y: u,
       mode: 'lines+markers',
       line: { color: swatch.blue, width: 2 },
       marker: { color: swatch.blue, size: 5 },

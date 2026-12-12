@@ -60,3 +60,16 @@ test('the error model moves the optimal step without changing the derivative', a
   await expect(forward).toContainText('2.2e-6');
   await expect(derivative).toContainText('0.540302');
 });
+
+test('reducing the tomography grid keeps the entire anomaly inside it', async ({ page }) => {
+  await page.goto('/topics/inverse-problems');
+  const figure = page.locator('[data-simulation="linear-tomography"]');
+  await figure.scrollIntoViewIfNeeded();
+  const row = figure.getByRole('slider', { name: /Anomaly Row/ });
+  const col = figure.getByRole('slider', { name: /Anomaly Col/ });
+  await row.press('End');
+  await col.press('End');
+  await figure.getByRole('slider', { name: /Grid Size/ }).press('Home');
+  await expect(row).toHaveAttribute('aria-valuenow', '3');
+  await expect(col).toHaveAttribute('aria-valuenow', '3');
+});

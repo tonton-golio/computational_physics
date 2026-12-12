@@ -10,13 +10,8 @@ import {
   CanvasChart,
   swatch,
 } from '@/components/ui/simulation-standard';
+import { binomialPMF, poissonPMF } from '@/domain/simulation/count-distributions';
 import type { SimulationComponentProps } from '@/shared/types/simulation';
-
-function logFactorial(n: number): number {
-  let s = 0;
-  for (let i = 2; i <= n; i++) s += Math.log(i);
-  return s;
-}
 
 export default function BinomialPoissonComparison({}: SimulationComponentProps) {
   const [n, setN] = useState(40);
@@ -26,12 +21,8 @@ export default function BinomialPoissonComparison({}: SimulationComponentProps) 
     const p = mean / n;
     const maxK = Math.max(20, Math.ceil(mean * 2.8));
     const ks = Array.from({ length: maxK + 1 }, (_, i) => i);
-    const binom = ks.map((k) =>
-      p === 1 ? Number(k === n) : k > n
-        ? 0
-        : Math.exp(logFactorial(n) - logFactorial(k) - logFactorial(n - k) + k * Math.log(p) + (n - k) * Math.log(1 - p))
-    );
-    const poisson = ks.map((k) => Math.exp(k * Math.log(mean) - mean - logFactorial(k)));
+    const binom = ks.map((k) => binomialPMF(k, n, p));
+    const poisson = ks.map((k) => poissonPMF(k, mean));
     return { ks, binom, poisson };
   }, [n, mean]);
 

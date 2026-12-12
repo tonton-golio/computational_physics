@@ -13,42 +13,21 @@ import {
   swatch,
   tint,
 } from '@/components/ui/simulation-standard';
+import { matVecMul, prepareTikhonov } from '@/domain/simulation/regularization';
 import type { SimulationComponentProps } from '@/shared/types/simulation';
 
-/**
- * Build rays for tomography - each ray is a path through the grid.
- * Left source: rays travel diagonally down-right
- * Right source: rays travel diagonally down-left
- */
-function buildRays(N: number): { path: [number, number][] }[] {
+// Two families of diagonal rays enter on successive rows along the sides.
+function buildRays(N: number) {
   const rays: { path: [number, number][] }[] = [];
-
-  // Left source rays (top-left corner, radiating to bottom and right edges)
-  for (let startRow = 0; startRow < N; startRow++) {
-    const path: [number, number][] = [];
-    let r = startRow;
-    let c = 0;
-    while (r < N && c < N) {
-      path.push([r, c]);
-      r++;
-      c++;
+  for (const fromLeft of [true, false]) {
+    for (let start = 0; start < N - 1; start++) {
+      const path = Array.from({ length: N - start }, (_, i): [number, number] => [
+        start + i,
+        fromLeft ? i : N - 1 - i,
+      ]);
+      rays.push({ path });
     }
-    if (path.length > 1) rays.push({ path });
   }
-
-  // Right source rays (top-right corner, radiating to bottom and left edges)
-  for (let startRow = 0; startRow < N; startRow++) {
-    const path: [number, number][] = [];
-    let r = startRow;
-    let c = N - 1;
-    while (r < N && c >= 0) {
-      path.push([r, c]);
-      r++;
-      c--;
-    }
-    if (path.length > 1) rays.push({ path });
-  }
-
   return rays;
 }
 
@@ -78,62 +57,6 @@ function buildG(rays: { path: [number, number][] }[], N: number): number[][] {
     }
     return row;
   });
-}
-
-function matVecMul(G: number[][], v: number[]): number[] {
-  return G.map(row => row.reduce((sum, g, j) => sum + g * v[j], 0));
-}
-
-function solveTikhonov(G: number[][], d: number[], epsilon: number): number[] {
-  const n = G[0].length;
-  const m = G.length;
-
-  // G^T G + eps^2 I
-  const AtA: number[][] = [];
-  for (let i = 0; i < n; i++) {
-    AtA.push(new Array(n).fill(0));
-  }
-  for (let i = 0; i < n; i++) {
-    for (let j = 0; j <= i; j++) {
-      let s = 0;
-      for (let k = 0; k < m; k++) s += G[k][i] * G[k][j];
-      AtA[i][j] = s;
-      AtA[j][i] = s;
-    }
-    AtA[i][i] += epsilon * epsilon;
-  }
-
-  // G^T d
-  const Atd: number[] = new Array(n).fill(0);
-  for (let i = 0; i < n; i++) {
-    for (let k = 0; k < m; k++) Atd[i] += G[k][i] * d[k];
-  }
-
-  // Gaussian elimination
-  const A = AtA.map(row => [...row]);
-  const b = [...Atd];
-  for (let col = 0; col < n; col++) {
-    let maxRow = col;
-    for (let r = col + 1; r < n; r++) {
-      if (Math.abs(A[r][col]) > Math.abs(A[maxRow][col])) maxRow = r;
-    }
-    [A[col], A[maxRow]] = [A[maxRow], A[col]];
-    [b[col], b[maxRow]] = [b[maxRow], b[col]];
-    if (Math.abs(A[col][col]) < 1e-20) continue;
-    for (let r = col + 1; r < n; r++) {
-      const f = A[r][col] / A[col][col];
-      for (let j = col; j < n; j++) A[r][j] -= f * A[col][j];
-      b[r] -= f * b[col];
-    }
-  }
-
-  const x = new Array(n).fill(0);
-  for (let i = n - 1; i >= 0; i--) {
-    let s = b[i];
-    for (let j = i + 1; j < n; j++) s -= A[i][j] * x[j];
-    x[i] = Math.abs(A[i][i]) > 1e-20 ? s / A[i][i] : 0;
-  }
-  return x;
 }
 
 // SVG component for ray visualization
@@ -179,9 +102,15 @@ function RayGrid({ N, rays, anomalyRow, anomalyCol }: { N: number; rays: { path:
           />
         );
       })}
-      {/* Source markers */}
-      <circle cx={cellSize / 2} cy={cellSize / 2} r={4} fill={swatch.blue} />
-      <circle cx={width - cellSize / 2} cy={cellSize / 2} r={4} fill={swatch.orange} />
+      {rays.map(({ path }, i) => (
+        <circle
+          key={i}
+          cx={(path[0][1] + 0.5) * cellSize}
+          cy={(path[0][0] + 0.5) * cellSize}
+          r={3}
+          fill={path[0][1] === 0 ? swatch.blue : swatch.orange}
+        />
+      ))}
       {/* Anomaly marker */}
       <circle
         cx={anomalyCol * cellSize + cellSize / 2}
@@ -212,7 +141,7 @@ export default function LinearTomography({}: SimulationComponentProps) {
     const dObs = dClean.map((d, i) => d + noise[i]);
 
     // Inversion
-    const mPred = solveTikhonov(G, dObs, epsilon);
+    const mPred = prepareTikhonov(G, dObs)(epsilon);
 
     // Reshape for heatmaps
     const mTrueGrid: number[][] = [];
@@ -222,19 +151,23 @@ export default function LinearTomography({}: SimulationComponentProps) {
       mPredGrid.push(mPred.slice(r * N, (r + 1) * N));
     }
 
-    return { rays, mTrueGrid, mPredGrid, G, dObs };
+    return { rays, mTrueGrid, mPredGrid };
   }, [N, anomalyRow, anomalyCol, epsilon]);
 
   return (
     <SimulationPanel
       title="Linear tomography"
-      caption="Rays from two sources (blue/orange) cross the grid. Can you reconstruct the hidden anomaly (red) from ray travel times? Move the anomaly to see how ray coverage affects resolution."
+      caption="Each diagonal ray measures a sum over the cells it crosses. Can you reconstruct the hidden anomaly (red) from ray travel times? Move the anomaly to see how ray coverage affects resolution."
     >
       <SimulationConfig>
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
           <div>
             <SimulationLabel>Grid Size: {N}</SimulationLabel>
-            <Slider min={6} max={14} step={1} value={[N]} onValueChange={([v]) => setN(v)} />
+            <Slider min={6} max={14} step={1} value={[N]} onValueChange={([v]) => {
+              setN(v);
+              setAnomalyRow((row) => Math.min(row, v - 3));
+              setAnomalyCol((col) => Math.min(col, v - 3));
+            }} />
           </div>
           <div>
             <SimulationLabel>Anomaly Row: {anomalyRow}</SimulationLabel>
@@ -258,7 +191,7 @@ export default function LinearTomography({}: SimulationComponentProps) {
             <h4 className="text-sm font-medium mb-2 text-[var(--text-strong)]">Ray Geometry</h4>
             <RayGrid N={N} rays={result.rays} anomalyRow={anomalyRow} anomalyCol={anomalyCol} />
             <p className="text-xs text-[var(--text-soft)] mt-2 text-center">
-              Blue rays from top-left, orange from top-right
+              Blue rays enter from the left and orange rays from the right.
             </p>
           </div>
 
@@ -311,7 +244,7 @@ export default function LinearTomography({}: SimulationComponentProps) {
       <SimulationNote>
           <p className="text-xs text-[var(--text-soft)]">
             Both images use the same color range from 0 to 0.5. Values outside this range saturate.
-            Compare the reconstruction where rays cross at several angles with regions sampled by few rays.
+            Compare cells crossed by both families with cells that no ray reaches. The smoothing control penalizes large amplitudes throughout the grid.
           </p>
       </SimulationNote>
     </SimulationPanel>
