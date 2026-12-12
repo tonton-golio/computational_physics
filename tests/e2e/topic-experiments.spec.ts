@@ -1,9 +1,58 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page, type TestInfo, type Locator } from '@playwright/test';
 import { TOPICS } from '../../src/lib/topic-config';
+
+async function inspectThemes(
+  page: Page,
+  info: TestInfo,
+  name: string,
+  width: number,
+  figure?: Locator
+) {
+  const toggle = page.getByRole('button', { name: /Switch to .* mode/ });
+  await expect(toggle).toBeVisible();
+  await page.evaluate(() => document.fonts.ready);
+  for (const theme of ['dark', 'light']) {
+    if ((await page.locator('html').getAttribute('data-theme')) !== theme) await toggle.click();
+    await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
+    await figure?.scrollIntoViewIfNeeded();
+    if (process.env.CAPTURE_TOPIC_SCREENSHOTS) {
+      await (figure ?? page).screenshot({
+        path: info.outputPath(`${name}-${width}-${theme}.png`),
+        animations: 'disabled',
+      });
+    }
+    expect
+      .soft(await page.evaluate(() => document.documentElement.scrollWidth), theme)
+      .toBeLessThanOrEqual(width);
+    if (!figure) continue;
+    const overflow = await figure.evaluate((el) => {
+      const frame = el.getBoundingClientRect();
+      const targets = el.querySelectorAll('button, select, [role=slider], canvas, svg[viewBox]');
+      return Array.from(targets).flatMap((target) => {
+        const { left, right, width } = target.getBoundingClientRect();
+        if (width === 0 || (left >= frame.left - 1 && right <= frame.right + 1)) return [];
+        return [target.getAttribute('aria-label') || target.textContent || target.tagName];
+      });
+    });
+    expect.soft(overflow, theme).toEqual([]);
+  }
+}
 
 for (const width of [375, 1440]) {
   test.describe(`Topic experiments at ${width}px`, () => {
     test.use({ viewport: { width, height: width === 375 ? 812 : 960 }, reducedMotion: 'reduce' });
+
+    for (const [name, path] of [
+      ['cover', '/'],
+      ['gallery', '/simulations'],
+      ['lesson', '/topics/complex-physics/percolation'],
+    ]) {
+      test(name, async ({ page }, testInfo) => {
+        await page.goto(path);
+        if (name === 'gallery') await expect(page.locator('.index-plate').first()).toBeVisible();
+        await inspectThemes(page, testInfo, `page-${name}`, width);
+      });
+    }
 
     for (const topic of Object.keys(TOPICS)) {
       test(topic, async ({ page }, testInfo) => {
@@ -11,37 +60,7 @@ for (const width of [375, 1440]) {
         const figure = page.locator('article [data-simulation]');
         await figure.scrollIntoViewIfNeeded();
         await expect(figure.locator('[data-sim-slot="main"]')).toBeVisible();
-        const toggle = page.getByRole('button', { name: /Switch to .* mode/ });
-        await expect(toggle).toBeVisible();
-        await page.evaluate(() => document.fonts.ready);
-
-        for (const theme of ['dark', 'light']) {
-          if ((await page.locator('html').getAttribute('data-theme')) !== theme)
-            await toggle.click();
-          await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
-          await figure.scrollIntoViewIfNeeded();
-          if (process.env.CAPTURE_TOPIC_SCREENSHOTS) {
-            await figure.screenshot({
-              path: testInfo.outputPath(`${topic}-${width}-${theme}.png`),
-              animations: 'disabled',
-            });
-          }
-          const overflow = await figure.evaluate((el) => {
-            const frame = el.getBoundingClientRect();
-            const targets = el.querySelectorAll(
-              'button, select, [role=slider], canvas, svg[viewBox]'
-            );
-            return Array.from(targets).flatMap((target) => {
-              const { left, right, width } = target.getBoundingClientRect();
-              if (width === 0 || (left >= frame.left - 1 && right <= frame.right + 1)) return [];
-              return [target.getAttribute('aria-label') || target.textContent || target.tagName];
-            });
-          });
-          expect.soft(overflow, theme).toEqual([]);
-          expect
-            .soft(await page.evaluate(() => document.documentElement.scrollWidth), theme)
-            .toBeLessThanOrEqual(width);
-        }
+        await inspectThemes(page, testInfo, topic, width, figure);
       });
     }
   });
@@ -72,4 +91,25 @@ test('reducing the tomography grid keeps the entire anomaly inside it', async ({
   await figure.getByRole('slider', { name: /Grid Size/ }).press('Home');
   await expect(row).toHaveAttribute('aria-valuenow', '3');
   await expect(col).toHaveAttribute('aria-valuenow', '3');
+});
+
+test('distribution diagnostics and gradient controls track the current experiment', async ({
+  page,
+}) => {
+  await page.goto('/simulations?id=aml-gan-forger-arena#player');
+  const gan = page.locator('[data-simulation="aml-gan-forger-arena"]');
+  await gan.getByRole('button', { name: 'Train 5 steps' }).click();
+  await expect(gan.getByText('Epoch · 5/200')).toBeVisible();
+  await gan.getByText('Show Wasserstein distance').click();
+  await expect(
+    gan.locator('[data-sim-slot="readout"]').filter({ hasText: 'Wasserstein' })
+  ).toHaveCount(0);
+
+  await page.goto('/simulations?id=aml-backprop-blame#player');
+  const backprop = page.locator('[data-simulation="aml-backprop-blame"]');
+  await backprop.getByRole('button', { name: 'Detach H1' }).click();
+  const result = backprop.locator('[data-sim-slot="readout"]');
+  await expect(result).toContainText('Input 0.0000');
+  await backprop.getByRole('button', { name: 'Reconnect H1' }).click();
+  await expect(result).toContainText('Input 0.0625');
 });

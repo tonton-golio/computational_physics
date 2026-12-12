@@ -4,6 +4,8 @@ import {
   SimulationPanel,
   SimulationCanvas,
   SimulationNote,
+  SimulationResults,
+  SimulationReadout,
   SimulationSettings,
   SimulationConfig,
   SimulationMain,
@@ -24,51 +26,27 @@ type Activation = 'relu' | 'sigmoid';
 interface LayerConfig {
   size: number;
   activation: Activation;
-  frozen: boolean;
+  detached: boolean;
 }
 
 const LAYER_DEFAULTS: LayerConfig[] = [
-  { size: 2, activation: 'relu', frozen: false },
-  { size: 4, activation: 'relu', frozen: false },
-  { size: 4, activation: 'relu', frozen: false },
-  { size: 1, activation: 'relu', frozen: false },
+  { size: 2, activation: 'relu', detached: false },
+  { size: 4, activation: 'relu', detached: false },
+  { size: 4, activation: 'relu', detached: false },
+  { size: 1, activation: 'relu', detached: false },
 ];
 
-function _activationDerivative(act: Activation, preact: number): number {
-  switch (act) {
-    case 'relu':
-      return preact > 0 ? 1 : 0;
-    case 'sigmoid': {
-      const s = 1 / (1 + Math.exp(-preact));
-      return s * (1 - s); // max ~0.25
-    }
-  }
-}
-
-/**
- * Compute gradient magnitudes for each layer flowing backward from the output.
- * Simplified model: each layer multiplies the gradient by the average derivative.
- * This captures vanishing/exploding gradient dynamics without full weight matrices.
- */
-function computeGradients(
-  layers: LayerConfig[],
-  outputLoss: number,
-): number[] {
-  const gradients: number[] = new Array(layers.length).fill(0);
-  gradients[layers.length - 1] = outputLoss;
+// Illustrate a product of local sensitivities without constructing weight matrices.
+export function gradientMagnitudes(layers: LayerConfig[], outputGradient: number): number[] {
+  const gradients = new Array<number>(layers.length);
+  gradients[layers.length - 1] = outputGradient;
 
   for (let i = layers.length - 2; i >= 0; i--) {
-    if (layers[i + 1].frozen) {
-      gradients[i] = 0;
-      continue;
-    }
-    // Average derivative across neurons, assuming typical pre-activations
-    const act = layers[i + 1].activation;
-    const avgDeriv =
-      act === 'relu'
-        ? 0.5 // ~50% of neurons active
-        : 0.2; // sigmoid derivative is ~0.25 max, often smaller
-    gradients[i] = gradients[i + 1] * avgDeriv * Math.sqrt(layers[i + 1].size / 4);
+    const next = layers[i + 1];
+    const meanSlope = next.activation === 'relu' ? 0.5 : 0.2;
+    gradients[i] = layers[i].detached
+      ? 0
+      : gradients[i + 1] * meanSlope * Math.sqrt(next.size / 4);
   }
 
   return gradients;
@@ -77,13 +55,16 @@ function computeGradients(
 export default function BackpropBlameGame({}: SimulationComponentProps): React.ReactElement {
   const theme = useCanvasTheme();
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const [loss, setLoss] = useState(1.0);
+  const [outputGradient, setOutputGradient] = useState(1.0);
   const [layers, setLayers] = useState<LayerConfig[]>(LAYER_DEFAULTS.map((l) => ({ ...l })));
   const [animPhase, setAnimPhase] = useState(0); // 0-1 for backward flow animation
   const rafRef = useRef<number>(0);
   const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const gradients = useMemo(() => computeGradients(layers, loss), [layers, loss]);
+  const gradients = useMemo(
+    () => gradientMagnitudes(layers, outputGradient),
+    [layers, outputGradient],
+  );
 
   const toggleActivation = useCallback(
     (layerIdx: number) => {
@@ -99,9 +80,9 @@ export default function BackpropBlameGame({}: SimulationComponentProps): React.R
     [layers.length],
   );
 
-  const toggleFreeze = useCallback((layerIdx: number) => {
+  const toggleDetach = useCallback((layerIdx: number) => {
     setLayers((prev) =>
-      prev.map((l, i) => (i === layerIdx ? { ...l, frozen: !l.frozen } : l)),
+      prev.map((l, i) => (i === layerIdx ? { ...l, detached: !l.detached } : l)),
     );
   }, []);
 
@@ -160,7 +141,7 @@ export default function BackpropBlameGame({}: SimulationComponentProps): React.R
     // Draw connections with gradient coloring
     for (let li = 0; li < nLayers - 1; li++) {
       const gradMag = gradients[li];
-      const normalizedGrad = Math.min(1, Math.abs(gradMag) / (loss + 0.01));
+      const normalizedGrad = Math.min(1, Math.abs(gradMag) / outputGradient);
       const backwardProgress = 1 - (li + 1) / nLayers;
 
       // Show arrows flowing backward during animation
@@ -199,7 +180,7 @@ export default function BackpropBlameGame({}: SimulationComponentProps): React.R
     for (let li = 0; li < nLayers; li++) {
       const layer = layers[li];
       const gradMag = gradients[li];
-      const normalizedGrad = Math.min(1, Math.abs(gradMag) / (loss + 0.01));
+      const normalizedGrad = Math.min(1, Math.abs(gradMag) / outputGradient);
 
       for (let ni = 0; ni < layer.size; ni++) {
         const { x, y } = positions[li][ni];
@@ -218,7 +199,7 @@ export default function BackpropBlameGame({}: SimulationComponentProps): React.R
         // Neuron circle
         const isOutput = li === nLayers - 1;
         const isInput = li === 0;
-        ctx.fillStyle = layer.frozen
+        ctx.fillStyle = layer.detached
           ? theme.colors.gray
           : isOutput
             ? theme.colors.red
@@ -236,7 +217,7 @@ export default function BackpropBlameGame({}: SimulationComponentProps): React.R
         ctx.font = canvasFont(Math.max(10, neuronRadius * 0.6), 600);
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        const label = isInput ? 'x' : isOutput ? 'L' : layer.activation === 'relu' ? 'R' : 'S';
+        const label = isInput ? 'x' : isOutput ? 'y' : layer.activation === 'relu' ? 'R' : 'S';
         ctx.fillText(label, x, y);
       }
 
@@ -254,10 +235,9 @@ export default function BackpropBlameGame({}: SimulationComponentProps): React.R
         ctx.fillText(`|g|=${Math.abs(gradMag).toFixed(3)}`, positions[li][0].x, 14);
       }
     }
-  }, [layers, gradients, loss, animPhase, theme]);
+  }, [layers, gradients, outputGradient, animPhase, theme]);
 
-  const allSigmoid = layers.slice(1, -1).every((l) => l.activation === 'sigmoid');
-  const vanishing = gradients[0] !== undefined && Math.abs(gradients[0]) < 0.01;
+  const detached = layers.some((layer) => layer.detached);
 
   return (
     <SimulationPanel title="Backpropagation: The Blame Game">
@@ -278,10 +258,10 @@ export default function BackpropBlameGame({}: SimulationComponentProps): React.R
             {layers.slice(1, -1).map((l, i) => (
               <SimulationButton
                 key={i}
-                variant={l.frozen ? 'danger' : 'secondary'}
-                onClick={() => toggleFreeze(i + 1)}
+                variant={l.detached ? 'danger' : 'secondary'}
+                onClick={() => toggleDetach(i + 1)}
               >
-                {l.frozen ? 'Frozen' : 'Freeze'} H{i + 1}
+                {l.detached ? 'Reconnect' : 'Detach'} H{i + 1}
               </SimulationButton>
             ))}
           </div>
@@ -289,8 +269,8 @@ export default function BackpropBlameGame({}: SimulationComponentProps): React.R
       </SimulationSettings>
       <SimulationConfig>
         <div>
-          <SimulationLabel>Output loss: {loss.toFixed(2)}</SimulationLabel>
-          <Slider min={0.1} max={3.0} step={0.1} value={[loss]} onValueChange={([v]) => setLoss(v)} />
+          <SimulationLabel>Output gradient: {outputGradient.toFixed(2)}</SimulationLabel>
+          <Slider min={0.1} max={3.0} step={0.1} value={[outputGradient]} onValueChange={([v]) => setOutputGradient(v)} />
         </div>
       </SimulationConfig>
 
@@ -304,26 +284,22 @@ export default function BackpropBlameGame({}: SimulationComponentProps): React.R
         />
 
       </SimulationMain>
+      <SimulationResults aria-live="polite">
+        <SimulationReadout>
+          Gradient magnitudes · Input {gradients[0].toFixed(4)} · H1 {gradients[1].toFixed(4)}
+          {' · '}H2 {gradients[2].toFixed(4)}
+        </SimulationReadout>
+      </SimulationResults>
       <SimulationNote>
         <p>
-          Click activation buttons to switch between ReLU (R) and Sigmoid (S).
-          Arrow thickness = gradient magnitude. Red dots flow backward showing chain rule.
+          Switch a hidden layer between ReLU (R) and sigmoid (S). The model uses representative
+          slopes of 0.5 and 0.2. Thicker arrows indicate a larger fraction of the output gradient.
         </p>
-
-        {vanishing && allSigmoid && (
-          <div className="mt-3 rounded bg-[var(--danger-surface)] p-3 text-sm text-[var(--accent-strong)]">
-            Vanishing gradients detected. With all-sigmoid activations, each layer
-            multiplies the gradient by at most 0.25 — after several layers, the
-            gradient effectively disappears. Switch to ReLU to fix this.
-          </div>
-        )}
-
-        {vanishing && !allSigmoid && layers.some((l) => l.frozen) && (
-          <div className="mt-3 rounded bg-[var(--sim-amber)]/10 p-3 text-sm text-[var(--sim-amber)]">
-            Frozen layers block gradient flow. Earlier layers cannot learn because
-            the chain rule cannot pass through a frozen layer.
-          </div>
-        )}
+        <p aria-live="polite">
+          {detached
+            ? 'Detaching a hidden output stops the gradient there and in earlier layers. Freezing only its weights would still let gradients reach earlier layers.'
+            : 'Each layer multiplies the signal by its local sensitivity. Small factors compound over many layers.'}
+        </p>
       </SimulationNote>
     </SimulationPanel>
   );

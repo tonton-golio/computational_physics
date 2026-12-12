@@ -4,7 +4,7 @@ import React from 'react';
 import { SimulationCanvas } from './simulation-main';
 import { type CanvasTheme, getCanvasTheme, plotColor, tint, rgbChannels, dataPixel } from '@/lib/canvas-theme';
 import { SimulationLegend } from './simulation-panel';
-import { extractText, fmtNum } from '@/lib/canvas-utils';
+import { extractText, fmtNum, linearTicks } from '@/lib/canvas-utils';
 import { useCanvasPlot } from '@/lib/use-canvas-plot';
 
 // ── Types (Plotly-compatible for easy migration) ───────────────────────
@@ -101,34 +101,6 @@ function traceColor(theme: CanvasTheme, trace: ChartTrace, index: number) {
 }
 
 // ── Utility ────────────────────────────────────────────────────────────
-
-function niceNum(range: number, round: boolean): number {
-  const exp = Math.floor(Math.log10(range));
-  const frac = range / Math.pow(10, exp);
-  let nice: number;
-  if (round) {
-    nice = frac < 1.5 ? 1 : frac < 3 ? 2 : frac < 7 ? 5 : 10;
-  } else {
-    nice = frac <= 1 ? 1 : frac <= 2 ? 2 : frac <= 5 ? 5 : 10;
-  }
-  return nice * Math.pow(10, exp);
-}
-
-function genTicks(min: number, max: number, maxTicks = 7): number[] {
-  if (min === max) return [min];
-  if (min > max) return genTicks(max, min, maxTicks);
-  const range = niceNum(max - min, false);
-  const step = niceNum(range / (maxTicks - 1), true);
-  if (!(step > 0) || min + step === min) return [min, max];
-  const start = Math.floor(min / step) * step;
-  const ticks: number[] = [];
-  for (let t = start; t <= max + step * 0.01; t += step) {
-    if (t >= min - step * 0.01 && t <= max + step * 0.01) {
-      ticks.push(parseFloat(t.toPrecision(12)));
-    }
-  }
-  return ticks;
-}
 
 function genLogTicks(min: number, max: number): number[] {
   if (!(min > 0) || !Number.isFinite(max)) return [];
@@ -351,8 +323,8 @@ function draw(
   const xTickCount = Math.max(3, Math.min(7, Math.floor(pw / 58)));
   const categoryLabels = Array.from(categories.keys());
   const xTicks = layout?.xaxis?.tickvals ?? (categories.size ? Array.from(categories.values())
-    : xLog ? genLogTicks(xMin, xMax) : genTicks(xMin, xMax, xTickCount));
-  const yTicks = layout?.yaxis?.tickvals ?? (yLog ? genLogTicks(yMin, yMax) : genTicks(yMin, yMax));
+    : xLog ? genLogTicks(xMin, xMax) : linearTicks(xMin, xMax, xTickCount));
+  const yTicks = layout?.yaxis?.tickvals ?? (yLog ? genLogTicks(yMin, yMax) : linearTicks(yMin, yMax));
 
   ctx.strokeStyle = THEME.grid;
   ctx.lineWidth = 0.75;

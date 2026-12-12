@@ -11,14 +11,12 @@ import {
   SimulationCheckbox,
   Slider,
   CanvasChart,
+  type ChartTrace,
   CanvasHeatmap,
   swatch,
   tint,
 } from '@/components/ui/simulation-standard';
-
-function linspace(start: number, end: number, n: number): number[] {
-  return Array.from({ length: n }, (_, i) => start + ((end - start) * i) / (n - 1));
-}
+import { linspace } from '@/lib/math';
 
 // ---- Attention Heatmap Demo ----
 
@@ -309,6 +307,17 @@ function decode2D(z1: number, z2: number): number {
   return Math.sin(z1 * 1.5) * Math.cos(z2 * 1.5) + 0.3 * Math.sin(2 * z1 + z2);
 }
 
+const LATENT_START = [-2, 0.4] as const;
+const LATENT_END = [2, -0.3] as const;
+
+export function latentPoint(alpha: number) {
+  const x = (1 - alpha) * LATENT_START[0] + alpha * LATENT_END[0];
+  const y = (1 - alpha) * LATENT_START[1] + alpha * LATENT_END[1];
+  return { x, y: y + 0.2 * Math.sin(2 * Math.PI * alpha) };
+}
+
+const latentPath = linspace(0, 1, 120).map(latentPoint);
+
 export function LatentInterpolationDemo() {
   const [alpha, setAlpha] = useState(0.5);
   const [showGrid, setShowGrid] = useState(true);
@@ -320,45 +329,36 @@ export function LatentInterpolationDemo() {
     return { z1Range, z2Range, values };
   }, []);
 
-  const path = useMemo(() => {
-    const start = [-2, 0.4];
-    const end = [2, -0.3];
-    const t = linspace(0, 1, 120);
-    const x = t.map(v => (1 - v) * start[0] + v * end[0]);
-    const y = t.map(v => (1 - v) * start[1] + v * end[1] + 0.2 * Math.sin(8 * v));
-    const px = (1 - alpha) * start[0] + alpha * end[0];
-    const py = (1 - alpha) * start[1] + alpha * end[1] + 0.2 * Math.sin(8 * alpha);
-    return { x, y, px, py, start, end };
-  }, [alpha]);
+  const sample = latentPoint(alpha);
 
-  const scatterTraces: any[] = [
+  const scatterTraces: ChartTrace[] = [
     {
-      x: path.x,
-      y: path.y,
+      x: latentPath.map(point => point.x),
+      y: latentPath.map(point => point.y),
       type: 'scatter',
       mode: 'lines',
       line: { color: swatch.purple, width: 3 },
       name: 'Interpolation path',
     },
     {
-      x: [path.start[0]],
-      y: [path.start[1]],
+      x: [LATENT_START[0]],
+      y: [LATENT_START[1]],
       type: 'scatter',
       mode: 'markers',
       marker: { size: 12, color: swatch.green, symbol: 'diamond' },
       name: 'Start point',
     },
     {
-      x: [path.end[0]],
-      y: [path.end[1]],
+      x: [LATENT_END[0]],
+      y: [LATENT_END[1]],
       type: 'scatter',
       mode: 'markers',
       marker: { size: 12, color: swatch.red, symbol: 'diamond' },
       name: 'End point',
     },
     {
-      x: [path.px],
-      y: [path.py],
+      x: [sample.x],
+      y: [sample.y],
       type: 'scatter',
       mode: 'markers',
       marker: { size: 14, color: swatch.pink, symbol: 'circle' },

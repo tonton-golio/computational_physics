@@ -297,6 +297,7 @@ useFrame((state, delta) => {
 
 Run `npm run test:e2e` with Chromium installed. The topic checks load each featured
 experiment at 375 and 1440 pixels, change themes and check the page and figure bounds.
+The same run covers the cover page, gallery and a lesson in both layouts.
 Set `CAPTURE_TOPIC_SCREENSHOTS=1` to save images under `test-results/`. Inspect the
 images for clipped labels, low contrast and obscured controls. On pushes to main,
 CI runs against the production build and retains the images for one day.

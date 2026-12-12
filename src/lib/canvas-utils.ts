@@ -39,3 +39,22 @@ export function setupCanvasDpi(
   ctx.clearRect(0, 0, width, height);
   return ctx;
 }
+
+/** Round the spacing once. Rounding the span first can leave just one tick on a phone. */
+export function linearTicks(min: number, max: number, target = 7): number[] {
+  if (min === max) return [min];
+  if (min > max) return linearTicks(max, min, target);
+
+  const rawStep = (max - min) / Math.max(2, target - 1);
+  const unit = 10 ** Math.floor(Math.log10(rawStep));
+  const fraction = rawStep / unit;
+  const step = unit * (fraction < 1.5 ? 1 : fraction < 3 ? 2 : fraction < 7 ? 5 : 10);
+  if (!Number.isFinite(step) || !(step > 0) || min + step === min) return [min, max];
+
+  const first = Math.ceil(min / step - 1e-10);
+  const last = Math.floor(max / step + 1e-10);
+  if (last <= first) return [min, max];
+  return Array.from({ length: last - first + 1 }, (_, i) =>
+    Number(((first + i) * step).toPrecision(12))
+  );
+}
